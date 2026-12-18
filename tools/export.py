@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 D=Path('mpfb2-master/src/mpfb/data')
 A=Path('assets')
-out=Path('../www')
+out=Path(__file__).resolve().parents[1]/'www'
 def obj(file,base=False):
     pos,uv,tris,lookup,groups=[],[],[],{},{}
     group='body'
@@ -133,7 +133,9 @@ class Asset:
         if tex:
             im=Image.open(tex)
             size=2048 if name=='skin' else 512 if name in ['brows','lashes','glass'] else 1024
+            size=getattr(self,"texture_size",size)
             im.thumbnail((size,size),Image.Resampling.LANCZOS)
+            if hasattr(self,'texture_size'):im.info.clear()
             buf=io.BytesIO()
             if alpha:
                 im.convert('RGBA').save(buf,'PNG')
@@ -154,10 +156,11 @@ class Asset:
         chosen=['DayLook','eyes','brows','lashes','hair1' if path.stem=='female' else 'hair2','top0','pants1','shoe2','Root']
         self.g['scenes'].append(dict(name='Wardrobe',nodes=self.g['scenes'][0]['nodes']))
         self.g['scenes'][0]=dict(name='Portrait',nodes=[i for i in self.g['scenes'][1]['nodes'] if self.g['nodes'][i]['name'] in chosen]+[len(self.g['nodes'])-1])
+        if len(self.g["meshes"])==1:self.g["scenes"]=self.g["scenes"][1:]
         js=json.dumps(self.g,separators=(',',':')).encode()
         js+=b' '*(-len(js)%4)
         path.write_bytes(struct.pack('<4sIII4s',b'glTF',2,28+len(js)+len(self.data),len(js),b'JSON')+js+struct.pack('<I4s',len(self.data),b'BIN\0')+self.data)
-def make(sex):
+def character(sex):
     f=sex=='female'
     def macro(m='average',w='average'):return target('macrodetails/universal-'+sex+'-young-'+m+'muscle-'+w+'weight')
     base=raw+target('macrodetails/caucasian-'+sex+'-young')+macro()
@@ -172,6 +175,11 @@ def make(sex):
     base+=(base-head)*s*.052
     fac=.1
     joints={n:base[list(groups[rig[n]['head']['cube_name']])].mean(axis=0)*fac for n in names}
+    return base,joints,morphs,head
+def make(sex):
+    f=sex=="female"
+    fac=.1
+    base,joints,morphs,head=character(sex)
     print(sex,{k:v.round(3) for k,v in joints.items() if k.endswith('_l') and '0' not in k or k in ['head','pelvis','neck_01','index_01_l','pinky_01_l']})
     glb=Asset(joints)
     # Omit skin permanently covered by every outfit.

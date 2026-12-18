@@ -462,3 +462,150 @@ output {
   text-align: center;
   letter-spacing: 0.04em;
 }
+header,
+.go,
+.fields > * {
+  flex-shrink: 0;
+}
+.fields {
+  justify-content: flex-start;
+  padding: 1rem 0.24rem;
+}
+.fields > * {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+.page3 .field,
+.page1 .field {
+  padding: 0.12rem 0;
+}
+.page3 .label,
+.page1 .label {
+  margin-bottom: 0.22rem;
+}
+.segments {
+  display: flex;
+  padding: 0.24rem;
+  border-radius: 1rem;
+  background: #060f1d70;
+  border: var(--edge);
+}
+.segments button {
+  flex: 1;
+  height: 2.55rem;
+  font-size: 0.95rem;
+  color: #b8c5d5;
+  border-radius: 0.74rem;
+  white-space: nowrap;
+  padding: 0 0.42rem;
+}
+.segments button.on {
+  background: #65f4cd22;
+  color: var(--accent);
+}
+.catalog,
+.extras {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.52rem;
+}
+.catalog button,
+.extras button {
+  position: relative;
+  background: linear-gradient(155deg, #334456, #202d3f);
+  border: var(--edge);
+  flex-direction: column;
+  gap: 0.22rem;
+  height: 7.55rem;
+  font-size: 0.79rem;
+  min-width: 0;
+}
+.catalog button.on,
+.extras button.on {
+  background: linear-gradient(155deg, #2c595a, #19303b);
+  border: 1.6px solid var(--accent);
+  color: var(--accent);
+}
+.catalog .on:after {
+  content: '';
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 0.44rem;
+  height: 0.44rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0.45rem #65f4cd88;
+}
+.catalog .art {
+  display: block;
+  width: 5.2rem;
+  height: 5.2rem;
+  background-image: url(catalog.webp);
+  background-size: 800% 600%;
+  filter: drop-shadow(0 0.21rem 0.22rem #07132677);
+}
+.catalog.cuts,
+.catalog.shoes {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.cuts {
+  gap: 0.42rem;
+}
+.cuts button {
+  height: 4.48rem;
+}
+.cuts .art {
+  width: 4.2rem;
+  height: 4.2rem;
+}
+.shoes button,
+.extras button {
+  height: 9.8rem;
+  font-size: 0.94rem;
+}
+.shoes .art {
+  width: 6.42rem;
+  height: 6.42rem;
+}
+.extras {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.extras button {
+  gap: 1rem;
+}
+.extras svg {
+  width: 2.42rem;
+  height: 2.42rem;
+}
+.page2 .colors button {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+.page2 .label {
+  margin-bottom: 0.2rem;
+}
+@media (max-aspect-ratio: 3/2) {
+  .panel {
+    padding: 1.34rem;
+  }
+  .catalog:not(.cuts):not(.shoes) .art {
+    height: 4.9rem;
+    width: 4.9rem;
+  }
+  .catalog button {
+    font-size: 0.76rem;
+  }
+}
+.extras button {
+  height: 8.6rem;
+}
+@supports (padding: max(0px)) {
+  .panel {
+    right: max(3.5vw, env(safe-area-inset-right));
+    bottom: max(4vh, env(safe-area-inset-bottom));
+  }
+  .logo {
+    left: max(3.1vw, env(safe-area-inset-left));
+  }
+}

@@ -11,6 +11,14 @@ young_caucasian_female и young_caucasian_male, глаза bluegreen и сист
 Другие ресурсы CC0 перечислены с авторами и ссылками в credits.json, включая работы
 Cortu, MargaretToigo, spamrakuen и Elvaerwyn.
 
+Дополнительные модели версии 0.2
+Имена, ссылки, авторы, лицензии и первоисточники приведены в wardrobe.json.
+CC0 — MakeHuman System, Cortu, MargaretToigo, culturalibre, swift502, namuhekam.
+CC BY — Elvaerwyn (рубашки, топ и брюки), Mindfront (трикотаж, брюки, оксфорды),
+punkduck (Tennis Shoes), yanix и culturalibre (Brown Sneakers).
+Модели адаптированы к обоим скелетам, подогнаны по фигуре, дополнены морфами.
+Текстуры уменьшены, цвета меняются в редакторе. Миниатюры сделаны из моделей.
+
 Атрибуция CC BY
 Elvaerwyn — Hooded Sweat Jacket 1, CC BY (номер версии в архиве не указан)
 http://www.makehumancommunity.org/node/1450

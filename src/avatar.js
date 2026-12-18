@@ -1,3 +1,6 @@
+import { details, necklace } from './details'
+import { fitBody, hairSolver } from './fit'
+import { gesture } from './motion'
 import { complexion } from './material'
 import { headset } from './headset'
 import { T, sin, clamp } from './mesh'
@@ -58,7 +61,19 @@ export const defaults = {
   top: 0,
   bottom: 1,
   shoe: 2,
-  extra: 0,
+  hatStyle: 0,
+  phones: 0,
+  glasses: 0,
+  earrings: 0,
+  watch: 0,
+  chain: 0,
+  hat: 0,
+  makeup: 0,
+  tattoo: 0,
+  mood: 0,
+  shoulders: 50,
+  waist: 50,
+  hips: 50,
   color: 0,
   trousers: 5,
 }
@@ -66,15 +81,21 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 let models = []
 const tint = (mesh, col, fac = 1) =>
   mesh.material.color.set(col).multiplyScalar(fac)
-export async function load(sex) {
+const loading = []
+function load(sex) {
   if (models[sex]) return models[sex]
+  return (loading[sex] ??= loadModel(sex).finally(() => {
+    loading[sex] = null
+  }))
+}
+async function loadModel(sex) {
   let {
     scenes: [, root],
   } = await new GLTFLoader().loadAsync((sex ? 'male' : 'female') + '.glb')
   let bones = {},
     parts = {},
     anim = []
-  root.traverse((o) => {
+  function register(o) {
     if (o.isBone) bones[o.name] = o
     if (!o.isMesh) return
     let m = o.material,
@@ -83,21 +104,31 @@ export async function load(sex) {
     o.castShadow = true
     o.receiveShadow = true
     o.frustumCulled = false
+    o.visible = false
     if (o.morphTargetDictionary) anim.push(o)
-    m.roughness = k === 'eyes' ? 0.22 : k === 'skin' ? 0.64 : 0.8
+    m.roughness =
+      k === 'eyes'
+        ? 0.25
+        : k === 'skin'
+          ? 0.61
+          : k.startsWith('hair')
+            ? 0.51
+            : 0.85
     if (m.map) m.map.anisotropy = 2
     if (k === 'eyes') {
       m.side = T.FrontSide
+      m.userData.gaze = { value: new T.Vector2() }
       m.userData.iris = { value: new T.Color() }
       m.onBeforeCompile = (shader) => {
+        shader.uniforms.gaze = m.userData.gaze
         shader.uniforms.iris = m.userData.iris
         shader.fragmentShader =
-          'uniform vec3 iris;\n' +
+          'uniform vec3 iris; uniform vec2 gaze;\n' +
           shader.fragmentShader.replace(
             '#include <map_fragment>',
             `
-     vec4 raw=texture2D(map,vMapUv);
-     vec2 q=vMapUv-(vMapUv.x>.5?vec2(.7078,.2792):vec2(.291,.6804));
+     vec4 raw=texture2D(map,vMapUv-gaze);
+     vec2 q=vMapUv-gaze-(vMapUv.x>.5?vec2(.7078,.2792):vec2(.291,.6804));
      float radial=length(q);
      float val=dot(raw.rgb,vec3(.3,.57,.13));
      vec3 eye=mix(iris*(val*1.95+.016)*(1.-.55*smoothstep(.082,.107,radial)),vec3(val*1.22),smoothstep(.116,.128,radial));
@@ -132,17 +163,81 @@ export async function load(sex) {
           `
     vec4 printColor=texture2D(map,vMapUv);
     float luma=dot(printColor.rgb,vec3(.30,.58,.12));
-    diffuseColor*=vec4(vec3(pow(luma,${hair ? '0.8' : '0.68'})),printColor.a);`,
+    float fiber=${hair ? '1.' : '1.+.035*sin(vMapUv.x*1190.)*sin(vMapUv.y*1330.)'};
+    diffuseColor*=vec4(vec3(pow(luma,${hair ? '0.8' : '0.68'})*fiber),printColor.a);
+    diffuseColor.rgb=diffuseColor.rgb/(1.+.32*max(0.,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))-.45));`,
         )
       }
       m.customProgramCacheKey = () => (hair ? 'hair' : 'cloth')
     }
-  })
+  }
+  root.traverse(register)
+  for (const key of ['skin', 'eyes', 'brows', 'lashes'])
+    parts[key].visible = true
+  Object.assign(parts, details(bones, sex))
   let height = sex ? 1.8 : 1.67
   parts.phones = headset(bones.head, sex)
-  const model = { root, parts, bones, anim, height }
+  const model = {
+    root,
+    parts,
+    bones,
+    anim,
+    height,
+    register,
+    pending: new Map(),
+    cache: new Set(),
+  }
   models[sex] = model
   return model
+}
+
+const outfit = (a) =>
+  ['hair' + a.cut, 'top' + a.top, 'pants' + a.bottom, 'shoe' + a.shoe].filter(
+    (k) => k !== 'hair4',
+  )
+export async function prepare(a) {
+  const model = await load(a.sex)
+  const { parts, root, cache, pending, register } = model
+  await Promise.all(
+    outfit(a).map(async (k) => {
+      if (parts[k]) {
+        if (cache.delete(k)) cache.add(k)
+        return
+      }
+      if (!pending.has(k)) {
+        const file = (a.sex ? 'm-' : 'f-') + k + '.glb'
+        pending.set(
+          k,
+          new GLTFLoader()
+            .loadAsync(file)
+            .then(({ scene }) => {
+              const mesh = scene.getObjectByName(k)
+              mesh.bind(parts.skin.skeleton, new T.Matrix4())
+              root.add(mesh)
+              register(mesh)
+              cache.add(k)
+            })
+            .finally(() => pending.delete(k)),
+        )
+      }
+      await pending.get(k)
+    }),
+  )
+}
+function trimCache(model) {
+  const { cache, parts, anim } = model
+  for (let k of cache) {
+    if (cache.size <= 7) break
+    const o = parts[k]
+    if (o.visible) continue
+    o.removeFromParent()
+    o.material.map?.dispose()
+    o.geometry.dispose()
+    o.material.dispose()
+    if (anim.includes(o)) anim.splice(anim.indexOf(o), 1)
+    delete parts[k]
+    cache.delete(k)
+  }
 }
 function morph(o, key, val) {
   let i = o.morphTargetDictionary?.[key]
@@ -153,44 +248,18 @@ export function avatar(a) {
   const size = 0.95 + 0.00135 * a.height
   root.scale.setScalar((size * 1.86) / height)
   root.position.y = 0.024
-  for (let [key, which] of Object.entries({
-    hair: a.cut,
-    top: a.top,
-    pants: a.bottom,
-    shoe: a.shoe,
-  })) {
-    for (let i = 0; i < 4; i++) if (p[key + i]) p[key + i].visible = i === which
-  }
-  p.glass.visible = a.extra === 2
-  p.phones.visible = a.extra === 1
+
+  const selected = outfit(a)
+  for (let k in p)
+    if (/^(hair|top|pants|shoe)\d/.test(k)) p[k].visible = selected.includes(k)
+  trimCache(models[a.sex])
+  p.glass.visible = !!a.glasses
+  for (let k of ['phones', 'earrings', 'hat', 'watch']) p[k].visible = !!a[k]
   p.skin.material.userData.facial.value = a.beard
+  p.skin.material.userData.makeup.value = a.makeup
+  p.skin.material.userData.tattoo.value = a.tattoo
   p.skin.material.userData.tone.value.set(hairs[a.hair])
   p.eyes.material.userData.iris.value.set(eyes[a.eye])
-  const skin = p.skin,
-    geo = skin.geometry,
-    verts = geo.attributes.position,
-    indices = skin.userData.original
-  let filtered = []
-  for (let i = 0; i < indices.length; i += 3) {
-    let j = indices[i],
-      y = verts.getY(j) / (a.sex ? 1.76 : 1.61),
-      x = Math.abs(verts.getX(j)) / (a.sex ? 1.76 : 1.61)
-    if (y < 0.528 && y > (a.bottom === 2 ? 0.472 : 0.061) && x < 0.157) continue
-    if (
-      y > 0.467 &&
-      y < (a.top === 2 ? 0.755 : 0.818) &&
-      x > 0.068 &&
-      a.top !== 1 &&
-      x < 0.244
-    )
-      continue
-    if (a.top === 1 && y > 0.73 && y < 0.797 && x < 0.132) continue
-    if (y > 0.7 && y < 0.788 && x < 0.093 && a.top !== 2) continue
-    filtered.push(indices[i], indices[i + 1], indices[i + 2])
-  }
-  geo.index.array.set(filtered)
-  geo.setDrawRange(0, filtered.length)
-  geo.index.needsUpdate = true
   tint(p.glass, '#353342')
   tint(
     p.skin,
@@ -205,42 +274,75 @@ export function avatar(a) {
     ][a.skin],
     1.07,
   )
-  for (let i = 0; i < 4; i++)
-    tint(p['hair' + i], hairs[a.hair], [10, 12, 8, 7][i])
+
+  if (a.cut !== 4)
+    tint(
+      p['hair' + a.cut],
+      hairs[a.hair],
+      [10, 12, 8, 7, 0, 39, 12, 1.3, 18, 21, 6, 14, 1.5, 9, 5, 14][a.cut],
+    )
   tint(p.brows, hairs[a.hair > 4 ? 1 : a.hair], 1.7)
-  tint(p['top' + a.top], colors[a.color], [2.05, 1.8, 9.2][a.top])
-  tint(p['pants' + a.bottom], colors[a.trousers], [3, 4, 3][a.bottom])
+  tint(
+    p['top' + a.top],
+    colors[a.color],
+    [2.05, 1.8, 9.2, 1.65, 7, 7, 1.55, 3.8, 4.2, 7][a.top],
+  )
+  tint(
+    p['pants' + a.bottom],
+    colors[a.trousers],
+    [3, 4, 3, 1.4, 6, 10, 7, 10, 1.65, 5][a.bottom],
+  )
   for (let o of anim)
-    for (let [k, v] of Object.entries({
-      face: (a.face - 50) * 0.008,
-      eyeSize: (a.eyeSize - 50) * 0.009,
-      nose: (a.nose - 50) * 0.011,
-      lips: (a.lips - 50) * 0.008,
-      chin: (a.chin - 50) * 0.012,
-      weight: (a.weight - 38) * 0.0053,
-      muscle: (a.muscle - 28) * 0.009,
-    }))
-      morph(o, k, v)
-  let lag = 0,
-    velocity = 0,
-    lastTurn = 0
+    if (o.visible)
+      for (let [k, v] of Object.entries({
+        face: (a.face - 50) * 0.008,
+        eyeSize: (a.eyeSize - 50) * 0.009,
+        nose: (a.nose - 50) * 0.011,
+        lips: (a.lips - 50) * 0.008,
+        chin: (a.chin - 50) * 0.012,
+        weight: (a.weight - 38) * 0.0053,
+        muscle: (a.muscle - 28) * 0.009,
+      }))
+        morph(o, k, v)
+
+  p.bucket.visible = !!a.hat && !!a.hatStyle
+  p.hat.visible = !!a.hat && !a.hatStyle
+  fitBody(p, a)
+  const necklaceKey = [
+    a.chain,
+    a.top,
+    a.shoulders,
+    a.weight,
+    a.muscle,
+    a.waist,
+  ].join()
+  if (p.chain && p.chain.name !== necklaceKey) {
+    p.chain.removeFromParent()
+    p.chain.traverse((o) => o.geometry?.dispose())
+    delete p.chain
+  }
+  if (a.chain && !p.chain) {
+    p.chain = necklace(b, p['top' + a.top], a.sex)
+    p.chain.name = necklaceKey
+  }
+  const solve = hairSolver(p, b, a)
   function pose(t, dt = 0.016, turn = 0) {
-    let force = clamp((turn - lastTurn) * 1.8, -0.25, 0.25)
-    lastTurn = turn
-    for (let i = 0; i < 5; i++) {
-      velocity += (((force - lag) * 105 - velocity * 13) * dt) / 5
-      lag += (velocity * dt) / 5
-    }
-    for (let key of ['hair1', 'hair3']) p[key].position.x = lag * 0.024
+    const look = p.eyes.material.userData.gaze.value
+    const gazeTime = Math.floor(t * 0.64)
+    const damp = 1 - Math.exp(-dt * 17)
+    look.x += (0.022 * sin(gazeTime * 7.32) - look.x) * damp
+    look.y += (0.012 * sin(gazeTime * 4.76) - look.y) * damp
+    const mood = a.mood || [1, 2, 1, 3, 2][Math.floor(t / 5) % 5]
     let shift = sin(t * 1.21),
       breath = sin(t * 2.15),
       sway = sin(t * 0.72)
     let blink = Math.max(0, 1 - Math.abs((t % 3.81) - 2.85) * 8.5)
     blink = blink * blink * (3 - 2 * blink) - 0.035 * (1 - blink)
     for (let m of anim) {
+      if (!m.visible) continue
       morph(m, 'blink', blink)
-      morph(m, 'smile', 0.49 + shift * 0.15)
-      morph(m, 'brow', 0.12 + 0.043 * breath)
+      morph(m, 'smile', [0, 0.21, 0.94, -0.12][mood] + shift * 0.09)
+      morph(m, 'brow', [0, 0.065, 0.25, 0.68][mood] + 0.055 * breath)
     }
     // Shift the hips over the planted feet, with a counter-rotation at the spine.
     let lean = 0.023 * sin(t * 0.71) + 0.011
@@ -260,7 +362,13 @@ export function avatar(a) {
       b['upperarm' + side].rotation.set(
         0.3 + shift * 0.057 + s * 0.046,
         0.01,
-        -s * (0.493 + 0.053 * a.sex + 0.016 * breath + 0.024 * s * shift),
+        -s *
+          (0.477 +
+            0.052 * a.sex -
+            (a.hips - 50) * 0.00057 -
+            (a.weight - 38) * 0.00034 +
+            0.016 * breath +
+            0.024 * s * shift),
       )
       b['lowerarm' + side].rotation.set(
         0.114 + 0.035 * breath,
@@ -277,7 +385,9 @@ export function avatar(a) {
         -s * (a.sex ? 0.033 : 0.057) - lean / 0.84 - 0.022 * shift
       b['foot' + side].rotation.z = lean / 0.84
     }
+    if (a.cut !== 4 && !a.phones) gesture(b, '_l', (t % 18) - 4, a.sex, true)
+    gesture(b, '_r', (t % 18) - 12, a.sex, false)
+    solve(dt, turn)
   }
-  pose(0)
   return { root, pose, size }
 }

@@ -1,5 +1,5 @@
 import { T, group, shadow, ring, flat, clamp, pi } from './mesh'
-import { avatar, load, defaults, tones, eyes, hairs, colors } from './avatar'
+import { avatar, prepare, defaults, tones, eyes, hairs, colors } from './avatar'
 import {
   createIcons,
   UserRound,
@@ -14,8 +14,13 @@ import {
   RotateCw,
   ZoomIn,
   ZoomOut,
-  ChevronLeft,
-  ChevronRight,
+  Glasses,
+  Watch,
+  Headphones,
+  Link,
+  CircleDot,
+  Crown,
+  CircleOff,
   Scan,
   Check,
 } from 'lucide'
@@ -48,8 +53,13 @@ const icons = {
   RotateCw,
   ZoomIn,
   ZoomOut,
-  ChevronLeft,
-  ChevronRight,
+  Glasses,
+  Watch,
+  Headphones,
+  Link,
+  CircleDot,
+  Crown,
+  CircleOff,
   Scan,
   Check,
 }
@@ -75,22 +85,29 @@ let actor,
   mode = 'edit',
   time = 0
 try {
-  Object.assign(a, JSON.parse(localStorage.getItem('look-v1') || '{}'))
+  const saved = JSON.parse(localStorage.getItem('look-v1') || '{}')
+  if (saved.extra) {
+    saved.phones = +(saved.extra === 1)
+    saved.glasses = +(saved.extra === 2)
+  }
+  for (const k in a) if (typeof saved[k] === typeof a[k]) a[k] = saved[k]
 } catch {}
 const studio = group(scene)
-studio.add(new T.HemisphereLight(0xfffaff, 0xffd5e0, 0.6))
+studio.add(new T.HemisphereLight(0xfff5ec, 0xe0d5f3, 0.56))
 function light(parent, c, i, ...xyz) {
   let l = new T.DirectionalLight(c, i)
   parent.add(l)
   l.position.set(...xyz)
   return l
 }
-let keyLight = light(studio, 0xfff3e8, 0.83, -3, 4, 5)
+let keyLight = light(studio, 0xffefe0, 0.97, -3.4, 4, 5)
 keyLight.castShadow = true
-keyLight.shadow.mapSize.set(1024, 1024)
+const mobile = matchMedia('(pointer:coarse)').matches
+const shadowSize = mobile ? 768 : 1024
+keyLight.shadow.mapSize.set(shadowSize, shadowSize)
 Object.assign(keyLight.shadow.camera, {
-  left: -1.6,
-  right: 1.6,
+  left: -0.9,
+  right: 0.9,
   bottom: -0.3,
   top: 2.4,
   near: 3,
@@ -98,23 +115,47 @@ Object.assign(keyLight.shadow.camera, {
 })
 keyLight.shadow.bias = -0.00032
 keyLight.shadow.normalBias = 0.006
-light(studio, 0xd3f9ff, 1.17, 2, 3, -3)
-light(studio, 0xb5deff, 0.19, 5, 0, 2)
+light(studio, 0xd3f9ff, 1.04, 2, 3, -3)
+light(studio, 0xc2dcff, 0.24, 5, 0, 2)
 shadow(studio, 0, 0, 0, 1.8, 0.94, 0.72)
 shadow(studio, 0, 0, 0, 1.06, 0.51, 0.73)
 for (let s of [-1, 1]) shadow(studio, s * 0.22, 0.002, 0.054, 0.4, 0.45, 0.85)
 let halo = ring(studio, flat('#a1fbe4'), 0, -0.005, 0, 0.68, 0.004)
 halo.rotation.x = -pi / 2
-function rebuild() {
-  if (actor) actor.root.removeFromParent()
-  actor = avatar(a)
-  studio.add(actor.root)
+
+let generation = 0
+function persist() {
+  try {
+    localStorage.setItem('look-v1', JSON.stringify(a))
+    return true
+  } catch {
+    toast('Не удалось сохранить образ на устройстве')
+    return false
+  }
+}
+async function rebuild() {
+  const id = ++generation
+  const look = { ...a }
+  canvas.dataset.ready = '0'
+  try {
+    await prepare(look)
+    if (id !== generation) return
+    const next = avatar(look)
+    if (actor && actor.root !== next.root) actor.root.removeFromParent()
+    actor = next
+    if (!actor.root.parent) studio.add(actor.root)
+    canvas.dataset.ready = '1'
+  } catch (err) {
+    console.error(err)
+    toast('Не удалось загрузить образ')
+    if (!actor) throw err
+  }
 }
 function resize() {
   let scale = Math.min(
-    Math.max(1.45, devicePixelRatio || 1),
-    1.85,
-    Math.sqrt(2350000 / (innerWidth * innerHeight)),
+    devicePixelRatio || 1,
+    1.75,
+    Math.sqrt((mobile ? 1250000 : 2200000) / (innerWidth * innerHeight)),
   )
   renderer.setPixelRatio(scale)
   renderer.setSize(innerWidth, innerHeight, false)
@@ -170,13 +211,148 @@ const tabs = ['Общее', 'Лицо', 'Волосы', 'Тело', 'Стиль'
   symbols = ['user-round', 'scan-face', 'scissors', 'person-standing', 'shirt']
 const logo =
   '<div class="logo"><svg viewBox="0 0 60 60"><rect x="3" y="12" width="50" height="41" rx="13" fill="#65f4cd"/><path d="M22 23 Q22 20 25 22 L40 31 Q42 33 39 35 L25 44 Q22 45 22 42Z" fill="#17323f"/><path d="M44 6l2 -4M53 11l5 -4M56 19h4" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>Blogger <b>Life</b></div>'
+
 const opts = {
-  cut: ['Пучок с косой', 'Распущенные', 'Короткая', 'Хвост', 'Без волос'],
-  beard: ['Без бороды', 'Усы', 'Борода'],
-  top: ['Свитер', 'Футболка', 'Худи'],
-  bottom: ['Карго', 'Джинсы', 'Шорты'],
-  shoe: ['Кеды', 'Ботинки', 'Кроссовки'],
-  extra: ['Без аксессуаров', 'Наушники', 'Очки'],
+  hatStyle: ['Бини', 'Панама'],
+  cut: [
+    'Пучок с косой',
+    'Распущенные',
+    'Короткая',
+    'Хвост',
+    'Без волос',
+    'Афро',
+    'Боб',
+    'Каре',
+    'Коса',
+    'Ёжик',
+    'Пробор',
+    'Полубокс',
+    'Взъерошенные',
+    'Чёлка',
+    'Прямое каре',
+    'Волны',
+  ],
+  top: [
+    'Свитер',
+    'Футболка',
+    'Худи',
+    'Поло',
+    'Рубашка',
+    'Галстук',
+    'Вязка',
+    'Водолазка',
+    'Кардиган',
+    'Бохо',
+  ],
+  bottom: [
+    'Карго',
+    'Джинсы',
+    'Шорты',
+    'Шаровары',
+    'Брюки',
+    'Буткат',
+    'С цепью',
+    'Скинни',
+    'Вышивка',
+    'Палаццо',
+  ],
+  shoe: [
+    'Кеды',
+    'Ботинки',
+    'Кроссовки',
+    'Теннисные',
+    'Оксфорды',
+    'Дерби',
+    'Классика',
+    'Хайтопы',
+  ],
+  beard: ['Нет', 'Усы', 'Борода'],
+  makeup: ['Нет', 'Персик', 'Ягоды'],
+  tattoo: ['Нет', 'Ромб', 'Точки'],
+  mood: ['Авто', 'Покой', 'Радость', 'Удивление'],
+}
+const accessories = {
+  glasses: ['Очки', 'glasses'],
+  watch: ['Часы', 'watch'],
+  chain: ['Цепочка', 'link'],
+  earrings: ['Серьги', 'circle-dot'],
+  hat: ['Шапка', 'crown'],
+  phones: ['Наушники', 'headphones'],
+}
+let style = 0,
+  facePage = 0,
+  viewPan = 0,
+  viewTurn = turn,
+  screenX = 0.285
+function segments(k, names, val) {
+  return (
+    '<div class="segments">' +
+    names
+      .map((n, i) => btn(n, k + ':' + i, n, i === val ? 'on' : ''))
+      .join('') +
+    '</div>'
+  )
+}
+function catalog(k) {
+  const hair = k === 'cut'
+  const items = opts[k]
+    .map((n, i) => {
+      const id = { cut: 0, top: 16, bottom: 26, shoe: 36 }[k] + i
+      const picture =
+        id === 4
+          ? icon('circle-off')
+          : '<span class="art" style="background-position:' +
+            ((id % 8) * 100) / 7 +
+            '% ' +
+            Math.floor(id / 8) * 20 +
+            '%"></span>'
+      return btn(
+        n,
+        k + ':' + i,
+        picture + (hair ? '' : '<span>' + n + '</span>'),
+        i === a[k] ? 'on' : '',
+      )
+    })
+    .join('')
+  return (
+    '<div class="catalog ' +
+    (hair ? 'cuts' : k === 'shoe' ? 'shoes' : '') +
+    '">' +
+    items +
+    '</div>'
+  )
+}
+function extras() {
+  return (
+    '<div class="extras">' +
+    Object.entries(accessories)
+      .map(([k, [name, symbol]]) =>
+        btn(name, k + ':' + (1 - a[k]), icon(symbol) + name, a[k] ? 'on' : ''),
+      )
+      .join('') +
+    '</div>' +
+    (a.hat ? segments('hatStyle', opts.hatStyle, a.hatStyle) : '')
+  )
+}
+function focusPart() {
+  const target =
+    tab === 1
+      ? [4.06, 0.02]
+      : tab === 2
+        ? [3.17, 0.019]
+        : tab === 4
+          ? [
+              [1.32, -0.03],
+              [1.68, -0.72],
+              [2.65, -1.23],
+              [1.37, -0.08],
+            ][style]
+          : [1, 0]
+  zoom = target[0]
+  pan = target[1]
+  turn =
+    Math.round(turn / (pi * 2)) * pi * 2 +
+    (tab === 4 && style === 2 ? -0.68 : -0.13)
 }
 const palettes = {
   eye: eyes,
@@ -219,16 +395,6 @@ function slider(key, title) {
       '" value="' +
       a[key] +
       '">',
-  )
-}
-function pick(key, name) {
-  return field(
-    name,
-    '<div class="switch">' +
-      ib('chevron-left', 'Назад · ' + name, key + ':-') +
-      opts[key][a[key]] +
-      ib('chevron-right', 'Далее · ' + name, key + ':+') +
-      '</div>',
   )
 }
 function renderEdit() {
@@ -298,29 +464,51 @@ function fields() {
     ) +
     palette('skin', 'Цвет кожи') +
     palette('eye', 'Цвет глаз')
+
+  el.className = 'fields page' + tab
+  const features =
+    slider('face', 'Ширина лица') +
+    slider('eyeSize', 'Размер глаз') +
+    slider('nose', 'Размер носа') +
+    slider('lips', 'Объём губ') +
+    slider('chin', 'Подбородок')
+  const choices = (k, title) => field(title, segments(k, opts[k], a[k]))
+  const details =
+    choices('beard', 'Борода и усы') +
+    choices('makeup', 'Макияж') +
+    choices('tattoo', 'Татуировка под глазом') +
+    choices('mood', 'Эмоция')
   el.innerHTML = [
     general,
-    slider('face', 'Ширина лица') +
-      slider('eyeSize', 'Размер глаз') +
-      slider('nose', 'Размер носа') +
-      slider('lips', 'Объём губ') +
-      slider('chin', 'Подбородок'),
-    pick('cut', 'Причёска') +
-      palette('hair', 'Цвет волос') +
-      pick('beard', 'Борода и усы'),
+    segments('facePage', ['Черты лица', 'Детали и эмоции'], facePage) +
+      (facePage ? details : features),
+    '<div class="row"><strong>' +
+      opts.cut[a.cut] +
+      '</strong><output>' +
+      (a.cut === 4 ? '—' : (a.cut < 4 ? a.cut + 1 : a.cut) + ' / 15') +
+      '</output></div>' +
+      catalog('cut') +
+      palette('hair', 'Цвет волос'),
     slider('height', 'Рост') +
       slider('weight', 'Вес') +
-      slider('muscle', 'Мускулатура'),
-    pick('top', 'Верх') +
-      palette('color', 'Цвет верха') +
-      pick('bottom', 'Низ') +
-      palette('trousers', 'Цвет низа') +
-      pick('shoe', 'Обувь') +
-      pick('extra', 'Аксессуары'),
+      slider('muscle', 'Мускулатура') +
+      slider('shoulders', 'Ширина плеч') +
+      slider('waist', 'Талия') +
+      slider('hips', 'Бёдра'),
+    segments('style', ['Верх', 'Низ', 'Обувь', 'Аксессуары'], style) +
+      (style === 3 ? extras() : catalog(['top', 'bottom', 'shoe'][style])) +
+      (style === 0
+        ? palette('color', 'Цвет верха')
+        : style === 1
+          ? palette('trousers', 'Цвет низа')
+          : ''),
   ][tab]
   if ($('#name')) {
     $('#name').value = a.name
-    $('#name').oninput = (e) => (a.name = e.target.value)
+    $('#name').oninput = (e) => {
+      a.name = e.target.value
+      persist()
+    }
   }
   for (let f of el.querySelectorAll('input[type=range]')) {
     styleRange(f)
@@ -328,6 +516,7 @@ function fields() {
       styleRange(f)
       f.previousElementSibling.lastElementChild.textContent = f.value
       a[f.dataset.key] = +f.value
+      persist()
       dirty = true
     }
   }
@@ -360,11 +549,11 @@ ui.onclick = (e) => {
     turn = -0.23
     return
   }
-  if (k === 'tab') {
-    pan = 0
-    tab = +v
-    zoom = tab === 1 || tab === 2 ? 4.1 : 1
-    turn = -0.13
+  if (['tab', 'style', 'facePage'].includes(k)) {
+    if (k === 'tab') tab = +v
+    if (k === 'style') style = +v
+    if (k === 'facePage') facePage = +v
+    focusPart()
     $('.fields').scrollTop = 0
     fields()
     return
@@ -376,7 +565,7 @@ ui.onclick = (e) => {
           Math.random() *
             (opts[key]?.length ||
               palettes[key]?.length ||
-              (key === 'sex' ? 2 : 101)),
+              (key === 'sex' || key in accessories ? 2 : 101)),
         )
     if (!a.sex) a.beard = 0
   } else if (k === 'sex') {
@@ -388,43 +577,56 @@ ui.onclick = (e) => {
   } else if (k === 'start') {
     start()
     return
-  } else if (opts[k])
-    a[k] = (a[k] + (v === '+' ? 1 : -1) + opts[k].length) % opts[k].length
-  else a[k] = +v
+  } else a[k] = +v
+  if (k === 'phones' && a.phones) {
+    a.hat = a.earrings = 0
+  }
+  if (a.hat || a.earrings) a.phones = 0
+  if (k === 'random' && a.cut === 4) a.phones = 0
+  persist()
   fields()
   rebuild()
 }
-let prev = performance.now()
+let prev = performance.now(),
+  prevFrame = prev
 function loop(now) {
-  let dt = Math.min(0.12, (now - prev) / 1000)
+  let dt = clamp((now - prev) / 1000, 0, 0.12)
   prev = now
   time += dt
+  if (mobile && now - prevFrame < 32) {
+    requestAnimationFrame(loop)
+    return
+  }
+  dt = clamp((now - prevFrame) / 1000, 0, 0.12)
+  prevFrame = now
   if (dirty) {
     rebuild()
     dirty = false
   }
   viewZoom += (zoom - viewZoom) * (1 - Math.exp(-dt * 12))
+  const ease = 1 - Math.exp(-dt * 11)
+  viewTurn += (turn - viewTurn) * ease
+  viewPan += (pan - viewPan) * ease
+  screenX +=
+    ((mode === 'view' ? 0.48 : innerWidth / innerHeight > 1.5 ? 0.285 : 0.26) -
+      screenX) *
+    ease
   let y = clamp(
-    (0.95 + 0.94 * (1 - 1 / viewZoom)) * actor.size + pan,
-    0.925 / viewZoom,
-    1.98 * actor.size - 0.84 / viewZoom,
+    (0.95 + 0.94 * (1 - 1 / viewZoom)) * actor.size + viewPan,
+    0.969 / viewZoom,
+    (a.hat ? 2.055 : 2.012) * actor.size - 0.84 / viewZoom,
   )
   if (zoom <= 1.1) pan = 0
   camera.position.set(0, y + 0.48 / viewZoom, 7)
   camera.lookAt(0, y, 0)
-  frame(
-    2.29 / viewZoom,
-    mode === 'view' ? 0.48 : innerWidth / innerHeight > 1.5 ? 0.285 : 0.26,
-    0.45,
-  )
-  actor.root.rotation.y = turn
-  actor.pose(time, dt, turn)
+  frame(2.29 / viewZoom, screenX, 0.45)
+  actor.root.rotation.y = viewTurn
+  actor.pose(time, dt, viewTurn)
   renderer.render(scene, camera)
   requestAnimationFrame(loop)
 }
-Promise.all([load(0), load(1)])
+rebuild()
   .then(() => {
-    rebuild()
     renderEdit()
     requestAnimationFrame(loop)
   })
@@ -438,15 +640,11 @@ function start() {
     tab = 0
     fields()
     $('#name').focus()
+    focusPart()
     toast('Введите имя персонажа')
     return
   }
-  try {
-    localStorage.setItem('look-v1', JSON.stringify(a))
-  } catch (e) {
-    toast('Не удалось сохранить образ на устройстве')
-    return
-  }
+  if (!persist()) return
   toast('Образ сохранён на устройстве')
   mode = 'view'
   zoom = 1

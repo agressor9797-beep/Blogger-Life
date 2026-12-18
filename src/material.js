@@ -2,10 +2,14 @@ import { T } from './mesh'
 
 // Rest coordinates in millimetres. Masks follow the same vertices as the face morphs.
 export function complexion(m, sex) {
+  m.userData.makeup = { value: 0 }
+  m.userData.tattoo = { value: 0 }
   m.userData.facial = { value: 0 }
   m.userData.tone = { value: new T.Color() }
   m.customProgramCacheKey = () => 'skin' + sex
   m.onBeforeCompile = (shader) => {
+    shader.uniforms.makeup = m.userData.makeup
+    shader.uniforms.tattoo = m.userData.tattoo
     shader.uniforms.facial = m.userData.facial
     shader.uniforms.tone = m.userData.tone
     shader.vertexShader =
@@ -17,7 +21,7 @@ export function complexion(m, sex) {
   rest=(position-vec3(0.,${sex ? '1.601' : '1.469'},${sex ? '0.047' : '0.041'}))*${sex ? '900.' : '1000.'};`,
       )
     shader.fragmentShader =
-      'varying vec3 rest; uniform float facial; uniform vec3 tone;\n' +
+      'varying vec3 rest; uniform float facial,makeup,tattoo; uniform vec3 tone;\n' +
       shader.fragmentShader.replace(
         '#include <map_fragment>',
         `
@@ -27,6 +31,18 @@ export function complexion(m, sex) {
    diffuseColor.rgb*=mix(vec3(1.),vec3(1.05,.82,.83),cheeks*smoothstep(45.,80.,r.z));
    float lips=(1.-smoothstep(.72,1.14,length((r.xy-vec2(0.,-37.))/vec2(24.,10.))))*smoothstep(80.,94.,r.z);
    diffuseColor.rgb*=mix(vec3(1.),vec3(.97,.72,.77),lips*${sex ? '.4' : '1.'});
+   if(makeup>.5){
+     float shade=(1.-smoothstep(.42,1.05,length((r.xy-vec2(34.,39.))/vec2(24.,12.))))*smoothstep(50.,80.,r.z);
+     vec3 shadow=makeup<1.5?vec3(.71,.35,.32):vec3(.37,.2,.56);
+     diffuseColor.rgb*=mix(vec3(1.),shadow,shade*.82);
+     diffuseColor.rgb*=mix(vec3(1.),makeup<1.5?vec3(1.05,.44,.49):vec3(.79,.12,.32),lips);
+   }
+   if(tattoo>.5){
+     vec2 q=rest.xy-vec2(46.,4.);
+     float diamond=abs(q.x)+abs(q.y)*.72;
+     float ink=tattoo<1.5?abs(diamond-3.8):min(length(q),min(length(q+vec2(4.,2.)),length(q-vec2(4.,2.))));
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.023,.017,.041),.88*(1.-smoothstep(.7,1.45,ink))*smoothstep(52.,70.,r.z));
+   }
    float strands=fract(sin(dot(floor(r.xy*vec2(2.6,1.5)),vec2(12.9898,78.233)))*43758.);
    float upper=1.-smoothstep(.63,1.09,length((r.xy-vec2(9.,-24.-.43*max(r.x-12.,0.)))/vec2(19.,5.9)));
    float jaw=(1.-smoothstep(-52.+r.x*.62,-43.+r.x*.64,r.y))*smoothstep(-88.,-63.,r.y);
