@@ -1,0 +1,39 @@
+import { T } from './mesh'
+
+// Rest coordinates in millimetres. Masks follow the same vertices as the face morphs.
+export function complexion(m, sex) {
+  m.userData.facial = { value: 0 }
+  m.userData.tone = { value: new T.Color() }
+  m.customProgramCacheKey = () => 'skin' + sex
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.facial = m.userData.facial
+    shader.uniforms.tone = m.userData.tone
+    shader.vertexShader =
+      'varying vec3 rest;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+  #include <begin_vertex>
+  rest=(position-vec3(0.,${sex ? '1.601' : '1.469'},${sex ? '0.047' : '0.041'}))*${sex ? '900.' : '1000.'};`,
+      )
+    shader.fragmentShader =
+      'varying vec3 rest; uniform float facial; uniform vec3 tone;\n' +
+      shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `
+   #include <map_fragment>
+   vec3 r=vec3(abs(rest.x),rest.y,rest.z);
+   float cheeks=1.-smoothstep(4.,33.,length((r.xy-vec2(44.,-3.))*vec2(.82,1.3)));
+   diffuseColor.rgb*=mix(vec3(1.),vec3(1.05,.82,.83),cheeks*smoothstep(45.,80.,r.z));
+   float lips=(1.-smoothstep(.72,1.14,length((r.xy-vec2(0.,-37.))/vec2(24.,10.))))*smoothstep(80.,94.,r.z);
+   diffuseColor.rgb*=mix(vec3(1.),vec3(.97,.72,.77),lips*${sex ? '.4' : '1.'});
+   float strands=fract(sin(dot(floor(r.xy*vec2(2.6,1.5)),vec2(12.9898,78.233)))*43758.);
+   float upper=1.-smoothstep(.63,1.09,length((r.xy-vec2(9.,-24.-.43*max(r.x-12.,0.)))/vec2(19.,5.9)));
+   float jaw=(1.-smoothstep(-52.+r.x*.62,-43.+r.x*.64,r.y))*smoothstep(-88.,-63.,r.y);
+   jaw*=smoothstep(15.,38.,r.z)*smoothstep(19.,29.,length((r.xy-vec2(0.,-37.))*vec2(1.,1.45)));
+   float stubble=max(upper*step(1.,facial)*smoothstep(84.,98.,r.z),jaw*step(2.,facial));
+   diffuseColor.rgb=mix(diffuseColor.rgb,tone*(.4+strands*.5),stubble*(.52+.29*strands));
+  `,
+      )
+  }
+}

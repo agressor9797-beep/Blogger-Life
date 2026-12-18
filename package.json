@@ -1,0 +1,27 @@
+{
+  "name": "bloggerlife",
+  "version": "0.1.0",
+  "description": "Blogger Life. Редактор персонажей",
+  "main": "src/main.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node tests/validate.js",
+    "build": "esbuild src/main.js --bundle --target=chrome61 --minify --outfile=www/game.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.2.5",
+    "esbuild": "^0.25.0",
+    "lucide": "^0.468.0",
+    "three": "^0.152.2"
+  },
+  "devDependencies": {
+    "gltf-validator": "^2.0.0-dev.3.10",
+    "prettier": "^3.5.3"
+  }
+}

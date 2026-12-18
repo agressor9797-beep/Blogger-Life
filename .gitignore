@@ -1,0 +1,51 @@
+# Godot 4: local editor state, imported assets and generated translations
+.godot/
+*.translation
+export_credentials.cfg
+
+# Godot 3 and Mono
+.import/
+.mono/
+data_*/
+mono_crash.*.json
+# Keep project.godot, export_presets.cfg, *.uid and *.import under version control.
+# Store export credentials outside the repository.
+
+# Dependencies, local build output and Android signing files
+node_modules/
+build/
+.gradle/
+local.properties
+*.apk
+*.idsig
+*.aab
+*.pck
+*.keystore
+*.jks
+*.p12
+*.pem
+*.pass
+*.key
+*.pfx
+*.pk8
+*.mobileprovision
+*.credentials
+keystore.properties
+key.properties
+.env
+.env.*
+!.env.example
+
+# Optional MakeHuman source downloads. The game-ready GLBs live in www/.
+tools/*.zip
+tools/assets/
+tools/mpfb2-*/
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local OS and IDE files
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
