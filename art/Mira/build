@@ -1,0 +1,5 @@
+set -e
+g++ -O3 shade.cpp -o shade
+./shade
+blender -b base.blend -t 3 -P export.py >fin.log 2>&1
+tail fin.log

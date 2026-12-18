@@ -1,0 +1,5 @@
+set -e
+convert "$1.png" -alpha off -endian LSB -depth 32 -define quantum:format=floating-point "$1.pfm"
+/tmp/oidn-*/bin/oidnDenoise --ldr "$1.pfm" --srgb -o "$1-out.pfm" --threads 2 >/dev/null
+convert "$1-out.pfm" -depth 8 -quality 96 -strip "$1.jpg"
+unlink "$1.pfm"; unlink "$1-out.pfm"
