@@ -101,11 +101,49 @@ func apply():
    mat.set_shader_parameter("chin",(state.chin-45)*.0002)
    mat.set_shader_parameter("locks",Vector4((state.volume-40)*.0012,(65-state.length)*.002,state.roots*.007,state.ombre*.01))
    mat.set_shader_parameter("density",(state.density-48)*.002)
+var joints={}
 func pose(key,axis,theta):
- var id=rig.find_bone(key)
- var rest=rig.get_bone_rest(id).basis
- var local=rig.get_bone_global_rest(id).basis.inverse()*axis
- rig.set_bone_pose_rotation(id,rest.get_rotation_quaternion()*Quaternion(local.normalized(),theta))
+ if not joints.has(key):
+  var id=rig.find_bone(key)
+  var local=rig.get_bone_global_rest(id).basis.inverse()*axis
+  joints[key]=[id,rig.get_bone_rest(id).basis.get_rotation_quaternion(),local.normalized()]
+ var joint=joints[key]
+ rig.set_bone_pose_rotation(joint[0],joint[1]*Quaternion(joint[2],theta))
+
+# Rotate both legs about their ankles while the pelvis shifts sideways.
+func stance(t,breath,move):
+ var lean=.026*sin(.83*t)
+ var hips=rig.find_bone("Hips")
+ var offset=Vector3(-.82*sin(lean),.82*(cos(lean)-1.),0)
+ rig.set_bone_pose_position(hips,rig.get_bone_rest(hips).origin+offset)
+ pose("Spine",Vector3.BACK,-.58*lean)
+ pose("Neck",Vector3.BACK,.35*lean)
+ for signum in [-1,1]:
+  var side=".L" if signum==1 else ".R"
+  var flex=.034+signum*lean
+  var leg_axis=Vector3(-flex*.47,0,lean)
+  var thigh=rig.find_bone("Thigh"+side)
+  rotate_leg(thigh,leg_axis)
+  pose("Shin"+side,Vector3.RIGHT,flex)
+  pose("Knee"+side,Vector3.RIGHT,.5*flex)
+  rotate_leg(rig.find_bone("Foot"+side),Vector3(-flex*.53,0,-lean))
+  pose("Shoulder"+side,Vector3.BACK,signum*.014*breath)
+  pose("UpperArm"+side,Vector3.BACK,-signum*(1.268+.014*breath)-.42*lean)
+  pose("LowerArm"+side,Vector3.UP,-signum*(.34+.052*move+signum*.05))
+  pose("Elbow"+side,Vector3.UP,-signum*(.17+.026*move+signum*.025))
+  pose("Hand"+side,Vector3.BACK,-signum*(.075+.03*move))
+  var curl=.12+.042*sin(1.53*t+signum)
+  for finger in ["Thumb","Index","Middle","Ring","Little"]:
+   var amount=curl*(.5 if finger=="Thumb" else 1.)
+   for segment in 3:
+    pose(finger+str(segment+1)+side,Vector3.BACK,-signum*amount*[.8,1.,.58][segment])
+   curl+=.021
+
+func rotate_leg(id,rotation_vector):
+ var local=rig.get_bone_global_rest(id).basis.inverse()*rotation_vector
+ var rest=rig.get_bone_rest(id).basis.get_rotation_quaternion()
+ rig.set_bone_pose_rotation(id,rest*Quaternion(local.normalized(),local.length()))
+
 func animate(dt):
  time+=dt
  var t=time
@@ -117,10 +155,7 @@ func animate(dt):
  swing=clamp(swing+velocity*dt,-.031,.031)
  mats.hair[0].set_shader_parameter("sway",swing)
  pivot.rotation.y=spin
- for signum in [-1,1]:
-  var side=".L" if signum==1 else ".R"
-  pose("UpperArm"+side,Vector3.BACK,-signum*(.98+.014*breath))
-  pose("LowerArm"+side,Vector3.BACK,-signum*(.21+.023*move))
+ stance(t,breath,move)
  pose("Head",Vector3.UP,.055*sin(time*.8))
  pose("Chest",Vector3.RIGHT,.008*breath)
  camera.size=lerpf(camera.size,target,1.-exp(-10.*dt))
