@@ -14,11 +14,12 @@ function refreshNormals(mesh) {
     n.array[i] = 0.58 * reference[i] + 0.42 * n.array[i]
   g.normalizeNormals()
 }
-export function fitBody(p, a) {
+export function fitBody(p, a, style = 0) {
   const h = a.sex ? 1.76 : 1.61,
     top = p['top' + a.top],
     pants = p['pants' + a.bottom]
   const short = a.top === 1 || a.top === 3
+  const denim = !a.sex && a.midnight && a.bottom === 2
   const cut = tailor(a, top, h)
   for (const o of [p.skin, top, pants]) {
     const pos = o.geometry.attributes.position,
@@ -39,8 +40,27 @@ export function fitBody(p, a) {
         (a.waist - 50) * 0.003 * (1 - smooth(Math.abs(u - 0.617), 0.01, 0.094))
       const hips =
         (a.hips - 50) * 0.0023 * (1 - smooth(Math.abs(u - 0.49), 0.028, 0.138))
-      x *= 1 + torso * (shoulders + waist + hips)
+      // Share the waist and hip curve between skin and both garment layers.
+      const contour =
+        style *
+        ((denim ? 0.025 : 0.09) *
+          (1 - smooth(Math.abs(u - 0.488), 0.022, 0.112)) -
+          (denim ? 0.02 : 0.055) *
+            (1 - smooth(Math.abs(u - 0.625), 0.008, 0.076)))
+      x *= 1 + torso * (shoulders + waist + hips + contour)
       z *= 1 + torso * (waist * 0.64 + hips * 0.7)
+      // Shape around each leg's rest axis, keeping the ankle and crotch fixed.
+      if (style && y < 0.69 && y > 0.105) {
+        const axis = Math.sign(x) * (0.166 - 0.088 * (y - 0.068))
+        const knee = 1 - smooth(Math.abs(y - 0.451), 0.014, 0.102)
+        const calf = 1 - smooth(Math.abs(y - 0.321), 0.015, 0.145)
+        const thigh = 1 - smooth(Math.abs(y - 0.585), 0.014, 0.104)
+        x += (x - axis) * style * (0.045 * thigh - 0.055 * knee - 0.045 * calf)
+        z +=
+          style *
+          (0.004 * knee * smooth(z, 0.047, 0.09) -
+            0.004 * calf * (1 - smooth(z, 0.003, 0.054)))
+      }
       if (o === p.skin && a.top === 8 && z > 0)
         z -=
           0.016 *
@@ -61,10 +81,21 @@ export function fitBody(p, a) {
       }
       if (o === top && a.midnight) {
         const tuck = 1 - smooth(y, 0.934, 1.055)
-        x *= 1 - 0.21 * tuck
+        // Tuck under the waistband, then ease out above its top edge.
+        x *=
+          1 -
+          (denim
+            ? 0.115 * (1 - smooth(y, 0.885, 1.005)) + 0.075 * tuck
+            : 0.21 * tuck)
         z = 0.033 + (z - 0.033) * (1 - 0.47 * tuck)
       }
       if (o === pants) {
+        if (denim) {
+          const belt = smooth(y, 0.815, 0.927)
+          const hem = 1 - smooth(y, 0.71, 0.8)
+          x *= 1 - 0.102 * belt - 0.055 * hem
+          z = 0.033 + (z - 0.033) * (1 - 0.058 * hem)
+        }
         const tuck = a.midnight ? 0 : smooth(u, 0.46, 0.54)
         x *= 1 - 0.063 * tuck
         z = 0.019 + (z - 0.019) * (1 - 0.105 * tuck)

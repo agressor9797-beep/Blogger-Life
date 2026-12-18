@@ -105,7 +105,8 @@ export function denim(m) {
         `
   #include <color_fragment>
   if(denim>.5){
-   float belt=smoothstep(.874,.878,jeans.y)*(1.-smoothstep(.908,.912,jeans.y));
+   float rise=.019*smoothstep(.025,.135,abs(jeans.x));
+   float belt=smoothstep(.874,.878,jeans.y-rise);
    diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.76,1.19,1.64),vec3(.016,.012,.021),belt);
    vec2 clasp=abs(jeans.xy-vec2(0.,.893));
    float box=max(clasp.x-.031,clasp.y-.019);

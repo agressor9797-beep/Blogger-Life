@@ -98,14 +98,14 @@ try {
   for (const k in a) if (typeof saved[k] === typeof a[k]) a[k] = saved[k]
 } catch {}
 const studio = group(scene)
-studio.add(new T.HemisphereLight(0xfff9f2, 0xe5d9fa, 0.47))
+studio.add(new T.HemisphereLight(0xfff7f2, 0xffe6e1, 0.55))
 function light(parent, c, i, ...xyz) {
   let l = new T.DirectionalLight(c, i)
   parent.add(l)
   l.position.set(...xyz)
   return l
 }
-let keyLight = light(studio, 0xffeddc, 1.04, -3.8, 4.8, 5.4)
+let keyLight = light(studio, 0xfff1e7, 0.89, -4.4, 4.2, 5.4)
 keyLight.castShadow = true
 const mobile = matchMedia('(pointer:coarse)').matches
 let quality = mobile ? 'medium' : 'high'
@@ -135,8 +135,8 @@ Object.assign(keyLight.shadow.camera, {
 })
 keyLight.shadow.bias = -0.00032
 keyLight.shadow.normalBias = 0.0038
-light(studio, 0xc3eeff, 1.28, 2.8, 2.1, -3.8)
-light(studio, 0xd3e6ff, 0.42, 4, 1.2, 3)
+light(studio, 0xffe1cd, 1.1, 2.8, 3.9, -3.8)
+light(studio, 0xd3e6ff, 0.32, 4, 1.2, 3)
 shadow(studio, 0, 0, 0, 1.8, 0.94, 0.72)
 shadow(studio, 0, 0, 0, 1.06, 0.51, 0.73)
 const contactsAtFeet = [0, 1].map(() =>
@@ -411,6 +411,7 @@ const palettes = {
   browColor: hairs,
   skin: tones,
   hair: hairs,
+  tips: hairs,
   color: colors,
   trousers: colors,
 }
@@ -601,6 +602,15 @@ function fields() {
       (!a.sex && a.cut === 1 ? choices('fringe', 'Передние пряди') : '') +
       palette('hair', 'Цвет волос') +
       (a.cut === 4 ? '' : slider('roots', 'Затемнение корней')) +
+      (!a.sex && a.portraitMode && a.cut === 1
+        ? (a.fringe && !a.hat && !a.phones
+            ? slider('lockLength', 'Длина передних прядей') +
+              slider('lockVolume', 'Объём прядей') +
+              slider('lockDensity', 'Густота прядей')
+            : '') +
+          slider('ombre', 'Омбре') +
+          palette('tips', 'Цвет кончиков')
+        : '') +
       choices('browMode', 'Цвет бровей') +
       (a.browMode ? palette('browColor', 'Оттенок бровей') : ''),
     slider('height', 'Рост') +

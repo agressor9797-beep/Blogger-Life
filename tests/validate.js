@@ -92,7 +92,7 @@ for (const file of maps) {
 console.log('Verified', maps.size, 'PBR and detail texture containers')
 
 import { BufferGeometry, BufferAttribute } from 'three'
-import { neutral, portraits, sculptor } from '../src/face.js'
+import { neutral, portraits, sculptor, studioContour } from '../src/face.js'
 for (const [sex, name] of ['female', 'male'].entries()) {
   const data = readFileSync('www/' + name + '.glb')
   const end = 20 + data.readUInt32LE(12)
@@ -139,4 +139,121 @@ for (const [sex, name] of ['female', 'male'].entries()) {
   assert.deepEqual(normals, original)
   assert.deepEqual(position.array, faceRest.array)
   console.log(name, '20 distinct portraits, neutral restored')
+}
+
+import { expressionAt } from '../src/expression.js'
+for (const fps of [20, 60]) {
+  const state = { yaw: 0, smile: 0, brow: 0, lid: 0 }
+  const look = { x: 0, y: 0 }
+  let peak = 0
+  for (let frame = 0; frame < 13 * fps; frame++) {
+    const t = frame / fps
+    const yaw = state.yaw
+    const lid = expressionAt(state, look, t, 1 / fps, 0, true, t)
+    assert(lid >= -0.1 && lid <= 1)
+    assert(Math.abs(state.yaw - yaw) < 0.02)
+    assert(Math.abs(look.x) < 0.032 && Math.abs(look.y) < 0.012)
+    if (t < 2) peak = Math.max(peak, lid)
+  }
+  assert(peak > 0.9)
+  for (const mood of [2, 1, 3]) {
+    for (let i = 0; i < fps; i++)
+      expressionAt(state, look, i / fps, 1 / fps, mood, true, 0)
+    if (mood === 2) assert(state.smile > 0.3 && state.smile < 0.36)
+    if (mood === 1) assert(state.smile < 0.08)
+    if (mood === 3) assert(state.brow > 0.39 && state.smile < 0.02)
+  }
+}
+
+for (const style of [0, 0.5, 0.95, 1]) {
+  const keys = Object.keys(neutral)
+  let previous
+  for (let value = 0; value <= 100; value++) {
+    const contour = Object.fromEntries(keys.map((key) => [key, value]))
+    studioContour(contour, style)
+    for (const key of keys) {
+      if (previous) assert(contour[key] > previous[key], key)
+      if (value === 0 || value === 100) assert.equal(contour[key], value, key)
+    }
+    previous = contour
+  }
+}
+
+import { Bone, Vector3 } from 'three'
+import { plantFeet } from '../src/stance.js'
+{
+  const file = readFileSync('www/female.glb')
+  const { nodes } = JSON.parse(
+    file.toString('utf8', 20, 20 + file.readUInt32LE(12)),
+  )
+  const b = {}
+  function joint(name, parent) {
+    const bone = (b[name] = new Bone())
+    bone.position.fromArray(nodes.find((n) => n.name === name).translation)
+    parent?.add(bone)
+    return bone
+  }
+  joint('pelvis')
+  for (const side of ['_l', '_r']) {
+    const thigh = joint('thigh' + side, b.pelvis)
+    joint('foot' + side, joint('calf' + side, thigh))
+  }
+  const pos = new Vector3()
+  for (const length of [1, 1.095, 1.19])
+    for (const spread of [0, 0.0186]) {
+      const anchors = {}
+      for (let frame = 0; frame < 540; frame++) {
+        const t = frame / 30,
+          shift = Math.sin(t * 1.21)
+        b.pelvis.position.x = 0.054 + 0.011 * Math.sin(t * 0.71)
+        b.pelvis.rotation.set(0, 0.034 * shift + 0.1, 0.022 * shift + 0.085)
+        for (const side of ['_l', '_r']) b['thigh' + side].scale.y = length
+        plantFeet(b, spread)
+        for (const side of ['_l', '_r']) {
+          const knee = b['calf' + side].rotation.x
+          assert(knee > 0 && knee < 0.65)
+          b['foot' + side].getWorldPosition(pos)
+          anchors[side] ??= pos.clone()
+          assert(Math.abs(pos.y - 0.068) < 0.0001)
+          assert(pos.distanceTo(anchors[side]) < 0.0001)
+        }
+      }
+    }
+  console.log('Checked planted ankles over six 18-second cycles')
+}
+
+import { stepHair } from '../src/hair-motion.js'
+for (const fps of [15, 30, 60]) {
+  for (const length of [0, 1]) {
+    const state = {}
+    const x = stepHair(state, 0, 1 / fps, length)
+    for (let frame = 1; frame <= fps * 3; frame++) {
+      stepHair(state, Math.min(0.95, (frame * 4) / fps), 1 / fps, length)
+      assert(x.every((v) => Number.isFinite(v) && Math.abs(v) <= 0.0311))
+      if (frame === Math.floor(0.2 * fps)) {
+        assert(x[0] < 0 && x[2] < x[0])
+        assert.notEqual(x[0], x[1])
+      }
+    }
+    assert(x.every((v) => Math.abs(v) < 0.0001))
+  }
+}
+
+import { hairlineGuides, crownGuides, flyawayGuides } from '../src/hairline.js'
+for (const generate of [hairlineGuides, crownGuides, flyawayGuides]) {
+  const guides = generate()
+  assert.deepEqual(guides, generate())
+  const sides = new Set()
+  for (const [tone, ...points] of guides) {
+    assert([0, 1, 2].includes(tone))
+    assert.equal(points.length % 4, 0)
+    assert(points.every(Number.isFinite))
+    sides.add(Math.sign(points[4]))
+    for (let i = 0; i < points.length; i += 4) {
+      const minHeight = generate === flyawayGuides ? 14200 : 14500
+      assert(points[i + 1] > minHeight && points[i + 1] < 16500)
+      assert(points[i + 3] > 0)
+    }
+  }
+  assert.equal(sides.size, 2)
 }

@@ -199,3 +199,40 @@ export function sculptor(parts, sex) {
     }
   }
 }
+
+// Studio offsets at the slider midpoint, from natural to stylized.
+const studioOffsets = {
+  jawWidth: [-22, -30],
+  jawLevel: [0, 16],
+  chinWidth: [-20, -32],
+  chinLength: [-24, -31],
+  chinDepth: [0, -13],
+  lowerCheek: [16, 3],
+  cheekHeight: [16, 19],
+  cheekWidth: [-10, 8],
+  cheeks: [0, 12],
+  eyeLevel: [-20, -22],
+  outerEye: [22, 18],
+  eyeWidth: [0, 14],
+  browLevel: [22, 28],
+  browArch: [-15, -20],
+  noseLength: [-24, -28],
+  noseSlope: [0, -18],
+  bridge: [0, -15],
+  nostrils: [0, -22],
+  tip: [-15, -26],
+  mouthLevel: [18, 24],
+  mouthWidth: [10, -11],
+  upperLip: [6, 3],
+  cupid: [0, 14],
+  corners: [0, -12],
+}
+
+export function studioContour(contour, style) {
+  for (const [key, [base, target]] of Object.entries(studioOffsets)) {
+    const v = contour[key] / 100
+    const offset = base + (target - base) * style
+    // Rational easing stays monotonic even for offsets over 25 points.
+    contour[key] = (100 * v * (50 + offset)) / (50 + offset * (2 * v - 1))
+  }
+}

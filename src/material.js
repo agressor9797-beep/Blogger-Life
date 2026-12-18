@@ -32,14 +32,20 @@ export function complexion(m, sex) {
    #include <map_fragment>
    vec3 r=vec3(abs(rest.x),rest.y,rest.z);
    float cheeks=1.-smoothstep(4.,33.,length((r.xy-vec2(44.,-3.))*vec2(.82,1.3)));
-   diffuseColor.rgb*=mix(vec3(1.),vec3(1.05,.82,.83),cheeks*smoothstep(45.,80.,r.z));
+   diffuseColor.rgb*=mix(vec3(1.),vec3(1.03,.79,.82),cheeks*smoothstep(45.,80.,r.z));
    float socket=length((r.xy-vec2(32.,31.))/vec2(24.,16.));
    diffuseColor.rgb*=1.-.10*(1.-smoothstep(.5,1.3,socket))*smoothstep(45.,74.,r.z);
    float lips=(1.-smoothstep(.72,1.14,length((r.xy-vec2(0.,-37.))/vec2(24.,10.))))*smoothstep(80.,94.,r.z);
    diffuseColor.rgb*=mix(vec3(1.),vec3(.97,.72,.77),lips*${sex ? '.4' : '1.'});
    float noseTip=1.-smoothstep(3.,17.,length(r.xy-vec2(0.,-9.)));
-   diffuseColor.rgb*=mix(vec3(1.),vec3(1.025,.91,.89),noseTip*smoothstep(88.,108.,r.z));
+   diffuseColor.rgb*=mix(vec3(1.),vec3(1.02,.87,.86),noseTip*smoothstep(88.,108.,r.z));
    diffuseColor.rgb*=1.-.14*lips*(1.-smoothstep(.5,2.7,abs(r.y+37.)));
+   // Rest-space details stay attached during facial animation.
+   float faceZone=smoothstep(52.,82.,r.z)*(1.-smoothstep(74.,99.,abs(r.y)));
+   float lowerLip=1.-smoothstep(.35,1.,length((r.xy-vec2(0.,-41.))/vec2(16.,4.)));
+   diffuseColor.rgb*=1.+faceZone*lowerLip*vec3(.11,.065,.065);
+   float warmth=1.-smoothstep(.1,1.,length((r.xy-vec2(31.,17.))/vec2(21.,8.)));
+   diffuseColor.rgb*=1.-faceZone*warmth*vec3(.02,.07,.06);
    if(freckles>0.){
      vec2 grid=rest.xy/4.5;
      vec2 id=floor(grid);
@@ -54,8 +60,8 @@ export function complexion(m, sex) {
    if(makeup>.5){
      float shade=(1.-smoothstep(.42,1.05,length((r.xy-vec2(34.,39.))/vec2(24.,12.))))*smoothstep(50.,80.,r.z);
      vec3 shadow=makeup<1.5?vec3(.71,.35,.32):vec3(.37,.2,.56);
-     diffuseColor.rgb*=mix(vec3(1.),shadow,shade*.82);
-     diffuseColor.rgb*=mix(vec3(1.),makeup<1.5?vec3(1.05,.44,.49):vec3(.79,.12,.32),lips);
+     diffuseColor.rgb*=mix(vec3(1.),shadow,shade*.48);
+     diffuseColor.rgb*=mix(vec3(1.),makeup<1.5?vec3(.91,.70,.74):vec3(.79,.12,.32),lips);
    }
    if(tattoo>.5){
      vec2 q=rest.xy-vec2(46.,4.);

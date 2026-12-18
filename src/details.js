@@ -167,14 +167,14 @@ export function necklace(b, top, sex, midnight) {
       samples.push(v.clone())
   }
   for (let i = -13; i <= 13; i++) {
-    let x = i * 0.006 * factor,
+    let x = i * (midnight ? 0.0049 : 0.006) * factor,
       y = (1.174 + 0.157 * (Math.abs(i) / 13) ** 1.55) * factor
     let z = 0.06 * factor
     for (let p of samples) {
       const d = Math.hypot(p.x - x, p.y - y)
       if (d < 0.09) z = Math.max(z, p.z - 0.6 * d)
     }
-    pts.push([x, y, z + 0.016])
+    pts.push([x, y, z + (midnight ? 0.009 : 0.016)])
   }
   for (let i = 0; i < 3; i++)
     for (let j = 1; j < 26; j++)
@@ -192,12 +192,16 @@ export function necklace(b, top, sex, midnight) {
       [0.029, 1.334, -0.068],
       [0, 1.333, -0.071],
     ]) {
-      const point = [s * x * factor, y * factor, z * factor]
+      const point = [
+        s * x * factor * (midnight ? 0.81 : 1),
+        (y - (midnight ? 0.012 : 0)) * factor,
+        z * factor,
+      ]
       if (s < 0) path.unshift(point)
       else path.push(point)
     }
   }
-  line(chain, gold, 0.0029, path, 72)
+  line(chain, gold, midnight ? 0.00155 : 0.0029, path, 72)
   if (midnight) {
     const [, y, z] = pts[13]
     line(chain, gold, 0.0035, [
@@ -211,7 +215,7 @@ export function necklace(b, top, sex, midnight) {
     line(
       chain,
       gold,
-      0.0017,
+      0.00115,
       path.map(([x, y, z]) => [x, y + Math.max(0, 1.33 - y) * 0.34, z]),
       72,
     )

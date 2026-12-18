@@ -101,7 +101,7 @@ export function surfaceShader(m, k) {
   if (!['top', 'pants', 'hair', 'skin', 'shoe'].includes(kind)) return
   const previous = m.onBeforeCompile
   const baseKey = m.customProgramCacheKey()
-  const scale = { skin: 0.44, top: 0.89, pants: 0.72, hair: 0.34, shoe: 0.82 }[
+  const scale = { skin: 0.29, top: 0.89, pants: 0.72, hair: 0.34, shoe: 0.82 }[
     kind
   ]
   m.normalScale.set(scale, scale)
@@ -155,7 +155,9 @@ export function surfaceShader(m, k) {
  #include <lights_fragment_end>
  float edge=pow(1.-clamp(normal.z,0.,1.),2.);
  reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.115,.043,.028)*edge;
- reflectedLight.directSpecular*=mix(.67,1.,smoothstep(70.,95.,rest.z));
+ float gloss=faceZone*(.28*noseTip+.63*lowerLip);
+ reflectedLight.directSpecular*=.52+gloss;
+ reflectedLight.indirectDiffuse+=diffuseColor.rgb*faceZone*vec3(.052,.026,.025)*(1.-max(0.,normal.z));
  `,
       )
     }
