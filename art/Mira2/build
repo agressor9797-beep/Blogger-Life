@@ -1,0 +1,5 @@
+set -e
+g++ -O3 shade.cpp -o shade
+./shade
+blender -b ../Mira/base.blend -t 3 --python-exit-code 1 -P publish.py > final.log 2>&1
+tail final.log

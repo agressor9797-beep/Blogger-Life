@@ -1,0 +1,11 @@
+exec(open('common.py').read())
+exec(open('finish.py').read().split("render('test'")[0])
+exec(open('refine.py').read())
+exec(open('face.py').read())
+exec(open('details.py').read())
+exec(open('groom.py').read())
+exec(open('trim.py').read())
+s.cycles.samples=7
+render('chest',-9,.55,.90,650,860)
+render('rear',122,.42,1.19,540,800)
+cam.data.ortho_scale=.25;s.render.resolution_x=420;s.render.resolution_y=480;aim(cam,(4,-.79,.04),(.283,0,.04));s.render.filepath=os.path.abspath('hand.png');b.ops.render.render(write_still=True)
