@@ -1,0 +1,8 @@
+studio/data/
+studio/.godot/
+build/
+*.apk
+*.glb
+*.p12
+*.jks
+*.keystore
