@@ -416,7 +416,8 @@ export function avatar(a, maps) {
       !a.hat &&
       !a.phones
     )
-    tint(strands, hairs[a.hair], 1.3)
+    if (strands.visible) p.hair1.visible = false
+    tint(strands, hairs[a.hair], 1.0)
     const mat = strands.material
     mat.userData.scalp.value.set(tones[a.skin])
     mat.userData.shape.value.set(
@@ -426,7 +427,7 @@ export function avatar(a, maps) {
       a.roots / 100,
     )
     mat.userData.dye.value.set(
-      ...new T.Color(hairs[a.tips]).multiplyScalar(1.3).toArray(),
+      ...new T.Color(hairs[a.tips]).toArray(),
       a.ombre / 100,
     )
     if (!strands.visible) models[0].studio.motion = {}

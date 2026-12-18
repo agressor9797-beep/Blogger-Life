@@ -1,6 +1,6 @@
 {
   "name": "bloggerlife",
-  "version": "0.5.1-test",
+  "version": "0.5.2-test",
   "description": "Blogger Life. Редактор персонажей",
   "main": "src/main.js",
   "directories": {

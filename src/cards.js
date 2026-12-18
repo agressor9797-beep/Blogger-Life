@@ -1,84 +1,83 @@
 import { T } from './mesh'
 
-// One reusable fibre mask. Mipmaps average subpixel hairs in full-body views.
-let atlas
-function fibres() {
-  if (atlas) return atlas
-  const w = 128,
-    h = 256,
+// Strand colour, local sheen, tip length and edge opacity. Mipmaps filter
+// individual fibres into soft groups at full-body camera distances.
+function silkTexture() {
+  const w = 512,
+    h = 512,
     pixels = new Uint8Array(w * h * 4)
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      const t = y / h,
-        u = (x + 0.5) / w
-      const q =
-        u + 0.025 * Math.sin(t * 7 + u * 5) + 0.013 * Math.sin(t * 13 - u * 3)
-      const line = Math.sin(q * 155 + Math.sin(q * 85) * 2 + t * 3)
-      const group = Math.sin(q * 25 + t * 3)
-      const fade = Math.min(1, Math.max(0, (1 - t - 0.06 * group) * 8))
-      const alpha = T.MathUtils.smoothstep(
-        Math.min(u, 1 - u) + 0.06 * group + 0.035 * line,
-        0.025,
-        0.25,
+  for (let x = 0; x < w; x++) {
+    const u = (x + 0.5) / w
+    const noise = Math.sin(x * 217.91) * 43758.54
+    const rand = noise - Math.floor(noise)
+    const group = Math.sin(u * 32 + 2.3 * Math.sin(u * 13))
+    const end = 0.896 + 0.037 * group + 0.062 * rand
+    for (let y = 0; y < h; y++) {
+      const v = y / h
+      const sheen =
+        0.5 + 0.5 * Math.sin(u * 108 + v * 5 + 2.4 * Math.sin(u * 40 - v * 7))
+      const q = 0.605 + 0.042 * group + 0.26 * rand + 0.04 * sheen
+      const taper = 1 - T.MathUtils.smoothstep(v, end - 0.048, end + 0.022)
+      const edge = T.MathUtils.smoothstep(
+        Math.min(u, 1 - u),
+        0.001,
+        0.038 + 0.018 * rand,
       )
-      const v = 175 + 27 * line + 24 * group + 15 * Math.cos(q * 257)
-      const shade = Math.min(255, v)
       pixels.set(
-        [shade, shade, shade, Math.round(255 * alpha * fade)],
-        4 * (y * w + x),
+        [255 * q, 255 * sheen, 255 * taper, 255 * edge],
+        (y * w + x) * 4,
       )
     }
-  atlas = new T.DataTexture(pixels, w, h)
-  atlas.anisotropy = 4
-  atlas.generateMipmaps = true
-  atlas.minFilter = T.LinearMipmapLinearFilter
-  atlas.magFilter = T.LinearFilter
-  atlas.needsUpdate = true
-  return atlas
+  }
+  const map = new T.DataTexture(pixels, w, h)
+  map.generateMipmaps = true
+  map.minFilter = T.LinearMipmapLinearFilter
+  map.magFilter = T.LinearFilter
+  map.anisotropy = 4
+  map.needsUpdate = true
+  return map
 }
-
-export function cardMaterial() {
-  const material = new T.MeshStandardMaterial({
-    map: fibres(),
+export function hairMaterial() {
+  const m = new T.MeshStandardMaterial({
+    map: silkTexture(),
     side: T.DoubleSide,
-    vertexColors: true,
+    transparent: true,
+    alphaTest: 0.025,
     roughness: 0.72,
-    alphaTest: 0.43,
   })
-  const { userData } = material
-  for (const key of ['sway', 'shape', 'dye'])
-    userData[key] = { value: new T.Vector4() }
-  userData.scalp = { value: new T.Color() }
-  material.onBeforeCompile = (shader) => {
-    for (const key of ['sway', 'shape', 'dye'])
-      shader.uniforms[key] = userData[key]
-    shader.uniforms.scalp = userData.scalp
+  m.forceSinglePass = true
+  const uniforms = m.userData
+  for (const key of ['shape', 'sway', 'dye'])
+    uniforms[key] = { value: new T.Vector4() }
+  uniforms.scalp = { value: new T.Color() }
+  m.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms)
     const common =
-      'uniform vec4 shape; varying vec2 crown; varying float strandHeight; varying vec3 vAxis;\n'
+      'uniform vec4 shape; varying vec3 flow; varying vec3 panel;\n'
     shader.vertexShader =
       common +
-      'uniform vec4 sway; attribute vec2 strandInfo; attribute vec3 strandAxis;\n' +
+      'attribute vec3 strandAxis; attribute vec3 strandInfo; uniform vec4 sway;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
         `
-   #include <begin_vertex>
-   vAxis=mat3(modelViewMatrix)*mat3(skinMatrix)*strandAxis;
-   strandHeight=position.y;
-   float part=smoothstep(.04,.12,position.z)*smoothstep(1.52,1.603,position.y);
-   crown=vec2(position.x+.009*part,position.z);
-   float front=strandInfo.x;
-   float side=step(0.,position.x);
-   float fall=front*(1.-smoothstep(1.11,1.48,position.y));
-   float tip=1.-smoothstep(1.11,1.33,position.y);
-   float lag=mix(mix(sway.x,sway.y,side),mix(sway.z,sway.w,side),tip);
-   transformed.y-=(shape.x-.5)*.24*fall*tip;
-   transformed.x+=fall*(lag*(1.+.22*strandInfo.y)+sign(position.x)*.036*(shape.y-.5));
-   transformed.z+=fall*(.012*shape.y+abs(lag)*.42);
-   // Approximate rounded shoulder envelope in bind space.
-   float shoulder=1.-smoothstep(.015,.134,abs(position.y-1.305));
-   transformed.z=mix(transformed.z,max(transformed.z,.135-.55*max(0.,abs(transformed.x)-.08)),front*shoulder);
-   transformed+=normal*.006*(shape.y-.5)*front;
-   `,
+      #include <begin_vertex>
+      panel=strandInfo;
+      flow=mat3(modelViewMatrix)*mat3(skinMatrix)*strandAxis;
+      float rightSide=step(0.,panel.x);
+      float fall=smoothstep(.56,.93,uv.y);
+      float lag=mix(mix(sway.x,sway.y,rightSide),mix(sway.z,sway.w,rightSide),fall);
+      // Both sides of the rear seam follow the same spring.
+      lag=mix(lag,.5*(sway.x+sway.y),panel.y*smoothstep(.72,1.,uv.x));
+      float loose=smoothstep(.56,.82,uv.y);
+      float width=shape.y-.5;
+      float front=1.-panel.y;
+      transformed.x+=loose*lag*(1.-.3*panel.y);
+      transformed.x+=panel.x*front*(width*.031*fall+(shape.z-.5)*.032*(uv.x-.5)*loose);
+      transformed.y-=front*(shape.x-.5)*.23*fall;
+      transformed.z+=front*(width*.012+abs(lag)*.42)*loose;
+      float shoulder=1.-smoothstep(.01,.1,abs(transformed.y-1.28));
+      transformed.z=mix(transformed.z,max(transformed.z,.143),front*shoulder);
+    `,
       )
     shader.fragmentShader =
       common +
@@ -87,36 +86,40 @@ export function cardMaterial() {
         .replace(
           '#include <map_fragment>',
           `
-   vec4 fibres=texture2D(map,vMapUv);
-   float silk=smoothstep(.35,.91,fibres.r);
-   float fade=1.-smoothstep(1.095,1.38,strandHeight+.018*(silk-.5));
-   diffuseColor.rgb=mix(diffuseColor.rgb,dye.rgb,dye.a*fade)*fibres.rgb;
-   diffuseColor.rgb*=1.-shape.w*.72*smoothstep(1.39,1.63,strandHeight);
-   float roots=smoothstep(1.562,1.58,strandHeight)*smoothstep(.035,.128,crown.y);
-   float gap=abs(crown.x+.00058*sin(275.*crown.y)+.00065*(silk-.5));
-   float parting=roots*(1.-smoothstep(.00015,.00175,gap));
-   diffuseColor.rgb*=1.-.32*roots*(1.-smoothstep(.001,.013,gap));
-   diffuseColor.rgb=mix(diffuseColor.rgb,scalp*vec3(.39,.28,.25),parting*.31);
-   // Compress pale highlights without changing the hue of dark hair.
-   float peak=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b));
-   diffuseColor.rgb/=1.+.65*max(0.,peak-.25);
-   diffuseColor.a*=fibres.a*(.67+.68*shape.z);
-   `,
+      vec2 st=vMapUv;
+      float u=st.x;
+      float t=st.y;
+      float twist=sin(t*10.+u*12.+panel.x)*.012+sin(t*6.-u*21.)*.005;
+      st.x+=twist*sin(3.14159*u);
+      vec4 strand=texture2D(map,st);
+      float edge=mix(strand.a,1.,panel.y*smoothstep(.85,1.,u));
+      float join=mix(smoothstep(.9,1.,u),1.-smoothstep(0.,.1,u),panel.y);
+      edge=mix(edge,1.,join*(1.-smoothstep(.56,.66,t)));
+      edge=mix(1.,edge,smoothstep(.0,.08,t));
+      if(panel.z>.5) edge=sin(3.14159*u)*(.36+.45*strand.g)*smoothstep(.06,.22,t);
+      diffuseColor.a*=edge*mix(strand.b,1.,1.-smoothstep(.69,.78,t));
+      vec3 tone=mix(diffuseColor.rgb,dye.rgb,dye.a*smoothstep(.53,.87,t+.03*strand.g));
+      float root=1.-smoothstep(0.,.32,t);
+      tone*=1.-(.26+.58*shape.w)*root;
+      float seam=1.-smoothstep(.0004,.004+.003*strand.g,t);
+      tone=mix(tone,scalp*.12,seam*(1.-smoothstep(.16,.42,u))* (1.-panel.y));
+      diffuseColor.rgb=tone*strand.r;
+    `,
         )
         .replace(
-          '#include <lights_fragment_end>',
+          '#include <output_fragment>',
           `
-   #include <lights_fragment_end>
-   vec3 axis=normalize(vAxis);
-   vec3 halfLight=normalize(vec3(-.32,.56,1.67));
-   float tilt=dot(axis,halfLight);
-   // Broad reflection and a weaker shifted sheen along each fibre.
-   float ribbon=pow(max(0.,1.-tilt*tilt),6.);
-   float glint=pow(max(0.,1.-(tilt-.135)*(tilt-.135)),30.);
-   float facing=max(0.,dot(normal,halfLight));
-   reflectedLight.directSpecular*=.14;
-   reflectedLight.directSpecular+=sqrt(diffuseColor.rgb)*facing*(vec3(.23,.25,.29)*ribbon*(.45+.65*silk)+vec3(.12,.105,.094)*glint*silk);`,
+      vec3 axis=normalize(flow);
+      float d=dot(axis,normalize(vec3(-.21,.47,1.)))+.03*(strand.g-.5);
+      float soft=exp(-8.*d*d);
+      float fine=exp(-48.*(d-.13)*(d-.13));
+      float face=abs(dot(normal,normalize(vec3(-.3,.46,1.))));
+      float light=.43+.42*face+.15*soft;
+      vec3 shine=vec3(.21,.22,.26)*soft+vec3(.19,.2,.23)*fine;
+      outgoingLight=diffuseColor.rgb*light+sqrt(diffuseColor.rgb)*shine*(.6+.51*strand.g)*face;
+      #include <output_fragment>
+    `,
         )
   }
-  return material
+  return m
 }

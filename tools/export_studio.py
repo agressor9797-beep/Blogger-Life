@@ -24,15 +24,5 @@ for i in range(acc['count']):
     changes=sum((key[k].co-basis[k].co for key in keys),Vector())
     v=[round(f*100000) for f in (changes.x,changes.z,-changes.y)]
     if any(v):delta.append([i,*v])
-curves=[]
-for j in range(3):
-    for i,sp in enumerate(bpy.data.objects['Fringe '+str(j)].data.splines):
-        points=sp.bezier_points
-        if len(points)<5 or i%3:continue
-        row=[j]
-        for p in points:
-            x,y,z=p.co
-            row.extend([round(f*10000) for f in (x,z,-y)]+[round(100*p.radius)])
-        curves.append(row)
-print('Studio export:',len(delta),len(curves))
-Path('www/studio.json').write_text(json.dumps(dict(delta=delta,curves=curves),separators=(',',':')))
+print('Studio export:', len(delta))
+Path('www/studio.json').write_text(json.dumps(dict(delta=delta),separators=(',',':')))

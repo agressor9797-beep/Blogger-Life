@@ -239,21 +239,42 @@ for (const fps of [15, 30, 60]) {
   }
 }
 
-import { hairlineGuides, crownGuides, flyawayGuides } from '../src/hairline.js'
-for (const generate of [hairlineGuides, crownGuides, flyawayGuides]) {
-  const guides = generate()
-  assert.deepEqual(guides, generate())
-  const sides = new Set()
-  for (const [tone, ...points] of guides) {
-    assert([0, 1, 2].includes(tone))
-    assert.equal(points.length % 4, 0)
-    assert(points.every(Number.isFinite))
-    sides.add(Math.sign(points[4]))
-    for (let i = 0; i < points.length; i += 4) {
-      const minHeight = generate === flyawayGuides ? 14200 : 14500
-      assert(points[i + 1] > minHeight && points[i + 1] < 16500)
-      assert(points[i + 3] > 0)
-    }
+import { hairGeometry } from '../src/hairline.js'
+{
+  const geo = hairGeometry(3, 8)
+  const { position, skinWeight, skinIndex, strandAxis } = geo.attributes
+  for (const attr of Object.values(geo.attributes)) {
+    assert.equal(attr.count, position.count)
+    assert(attr.array.every(Number.isFinite))
   }
-  assert.equal(sides.size, 2)
+  assert(geo.index.array.every((i) => i < position.count))
+  for (let i = 0; i < position.count; i++) {
+    assert(Math.abs(skinWeight.getX(i) + skinWeight.getY(i) - 1) < 1e-6)
+    assert.equal(skinIndex.getX(i), 3)
+    assert.equal(skinIndex.getY(i), 8)
+    assert(
+      Math.abs(new Vector3().fromBufferAttribute(strandAxis, i).length() - 1) <
+        1e-5,
+    )
+  }
+  // Both panels must meet at every root even with asymmetric grooves.
+  const { uv, strandInfo } = geo.attributes
+  const roots = new Map()
+  for (let i = 0; i < position.count; i++) {
+    if (uv.getY(i) !== 0 || strandInfo.getZ(i) !== 0) continue
+    const key = [strandInfo.getY(i), uv.getX(i)].join()
+    const point = new Vector3().fromBufferAttribute(position, i)
+    if (roots.has(key)) {
+      assert(point.distanceTo(roots.get(key)) < 1e-6)
+      roots.delete(key)
+    } else roots.set(key, point)
+  }
+  assert.equal(roots.size, 0)
+  console.log(
+    'Long hair:',
+    position.count,
+    'vertices,',
+    geo.index.count / 3,
+    'triangles',
+  )
 }
