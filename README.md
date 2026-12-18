@@ -1,8 +1,8 @@
-# Blogger Life · Студия персонажей 0.3.0
+# Blogger Life · Студия персонажей 0.5.0-test
 
 **[Скачать APK для Android 8.0 и новее](https://github.com/agressor9797-beep/Blogger-Life/raw/refs/heads/downloads/BloggerLife-Studio.apk)** · [Видео редактора](https://github.com/agressor9797-beep/Blogger-Life/raw/refs/heads/downloads/Editor.mp4) · [Сравнение в движении](https://github.com/agressor9797-beep/Blogger-Life/raw/refs/heads/downloads/Comparison.mp4) · [Скриншоты до и после](https://github.com/agressor9797-beep/Blogger-Life/raw/refs/heads/downloads/Screenshots.zip) · [SHA-256](https://github.com/agressor9797-beep/Blogger-Life/blob/downloads/SHA256SUMS.txt)
 
-Ветка `downloads` содержит последнюю тестовую сборку. Для обновления версии 0.1.0 или 0.2.0 установите APK поверх неё, чтобы сохранить образ.
+**Blogger Life Test** устанавливается рядом с версией 0.3.0 и хранит образы отдельно. Удалять прежнее приложение не нужно. В разделе «Общее» выберите женскую модель и нажмите «Примерить „Полночь“». Доступны настройка стилизации, формы лица, веснушек, бровей и цвета каждого глаза. [Скриншоты тестовой версии](https://github.com/agressor9797-beep/Blogger-Life/raw/refs/heads/downloads/Midnight.png). Видео и сравнения версий 0.2–0.3 выше относятся к предыдущей сборке. Портрет из Blender в приложение не входит.
 
 Эта версия посвящена двум взрослым персонажам. В ней доступны пять вкладок редактора, осмотр и локальное сохранение одного образа. Квартира и игровая симуляция в сборку студии не входят.
 

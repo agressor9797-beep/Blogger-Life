@@ -658,3 +658,5 @@ header,
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
+.faceTools {display:grid;grid-template-columns: 1fr 1.3fr;gap:8px;margin:12px 0}
+.faceSelect {min-width:0;padding:9px 5px;border:1px solid #497080;border-radius:10px;background:#193443;color:#c5fff3;font:inherit;font-size:13px}

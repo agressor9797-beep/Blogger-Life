@@ -59,8 +59,13 @@ export function fitBody(p, a) {
         y = adjusted.y
         z = adjusted.z
       }
+      if (o === top && a.midnight) {
+        const tuck = 1 - smooth(y, 0.934, 1.055)
+        x *= 1 - 0.21 * tuck
+        z = 0.033 + (z - 0.033) * (1 - 0.47 * tuck)
+      }
       if (o === pants) {
-        const tuck = smooth(u, 0.46, 0.54)
+        const tuck = a.midnight ? 0 : smooth(u, 0.46, 0.54)
         x *= 1 - 0.063 * tuck
         z = 0.019 + (z - 0.019) * (1 - 0.105 * tuck)
         // Narrow hems tuck into high shoes. Wide cuffs cover the shaft.
@@ -95,6 +100,7 @@ export function fitBody(p, a) {
     )
       continue
     if (
+      !a.midnight &&
       y > 0.467 &&
       y < (a.top === 2 ? 0.822 : 0.814) &&
       x > 0.068 &&
@@ -103,9 +109,16 @@ export function fitBody(p, a) {
         cut.distance(verts[j], verts[j + 1], verts[j + 2]) < cut.length * 0.83)
     )
       continue
-    if (short && y > 0.726 && y < 0.797 && x < (a.top === 3 ? 0.147 : 0.135))
+    if (
+      !a.midnight &&
+      short &&
+      y > 0.726 &&
+      y < 0.797 &&
+      x < (a.top === 3 ? 0.147 : 0.135)
+    )
       continue
     if (
+      !a.midnight &&
       y > 0.7 &&
       y < ([6, 7].includes(a.top) ? 0.804 : 0.782) &&
       x < 0.093 &&

@@ -1,0 +1,65 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+root = Path("www").resolve()
+errors = []
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path="/usr/bin/chromium", args=["--enable-unsafe-swiftshader"])
+    page = browser.new_page(viewport={"width": 844, "height": 390}, has_touch=True)
+    page.route("https://studio.test/**", lambda route: route.fulfill(path=root / route.request.url.split("/")[-1]))
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("console", lambda m: errors.append(m.text) if m.type=="error" else None)
+    def click(action):
+        page.locator(f'[data-do="{action}"]').evaluate("e=>e.click()")
+    def ready():
+        page.wait_for_selector('#view[data-ready="1"]', timeout=15000)
+    page.add_init_script("""let queue=[],clock=10000;window.requestAnimationFrame=f=>queue.push(f);window.step=()=>{clock+=120;queue.splice(0).forEach(f=>f(clock))}""")
+    page.goto("https://studio.test/index.html")
+    ready()
+    for sex in [0,1]:
+        click("tab:0")
+        click(f"sex:{sex}")
+        ready()
+        click("tab:1")
+        assert page.locator("#portrait option").count()==22
+        page.select_option("#portrait","20")
+        page.evaluate("step()")
+        ready()
+        page.select_option("#region","1")
+        page.locator('[data-key="jawWidth"]').evaluate("e=>{e.value=72;e.dispatchEvent(new Event('input'))}")
+        page.evaluate("step()")
+        click("tab:4")
+        click("top:2")
+        ready()
+        page.reload()
+        ready()
+        click("tab:1")
+        page.select_option("#region","1")
+        assert page.locator('[data-key="jawWidth"]').input_value()=="72"
+        page.evaluate("for(let i=0;i<5;i++)step()")
+        Path("build").mkdir(exist_ok=True)
+        page.screenshot(path=f"build/face{sex}.png")
+    click("facePage:1")
+    click("splitEyes:1")
+    click("secondEye:4")
+    page.locator('[data-key="freckles"]').evaluate("e=>{e.value=90;e.dispatchEvent(new Event('input'))}")
+    page.evaluate("step()")
+    ready()
+    click("tab:2")
+    click("cut:8")
+    ready()
+    click("browMode:1")
+    click("browColor:0")
+    page.locator('[data-key="roots"]').evaluate("e=>{e.value=85;e.dispatchEvent(new Event('input'))}")
+    page.evaluate("step()")
+    ready()
+    page.reload()
+    ready()
+    click("tab:1")
+    click("facePage:1")
+    saved=page.evaluate("JSON.parse(localStorage.getItem('look-v1'))")
+    assert [saved[k] for k in ("splitEyes","secondEye","freckles","roots","browMode","browColor")]==[1,4,90,85,1,0]
+    page.evaluate("for(let i=0;i<5;i++)step()")
+    page.screenshot(path="build/details.png")
+    browser.close()
+    assert not errors, errors

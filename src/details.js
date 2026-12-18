@@ -149,7 +149,7 @@ export function details(b, sex) {
   return { earrings, hat, watch, bucket }
 }
 // Follow the garment surface under each side of the necklace, in spine rest space.
-export function necklace(b, top, sex) {
+export function necklace(b, top, sex, midnight) {
   const factor = sex ? 1.095 : 1
   const origin = b.spine_03
   const chain = group(
@@ -198,7 +198,25 @@ export function necklace(b, top, sex) {
     }
   }
   line(chain, gold, 0.0029, path, 72)
-  ring(chain, gold, 0, pts[13][1] - 0.015, pts[13][2] + 0.005, 0.014, 0.003)
+  if (midnight) {
+    const [, y, z] = pts[13]
+    line(chain, gold, 0.0035, [
+      [0, y, z],
+      [0, y - 0.058, z + 0.012],
+    ])
+    line(chain, gold, 0.0035, [
+      [-0.017, y - 0.019, z + 0.005],
+      [0.017, y - 0.019, z + 0.005],
+    ])
+    line(
+      chain,
+      gold,
+      0.0017,
+      path.map(([x, y, z]) => [x, y + Math.max(0, 1.33 - y) * 0.34, z]),
+      72,
+    )
+  } else
+    ring(chain, gold, 0, pts[13][1] - 0.015, pts[13][2] + 0.005, 0.014, 0.003)
   batch(chain)
   return chain
 }

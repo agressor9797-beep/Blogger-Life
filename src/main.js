@@ -1,3 +1,5 @@
+import { groups, portraits } from './face'
+let region = 0
 import { profiles } from './surfaces'
 import { T, group, shadow, ring, flat, clamp, pi } from './mesh'
 import { avatar, prepare, defaults, tones, eyes, hairs, colors } from './avatar'
@@ -134,7 +136,7 @@ Object.assign(keyLight.shadow.camera, {
 keyLight.shadow.bias = -0.00032
 keyLight.shadow.normalBias = 0.0038
 light(studio, 0xc3eeff, 1.28, 2.8, 2.1, -3.8)
-light(studio, 0xc0ddff, 0.35, 4, 1.2, 3)
+light(studio, 0xd3e6ff, 0.42, 4, 1.2, 3)
 shadow(studio, 0, 0, 0, 1.8, 0.94, 0.72)
 shadow(studio, 0, 0, 0, 1.06, 0.51, 0.73)
 const contactsAtFeet = [0, 1].map(() =>
@@ -313,6 +315,10 @@ const opts = {
   beard: ['Нет', 'Усы', 'Борода'],
   makeup: ['Нет', 'Персик', 'Ягоды'],
   tattoo: ['Нет', 'Ромб', 'Точки'],
+  splitEyes: ['Одинаковые', 'Разные'],
+  browMode: ['Как волосы', 'Свой цвет'],
+  fringe: ['Без прядей', 'С прядями'],
+  midnight: ['Обычный', 'Полночь'],
   mood: ['Авто', 'Покой', 'Радость', 'Удивление'],
 }
 const accessories = {
@@ -354,7 +360,7 @@ function catalog(k) {
         n,
         k + ':' + i,
         picture + (hair ? '' : '<span>' + n + '</span>'),
-        i === a[k] ? 'on' : '',
+        i === a[k] && !(k === 'top' && a.midnight) ? 'on' : '',
       )
     })
     .join('')
@@ -400,6 +406,8 @@ function focusPart() {
 }
 const palettes = {
   eye: eyes,
+  secondEye: eyes,
+  browColor: hairs,
   skin: tones,
   hair: hairs,
   color: colors,
@@ -414,7 +422,7 @@ function palette(key, name) {
   return field(
     name,
     '<div class="colors ' +
-      (key === 'eye' ? 'iris' : '') +
+      (key === 'eye' || key === 'secondEye' ? 'iris' : '') +
       '">' +
       palettes[key]
         .map((c, i) =>
@@ -507,18 +515,68 @@ function fields() {
           .join('') +
         '</div>',
     ) +
+    (!a.sex
+      ? '<div class="segments">' +
+        btn(
+          'Примерить образ Полночь',
+          'midnight:1',
+          'Примерить «Полночь»',
+          a.midnight ? 'on' : '',
+        ) +
+        '</div>'
+      : '') +
+    slider('stylize', 'Стилизация') +
     palette('skin', 'Цвет кожи') +
     palette('eye', 'Цвет глаз')
 
   el.className = 'fields page' + tab
+  const selected = portraits.findIndex((p) =>
+    Object.keys(p).every((k) => p[k] === a[k]),
+  )
+  const picker = (id, label, items, index) =>
+    '<select class="faceSelect" aria-label="' +
+    label +
+    '" id="' +
+    id +
+    '">' +
+    items
+      .map(
+        (item, i) =>
+          '<option value="' +
+          i +
+          '" ' +
+          (index === i ? 'selected' : '') +
+          '>' +
+          item +
+          '</option>',
+      )
+      .join('') +
+    '</select>'
   const features =
-    slider('face', 'Ширина лица') +
-    slider('eyeSize', 'Размер глаз') +
-    slider('nose', 'Размер носа') +
-    slider('lips', 'Объём губ') +
-    slider('chin', 'Подбородок')
+    '<div class="faceTools">' +
+    picker(
+      'portrait',
+      'Готовое лицо',
+      [
+        'Свой образ',
+        ...portraits.map((_, i) => 'Лицо ' + (i + 1)),
+        'Сбросить черты',
+      ],
+      selected + 1,
+    ) +
+    picker('region', 'Область лица', Object.keys(groups), region) +
+    '</div>' +
+    Object.entries(Object.values(groups)[region])
+      .map(([k, row]) => slider(k, region ? row[0] : row))
+      .join('')
   const choices = (k, title) => field(title, segments(k, opts[k], a[k]))
   const details =
+    slider('freckles', 'Веснушки') +
+    choices('splitEyes', 'Цвет глаз') +
+    (a.splitEyes
+      ? palette('eye', 'Справа на лице персонажа') +
+        palette('secondEye', 'Слева на лице персонажа')
+      : '') +
     choices('beard', 'Борода и усы') +
     choices('makeup', 'Макияж') +
     choices('tattoo', 'Татуировка под глазом') +
@@ -533,7 +591,11 @@ function fields() {
       (a.cut === 4 ? '—' : (a.cut < 4 ? a.cut + 1 : a.cut) + ' / 15') +
       '</output></div>' +
       catalog('cut') +
-      palette('hair', 'Цвет волос'),
+      (!a.sex && a.cut === 1 ? choices('fringe', 'Передние пряди') : '') +
+      palette('hair', 'Цвет волос') +
+      (a.cut === 4 ? '' : slider('roots', 'Затемнение корней')) +
+      choices('browMode', 'Цвет бровей') +
+      (a.browMode ? palette('browColor', 'Оттенок бровей') : ''),
     slider('height', 'Рост') +
       slider('weight', 'Вес') +
       slider('muscle', 'Мускулатура') +
@@ -543,7 +605,8 @@ function fields() {
     segments('style', ['Верх', 'Низ', 'Обувь', 'Аксессуары'], style) +
       (style === 3 ? extras() : catalog(['top', 'bottom', 'shoe'][style])) +
       (style === 0
-        ? palette('color', 'Цвет верха')
+        ? (!a.sex ? choices('midnight', 'Верх') : '') +
+          (a.midnight ? '' : palette('color', 'Цвет верха'))
         : style === 1
           ? palette('trousers', 'Цвет низа')
           : ''),
@@ -555,12 +618,35 @@ function fields() {
       persist()
     }
   }
+  if (el.querySelector('#portrait')) {
+    el.querySelector('#portrait').onchange = (e) => {
+      const preset =
+        +e.target.value === portraits.length + 1
+          ? Object.keys(portraits[0]).reduce((p, k) => {
+              p[k] = defaults[k]
+              return p
+            }, {})
+          : portraits[+e.target.value - 1]
+      if (preset) {
+        Object.assign(a, preset)
+        persist()
+        dirty = true
+      }
+      fields()
+    }
+    el.querySelector('#region').onchange = (e) => {
+      region = +e.target.value
+      fields()
+      el.scrollTop = 0
+    }
+  }
   for (let f of el.querySelectorAll('input[type=range]')) {
     styleRange(f)
     f.oninput = () => {
       styleRange(f)
       f.previousElementSibling.lastElementChild.textContent = f.value
       a[f.dataset.key] = +f.value
+      if (el.querySelector('#portrait')) el.querySelector('#portrait').value = 0
       persist()
       dirty = true
     }
@@ -670,7 +756,25 @@ ui.onclick = (e) => {
     fields()
     return
   }
-  if (k === 'random') {
+  if (k === 'midnight' && +v) {
+    Object.assign(a, {
+      midnight: 1,
+      fringe: 1,
+      cut: 1,
+      hair: 0,
+      top: 1,
+      bottom: 2,
+      trousers: 4,
+      shoe: 2,
+      hat: 0,
+      phones: 0,
+      chain: 1,
+      watch: 1,
+      stylize: 95,
+      makeup: 1,
+      glasses: 0,
+    })
+  } else if (k === 'random') {
     for (let key in a)
       if (key !== 'name')
         a[key] = Math.floor(
@@ -690,6 +794,7 @@ ui.onclick = (e) => {
     start()
     return
   } else a[k] = +v
+  if (a.sex || k === 'top' || k === 'random') a.midnight = 0
   if (k === 'phones' && a.phones) {
     a.hat = a.earrings = 0
   }

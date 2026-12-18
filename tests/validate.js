@@ -90,3 +90,53 @@ for (const file of maps) {
   assert.equal(blob.readUInt32LE(4) + 8, blob.length, file)
 }
 console.log('Verified', maps.size, 'PBR and detail texture containers')
+
+import { BufferGeometry, BufferAttribute } from 'three'
+import { neutral, portraits, sculptor } from '../src/face.js'
+for (const [sex, name] of ['female', 'male'].entries()) {
+  const data = readFileSync('www/' + name + '.glb')
+  const end = 20 + data.readUInt32LE(12)
+  const json = JSON.parse(data.toString('utf8', 20, end))
+  const parts = {}
+  for (const mesh of json.meshes.filter((m) =>
+    ['skin', 'eyes', 'lashes', 'brows'].includes(m.name),
+  )) {
+    const geometry = new BufferGeometry()
+    for (const attr of ['POSITION', 'NORMAL']) {
+      const a = json.accessors[mesh.primitives[0].attributes[attr]]
+      const view = json.bufferViews[a.bufferView]
+      const offset = end + 8 + (view.byteOffset || 0) + (a.byteOffset || 0)
+      const array = new Float32Array(
+        data.buffer,
+        data.byteOffset + offset,
+        a.count * 3,
+      )
+      geometry.setAttribute(
+        attr.toLowerCase(),
+        new BufferAttribute(array.slice(), 3),
+      )
+    }
+    parts[mesh.name] = { geometry }
+  }
+  const normals = parts.skin.geometry.attributes.normal.array
+  const original = normals.slice()
+  const apply = sculptor(parts, sex)
+  const { position, faceRest } = parts.skin.geometry.attributes
+  for (const key in neutral) {
+    apply({ ...neutral, [key]: 100 })
+    assert.notDeepEqual(position.array, faceRest.array, key)
+  }
+  const results = new Set()
+  for (const preset of portraits) {
+    apply(preset)
+    assert(normals.every(Number.isFinite))
+    assert.notDeepEqual(normals, original)
+    assert(position.array.every(Number.isFinite))
+    results.add(Buffer.from(position.array.buffer).toString('base64'))
+  }
+  assert.equal(results.size, 20)
+  apply(neutral)
+  assert.deepEqual(normals, original)
+  assert.deepEqual(position.array, faceRest.array)
+  console.log(name, '20 distinct portraits, neutral restored')
+}

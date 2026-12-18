@@ -1,3 +1,6 @@
+import { locks, denim, corset } from './midnight'
+import { illustration } from './illustration'
+import { neutral, sculptor } from './face'
 import {
   surfaceShader,
   surfaceSet,
@@ -49,10 +52,20 @@ export const tones = [
     '#bb4166',
   ]
 export const defaults = {
+  ...neutral,
+  stylize: 0,
+  midnight: 0,
+  fringe: 0,
   name: 'Алиса',
   sex: 0,
   skin: 1,
   eye: 0,
+  splitEyes: 0,
+  secondEye: 4,
+  freckles: 0,
+  roots: 25,
+  browMode: 0,
+  browColor: 1,
   hair: 1,
   cut: 1,
   beard: 0,
@@ -125,12 +138,20 @@ async function loadModel(sex) {
       m.roughness = 0.32
       m.side = T.FrontSide
       m.userData.gaze = { value: new T.Vector2() }
+      m.userData.secondEye = { value: new T.Color() }
       m.userData.iris = { value: new T.Color() }
       m.onBeforeCompile = (shader) => {
         shader.uniforms.gaze = m.userData.gaze
+        shader.uniforms.secondEye = m.userData.secondEye
+        shader.vertexShader =
+          'varying float eyeSide;\n' +
+          shader.vertexShader.replace(
+            '#include <begin_vertex>',
+            '#include <begin_vertex>\n eyeSide=step(0.,position.x);',
+          )
         shader.uniforms.iris = m.userData.iris
         shader.fragmentShader =
-          'uniform vec3 iris; uniform vec2 gaze;\n' +
+          'uniform vec3 iris, secondEye; varying float eyeSide; uniform vec2 gaze;\n' +
           shader.fragmentShader.replace(
             '#include <map_fragment>',
             `
@@ -138,11 +159,15 @@ async function loadModel(sex) {
      vec2 q=vMapUv-gaze-(vMapUv.x>.5?vec2(.7078,.2792):vec2(.291,.6804));
      float radial=length(q);
      float val=dot(raw.rgb,vec3(.3,.57,.13));
-     vec3 eye=mix(iris*(val*2.15+.016)*(1.-.55*smoothstep(.082,.107,radial)),vec3(val*1.22),smoothstep(.116,.128,radial));
+     vec3 eye=mix(mix(iris,secondEye,eyeSide)*(val*2.15+.016)*(1.-.55*smoothstep(.082,.107,radial)),vec3(val*1.22),smoothstep(.116,.128,radial));
      eye=mix(vec3(.006,.009,.017),eye,smoothstep(.056,.064,radial));
      float angle=atan(q.y,q.x);
      float spokes=sin(77.*angle+2.*sin(18.*angle)+radial*82.);
      eye*=1.+.14*spokes*smoothstep(.058,.068,radial)*(1.-smoothstep(.096,.12,radial));
+     float rim=1.-smoothstep(.002,.012,abs(radial-.106));
+     eye*=1.-.33*rim;
+     eye+=vec3(.065,.033,.009)*(1.-smoothstep(.002,.014,abs(radial-.071)))*(.75+.25*spokes);
+     eye*=mix(vec3(1.),vec3(1.,.965,.935),smoothstep(.125,.22,radial));
      eye*=.81+.24*smoothstep(-.07,.06,q.y);
      vec2 reflection=q+gaze*.65;
      eye+=vec3(1.46,1.52,1.6)*(1.-smoothstep(.008,.021,length((reflection-vec2(-.038,-.038))*vec2(.73,1.35))));
@@ -151,7 +176,7 @@ async function loadModel(sex) {
           )
       }
     }
-    if (k === 'lashes' && sex) m.opacity = 0.57
+    if (k === 'lashes') m.opacity = sex ? 0.63 : 0.94
     if (k === 'lashes' || k === 'brows') {
       m.transparent = true
       m.alphaTest = 0.07
@@ -187,14 +212,37 @@ async function loadModel(sex) {
       k.startsWith('top') ||
       k.startsWith('pants')
     ) {
+      const locks = k.startsWith('hair')
+      if (locks) {
+        o.geometry.computeBoundingBox()
+        const { min, max } = o.geometry.boundingBox
+        m.userData.roots = { value: 0 }
+        m.userData.hairRange = {
+          value: new T.Vector2(min.y, 1 / Math.max(0.001, max.y - min.y)),
+        }
+      }
       let hair = k.startsWith('hair') || k === 'brows'
       m.onBeforeCompile = (shader) => {
+        if (locks) {
+          shader.uniforms.roots = m.userData.roots
+          shader.uniforms.hairRange = m.userData.hairRange
+          shader.vertexShader =
+            'uniform vec2 hairRange; varying float heightInHair;\n' +
+            shader.vertexShader.replace(
+              '#include <begin_vertex>',
+              '#include <begin_vertex>\n heightInHair=(position.y-hairRange.x)*hairRange.y;',
+            )
+          shader.fragmentShader =
+            'uniform float roots; varying float heightInHair;\n' +
+            shader.fragmentShader
+        }
         shader.fragmentShader = shader.fragmentShader.replace(
           '#include <map_fragment>',
           `
     vec4 printColor=texture2D(map,vMapUv);
     float luma=dot(printColor.rgb,vec3(.30,.58,.12));
     float fiber=${hair ? '1.+.07*sin(vMapUv.x*1591.+5.*sin(vMapUv.y*31.)+sin(vMapUv.x*517.))*(1.-smoothstep(.0008,.003,fwidth(vMapUv.x)))' : '1.+.053*sin(vMapUv.x*1190.)*sin(vMapUv.y*1330.)*(1.-smoothstep(.001,.003,fwidth(vMapUv.x)))'};
+    ${locks ? 'fiber*=1.-roots*.72*smoothstep(.48,1.,heightInHair+.055*sin(vMapUv.x*97.));' : ''}
     diffuseColor*=vec4(vec3(pow(luma,${hair ? '0.8' : '0.68'})*fiber),printColor.a);
     diffuseColor.rgb=diffuseColor.rgb/(1.+.32*max(0.,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))-.45));`,
         )
@@ -202,6 +250,9 @@ async function loadModel(sex) {
       m.customProgramCacheKey = () => (hair ? 'hair' : 'cloth')
     }
     surfaceShader(m, k)
+    illustration(m, k)
+    if (!sex && (k === 'top1' || k === 'shoe2')) corset(m, k === 'shoe2')
+    if (!sex && k === 'pants2') denim(m)
   }
   root.traverse(register)
   for (const key of ['skin', 'eyes', 'brows', 'lashes'])
@@ -210,6 +261,10 @@ async function loadModel(sex) {
   let height = sex ? 1.8 : 1.67
   parts.phones = headset(bones.head, sex)
   const model = {
+    pelvisY: bones.pelvis.position.y,
+    legLength: -bones.calf_l.position.y - bones.foot_l.position.y,
+    locks: sex ? null : locks(root, parts.skin, bones),
+    sculpt: sculptor(parts, sex),
     root,
     parts,
     bones,
@@ -282,7 +337,22 @@ function morph(o, key, val) {
 export function avatar(a, maps) {
   const { root, bones: b, parts: p, anim, height } = models[a.sex]
   const size = 0.95 + 0.00135 * a.height
-  root.scale.setScalar((size * 1.86) / height)
+  const art = a.stylize / 100
+  const silhouette = a.sex ? 0 : art
+  const leg = 1 + 0.095 * silhouette
+  const lift = models[a.sex].legLength * (leg - 1)
+  b.pelvis.position.y = models[a.sex].pelvisY + lift
+  for (const side of ['_l', '_r']) {
+    b['thigh' + side].scale.y = leg
+    b['foot' + side].scale.y = 1 / leg
+  }
+  const factor = (size * 1.86) / (height + lift)
+  root.scale.set(factor * (1 - 0.055 * silhouette), factor, factor)
+  b.head.scale.set(1 + 0.055 * silhouette, 1 + 0.025 * silhouette, 1)
+  for (const part of Object.values(p)) {
+    const uniform = part.material?.userData?.illustration
+    if (uniform) uniform.value = art
+  }
   root.position.y = 0.024
 
   const selected = outfit(a)
@@ -291,12 +361,25 @@ export function avatar(a, maps) {
   for (const other of models) if (other) detachSurfaces(other.parts)
   trimCache(models[a.sex])
   applySurfaces(p, maps)
+  if (!a.sex) {
+    const front = models[0].locks
+    front.visible = !!a.fringe && a.cut === 1 && !a.hat && !a.phones
+    tint(front, hairs[a.hair], 1.3)
+    p.skin.material.userData.midnight.value = a.midnight
+    p.top1.material.userData.corset.value = a.midnight
+    p.shoe2.material.userData.corset.value = a.midnight
+    p.pants2.material.userData.denim.value = a.midnight
+  }
   p.glass.visible = !!a.glasses
   for (let k of ['phones', 'earrings', 'hat', 'watch']) p[k].visible = !!a[k]
   p.skin.material.userData.facial.value = a.beard
   p.skin.material.userData.makeup.value = a.makeup
   p.skin.material.userData.tattoo.value = a.tattoo
   p.skin.material.userData.tone.value.set(hairs[a.hair])
+  p.skin.material.userData.freckles.value = a.freckles / 100
+  p.eyes.material.userData.secondEye.value.set(
+    eyes[a.splitEyes ? a.secondEye : a.eye],
+  )
   p.eyes.material.userData.iris.value.set(eyes[a.eye])
   tint(p.glass, '#353342')
   tint(
@@ -319,7 +402,9 @@ export function avatar(a, maps) {
       hairs[a.hair],
       [10, 12, 8, 7, 0, 39, 12, 1.3, 18, 21, 6, 14, 1.5, 9, 5, 14][a.cut],
     )
-  tint(p.brows, hairs[a.hair > 4 ? 1 : a.hair], 1.7)
+  if (a.cut !== 4)
+    p['hair' + a.cut].material.userData.roots.value = a.roots / 100
+  tint(p.brows, hairs[a.browMode ? a.browColor : a.hair > 4 ? 1 : a.hair], 1.7)
   tint(
     p['top' + a.top],
     colors[a.color],
@@ -333,9 +418,10 @@ export function avatar(a, maps) {
   for (let o of anim)
     if (o.visible)
       for (let [k, v] of Object.entries({
-        face: (a.face - 50) * 0.008,
-        eyeSize: (a.eyeSize - 50) * 0.009,
-        nose: (a.nose - 50) * 0.011,
+        face: (a.face - 50) * 0.008 - 0.16 * silhouette,
+        eyeSize:
+          (a.eyeSize - 50) * 0.009 + art * (0.58 - 0.003 * (a.eyeSize - 50)),
+        nose: (a.nose - 50) * 0.011 - art * (0.32 + 0.003 * (a.nose - 50)),
         lips: (a.lips - 50) * 0.008,
         chin: (a.chin - 50) * 0.012,
         weight: (a.weight - 38) * 0.0053,
@@ -346,6 +432,7 @@ export function avatar(a, maps) {
   p.bucket.visible = !!a.hat && !!a.hatStyle
   p.hat.visible = !!a.hat && !a.hatStyle
   const fitKey = [
+    a.midnight,
     a.cut,
     a.hat,
     a.glasses,
@@ -366,7 +453,27 @@ export function avatar(a, maps) {
     models[a.sex].fitKey = fitKey
     models[a.sex].solve = hairSolver(p, b, a)
   }
+  // Shape the lower face without overwriting the player's sliders.
+  const contour = { ...a }
+  for (const [key, target] of Object.entries({
+    eyelid: 72,
+    underEye: 64,
+    noseSlope: 14,
+    jawWidth: 0,
+    chinWidth: 0,
+    chinLength: 66,
+    lowerCheek: 10,
+    tip: 15,
+    bridge: 20,
+    outerEye: 80,
+    eyeWidth: 85,
+    mouthWidth: 28,
+  })) {
+    contour[key] += (target - a[key]) * art * (a.sex ? 0.38 : 0.9)
+  }
+  models[a.sex].sculpt(contour, changed)
   const necklaceKey = [
+    a.midnight,
     a.chain,
     a.top,
     a.shoulders,
@@ -380,7 +487,12 @@ export function avatar(a, maps) {
     delete p.chain
   }
   if (a.chain && !p.chain) {
-    p.chain = necklace(b, p['top' + a.top], a.sex)
+    p.chain = necklace(
+      b,
+      a.midnight ? p.skin : p['top' + a.top],
+      a.sex,
+      a.midnight,
+    )
     p.chain.name = necklaceKey
   }
   const solve = models[a.sex].solve
