@@ -17,6 +17,10 @@ with sync_playwright() as pw:
     Path("build").mkdir(exist_ok=True)
     page.goto("https://studio.test/index.html")
     ready()
+    click("portraitMode:1")
+    ready()
+    click("portraitMode:0")
+    ready()
     click("midnight:1")
     ready()
     def snap(name):
@@ -33,6 +37,7 @@ with sync_playwright() as pw:
     page.reload()
     ready()
     assert page.evaluate("JSON.parse(localStorage.getItem('look-v1')).midnight")==1
+    assert page.evaluate("JSON.parse(localStorage.getItem('look-v1')).portraitMode")==1
     click("tab:4")
     click("top:1")
     ready()

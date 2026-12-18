@@ -1,3 +1,4 @@
+import { studioHead } from './studio'
 import { locks, denim, corset } from './midnight'
 import { illustration } from './illustration'
 import { neutral, sculptor } from './face'
@@ -54,6 +55,7 @@ export const tones = [
 export const defaults = {
   ...neutral,
   stylize: 0,
+  portraitMode: 0,
   midnight: 0,
   fringe: 0,
   name: 'Алиса',
@@ -139,6 +141,7 @@ async function loadModel(sex) {
       m.side = T.FrontSide
       m.userData.gaze = { value: new T.Vector2() }
       m.userData.secondEye = { value: new T.Color() }
+      m.userData.studio = { value: 0 }
       m.userData.iris = { value: new T.Color() }
       m.onBeforeCompile = (shader) => {
         shader.uniforms.gaze = m.userData.gaze
@@ -149,14 +152,16 @@ async function loadModel(sex) {
             '#include <begin_vertex>',
             '#include <begin_vertex>\n eyeSide=step(0.,position.x);',
           )
+        shader.uniforms.studio = m.userData.studio
         shader.uniforms.iris = m.userData.iris
         shader.fragmentShader =
-          'uniform vec3 iris, secondEye; varying float eyeSide; uniform vec2 gaze;\n' +
+          'uniform float studio; uniform vec3 iris, secondEye; varying float eyeSide; uniform vec2 gaze;\n' +
           shader.fragmentShader.replace(
             '#include <map_fragment>',
             `
      vec4 raw=texture2D(map,vMapUv-gaze);
      vec2 q=vMapUv-gaze-(vMapUv.x>.5?vec2(.7078,.2792):vec2(.291,.6804));
+     q*=1.-.14*studio;
      float radial=length(q);
      float val=dot(raw.rgb,vec3(.3,.57,.13));
      vec3 eye=mix(mix(iris,secondEye,eyeSide)*(val*2.15+.016)*(1.-.55*smoothstep(.082,.107,radial)),vec3(val*1.22),smoothstep(.116,.128,radial));
@@ -263,6 +268,7 @@ async function loadModel(sex) {
   const model = {
     pelvisY: bones.pelvis.position.y,
     legLength: -bones.calf_l.position.y - bones.foot_l.position.y,
+    studio: sex ? null : await studioHead(root, parts.skin, bones),
     locks: sex ? null : locks(root, parts.skin, bones),
     sculpt: sculptor(parts, sex),
     root,
@@ -337,6 +343,7 @@ function morph(o, key, val) {
 export function avatar(a, maps) {
   const { root, bones: b, parts: p, anim, height } = models[a.sex]
   const size = 0.95 + 0.00135 * a.height
+  const portrait = !a.sex && a.portraitMode === 1
   const art = a.stylize / 100
   const silhouette = a.sex ? 0 : art
   const leg = 1 + 0.095 * silhouette
@@ -351,7 +358,7 @@ export function avatar(a, maps) {
   b.head.scale.set(1 + 0.055 * silhouette, 1 + 0.025 * silhouette, 1)
   for (const part of Object.values(p)) {
     const uniform = part.material?.userData?.illustration
-    if (uniform) uniform.value = art
+    if (uniform) uniform.value = portrait && part === p.skin ? art * 0.45 : art
   }
   root.position.y = 0.024
 
@@ -362,8 +369,18 @@ export function avatar(a, maps) {
   trimCache(models[a.sex])
   applySurfaces(p, maps)
   if (!a.sex) {
+    const strands = models[0].studio.strands
+    strands.visible = !!(
+      portrait &&
+      a.fringe &&
+      a.cut === 1 &&
+      !a.hat &&
+      !a.phones
+    )
+    tint(strands, hairs[a.hair], 1.3)
     const front = models[0].locks
-    front.visible = !!a.fringe && a.cut === 1 && !a.hat && !a.phones
+    front.visible =
+      !portrait && !!a.fringe && a.cut === 1 && !a.hat && !a.phones
     tint(front, hairs[a.hair], 1.3)
     p.skin.material.userData.midnight.value = a.midnight
     p.top1.material.userData.corset.value = a.midnight
@@ -377,6 +394,7 @@ export function avatar(a, maps) {
   p.skin.material.userData.tattoo.value = a.tattoo
   p.skin.material.userData.tone.value.set(hairs[a.hair])
   p.skin.material.userData.freckles.value = a.freckles / 100
+  p.eyes.material.userData.studio.value = Number(portrait)
   p.eyes.material.userData.secondEye.value.set(
     eyes[a.splitEyes ? a.secondEye : a.eye],
   )
@@ -418,11 +436,14 @@ export function avatar(a, maps) {
   for (let o of anim)
     if (o.visible)
       for (let [k, v] of Object.entries({
-        face: (a.face - 50) * 0.008 - 0.16 * silhouette,
+        face: (a.face - 50) * 0.008 - 0.16 * (portrait ? 0 : silhouette),
         eyeSize:
-          (a.eyeSize - 50) * 0.009 + art * (0.58 - 0.003 * (a.eyeSize - 50)),
-        nose: (a.nose - 50) * 0.011 - art * (0.32 + 0.003 * (a.nose - 50)),
-        lips: (a.lips - 50) * 0.008,
+          (a.eyeSize - 50) * 0.009 +
+          (portrait ? 0.342 : art * (0.58 - 0.003 * (a.eyeSize - 50))),
+        nose:
+          (a.nose - 50) * 0.011 -
+          (portrait ? 0.254 : art * (0.32 + 0.003 * (a.nose - 50))),
+        lips: (a.lips - 50) * 0.008 + (portrait ? 0.324 : 0),
         chin: (a.chin - 50) * 0.012,
         weight: (a.weight - 38) * 0.0053,
         muscle: (a.muscle - 28) * 0.009,
@@ -469,9 +490,14 @@ export function avatar(a, maps) {
     eyeWidth: 85,
     mouthWidth: 28,
   })) {
-    contour[key] += (target - a[key]) * art * (a.sex ? 0.38 : 0.9)
+    contour[key] +=
+      (target - a[key]) * (portrait ? 0 : art) * (a.sex ? 0.38 : 0.9)
   }
-  models[a.sex].sculpt(contour, changed)
+  models[a.sex].sculpt(
+    contour,
+    changed,
+    portrait ? models[0].studio.delta : null,
+  )
   const necklaceKey = [
     a.midnight,
     a.chain,

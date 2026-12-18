@@ -317,6 +317,7 @@ const opts = {
   tattoo: ['Нет', 'Ромб', 'Точки'],
   splitEyes: ['Одинаковые', 'Разные'],
   browMode: ['Как волосы', 'Свой цвет'],
+  portraitMode: ['Исходное', 'Студийное'],
   fringe: ['Без прядей', 'С прядями'],
   midnight: ['Обычный', 'Полночь'],
   mood: ['Авто', 'Покой', 'Радость', 'Удивление'],
@@ -524,6 +525,12 @@ function fields() {
           a.midnight ? 'on' : '',
         ) +
         '</div>'
+      : '') +
+    (!a.sex
+      ? field(
+          'Лицо',
+          segments('portraitMode', opts.portraitMode, a.portraitMode),
+        )
       : '') +
     slider('stylize', 'Стилизация') +
     palette('skin', 'Цвет кожи') +
@@ -759,6 +766,7 @@ ui.onclick = (e) => {
   if (k === 'midnight' && +v) {
     Object.assign(a, {
       midnight: 1,
+      portraitMode: 1,
       fringe: 1,
       cut: 1,
       hair: 0,

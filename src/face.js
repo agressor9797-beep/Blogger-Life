@@ -123,8 +123,8 @@ export function sculptor(parts, sex) {
       const x = pos.getX(i) * scale,
         y = (pos.getY(i) - (sex ? 1.601 : 1.469)) * scale,
         z = (pos.getZ(i) - (sex ? 0.047 : 0.041)) * scale
-      if (y < -105 || y > 95 || Math.abs(x) > 100 || z < 5) continue
-      const front = Math.min(1, (z - 5) / 48)
+      if (y < -120 || y > 110 || Math.abs(x) > 105 || z < -2) continue
+      const front = Math.max(0, Math.min(1, (z - 5) / 48))
       offsets.push([i, x, y, front * front * (3 - 2 * front)])
     }
     const normal = geo.attributes.normal
@@ -132,14 +132,15 @@ export function sculptor(parts, sex) {
   })
   const keys = Object.keys(shapes)
   let previous = ''
-  return (a, force) => {
-    const signature = keys.map((k) => a[k]).join(',')
+  return (a, force, delta) => {
+    const signature = Boolean(delta) + ':' + keys.map((k) => a[k]).join(',')
     if (!force && signature === previous) return
     previous = signature
     const active = keys
       .filter((k) => a[k] !== 50)
       .map((k) => [...shapes[k], (a[k] - 50) / (50 * scale)])
     for (const { pos, rest, offsets, normal, base } of meshes) {
+      const studio = delta && pos === meshes[0].pos
       for (const [i, x, y, front] of offsets) {
         // Transform the original smooth normal by the cofactor of the
         // deformation gradient. Preserve welded normals across UV seams.
@@ -178,11 +179,19 @@ export function sculptor(parts, sex) {
         const c = (xx * yy - xy * yx) * nz
         const length = active.length ? Math.hypot(a, b, c) || 1 : 1
         normal.setXYZ(i, a / length, b / length, c / length)
+        if (studio) {
+          normal.setXYZ(
+            i,
+            normal.getX(i) + delta.normals[i * 3],
+            normal.getY(i) + delta.normals[i * 3 + 1],
+            normal.getZ(i) + delta.normals[i * 3 + 2],
+          )
+        }
         pos.setXYZ(
           i,
-          rest.getX(i) + dx * side,
-          rest.getY(i) + dy,
-          rest.getZ(i) + dz,
+          rest.getX(i) + dx * side + (studio ? delta.offsets[i * 3 + 0] : 0),
+          rest.getY(i) + dy + (studio ? delta.offsets[i * 3 + 1] : 0),
+          rest.getZ(i) + dz + (studio ? delta.offsets[i * 3 + 2] : 0),
         )
       }
       normal.needsUpdate = true

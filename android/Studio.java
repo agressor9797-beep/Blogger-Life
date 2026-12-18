@@ -28,7 +28,7 @@ public final class Studio extends Activity {
                 Uri u=r.getUrl();
                 String file=u.getLastPathSegment();
                 if(file==null || !u.toString().equals(ORIGIN+file) || !file.matches("[A-Za-z0-9._-]+"))return null;
-                String type=file.endsWith(".webp")?"image/webp":file.endsWith(".js")?"application/javascript":file.endsWith(".glb")?"model/gltf-binary":
+                String type=file.endsWith(".json")?"application/json":file.endsWith(".webp")?"image/webp":file.endsWith(".js")?"application/javascript":file.endsWith(".glb")?"model/gltf-binary":
                     file.endsWith(".css")?"text/css":file.endsWith(".woff2")?"font/woff2":"text/html";
                 try{return new WebResourceResponse(type,file.endsWith(".webp")||file.endsWith(".glb")||file.endsWith(".woff2")?null:"UTF-8",getAssets().open(file));}
                 catch(IOException e){return null;}

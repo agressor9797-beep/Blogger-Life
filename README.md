@@ -1,8 +1,8 @@
-# Blogger Life · Студия персонажей 0.5.0-test
+# Blogger Life · Студия персонажей 0.5.1-test
 
 **[Скачать APK для Android 8.0 и новее](https://github.com/agressor9797-beep/Blogger-Life/raw/refs/heads/downloads/BloggerLife-Studio.apk)** · [Видео редактора](https://github.com/agressor9797-beep/Blogger-Life/raw/refs/heads/downloads/Editor.mp4) · [Сравнение в движении](https://github.com/agressor9797-beep/Blogger-Life/raw/refs/heads/downloads/Comparison.mp4) · [Скриншоты до и после](https://github.com/agressor9797-beep/Blogger-Life/raw/refs/heads/downloads/Screenshots.zip) · [SHA-256](https://github.com/agressor9797-beep/Blogger-Life/blob/downloads/SHA256SUMS.txt)
 
-**Blogger Life Test** устанавливается рядом с версией 0.3.0 и хранит образы отдельно. Удалять прежнее приложение не нужно. В разделе «Общее» выберите женскую модель и нажмите «Примерить „Полночь“». Доступны настройка стилизации, формы лица, веснушек, бровей и цвета каждого глаза. [Скриншоты тестовой версии](https://github.com/agressor9797-beep/Blogger-Life/raw/refs/heads/downloads/Midnight.png). Видео и сравнения версий 0.2–0.3 выше относятся к предыдущей сборке. Портрет из Blender в приложение не входит.
+**Blogger Life Test** устанавливается рядом с версией 0.3.0 и хранит образы отдельно. Удалять прежнее приложение не нужно. В разделе «Общее» выберите женскую модель и нажмите «Примерить „Полночь“». Доступны настройка стилизации, формы лица, веснушек, бровей и цвета каждого глаза. [Скриншоты тестовой версии](https://github.com/agressor9797-beep/Blogger-Life/raw/refs/heads/downloads/Midnight.png). Видео и сравнения версий 0.2–0.3 выше относятся к предыдущей сборке. В 0.5.1-test выберите «Общее» → «Лицо» → «Студийное», чтобы применить адаптированные формы из Blender. Для прядей выберите «Распущенные» → «С прядями». Кнопка «Примерить „Полночь“» включает оба эффекта. Материалы и освещение мобильной версии отличаются от рендера Cycles.
 
 Эта версия посвящена двум взрослым персонажам. В ней доступны пять вкладок редактора, осмотр и локальное сохранение одного образа. Квартира и игровая симуляция в сборку студии не входят.
 
