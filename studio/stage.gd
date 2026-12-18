@@ -12,6 +12,7 @@ var swing=0.
 var target=1.91
 var aim=.865
 var shot=""
+var expression=preload("res://expression.gd").new()
 var state={"top":0,"bottom":0,"shoe":0,"trouser":0,"trainer":0,"hair":0,"skin":0,"eye":0,"color":0,"hue":0,"tips":1,"roots":0,"ombre":0,"length":65,"volume":40,"density":48,"waist":38,"hip":45,"shoulder":44,"height":52,"weight":38,"muscle":28,"face":45,"eyeSize":52,"lips":50,"nose":42,"chin":45,"chain":false,"glasses":false,"band":false,"watch":false,"name":"Алиса","quality":1}
 var colors=["ffffff","19151f","f6ecda","9d9a98","966c57","7d4835","732933","e0a1ae","b9a2c6","96bdd4","757e64"]
 var hairs=["ffffff","241e2a","522d29","964b35","de8740","efc88e","eae0e3","ba5a79","524797"]
@@ -48,6 +49,7 @@ func _ready():
    mat.set_shader_parameter("kind",["body","hair","shirt","shorts","sneakers"].find(key))
    m.set_surface_override_material(i,mat)
    mats[key].append(mat)
+ expression.install(parts.body,mats.body[1])
  necklace.chain(rig)
  bracelet.cuff(rig)
  lighting()
@@ -114,23 +116,30 @@ func pose(key,axis,theta):
 func stance(t,breath,move):
  var lean=.026*sin(.83*t)
  var hips=rig.find_bone("Hips")
- var offset=Vector3(-.82*sin(lean),.82*(cos(lean)-1.),0)
+ # The rest knee is 17 mm in front of the ankle. Account for it
+ # when shortening the chain, otherwise the sole floats during flexion.
+ var flex=.041+.021*sin(t*1.06)
+ var shin=Basis(Vector3.RIGHT,flex)
+ var chain=Vector3(0,-.430,.017)+shin*Vector3(0,-.390,-.017)
+ var align_leg=Basis(Vector3.RIGHT,atan2(chain.z,-chain.y))
+ var thigh_basis=Basis(Vector3.BACK,lean)*align_leg
+ var offset=Vector3.DOWN*.82-thigh_basis*chain
  rig.set_bone_pose_position(hips,rig.get_bone_rest(hips).origin+offset)
  pose("Spine",Vector3.BACK,-.58*lean)
  pose("Neck",Vector3.BACK,.35*lean)
  for signum in [-1,1]:
   var side=".L" if signum==1 else ".R"
-  var flex=.034+signum*lean
-  var leg_axis=Vector3(-flex*.47,0,lean)
   var thigh=rig.find_bone("Thigh"+side)
-  rotate_leg(thigh,leg_axis)
+  apply_joint_rotation(thigh,thigh_basis)
   pose("Shin"+side,Vector3.RIGHT,flex)
   pose("Knee"+side,Vector3.RIGHT,.5*flex)
-  rotate_leg(rig.find_bone("Foot"+side),Vector3(-flex*.53,0,-lean))
+  apply_joint_rotation(rig.find_bone("Foot"+side),(thigh_basis*shin).inverse())
   pose("Shoulder"+side,Vector3.BACK,signum*.014*breath)
   pose("UpperArm"+side,Vector3.BACK,-signum*(1.268+.014*breath)-.42*lean)
-  pose("LowerArm"+side,Vector3.UP,-signum*(.34+.052*move+signum*.05))
-  pose("Elbow"+side,Vector3.UP,-signum*(.17+.026*move+signum*.025))
+  var bend=-signum*(.31+.052*move+signum*.05)
+  var hinge=Vector3(0,1,.23)
+  pose("LowerArm"+side,hinge,bend)
+  pose("Elbow"+side,hinge,bend*.5)
   pose("Hand"+side,Vector3.BACK,-signum*(.075+.03*move))
   var curl=.12+.042*sin(1.53*t+signum)
   for finger in ["Thumb","Index","Middle","Ring","Little"]:
@@ -139,10 +148,10 @@ func stance(t,breath,move):
     pose(finger+str(segment+1)+side,Vector3.BACK,-signum*amount*[.8,1.,.58][segment])
    curl+=.021
 
-func rotate_leg(id,rotation_vector):
- var local=rig.get_bone_global_rest(id).basis.inverse()*rotation_vector
- var rest=rig.get_bone_rest(id).basis.get_rotation_quaternion()
- rig.set_bone_pose_rotation(id,rest*Quaternion(local.normalized(),local.length()))
+func apply_joint_rotation(id,world_delta):
+ var frame=rig.get_bone_global_rest(id).basis
+ var local=frame.inverse()*world_delta*frame
+ rig.set_bone_pose_rotation(id,(rig.get_bone_rest(id).basis*local).get_rotation_quaternion())
 
 func animate(dt):
  time+=dt
@@ -156,7 +165,11 @@ func animate(dt):
  mats.hair[0].set_shader_parameter("sway",swing)
  pivot.rotation.y=spin
  stance(t,breath,move)
- pose("Head",Vector3.UP,.055*sin(time*.8))
+ expression.update(dt)
+ var head=rig.find_bone("Head")
+ var nod=.021*sin(t*1.26)+.046*expression.weights.y-.03*expression.weights.z
+ var yaw=.046*sin(t*.83)+expression.gaze.x*.006
+ apply_joint_rotation(head,Basis.from_euler(Vector3(nod,yaw,.022*sin(t*.71)+.04*expression.weights.w)))
  pose("Chest",Vector3.RIGHT,.008*breath)
  camera.size=lerpf(camera.size,target,1.-exp(-10.*dt))
  camera.position.y=lerpf(camera.position.y,aim+.79,1.-exp(-10.*dt))

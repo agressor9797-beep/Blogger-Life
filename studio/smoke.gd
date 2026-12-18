@@ -11,6 +11,7 @@ func run():
   await process_frame
   assert(app.rig.get_bone_count()==53 and app.parts.size()==5)
   test_pose(app)
+  test_face(app)
   if pass_id==0:
    for tab in 5:app.panel.navigate(tab)
    for sub in 4:app.panel.navigate(sub,true)
@@ -47,3 +48,23 @@ func check_motion(skeleton,before,key):
  assert(id>=0,key)
  var rotation=skeleton.get_bone_pose_rotation(id)
  assert(rotation.is_normalized() and not rotation.is_equal_approx(before[id]),key)
+
+func test_face(app):
+ var e=app.expression
+ assert(e.mesh_node.get_blend_shape_count()==4)
+ e.automatic=false
+ e.rng.seed=63
+ var blinks=0
+ for mood in 5:
+  e.mood=mood
+  for frame in 90:
+   var last=e.closure
+   app.animate(1./30.)
+   if e.closure>.95 and last<=.95:blinks+=1
+   for side in [".L",".R"]:
+    var foot=app.rig.find_bone("Foot"+side)
+    var rest=app.rig.get_bone_global_rest(foot)
+    var pose_now=app.rig.get_bone_global_pose(foot)
+    assert(rest.origin.distance_to(pose_now.origin)<.00025)
+  if mood:assert(e.weights[mood-1]>.99)
+ assert(blinks>=2)
