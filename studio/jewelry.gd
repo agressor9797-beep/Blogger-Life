@@ -35,7 +35,7 @@ func mount(rig,key):
  anchor.add_child(self)
  transform=rig.get_bone_global_rest(rig.find_bone(key)).affine_inverse()
 func chain(rig):
- mount(rig,"spine_03")
+ mount(rig,"Chest")
  for i in 2:
   var path=[]
   for j in range(-32,33):
@@ -47,9 +47,9 @@ func chain(rig):
  wire([Vector3(0,1.256,.174),Vector3(0,1.213,.194)],.0033,"e9caac")
  wire([Vector3(-.013,1.237,.183),Vector3(.013,1.237,.183)],.003,"edd4b3")
 func cuff(rig):
- mount(rig,"hand_r")
- var wrist=rig.get_bone_global_rest(rig.find_bone("hand_r")).origin
- var dir=rig.get_bone_rest(rig.find_bone("hand_r")).origin.normalized()
+ mount(rig,"Hand.R")
+ var wrist=rig.get_bone_global_rest(rig.find_bone("Hand.R")).origin
+ var dir=Vector3.LEFT
  var a=dir.cross(Vector3.UP).normalized()
  var b=dir.cross(a)
  for i in 4:

@@ -99,7 +99,7 @@ func _input(e):
   else:touches[e.index]=e.position
 func persist():
  if stage.shot!="":return
- var file=FileAccess.open("user://look.json",FileAccess.WRITE)
+ var file=FileAccess.open("user://one-look.json",FileAccess.WRITE)
  if file:file.store_string(JSON.stringify(state))
  return file!=null
 func save():
@@ -118,13 +118,13 @@ func choose(k,v):
 func navigate(i,group=false):
  if group:category=i
  else:page=i
- stage.target=[1.79,.52,.86,1.79,1.79][page]
- stage.aim=[.815,1.448,1.29,.815,.815][page]
+ stage.target=[1.91,.52,.86,1.91,1.91][page]
+ stage.aim=[.865,1.51,1.37,.865,.865][page]
  refresh()
 func palette(k,arr,title,y):
  label(pane,title,26,y,540,28,20,muted)
  for i in arr.size():
-  var b=button(pane,"",29+i*55,y+39,43,43)
+  var b=button(pane,"",29+i*49,y+39,43,43)
   for mode in ["normal","hover","pressed"]:
    b.add_theme_stylebox_override(mode,box(Color(arr[i]),24,mint if i==state[k] else Color("607080"),3 if i==state[k] else 1))
   b.pressed.connect(choose.bind(k,i))
@@ -148,22 +148,6 @@ func group(k,names,y):
  var w=552./names.size()
  for i in names.size():
   button(pane,names[i],25+i*w,y,w-6,43,i==state[k],17).pressed.connect(choose.bind(k,i))
-func catalog(k,n,ncol,y,h):
- var w=550./ncol
- for i in n:
-  var x=25+(i%ncol)*w
-  var dy=y+floori(float(i)/ncol)*(h+11)
-  var b=button(pane,"",x,dy,w-10,h)
-  for mode in ["normal","hover","pressed"]:
-   b.add_theme_stylebox_override(mode,box(Color("2c3949") if mode!="normal" else Color("222c39"),17,mint if state[k]==i else Color("3d4856"),3 if state[k]==i else 1))
-  var icon=TextureRect.new()
-  icon.texture=load("res://thumbs/"+k+str(i)+".webp")
-  icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-  icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-  icon.mouse_filter=Control.MOUSE_FILTER_IGNORE
-  place(b,icon,6,6,w-22,h-12)
-  if state[k]==i:label(b,"✓",w-43,3,28,31,22,mint,true)
-  b.pressed.connect(choose.bind(k,i))
 func refresh():
  for n in pane.get_children():
   pane.remove_child(n)
@@ -204,7 +188,7 @@ func refresh():
     slider(k,fields[k],y)
     y+=76
   2:
-   catalog("hair",5,5,129,99)
+   label(pane,"Длинные волосы",27,146,510,52,24)
    palette("hue",stage.hairs,"Цвет волос",236)
    if state.hair==0:
     palette("tips",stage.hairs,"Кончики",325)
@@ -225,14 +209,13 @@ func refresh():
     button(pane,["Верх","Низ","Обувь","Аксессуары"][i],24+i*137,128,131,41,i==category,17).pressed.connect(navigate.bind(i,true))
    match category:
     0:
-     catalog("top",6,3,185,144)
-     palette("color",stage.colors,"Цвет одежды",504)
-    1:catalog("bottom",4,2,185,191)
-    2:catalog("shoe",3,3,185,200)
+     palette("color",stage.colors,"Цвет футболки",222)
+    1:palette("trouser",stage.colors,"Оттенок шорт",222)
+    2:palette("trainer",stage.colors,"Оттенок кроссовок",222)
     3:
-     var i=0
-     for k in ["band","chain","watch","glasses"]:
-      button(pane,["Чокер","Цепочка","Браслет","Очки"][i],25+275*(i%2),190+110*floor(i/2.),262,94,state[k],21).pressed.connect(choose.bind(k,!state[k]))
-      i+=1
+     for i in 2:
+      var k=["chain","watch"][i]
+      button(pane,["Цепочка","Браслет"][i],25+275*i,190,262,94,state[k],21).pressed.connect(choose.bind(k,!state[k]))
+   if category!=3:label(pane,"Первый образец сохраняет исходный цвет",26,349,550,40,18,muted)
  save_btn=button(pane,"Сохранить образ",24,620,546,60,true,23)
  save_btn.pressed.connect(save)

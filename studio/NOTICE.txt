@@ -1,26 +1,3 @@
-Blogger Life · Редактор персонажей
-
-Модели основаны на MakeHuman Community HM08 и ресурсах MPFB.
-Авторы базы — MakeHuman Team, Data Collection AB, Joel Palmius и Jonas Hauquier.
-https://github.com/makehumancommunity/mpfb2/tree/232321450cb8f1090efb30dd70465c6749dc94d6
-https://static.makehumancommunity.org/assets/assetpacks.html
-
-CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/
-Сетка HM08, скелет Game Engine, веса, морфы MPFB, молодые взрослые лица
-young_caucasian_female и young_caucasian_male, глаза bluegreen и системные ресурсы.
-Другие ресурсы CC0 перечислены с авторами и ссылками в credits.json, включая работы
-Cortu, MargaretToigo, spamrakuen и Elvaerwyn.
-
-Материалы версии 0.3
-Сохранены авторство и лицензии исходных моделей и карт из credits.json и
-wardrobe.json. Карты *-pbr.webp объединяют компоненты нормали и шероховатость.
-В них использованы исходные карты нормалей, рельефа и отражения из тех же
-пакетов MakeHuman при их наличии, микрорельеф и волокна, созданные в
-tools/surfaces.py. Карты *-hd.webp получены из исходных диффузных текстур
-с изменением разрешения, резкости или детализации прядей.
-
-Atelier 0.6.0 — Blender, MakeHuman HM08, Godot 4.5.1.
-Дополнительно использованы модель MRT / toigo_camisole_top (CC0)
-и куртка из male_casualsuit05 (см. data/top10-credits.txt).
-Волны волос и текстура волокон созданы в tools/groom.py.
-Лицензионные условия Godot и сторонних библиотек см. в Godot.txt.
+Blogger Life Atelier 0.6.1
+Персонаж One. Исходная модель one_one.glb из предоставленного архива anime-girl-casual-outfit-stylized-3d-character.zip. Сетка и текстуры оптимизированы, добавлена привязка к скелету. Лицензия на модель в архиве не указана. Условия CC0 старого персонажа на неё не распространяются.
+Godot Engine — см. Godot.txt.

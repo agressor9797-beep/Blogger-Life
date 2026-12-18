@@ -1,30 +1,22 @@
-# Blogger Life · Atelier 0.6.0-preview
+# Blogger Life · Atelier 0.6.1 One
 
-[Скачать APK Godot](https://github.com/agressor9797-beep/Blogger-Life/raw/refs/heads/downloads/BloggerLife-Studio.apk) · [Видео](https://github.com/agressor9797-beep/Blogger-Life/raw/refs/heads/downloads/Atelier.mp4) · [Снимки](https://github.com/agressor9797-beep/Blogger-Life/tree/downloads/Atelier)
+[Скачать APK](https://raw.githubusercontent.com/agressor9797-beep/Blogger-Life/downloads/BloggerLife-Studio.apk) · [Снимки Godot](https://github.com/agressor9797-beep/Blogger-Life/tree/downloads/One)
 
-Первая женская сцена на Godot 4.5.1. Откройте [studio/project.godot](studio/project.godot) и запустите проект. Готовые модели и текстуры включены. Сеть и Blender для запуска не нужны. Сборка для Android ARMv7 и ARM64 устанавливается отдельно как `com.bloggerlife.atelier`. Это тестовый APK. Старый редактор 0.5.2, его APK, формат сохранения и исходники сохранены ниже. Приложения используют разные хранилища. Автоматического переноса образа между ними нет.
+В проекте Godot 4.5.1 теперь один персонаж One с пробным скелетом из 19 костей. Версия 9 обновляет com.bloggerlife.atelier. В редакторе доступны поворот и масштаб, цветовые настройки, изменение пропорций, цепочка и браслет. Одежда и волосы представлены одним комплектом. Старые предметы, мимика и моргание прежней модели не перенесены. Возможны пересечения ткани при изменении пропорций. Игра сохраняет новый образ в user://one-look.json отдельно от look.json.
 
-**Управление.** Ведите пальцем по модели для поворота, используйте щипок или кнопки масштаба. В приближении можно перемещать камеру по вертикали. Параметры образа сохраняются в `user://look.json`. Кнопка внизу панели повторно записывает образ. На вкладке волос прокрутите параметры прядей вниз для настройки корней и омбре.
+Исходный GLB предоставлен пользователем. Условия распространения и коммерческого использования в архиве не указаны. См. studio/NOTICE.txt. Ранее опубликованная веб-версия 0.5.2 ниже является отдельным архивным приложением и в APK Atelier не входит.
 
-В этой сборке доступны пять вкладок, одна женская модель, пять причёсок, шесть вариантов верха (включая два материала куртки), четыре варианта низа, три пары обуви, чокер, подвеска, браслет и очки. Параметры длинных прядей доступны для первой причёски. Позу, моргание и мимику рассчитывает скрипт. Движение волос использует затухающее смещение и приближённые границы спереди и сзади с поправкой на одежду. Возможны пересечения, особенно при крайних настройках фигуры. Полный каталог, мужская модель и дополнительные функции редактора 0.5.2 остаются в прежнем приложении.
-
-**Подготовка ресурсов.** База MakeHuman HM08, источники и лицензии указаны в [NOTICE](studio/NOTICE.txt) и [credits.json](studio/credits.json). Скрипт Blender `tools/sculpt.py` подразделяет лицевые полигоны, переносит UV и десять морфов, меняет пропорции лица и пересчитывает нормали. Для пересборки модели из корня проекта выполните `blender -b --factory-startup --python-exit-code 1 --python tools/sculpt.py -- www studio/data`. Генераторы `tools/atelier.py`, `tools/groom.py` и `tools/jacket.py` рассчитаны на подготовленную коллекцию MPFB из инструкции ниже. Для студии из результатов двух последних нужны только женские hair16 и top10 и соответствующие PBR-карты в studio/data. После генерации выполните `python tools/rest.py` из корня. Канал UV2 содержит исходные координаты XY, зелёный канал цвета хранит глубину, красный хранит затенение.
-
-**Проверка и экспорт** (Linux, Godot 4.5.1 с Android SDK и шаблонами этой же версии)
+## Проверка и экспорт
 
 ```sh
-mkdir -p build/film
 godot --headless --path studio --import
 ATELIER_TEST=1 XDG_DATA_HOME="$(mktemp -d)" godot --headless --path studio --script res://smoke.gd
-godot --path studio -- "capture=$PWD/build"
-godot --path studio --resolution 960x540 -- "capture=$PWD/build/film"
-ffmpeg -framerate 18 -i build/film/%04d.jpg -c:v libx264 -crf 15 -pix_fmt yuv420p -movflags +faststart build/Atelier.mp4
-godot --headless --path studio --export-release Android "$PWD/build/Atelier-unsigned.apk"
+mkdir -p build/one
+godot --path studio -- "capture=$PWD/build/one"
+godot --headless --path studio --export-release Android "$PWD/build/one-unsigned.apk"
 ```
 
-Подпишите сборку собственным ключом вне репозитория через Android SDK apksigner. Сохраните результат как `build/BloggerLife-Atelier.apk` и запустите `python tests/atelier.py build`. Для пересъёмки миниатюр используйте `godot --path studio -- capture=catalog`, затем повторный импорт. Видео снимается с фиксированным шагом времени и не является измерением FPS телефона.
-
----
+Подпишите сборку через Android SDK apksigner вне репозитория и сохраните как build/one/BloggerLife-Atelier.apk. Проверка выполняется командой python3 tests/atelier.py build/one.
 
 # Blogger Life · Студия персонажей 0.5.2-test
 

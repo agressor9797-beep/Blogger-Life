@@ -1,37 +1,28 @@
 extends SceneTree
-# Run only under an isolated XDG_DATA_HOME. Never change a player's profile.
 func _initialize():
  run.call_deferred()
-
 func run():
- if OS.get_environment("ATELIER_TEST")!="1" or FileAccess.file_exists("user://look.json"):
+ if OS.get_environment("ATELIER_TEST")!="1" or FileAccess.file_exists("user://one-look.json"):
   quit(2)
   return
- var app=load("res://studio.tscn").instantiate()
- root.add_child(app)
- await process_frame
- assert(app.rig.get_bone_count()==53)
- for tab in 5:app.panel.navigate(tab)
- for sub in 4:app.panel.navigate(sub,true)
- for key in ["top","hair","shoe","bottom"]:
-  var choices={"top":app.tops,"hair":app.cuts,"shoe":app.shoes,"bottom":app.bottoms}[key]
-  for i in choices.size():
-   app.panel.choose(key,i)
-   app.animate(.033)
-   assert(app.parts[choices[i]].visible)
- app.panel.choose("top",0)
- app.panel.choose("hair",0)
- app.panel.choose("length",81)
- app.panel.choose("tips",4)
- app.panel.choose("weight",57)
- app.panel.choose("name","Алина")
- app.panel.save()
- var expected=app.state.duplicate()
- app.queue_free()
- await process_frame
- var reload=load("res://studio.tscn").instantiate()
- root.add_child(reload)
- await process_frame
- assert(reload.state==expected)
- print("OK: 53 bones, 5 tabs, 18 swatches, persisted look")
+ for pass_id in 2:
+  var app=load("res://studio.tscn").instantiate()
+  root.add_child(app)
+  await process_frame
+  assert(app.rig.get_bone_count()==19 and app.parts.size()==5)
+  if pass_id==0:
+   for tab in 5:app.panel.navigate(tab)
+   for sub in 4:app.panel.navigate(sub,true)
+   for k in ["color","trouser","trainer","skin","eye","hue"]:app.panel.choose(k,2)
+   for k in ["chain","watch"]:app.panel.choose(k,true)
+   app.panel.choose("height",63)
+   app.panel.camera_action(0)
+   app.panel.zoom(.8)
+   assert(app.panel.persist())
+  else:
+   assert(app.state.color==2 and app.state.trainer==2 and app.state.height==63)
+   assert(app.necklace.visible and app.bracelet.visible)
+  app.queue_free()
+  await process_frame
+ print("ONE PASS")
  quit()

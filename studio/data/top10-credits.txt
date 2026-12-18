@@ -1,7 +1,0 @@
-Куртка с рубашкой (top10)
-Основа, текстуры, карты нормалей и затенения — MakeHuman Community,
-male_casualsuit05, https://www.makehumancommunity.org/
-Data Collection AB, Joel Palmius, Jonas Hauquier, 2020.
-CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
-Адаптация для Blogger Life — крой двух размеров, отдельная рубашка,
-отделка, детализация поверхности, риг и морфы веса и мускулатуры.
