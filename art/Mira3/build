@@ -1,0 +1,7 @@
+set -eu
+g++ -O3 fibre.cpp -o fibre
+./fibre
+blender -b ../Mira2/Mira.blend -t 3 --python-exit-code 1 -P save.py >save.log 2>&1
+bash mobile-build
+blender -b Mira.blend -t 3 --python-exit-code 1 -P render.py >final.log 2>&1
+for f in portrait full waist profile back view hair;do bash denoise $f;done

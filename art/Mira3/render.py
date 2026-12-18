@@ -1,0 +1,9 @@
+exec(open('common.py').read())
+s.cycles.samples=14
+render('portrait',-15,.716,.55,660,720)
+render('full',0,0,2,660,1320)
+render('waist',0,.12,.58,720,648)
+render('profile',90,0,2,540,1200)
+render('back',180,0,2,600,1200)
+render('view',36,0,2,600,1200)
+render('hair',152,.628,.76,560,744)

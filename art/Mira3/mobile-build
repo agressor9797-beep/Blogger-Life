@@ -1,0 +1,5 @@
+set -eu
+blender -b Mira.blend -t 2 --python-exit-code 1 -P mobile.py >small.log 2>&1
+blender -b -t 2 --python-exit-code 1 -P audit.py >audit.log 2>&1
+bash denoise mobile
+bash denoise mobilefull
