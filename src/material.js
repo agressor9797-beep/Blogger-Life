@@ -43,12 +43,24 @@ export function complexion(m, sex) {
      float ink=tattoo<1.5?abs(diamond-3.8):min(length(q),min(length(q+vec2(4.,2.)),length(q-vec2(4.,2.))));
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.023,.017,.041),.88*(1.-smoothstep(.7,1.45,ink))*smoothstep(52.,70.,r.z));
    }
-   float strands=fract(sin(dot(floor(r.xy*vec2(2.6,1.5)),vec2(12.9898,78.233)))*43758.);
+   if(facial>.5 && r.y> -91. && r.y<24. && r.x<86.){
+   vec2 follicle=vec2(rest.x+.16*r.y*sign(rest.x),r.y+.34*r.z);
+   vec2 cell=follicle*vec2(1.37,.79);
+   vec2 id=floor(cell);
+   float strands=fract(sin(dot(id,vec2(12.9898,78.233)))*43758.);
+   vec2 fibre=fract(cell)-.5;
+   fibre.x+=.38*(strands-.5)+.2*fibre.y;
+   float coverage=1.-smoothstep(.14,.37,length(fibre*vec2(1.33,.68)));
+   coverage=mix(coverage,.29,smoothstep(.25,1.2,fwidth(cell.x)));
    float upper=1.-smoothstep(.63,1.09,length((r.xy-vec2(9.,-24.-.43*max(r.x-12.,0.)))/vec2(19.,5.9)));
-   float jaw=(1.-smoothstep(-52.+r.x*.62,-43.+r.x*.64,r.y))*smoothstep(-88.,-63.,r.y);
-   jaw*=smoothstep(15.,38.,r.z)*smoothstep(19.,29.,length((r.xy-vec2(0.,-37.))*vec2(1.,1.45)));
-   float stubble=max(upper*step(1.,facial)*smoothstep(84.,98.,r.z),jaw*step(2.,facial));
-   diffuseColor.rgb=mix(diffuseColor.rgb,tone*(.4+strands*.5),stubble*(.52+.29*strands));
+   float line=-51.+r.x*.57+4.*sin(.079*r.x)+3.*strands;
+   float jaw=(1.-smoothstep(line-6.,line+7.,r.y))*smoothstep(-86.,-61.,r.y);
+   jaw=max(jaw,smoothstep(56.,70.,r.x)*(1.-smoothstep(-9.,15.,r.y)));
+   jaw*=smoothstep(17.,36.,r.z)*smoothstep(16.,28.,length((r.xy-vec2(0.,-37.))*vec2(1.,1.45)));
+   float stubble=max(upper*smoothstep(80.,97.,r.z),jaw*step(2.,facial));
+   vec3 tint=tone*(.36+strands*.5)+vec3(.013,.009,.008);
+   diffuseColor.rgb=mix(diffuseColor.rgb,tint,stubble*(.5+.32*coverage+.14*strands));
+   }
   `,
       )
   }

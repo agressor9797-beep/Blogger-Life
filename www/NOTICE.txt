@@ -11,6 +11,14 @@ young_caucasian_female и young_caucasian_male, глаза bluegreen и сист
 Другие ресурсы CC0 перечислены с авторами и ссылками в credits.json, включая работы
 Cortu, MargaretToigo, spamrakuen и Elvaerwyn.
 
+Материалы версии 0.3
+Сохранены авторство и лицензии исходных моделей и карт из credits.json и
+wardrobe.json. Карты *-pbr.webp объединяют компоненты нормали и шероховатость.
+В них использованы исходные карты нормалей, рельефа и отражения из тех же
+пакетов MakeHuman при их наличии, микрорельеф и волокна, созданные в
+tools/surfaces.py. Карты *-hd.webp получены из исходных диффузных текстур
+с изменением разрешения, резкости или детализации прядей.
+
 Дополнительные модели версии 0.2
 Имена, ссылки, авторы, лицензии и первоисточники приведены в wardrobe.json.
 CC0 — MakeHuman System, Cortu, MargaretToigo, culturalibre, swift502, namuhekam.

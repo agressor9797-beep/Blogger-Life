@@ -1,3 +1,4 @@
+import { profiles } from './surfaces'
 import { T, group, shadow, ring, flat, clamp, pi } from './mesh'
 import { avatar, prepare, defaults, tones, eyes, hairs, colors } from './avatar'
 import {
@@ -7,6 +8,7 @@ import {
   Scissors,
   PersonStanding,
   Shirt,
+  Settings2,
   Dices,
   Pencil,
   ArrowRight,
@@ -30,6 +32,7 @@ const icons = {
   Scissors,
   PersonStanding,
   Shirt,
+  Settings2,
   Dices,
   Mars: [
     'svg',
@@ -93,18 +96,33 @@ try {
   for (const k in a) if (typeof saved[k] === typeof a[k]) a[k] = saved[k]
 } catch {}
 const studio = group(scene)
-studio.add(new T.HemisphereLight(0xfff5ec, 0xe0d5f3, 0.56))
+studio.add(new T.HemisphereLight(0xfff9f2, 0xe5d9fa, 0.47))
 function light(parent, c, i, ...xyz) {
   let l = new T.DirectionalLight(c, i)
   parent.add(l)
   l.position.set(...xyz)
   return l
 }
-let keyLight = light(studio, 0xffefe0, 0.97, -3.4, 4, 5)
+let keyLight = light(studio, 0xffeddc, 1.04, -3.8, 4.8, 5.4)
 keyLight.castShadow = true
 const mobile = matchMedia('(pointer:coarse)').matches
-const shadowSize = mobile ? 768 : 1024
-keyLight.shadow.mapSize.set(shadowSize, shadowSize)
+let quality = mobile ? 'medium' : 'high'
+try {
+  const saved = localStorage.getItem('graphics-v1')
+  if (Object.hasOwnProperty.call(profiles, saved)) quality = saved
+} catch {}
+function configure() {
+  const { shadow } = profiles[quality]
+  keyLight.shadow.map?.dispose()
+  keyLight.shadow.map = null
+  keyLight.shadow.mapSize.set(shadow, shadow)
+  renderer.shadowMap.type =
+    quality === 'low' ? T.PCFShadowMap : T.PCFSoftShadowMap
+  keyLight.shadow.radius = 1.65
+  keyLight.shadow.needsUpdate = true
+  resize()
+}
+
 Object.assign(keyLight.shadow.camera, {
   left: -0.9,
   right: 0.9,
@@ -114,12 +132,36 @@ Object.assign(keyLight.shadow.camera, {
   far: 10,
 })
 keyLight.shadow.bias = -0.00032
-keyLight.shadow.normalBias = 0.006
-light(studio, 0xd3f9ff, 1.04, 2, 3, -3)
-light(studio, 0xc2dcff, 0.24, 5, 0, 2)
+keyLight.shadow.normalBias = 0.0038
+light(studio, 0xc3eeff, 1.28, 2.8, 2.1, -3.8)
+light(studio, 0xc0ddff, 0.35, 4, 1.2, 3)
 shadow(studio, 0, 0, 0, 1.8, 0.94, 0.72)
 shadow(studio, 0, 0, 0, 1.06, 0.51, 0.73)
-for (let s of [-1, 1]) shadow(studio, s * 0.22, 0.002, 0.054, 0.4, 0.45, 0.85)
+const contactsAtFeet = [0, 1].map(() =>
+  shadow(studio, 0, 0.002, 0, 0.245, 0.475, 0.94),
+)
+const sole = new T.Vector3()
+const floor = new T.Mesh(
+  new T.PlaneGeometry(3, 3),
+  new T.ShadowMaterial({ opacity: 0.27, color: 0x101324, depthWrite: false }),
+)
+floor.rotation.x = -pi / 2
+floor.receiveShadow = true
+floor.material.onBeforeCompile = (shader) => {
+  shader.vertexShader =
+    'varying vec2 floorUV;\n' +
+    shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\n floorUV=position.xy;',
+    )
+  shader.fragmentShader =
+    'varying vec2 floorUV;\n' +
+    shader.fragmentShader.replace(
+      'opacity * ( 1.0 - getShadowMask() )',
+      'opacity*(1.-smoothstep(.19,.97,length(floorUV)))*(1.-getShadowMask())',
+    )
+}
+studio.add(floor)
 let halo = ring(studio, flat('#a1fbe4'), 0, -0.005, 0, 0.68, 0.004)
 halo.rotation.x = -pi / 2
 
@@ -138,9 +180,9 @@ async function rebuild() {
   const look = { ...a }
   canvas.dataset.ready = '0'
   try {
-    await prepare(look)
+    const maps = await prepare(look, quality)
     if (id !== generation) return
-    const next = avatar(look)
+    const next = avatar(look, maps)
     if (actor && actor.root !== next.root) actor.root.removeFromParent()
     actor = next
     if (!actor.root.parent) studio.add(actor.root)
@@ -152,16 +194,18 @@ async function rebuild() {
   }
 }
 function resize() {
-  let scale = Math.min(
-    devicePixelRatio || 1,
-    1.75,
-    Math.sqrt((mobile ? 1250000 : 2200000) / (innerWidth * innerHeight)),
+  const scale = Math.min(
+    quality === 'high'
+      ? Math.max(1.35, devicePixelRatio || 1)
+      : devicePixelRatio || 1,
+    quality === 'low' ? 1 : quality === 'medium' ? 1.5 : 2,
+    Math.sqrt(profiles[quality].pixels / (innerWidth * innerHeight)),
   )
   renderer.setPixelRatio(scale)
   renderer.setSize(innerWidth, innerHeight, false)
 }
 onresize = resize
-resize()
+configure()
 function frame(h, x = 0.5, y = 0.5) {
   let w = (h * innerWidth) / innerHeight
   Object.assign(camera, {
@@ -422,6 +466,7 @@ function renderEdit() {
     sparkle +
     controls() +
     '<section class="panel"><header><h1>Создание персонажа</h1>' +
+    ib('settings-2', 'Качество графики', 'graphics', 'dice graphics') +
     ib('dices', 'Случайная внешность', 'random', 'dice') +
     '</header><nav></nav><div class="fields"></div>' +
     btn('Сохранить образ', 'start', 'Сохранить образ' + icon('check'), 'go') +
@@ -523,10 +568,77 @@ function fields() {
   refresh()
 }
 let dirty = false
+let sampleStart = 0,
+  frames = 0,
+  fps = 0
+function showGraphics() {
+  $('.quality')?.remove()
+  const card = document.createElement('section')
+  card.className = 'quality'
+  card.innerHTML =
+    '<h2>Качество графики</h2>' +
+    Object.entries(profiles)
+      .map(([k, p], i) =>
+        btn(
+          p.label,
+          'quality:' + k,
+          '<strong>' +
+            p.label +
+            '</strong><span>' +
+            [
+              'Базовые текстуры',
+              'Рельеф и мягкие тени',
+              'Детальные текстуры и сглаживание',
+            ][i] +
+            ' · до ' +
+            p.limit +
+            ' кадр/с</span>',
+          k === quality ? 'on' : '',
+        ),
+      )
+      .join('') +
+    '<div class="metrics"></div>' +
+    btn('Готово', 'done', 'Готово', 'go')
+  $('.panel').append(card)
+  updateStats()
+}
+function updateStats() {
+  const label = $('.metrics')
+  if (label)
+    label.textContent =
+      canvas.width +
+      ' × ' +
+      canvas.height +
+      '  ·  ' +
+      (fps ? fps + ' кадр/с' : 'Измеряем частоту кадров…')
+}
+
 ui.onclick = (e) => {
   let b = e.target.closest('button')
   if (!b) return
   let [k, v] = b.dataset.do.split(':')
+  if (k === 'graphics') {
+    showGraphics()
+    return
+  }
+  if (k === 'done') {
+    $('.quality')?.remove()
+    return
+  }
+  if (k === 'quality') {
+    if (v === quality) return
+    quality = v
+    try {
+      localStorage.setItem('graphics-v1', quality)
+    } catch {
+      toast('Не удалось сохранить качество')
+    }
+    frames = fps = sampleStart = 0
+    configure()
+    showGraphics()
+    rebuild()
+    return
+  }
   if (k === 'left' || k === 'right') {
     turn += ((k === 'left' ? -1 : 1) * pi) / 4
     return
@@ -593,7 +705,7 @@ function loop(now) {
   let dt = clamp((now - prev) / 1000, 0, 0.12)
   prev = now
   time += dt
-  if (mobile && now - prevFrame < 32) {
+  if (now - prevFrame < 1000 / profiles[quality].limit - 1) {
     requestAnimationFrame(loop)
     return
   }
@@ -622,7 +734,21 @@ function loop(now) {
   frame(2.29 / viewZoom, screenX, 0.45)
   actor.root.rotation.y = viewTurn
   actor.pose(time, dt, viewTurn)
+  for (let i = 0; i < 2; i++) {
+    actor.feet[i].updateWorldMatrix(true, false)
+    sole.set(0, -0.055, 0.052).applyMatrix4(actor.feet[i].matrixWorld)
+    contactsAtFeet[i].position.set(sole.x, 0.002, sole.z)
+    contactsAtFeet[i].rotation.z = viewTurn + (i ? -0.09 : 0.09)
+  }
   renderer.render(scene, camera)
+  if (!sampleStart) sampleStart = now
+  else frames++
+  if (now - sampleStart >= 1200) {
+    fps = Math.round((1000 * frames) / (now - sampleStart))
+    sampleStart = now
+    frames = 0
+    updateStats()
+  }
   requestAnimationFrame(loop)
 }
 rebuild()

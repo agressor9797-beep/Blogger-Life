@@ -64,3 +64,29 @@ for (const sex of ['f', 'm']) {
   }
 }
 console.log('Validated 60 wardrobe pieces')
+const maps = new Set()
+for (const sex of ['f', 'm']) {
+  for (const [kind, count] of Object.entries({
+    skin: 1,
+    hair: 16,
+    top: 10,
+    pants: 10,
+    shoe: 8,
+  })) {
+    for (let i = 0; i < count; i++) {
+      if (kind === 'hair' && i === 4) continue
+      const k = kind === 'skin' ? kind : kind + i
+      const name =
+        (['skin', 'pants1', 'shoe1'].includes(k) ? sex + '-' : '') + k
+      maps.add(name + '-pbr.webp')
+      if (kind === 'shoe' || ['hair1', 'hair8', 'hair15'].includes(k))
+        maps.add(name + '-hd.webp')
+    }
+  }
+}
+for (const file of maps) {
+  const blob = readFileSync('www/' + file)
+  assert.equal(blob.toString('ascii', 8, 12), 'WEBP', file)
+  assert.equal(blob.readUInt32LE(4) + 8, blob.length, file)
+}
+console.log('Verified', maps.size, 'PBR and detail texture containers')

@@ -1,3 +1,9 @@
+import {
+  surfaceShader,
+  surfaceSet,
+  applySurfaces,
+  detachSurfaces,
+} from './surfaces'
 import { details, necklace } from './details'
 import { fitBody, hairSolver } from './fit'
 import { gesture } from './motion'
@@ -116,6 +122,7 @@ async function loadModel(sex) {
             : 0.85
     if (m.map) m.map.anisotropy = 2
     if (k === 'eyes') {
+      m.roughness = 0.32
       m.side = T.FrontSide
       m.userData.gaze = { value: new T.Vector2() }
       m.userData.iris = { value: new T.Color() }
@@ -131,9 +138,14 @@ async function loadModel(sex) {
      vec2 q=vMapUv-gaze-(vMapUv.x>.5?vec2(.7078,.2792):vec2(.291,.6804));
      float radial=length(q);
      float val=dot(raw.rgb,vec3(.3,.57,.13));
-     vec3 eye=mix(iris*(val*1.95+.016)*(1.-.55*smoothstep(.082,.107,radial)),vec3(val*1.22),smoothstep(.116,.128,radial));
+     vec3 eye=mix(iris*(val*2.15+.016)*(1.-.55*smoothstep(.082,.107,radial)),vec3(val*1.22),smoothstep(.116,.128,radial));
      eye=mix(vec3(.006,.009,.017),eye,smoothstep(.056,.064,radial));
-     eye+=vec3(2.05)*(1.-smoothstep(.013,.025,length(q-vec2(-.041,-.028))));
+     float angle=atan(q.y,q.x);
+     float spokes=sin(77.*angle+2.*sin(18.*angle)+radial*82.);
+     eye*=1.+.14*spokes*smoothstep(.058,.068,radial)*(1.-smoothstep(.096,.12,radial));
+     eye*=.81+.24*smoothstep(-.07,.06,q.y);
+     vec2 reflection=q+gaze*.65;
+     eye+=vec3(1.46,1.52,1.6)*(1.-smoothstep(.008,.021,length((reflection-vec2(-.038,-.038))*vec2(.73,1.35))));
      eye+=vec3(.53)*(1.-smoothstep(.004,.012,length(q-vec2(.037,.045))));
      diffuseColor*=vec4(eye,raw.a);`,
           )
@@ -148,6 +160,25 @@ async function loadModel(sex) {
     }
     if (k === 'skin') {
       o.userData.original = o.geometry.index.array.slice()
+      // Couple the smile to cheek lift and gentle lower-lid contraction.
+      const geo = o.geometry,
+        pos = geo.attributes.position
+      const smile = geo.morphAttributes.position[o.morphTargetDictionary.smile]
+      const f = sex ? 1.09 : 1
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i) / f,
+          y = (pos.getY(i) - (sex ? 1.601 : 1.469)) / f,
+          z = pos.getZ(i) / f
+        const cheek =
+          Math.exp(
+            -(
+              ((Math.abs(x) - 0.044) / 0.025) ** 2 +
+              ((y + 0.003) / 0.019) ** 2
+            ),
+          ) * T.MathUtils.smoothstep(z, 0.075, 0.105)
+        smile.setY(i, smile.getY(i) + 0.004 * cheek)
+        smile.setZ(i, smile.getZ(i) + 0.002 * cheek)
+      }
       complexion(m, sex)
     }
     if (
@@ -163,13 +194,14 @@ async function loadModel(sex) {
           `
     vec4 printColor=texture2D(map,vMapUv);
     float luma=dot(printColor.rgb,vec3(.30,.58,.12));
-    float fiber=${hair ? '1.' : '1.+.035*sin(vMapUv.x*1190.)*sin(vMapUv.y*1330.)'};
+    float fiber=${hair ? '1.+.07*sin(vMapUv.x*1591.+5.*sin(vMapUv.y*31.)+sin(vMapUv.x*517.))*(1.-smoothstep(.0008,.003,fwidth(vMapUv.x)))' : '1.+.053*sin(vMapUv.x*1190.)*sin(vMapUv.y*1330.)*(1.-smoothstep(.001,.003,fwidth(vMapUv.x)))'};
     diffuseColor*=vec4(vec3(pow(luma,${hair ? '0.8' : '0.68'})*fiber),printColor.a);
     diffuseColor.rgb=diffuseColor.rgb/(1.+.32*max(0.,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))-.45));`,
         )
       }
       m.customProgramCacheKey = () => (hair ? 'hair' : 'cloth')
     }
+    surfaceShader(m, k)
   }
   root.traverse(register)
   for (const key of ['skin', 'eyes', 'brows', 'lashes'])
@@ -195,8 +227,11 @@ const outfit = (a) =>
   ['hair' + a.cut, 'top' + a.top, 'pants' + a.bottom, 'shoe' + a.shoe].filter(
     (k) => k !== 'hair4',
   )
-export async function prepare(a) {
-  const model = await load(a.sex)
+export async function prepare(a, quality) {
+  const [maps, model] = await Promise.all([
+    surfaceSet(outfit(a), a.sex, quality),
+    load(a.sex),
+  ])
   const { parts, root, cache, pending, register } = model
   await Promise.all(
     outfit(a).map(async (k) => {
@@ -223,6 +258,7 @@ export async function prepare(a) {
       await pending.get(k)
     }),
   )
+  return maps
 }
 function trimCache(model) {
   const { cache, parts, anim } = model
@@ -243,7 +279,7 @@ function morph(o, key, val) {
   let i = o.morphTargetDictionary?.[key]
   if (i !== undefined) o.morphTargetInfluences[i] = val
 }
-export function avatar(a) {
+export function avatar(a, maps) {
   const { root, bones: b, parts: p, anim, height } = models[a.sex]
   const size = 0.95 + 0.00135 * a.height
   root.scale.setScalar((size * 1.86) / height)
@@ -252,7 +288,9 @@ export function avatar(a) {
   const selected = outfit(a)
   for (let k in p)
     if (/^(hair|top|pants|shoe)\d/.test(k)) p[k].visible = selected.includes(k)
+  for (const other of models) if (other) detachSurfaces(other.parts)
   trimCache(models[a.sex])
+  applySurfaces(p, maps)
   p.glass.visible = !!a.glasses
   for (let k of ['phones', 'earrings', 'hat', 'watch']) p[k].visible = !!a[k]
   p.skin.material.userData.facial.value = a.beard
@@ -285,7 +323,7 @@ export function avatar(a) {
   tint(
     p['top' + a.top],
     colors[a.color],
-    [2.05, 1.8, 9.2, 1.65, 7, 7, 1.55, 3.8, 4.2, 7][a.top],
+    [2.05, 1.8, 15.6, 1.65, 7, 7, 1.55, 3.8, 4.2, 7][a.top],
   )
   tint(
     p['pants' + a.bottom],
@@ -307,7 +345,27 @@ export function avatar(a) {
 
   p.bucket.visible = !!a.hat && !!a.hatStyle
   p.hat.visible = !!a.hat && !a.hatStyle
-  fitBody(p, a)
+  const fitKey = [
+    a.cut,
+    a.hat,
+    a.glasses,
+    a.phones,
+    a.face,
+    a.top,
+    a.bottom,
+    a.shoe,
+    a.weight,
+    a.muscle,
+    a.shoulders,
+    a.waist,
+    a.hips,
+  ].join()
+  const changed = fitKey !== models[a.sex].fitKey
+  if (changed) {
+    fitBody(p, a)
+    models[a.sex].fitKey = fitKey
+    models[a.sex].solve = hairSolver(p, b, a)
+  }
   const necklaceKey = [
     a.chain,
     a.top,
@@ -325,24 +383,58 @@ export function avatar(a) {
     p.chain = necklace(b, p['top' + a.top], a.sex)
     p.chain.name = necklaceKey
   }
-  const solve = hairSolver(p, b, a)
+  const solve = models[a.sex].solve
+  const expression = (models[a.sex].expression ??= {
+    smile: 0.19,
+    brow: 0.11,
+    lid: 0,
+  })
   function pose(t, dt = 0.016, turn = 0) {
     const look = p.eyes.material.userData.gaze.value
     const gazeTime = Math.floor(t * 0.64)
     const damp = 1 - Math.exp(-dt * 17)
-    look.x += (0.022 * sin(gazeTime * 7.32) - look.x) * damp
-    look.y += (0.012 * sin(gazeTime * 4.76) - look.y) * damp
+    look.x +=
+      (0.017 * sin(gazeTime * 7.32) +
+        0.0028 * sin(t * 4.56) +
+        0.0012 * sin(t * 12.7) -
+        look.x) *
+      damp
+    look.y +=
+      (0.011 * sin(gazeTime * 4.76) + 0.002 * sin(t * 5.08) - look.y) * damp
     const mood = a.mood || [1, 2, 1, 3, 2][Math.floor(t / 5) % 5]
     let shift = sin(t * 1.21),
       breath = sin(t * 2.15),
       sway = sin(t * 0.72)
-    let blink = Math.max(0, 1 - Math.abs((t % 3.81) - 2.85) * 8.5)
-    blink = blink * blink * (3 - 2 * blink) - 0.035 * (1 - blink)
+    const cycle = t % 12.24
+    let blink = 0
+    for (const peak of [2.74, 6.11, 6.48, 10.36]) {
+      const phase = (cycle - peak) / (cycle < peak ? 0.094 : 0.155)
+      blink = Math.max(blink, 1 - T.MathUtils.smoothstep(Math.abs(phase), 0, 1))
+    }
+    const ease = 1 - Math.exp(-dt * 5.4)
+    expression.smile +=
+      ([0, 0.15, 0.78, -0.04][mood] +
+        0.049 * shift +
+        0.024 * sin(t * 3.1) -
+        expression.smile) *
+      ease
+    expression.brow +=
+      ([0, 0.084, 0.19, 0.59][mood] +
+        0.04 * breath +
+        0.03 * sin(t * 3.8) -
+        expression.brow) *
+      ease
+    expression.lid +=
+      ([0, -0.034, 0.015, -0.091][mood] +
+        0.013 * sin(t * 1.77) -
+        expression.lid) *
+      ease
+    blink += expression.lid * (1 - blink)
     for (let m of anim) {
       if (!m.visible) continue
       morph(m, 'blink', blink)
-      morph(m, 'smile', [0, 0.21, 0.94, -0.12][mood] + shift * 0.09)
-      morph(m, 'brow', [0, 0.065, 0.25, 0.68][mood] + 0.055 * breath)
+      morph(m, 'smile', expression.smile)
+      morph(m, 'brow', expression.brow)
     }
     // Shift the hips over the planted feet, with a counter-rotation at the spine.
     let lean = 0.023 * sin(t * 0.71) + 0.011
@@ -389,5 +481,5 @@ export function avatar(a) {
     gesture(b, '_r', (t % 18) - 12, a.sex, false)
     solve(dt, turn)
   }
-  return { root, pose, size }
+  return { root, pose, size, feet: [b.foot_l, b.foot_r] }
 }

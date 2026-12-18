@@ -609,3 +609,52 @@ header,
     left: max(3.1vw, env(safe-area-inset-left));
   }
 }
+.graphics {
+  margin-left: auto;
+  margin-right: 0.65rem;
+  background: #fff1;
+  border: var(--edge);
+  color: #cee1ef;
+}
+.quality {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2rem;
+  z-index: 5;
+  border-radius: inherit;
+  background: linear-gradient(145deg, #1c3041, #0e1726);
+  animation: open 0.24s;
+}
+.quality h2 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+.quality button:not(.go) {
+  color: #eaf4ff;
+  flex-direction: column;
+  align-items: flex-start;
+  height: 7.3rem;
+  background: #ffffff09;
+  padding: 1.13rem;
+  border: var(--edge);
+}
+.quality button strong {
+  font-size: 1.26rem;
+}
+.quality button span {
+  font-size: 0.92rem;
+  color: #c2cedb;
+}
+.quality button.on {
+  color: var(--accent);
+  border: 1.6px solid var(--accent);
+  background: #65f4cd12;
+}
+.metrics {
+  color: #b4cad8;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
