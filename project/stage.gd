@@ -5,6 +5,7 @@ var rig:Skeleton3D
 var parts={}
 var mats={}
 var time=0.
+var living=preload("res://living.gd").new()
 var hem=preload("res://hem_motion.gd").new()
 var skirt_materials=[]
 var angle=-.12
@@ -67,6 +68,7 @@ func _ready():
  hair_motion.install(rig,mats.hair[0])
  necklace.chain(rig)
  bracelet.cuff(rig)
+ rig.add_child(living.device)
  lighting()
  if shot!="catalog":podium()
  add_child(camera)
@@ -135,7 +137,7 @@ func pose(key,axis,theta):
  var joint=joints[key]
  rig.set_bone_pose_rotation(joint[0],joint[1]*Quaternion(joint[2],theta))
 
-# Rotate both legs about their ankles while the pelvis shifts sideways.
+
 func stance(t,breath,move):
  # Keep hands outside wide silhouettes without changing the default stance.
  var clearance=.080*smoothstep(45.,100.,state.hip)+.048*smoothstep(38.,100.,state.weight)
@@ -144,41 +146,13 @@ func stance(t,breath,move):
  elif state.denims==1:
   clearance+=.018
  clearance+=.025*smoothstep(50.,100.,state.arms)
- var shift=sin(.68*t+.24*sin(.37*t))
- var lean=.021*shift+.005*sin(1.13*t)
- var turn=.045*sin(.49*t+.3)
- var hips=rig.find_bone("Hips")
- # The rest knee is 17 mm in front of the ankle. Account for it
- # when shortening the chain, otherwise the sole floats during flexion.
- var flex=.041+.021*sin(t*1.06)
- var shin=Basis(Vector3.RIGHT,flex)
- var chain=Vector3(0,-.430,.017)+shin*Vector3(0,-.390,-.017)
- var align_leg=Basis(Vector3.RIGHT,atan2(chain.z,-chain.y))
- var thigh_basis=Basis(Vector3.BACK,lean)*align_leg
- var offset=Vector3.DOWN*.82-thigh_basis*chain*morphs.leg_scale
- rig.set_bone_pose_position(hips,rig.get_bone_rest(hips).origin+offset)
- pose("Spine",Vector3.BACK,-.58*lean)
- pose("Neck",Vector3.BACK,.35*lean)
- for signum in [-1,1]:
-  var side=".L" if signum==1 else ".R"
-  var thigh=rig.find_bone("Thigh"+side)
-  apply_joint_rotation(thigh,thigh_basis)
-  pose("Shin"+side,Vector3.RIGHT,flex)
-  pose("Knee"+side,Vector3.RIGHT,.5*flex)
-  apply_joint_rotation(rig.find_bone("Foot"+side),(thigh_basis*shin).inverse())
-  pose("Shoulder"+side,Vector3.BACK,signum*.012*breath-.012*shift)
-  pose("UpperArm"+side,Vector3.BACK,-signum*(1.268-clearance+.014*breath)-.42*lean+turn*.28)
-  var bend=-signum*(.31+.045*move+signum*(.05+.034*shift))
-  var hinge=Vector3(0,1,.23)
-  pose("LowerArm"+side,hinge,bend)
-  pose("Elbow"+side,hinge,bend*.5)
-  pose("Hand"+side,Vector3.BACK,-signum*(.075+.03*move))
-  var curl=.155+.038*sin(1.53*t+signum)
-  for finger in ["Thumb","Index","Middle","Ring","Little"]:
-   var amount=curl*(.5 if finger=="Thumb" else 1.)
-   for segment in 3:
-    pose(finger+str(segment+1)+side,Vector3.BACK,-signum*amount*[.8,1.,.58][segment])
-   curl+=.029
+ living.support(self)
+ pose("Spine",Vector3.BACK,-.076*living.shift+.005*sin(1.13*t))
+ pose("Neck",Vector3.BACK,.016*living.shift)
+ for s in [-1,1]:
+  var side=".L" if s==1 else ".R"
+  pose("Shoulder"+side,Vector3.BACK,s*(.012*breath-.038)-.014*living.shift)
+  living.arm(self,s,t,clearance,breath,move)
 
 func apply_joint_rotation(id,world_delta):
  var frame=rig.get_bone_global_rest(id).basis
@@ -188,24 +162,26 @@ func apply_joint_rotation(id,world_delta):
 func animate(dt):
  time+=dt
  var t=time
- var breath=sin(t*2.15)
+ var breath=sin(t*1.49+.19*sin(.62*t))
  var move=sin(t*1.32)
  var delta=angle-spin
  spin+=delta*(1.-exp(-10.*dt))
  pivot.rotation.y=spin
+ living.update(t,dt,target>1.35 and (panel==null or panel.page not in [1,2]))
  stance(t,breath,move)
- expression.update(dt)
+ expression.update(dt,living.attention,living.smile,living.tidy)
  pose("Jaw",Vector3.RIGHT,.017*expression.weights.x+.122*expression.mouth_open)
  var head=rig.find_bone("Head")
- var nod=.021*sin(t*1.26)+.046*expression.weights.y-.03*expression.weights.z
- var yaw=.046*sin(t*.83)+expression.gaze.x*.006
+ var nod=.31*living.attention+.14*living.tidy+.021*sin(t*1.26)+.046*expression.weights.y-.03*expression.weights.z
+ var yaw=-.19*living.attention+.24*living.tidy+.046*sin(t*.83)+expression.gaze.x*.006
  apply_joint_rotation(head,Basis.from_euler(Vector3(nod,yaw,.022*sin(t*.71)+.04*expression.weights.w)))
  pose("Chest",Vector3.RIGHT,.008*breath)
  var chest=rig.find_bone("Chest")
  rig.set_bone_pose_rotation(chest,rig.get_bone_pose_rotation(chest)*Quaternion(Vector3.UP,.034*sin(.49*t+.3)))
- var motion=hem.step(dt,spin,sin(.68*t+.24*sin(.37*t)),parts.Muse.visible)
+ var motion=hem.step(dt,spin,living.shift,parts.Muse.visible)
  if parts.Muse.visible:
   for mat in skirt_materials:mat.set_shader_parameter("hem_motion",motion)
+ living.device.follow(rig,living.phone)
  hair_motion.update(rig,spin,dt)
  var extra=(1.74+morphs.rise)*pivot.scale.y-1.74
  var wide=smoothstep(1.1,1.8,target)

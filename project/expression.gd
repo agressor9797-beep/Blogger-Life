@@ -42,13 +42,14 @@ func make_lookup(points,uv,indices):
     image.set_pixel(x,y,Color(source.x,source.y,0))
  return ImageTexture.create_from_image(image)
 
-func update(dt):
+func update(dt,attention=0.,smile=0.,tidy=0.):
  next_mood-=dt
  if automatic and next_mood<=0:
   mood=rng.randi_range(1,4) if mood==0 else 0
   next_mood=rng.randf_range(5.5,10.) if mood==0 else rng.randf_range(1.7,3.3)
  var target=Vector4.ZERO
  if mood>0:target[mood-1]=1.
+ if automatic:target=target.lerp(Vector4(.68*smile,0,0,0),maxf(attention,tidy))
  weights=weights.lerp(target,1.-exp(-dt*2.7))
  mouth_open=weights.z
  for node in [mesh_node,mouth]:
@@ -58,7 +59,7 @@ func update(dt):
  if look_wait<=0:
   destination=Vector2(rng.randf_range(-5.,5.),rng.randf_range(-2.,2.)) if rng.randf()>.35 else Vector2.ZERO
   look_wait=rng.randf_range(.65,3.1)
- gaze=gaze.lerp(destination,1.-exp(-dt*19.))
+ gaze=gaze.lerp(destination.lerp(Vector2(-1.,-2.),attention).lerp(Vector2(2.,-2.),tidy),1.-exp(-dt*19.))
  blink_wait-=dt
  if blink_wait<-.24:blink_wait=.29 if rng.randf()<.09 else rng.randf_range(1.9,5.7)
  closure=smoothstep(0.,.077,-blink_wait)*(1.-smoothstep(.125,.24,-blink_wait))
