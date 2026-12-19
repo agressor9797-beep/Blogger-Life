@@ -91,8 +91,6 @@ func add_targets(mesh,arrays,keys,face_part,expression=null):
    reference.append(Vector2(p.x,p.y-1500.))
    offsets=expression.offsets(p) if p.z>36 and p.y>1445 and p.y<1630 else [Vector3.ZERO,Vector3.ZERO,Vector3.ZERO,Vector3.ZERO]
    offsets.append_array(face_offsets(p))
-  elif keys.size()==1:
-   offsets=[Vector3(p.x*.095*smoothstep(1.435,1.51,p.y),0,0)]
   else:offsets=body_offsets(p)
   for j in keys.size():
    vertices[j][i]+=offsets[j]*(.001 if face_part else 1.)
@@ -125,7 +123,18 @@ func install(parts,mats,expression):
  build(head,arrays,expression.NAMES+face_keys,mats.body[1],expression)
  for part in ["body","shirt","shorts","hair"]:
   var node=parts[part]
-  build(node,node.mesh.surface_get_arrays(0),["face"] if part=="hair" else body_keys,mats[part][0])
+  var surface=node.mesh.surface_get_arrays(0)
+  if part=="hair":
+   # One hair has 100% Head influence. Apply it exactly once in the
+   # vertex shader, after simulating the guides in bind coordinates.
+   surface[Mesh.ARRAY_BONES]=null
+   surface[Mesh.ARRAY_WEIGHTS]=null
+   node.skin=null
+   var mesh=ArrayMesh.new()
+   mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,surface)
+   node.mesh=mesh
+   node.set_surface_override_material(0,mats.hair[0])
+  else:build(node,surface,body_keys,mats[part][0])
 
 func build(node,arrays,keys,mat,expression=null):
  var mesh=ArrayMesh.new()
@@ -142,6 +151,8 @@ func apply(state,rig):
   var delta=state[key]-defaults[key]
   var span=100.-defaults[key] if delta>0 else float(defaults[key])
   var value=clampf(delta/span,-1.,1.)
+  # Ease into the minimum to prevent dark shading at extreme combinations.
+  if value<-.9:value=-.9+(value+.9)*.8
   if binding[0].get_blend_shape_value(binding[1])!=value:
    binding[0].set_blend_shape_value(binding[1],value)
  leg_scale=1.+(state.legLength-50)*.00135

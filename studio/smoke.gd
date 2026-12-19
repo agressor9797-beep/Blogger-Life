@@ -110,7 +110,7 @@ func test_customization(app):
   app.apply()
   for binding in m.bindings:
    var value=binding[0].get_blend_shape_value(binding[1])
-   assert(is_equal_approx(value,1. if extreme else -1.))
+   assert(is_equal_approx(value,1. if extreme else -.98))
   for frame in 40:
    app.animate(.05)
    for side in [".L",".R"]:

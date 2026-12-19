@@ -7,8 +7,7 @@ var mats={}
 var time=0.
 var angle=-.12
 var spin=-.12
-var velocity=0.
-var swing=0.
+var hair_motion=preload("res://hair_motion.gd").new()
 var target=1.91
 var aim=.865
 var shot=""
@@ -52,6 +51,7 @@ func _ready():
    m.set_surface_override_material(i,mat)
    mats[key].append(mat)
  morphs.install(parts,mats,expression)
+ hair_motion.install(rig,mats.hair[0])
  necklace.chain(rig)
  bracelet.cuff(rig)
  lighting()
@@ -89,6 +89,7 @@ func lighting():
   l.shadow_normal_bias=.83
 func apply():
  morphs.apply(state,rig)
+ hair_motion.configure(state)
  get_viewport().msaa_3d=[0,1,2][state.quality]
  get_viewport().scaling_3d_scale=[.75,.95,1.][state.quality]
  Engine.max_fps=60 if state.quality==2 else 30
@@ -162,9 +163,6 @@ func animate(dt):
  var move=sin(t*1.32)
  var delta=angle-spin
  spin+=delta*(1.-exp(-10.*dt))
- velocity+=(-swing*52.-velocity*8.-clamp(delta,-1.,1.)*.95)*dt
- swing=clamp(swing+velocity*dt,-.031,.031)
- mats.hair[0].set_shader_parameter("sway",swing)
  pivot.rotation.y=spin
  stance(t,breath,move)
  expression.update(dt)
@@ -173,6 +171,7 @@ func animate(dt):
  var yaw=.046*sin(t*.83)+expression.gaze.x*.006
  apply_joint_rotation(head,Basis.from_euler(Vector3(nod,yaw,.022*sin(t*.71)+.04*expression.weights.w)))
  pose("Chest",Vector3.RIGHT,.008*breath)
+ hair_motion.update(rig,spin,dt)
  var extra=(1.74+morphs.rise)*pivot.scale.y-1.74
  var wide=smoothstep(1.1,1.8,target)
  camera.size=lerpf(camera.size,target+wide*(.16+max(0.,extra)*1.13),1.-exp(-10.*dt))

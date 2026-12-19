@@ -1,8 +1,16 @@
-# Blogger Life · Atelier 0.6.4
+# Blogger Life · Atelier 0.6.5
 
-[Скачать APK](https://raw.githubusercontent.com/agressor9797-beep/Blogger-Life/downloads/BloggerLife-Studio.apk) · [Морфинг в Godot](https://raw.githubusercontent.com/agressor9797-beep/Blogger-Life/downloads/One/morphs.mp4) · [Снимки редактора](https://github.com/agressor9797-beep/Blogger-Life/tree/downloads/One)
+[Скачать APK](https://raw.githubusercontent.com/agressor9797-beep/Blogger-Life/downloads/BloggerLife-Studio.apk) · [Волосы в движении](https://raw.githubusercontent.com/agressor9797-beep/Blogger-Life/downloads/One/hair.mp4) · [Морфинг в Godot](https://raw.githubusercontent.com/agressor9797-beep/Blogger-Life/downloads/One/morphs.mp4) · [Снимки редактора](https://github.com/agressor9797-beep/Blogger-Life/tree/downloads/One)
 
-Сборка Godot 4.5.1 для Android, код версии 12. Сохранены идентификатор пакета и сертификат 0.6.3. Файл образа остаётся в `user://one-look.json`. Старые параметры читаются по именам, а новые получают исходные значения One. Из-за изменения формул старые нестандартные образы могут выглядеть немного иначе.
+Сборка Godot 4.5.1 для Android, код версии 13. Сохранены идентификатор пакета, сертификат версии 0.6.4 и формат образа `user://one-look.json`.
+
+### Волосы
+
+Откройте вкладку «Волосы», измените длину и поверните One свайпом. После остановки кончики продолжают двигаться и плавно возвращаются к плечам. Для проверки со спины поверните персонажа на пол-оборота.
+
+В `studio/hair_motion.gd` работают 11 цепочек по шесть точек. Семь управляют волосами сзади, по две с каждой стороны отвечают за пряди у лица. Расчёт с шагом 1/90 секунды учитывает инерцию, силу тяжести и затухание. Шейдер интерполирует смещения и проверяет контакт с поверхностью между цепочками.
+
+Для груди, плеч, спины и футболки используются приближённые поверхности, зависящие от пропорций тела. При крайних сочетаниях настроек возможны локальные пересечения. Взаимные столкновения отдельных волос и коллизии с аксессуарами не рассчитываются.
 
 ### Редактор
 
@@ -18,7 +26,10 @@
 ```sh
 godot --headless --path studio --import
 ATELIER_TEST=1 XDG_DATA_HOME="$(mktemp -d)" godot --headless --path studio --script res://smoke.gd
-mkdir -p build/one/frames
+XDG_DATA_HOME="$(mktemp -d)" godot --headless --path studio --script "$PWD/tests/hair.gd"
+mkdir -p build/one/frames build/one/hair
+ATELIER_FRAMES="$PWD/build/one/hair" XDG_DATA_HOME="$(mktemp -d)" godot --path studio --resolution 640x640 --script "$PWD/tests/hair_movie.gd"
+ffmpeg -framerate 24 -i build/one/hair/%03d.png -pix_fmt yuv420p -crf 15 -movflags faststart build/one/hair.mp4
 ATELIER_FRAMES="$PWD/build/one/frames" XDG_DATA_HOME="$(mktemp -d)" godot --path studio --resolution 960x540 --script "$PWD/tests/showcase.gd"
 ffmpeg -framerate 18 -i build/one/frames/%03d.png -pix_fmt yuv420p -crf 16 -movflags faststart build/one/morphs.mp4
 godot --path studio -- "capture=$PWD/build/one"

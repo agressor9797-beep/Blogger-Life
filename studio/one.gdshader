@@ -9,18 +9,63 @@ uniform vec3 tips:source_color;
 uniform vec3 iris:source_color;
 uniform vec4 locks;
 uniform float density;
-uniform float sway;
+uniform float face_width;
+uniform vec3 guide[66];
+uniform vec4 garment;
+uniform mat4 head_in_chest;
+uniform mat4 chest_pose;
 varying vec3 pos;
 float bell(float x){return exp(-x*x);}
+
+vec3 strand(float lane,float row){
+ int a=int(floor(lane))*6+min(4,int(floor(row)));
+ float v=row-float(min(4,int(floor(row))));
+ return mix(mix(guide[a],guide[a+1],v),mix(guide[a+6],guide[a+7],v),fract(lane));
+}
+
+vec3 garment_contact(vec3 p,bool front){
+ float y=p.y;
+ float width=1.-smoothstep(garment.z-.015,garment.z+.046,abs(p.x));
+ float active_area=width*smoothstep(.98,1.09,y)*(1.-smoothstep(1.39,1.47,y));
+ if(front){
+  float limit=mix(garment.y,.026,smoothstep(1.265,1.408,y));
+  limit*=1.-.52*smoothstep(.105,.18,abs(p.x));
+  p.z=mix(p.z,max(p.z,limit+.003),active_area);
+ }else{
+  float depth=mix(garment.w,garment.x,smoothstep(1.15,1.29,y))-.05*smoothstep(1.36,1.46,y);
+  p.z=mix(p.z,min(p.z,-depth-.003),active_area);
+ }
+ return p;
+}
+
 void vertex(){
  pos=VERTEX;
- float y=pos.y;
  if(kind==1){
+  float y=pos.y;
+  bool front=pos.z>-.018;
+  float u=clamp((1.49-y)/(front?.186:.38),0.,1.);
+  float lane=clamp(3.+3.*pos.x/(.126+.054*sin(u*PI*.82)),0.,5.9999);
+  if(front){
+   float side=smoothstep(.065,.105,abs(pos.x));
+   lane=pos.x<0.?7.+.9999*(1.-side):9.+.9999*side;
+  }
   float fall=1.-smoothstep(1.13,1.56,y);
-  VERTEX.x*=1.+locks.x+fall*density;
+  VERTEX.x*=(1.+face_width*smoothstep(1.435,1.51,y))*(1.+locks.x+fall*density);
   VERTEX.z+=locks.x*pos.z;
   VERTEX.y+=fall*locks.y;
-  VERTEX.x+=sway*fall;
+  vec3 bend=strand(lane,u*5.)*smoothstep(0.,.20,u);
+  VERTEX+=bend;
+  vec3 p=(head_in_chest*vec4(VERTEX,1.)).xyz;
+  if(u>0.)p=garment_contact(p,front);
+  VERTEX=(chest_pose*vec4(p,1.)).xyz;
+  mat3 frame=mat3(chest_pose)*mat3(head_in_chest);
+  // Rotate the shading frame along the bent centreline.
+  vec3 slope=(strand(lane,max(0.,u*5.-.5))-strand(lane,min(5.,u*5.+.5)))
+    *smoothstep(0.,.35,u)/(front?.0372:.076);
+  slope=clamp(slope,vec3(-.55),vec3(.55));
+  NORMAL=normalize(frame*vec3(NORMAL.x,NORMAL.y-dot(NORMAL,slope),NORMAL.z));
+  TANGENT=normalize(frame*(TANGENT+slope*TANGENT.y));
+  BINORMAL=normalize(frame*(BINORMAL+slope*BINORMAL.y));
  }
 }
 uniform bool portrait=false;
@@ -69,6 +114,9 @@ void fragment(){
  if(portrait && pos.z>.04)c=expression_color(c,UV2,UV);
  vec3 k=tint;
  if(kind==1){
+  // Suppress desaturated streaks baked into the rear UV islands.
+  float streak=(1.-smoothstep(.055,.122,c.r-c.b))*smoothstep(.265,.405,c.b);
+  c=mix(c,vec3(.395,.275,.232),streak*(1.-smoothstep(-.085,-.04,pos.z)));
   // Soften the mirrored crown and fill isolated black texels at the fringe.
   c=max(c,vec3(.31,.18,.125)*smoothstep(1.60,1.64,pos.y));
   c*=1.+.12*smoothstep(1.693,1.72,pos.y)*bell(pos.x/.0028);
