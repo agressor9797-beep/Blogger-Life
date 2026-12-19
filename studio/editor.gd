@@ -14,9 +14,20 @@ var notice=0.
 var drag=false
 var touches={}
 var bold=FontVariation.new()
+var morph_tab={1:0,3:0}
+var previous=[]
+var future=[]
+var baseline={}
+var history_buttons=[]
+var comparing=false
+var initial_name=""
+var changing_slider=false
+var checkpoint_pending=false
+
 func build(scene):
  stage=scene
  state=stage.state
+ baseline=state.duplicate()
  bold.base_font=ThemeDB.fallback_font
  bold.variation_embolden=.65
  add_child(root)
@@ -34,6 +45,77 @@ func build(scene):
  for i in 4:
   var b=button(root,["↶","↷","−","+"][i], [106,160,511,565][i],661,47,45,false,26)
   b.pressed.connect(camera_action.bind(i))
+ for i in 2:
+  var btn=button(root,["Отмена","Повтор"][i],215+i*96,661,91,45,false,17)
+  btn.pressed.connect(step_history.bind(i==1))
+  history_buttons.append(btn)
+ var compare=button(root,"До / после",407,661,99,45,false,16)
+ compare.button_down.connect(preview.bind(true))
+ compare.button_up.connect(preview.bind(false))
+ update_history()
+ refresh()
+
+func preview(on):
+ if comparing==on:return
+ comparing=on
+ # Swap the rendering inputs only. The live dictionary is always saved.
+ stage.state=baseline if on else state
+ stage.apply()
+ stage.state=state
+
+func update_history():
+ for i in 2:
+  var enabled=not (previous if i==0 else future).is_empty()
+  history_buttons[i].disabled=not enabled
+  history_buttons[i].add_theme_stylebox_override("disabled",box(Color("1d2835"),15,Color("3c4b5a"),1))
+  history_buttons[i].add_theme_color_override("font_disabled_color",Color("8391a1"))
+
+func checkpoint():
+ preview(false)
+ if previous.is_empty() or previous.back()!=state:
+  previous.append(state.duplicate())
+  if previous.size()>48:previous.pop_front()
+ future.clear()
+ update_history()
+
+func step_history(redo):
+ var source=future if redo else previous
+ if source.is_empty():return
+ preview(false)
+ var dest=previous if redo else future
+ dest.append(state.duplicate())
+ state.merge(source.pop_back(),true)
+ update_history()
+ commit()
+
+func commit():
+ stage.apply()
+ persist()
+ refresh()
+
+func preset(key):
+ var m=stage.morphs
+ var values=m.defaults.duplicate()
+ if key=="random":
+  for k in m.defaults:
+   values[k]=clampi(m.defaults[k]+randi_range(-28,28),5,95)
+ elif key!="base":values.merge(m.PRESETS[key],true)
+ if not values.keys().any(func(k):return values[k]!=state[k]):return
+ checkpoint()
+ state.merge(values,true)
+ commit()
+
+func presets(y):
+ var keys=["base"]+stage.morphs.PRESETS.keys()+["random"]
+ var titles=["One","Мягкий","Спортивный","Утончённый","Случайный"]
+ var widths=[64,92,134,133,122]
+ var x=24
+ for i in keys.size():
+  button(pane,titles[i],x,y,widths[i]-4,42,false,16).pressed.connect(preset.bind(keys[i]))
+  x+=widths[i]
+
+func show_morphs(index):
+ morph_tab[page]=index
  refresh()
 
 func resize():
@@ -110,11 +192,11 @@ func _process(dt):
   notice-=dt
   if notice<=0:save_btn.text="Сохранить образ"
 func choose(k,v):
+ if state[k]==v:return
+ checkpoint()
  state[k]=v
  if k=="top":state.color=[0,0,1,0,1,8][v]
- stage.apply()
- persist()
- refresh()
+ commit()
 func navigate(i,group=false):
  if group:category=i
  else:page=i
@@ -128,9 +210,11 @@ func palette(k,arr,title,y):
   for mode in ["normal","hover","pressed"]:
    b.add_theme_stylebox_override(mode,box(Color(arr[i]),24,mint if i==state[k] else Color("607080"),3 if i==state[k] else 1))
   b.pressed.connect(choose.bind(k,i))
-func slider(k,title,y):
+func slider(k,title,y,reset=false):
  label(pane,title,27,y,440,27,19)
- var value=label(pane,str(state[k]),527,y,40,27,18,mint)
+ var value=label(pane,str(state[k]),470 if reset else 527,y,42,27,18,mint)
+ if reset:
+  button(pane,"↺",514,y+4,52,44,false,23).pressed.connect(choose.bind(k,stage.morphs.defaults[k]))
  var s=HSlider.new()
  s.value=state[k]
  for mode in ["grabber_area","grabber_area_highlight","slider"]:
@@ -138,12 +222,20 @@ func slider(k,title,y):
   rail.content_margin_top=3
   rail.content_margin_bottom=3
   s.add_theme_stylebox_override(mode,rail)
- place(pane,s,27,y+29,546,28)
+ place(pane,s,27,y+27,474 if reset else 546,30)
+ s.drag_started.connect(func():
+  changing_slider=true
+  checkpoint_pending=true)
+ s.drag_ended.connect(func(changed):
+  changing_slider=false
+  if changed:persist())
  s.value_changed.connect(func(v):
+  if not changing_slider or checkpoint_pending:checkpoint()
+  checkpoint_pending=false
   state[k]=int(v)
   value.text=str(int(v))
   stage.apply()
-  persist())
+  if not changing_slider:persist())
 func group(k,names,y):
  var w=552./names.size()
  for i in names.size():
@@ -175,18 +267,28 @@ func refresh():
    field.text=state.name
    field.max_length=28
    field.add_theme_font_size_override("font_size",22)
-   field.text_changed.connect(func(v):state.name=v;persist())
+   field.focus_entered.connect(func():initial_name=state.name)
+   field.text_changed.connect(func(v):
+    if state.name==initial_name:checkpoint()
+    state.name=v
+    persist())
    place(pane,field,27,176,540,50)
    palette("skin",stage.tones,"Оттенок кожи",248)
    palette("eye",stage.eyes,"Цвет глаз",359)
    label(pane,"Качество графики",27,474,530,29)
    group("quality",["Экономия","Баланс","Высокое"],516)
   1,3:
-   var fields={"face":"Ширина лица","eyeSize":"Размер глаз","nose":"Нос","lips":"Объём губ","chin":"Подбородок"} if page==1 else {"height":"Рост","weight":"Вес","muscle":"Мускулатура","shoulder":"Плечи","waist":"Талия","hip":"Бёдра"}
-   var y=136
+   var groups=stage.morphs.GROUPS
+   var names=groups.keys().slice(0,3) if page==1 else groups.keys().slice(3)
+   var width=550./names.size()
+   for i in names.size():
+    button(pane,names[i],25+i*width,124,width-5,41,i==morph_tab[page],18).pressed.connect(show_morphs.bind(i))
+   var fields=groups[names[morph_tab[page]]]
+   var y=172
    for k in fields:
-    slider(k,fields[k],y)
-    y+=76
+    slider(k,fields[k],y,true)
+    y+=64
+   presets(565)
   2:
    label(pane,"Длинные волосы",27,146,510,52,24)
    palette("hue",stage.hairs,"Цвет волос",236)

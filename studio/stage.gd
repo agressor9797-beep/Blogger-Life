@@ -21,7 +21,9 @@ var eyes=["ffffff","b17438","528365","4d739a"]
 var necklace=preload("res://jewelry.gd").new()
 var bracelet=preload("res://jewelry.gd").new()
 var panel
+var morphs=preload("res://morphs.gd").new()
 func _ready():
+ morphs.setup(state)
  for arg in OS.get_cmdline_user_args():
   if arg.begins_with("capture="):shot=arg.trim_prefix("capture=")
  if shot=="" and FileAccess.file_exists("user://one-look.json"):
@@ -49,7 +51,7 @@ func _ready():
    mat.set_shader_parameter("kind",["body","hair","shirt","shorts","sneakers"].find(key))
    m.set_surface_override_material(i,mat)
    mats[key].append(mat)
- expression.install(parts.body,mats.body[1])
+ morphs.install(parts,mats,expression)
  necklace.chain(rig)
  bracelet.cuff(rig)
  lighting()
@@ -86,9 +88,12 @@ func lighting():
   l.shadow_bias=.02
   l.shadow_normal_bias=.83
 func apply():
+ morphs.apply(state,rig)
  get_viewport().msaa_3d=[0,1,2][state.quality]
  get_viewport().scaling_3d_scale=[.75,.95,1.][state.quality]
  Engine.max_fps=60 if state.quality==2 else 30
+ # The chain is modelled in body space before its chest attachment.
+ necklace.scale=Vector3(1.+.001*(state.shoulder-44),1.,1.+.0014*(state.weight-38)+.0023*(state.chest-50))
  necklace.visible=state.chain
  bracelet.visible=state.watch
  pivot.scale.y=1.+(state.height-52)*.0016
@@ -98,9 +103,6 @@ func apply():
    mat.set_shader_parameter("tint",Color(tint[key]))
    mat.set_shader_parameter("iris",Color(eyes[state.eye]))
    mat.set_shader_parameter("tips",Color(hairs[state.tips]))
-   mat.set_shader_parameter("shape",Vector4((state.weight-38)*.0014,(state.waist-38)*.002,(state.hip-45)*.002,(state.shoulder-44)*.0013+(state.muscle-28)*.0008))
-   mat.set_shader_parameter("face",Vector4((state.face-45)*.0018,(state.eyeSize-52)*.006,(state.nose-42)*.00013,(state.lips-50)*.00011))
-   mat.set_shader_parameter("chin",(state.chin-45)*.0002)
    mat.set_shader_parameter("locks",Vector4((state.volume-40)*.0012,(65-state.length)*.002,state.roots*.007,state.ombre*.01))
    mat.set_shader_parameter("density",(state.density-48)*.002)
 var joints={}
@@ -123,7 +125,7 @@ func stance(t,breath,move):
  var chain=Vector3(0,-.430,.017)+shin*Vector3(0,-.390,-.017)
  var align_leg=Basis(Vector3.RIGHT,atan2(chain.z,-chain.y))
  var thigh_basis=Basis(Vector3.BACK,lean)*align_leg
- var offset=Vector3.DOWN*.82-thigh_basis*chain
+ var offset=Vector3.DOWN*.82-thigh_basis*chain*morphs.leg_scale
  rig.set_bone_pose_position(hips,rig.get_bone_rest(hips).origin+offset)
  pose("Spine",Vector3.BACK,-.58*lean)
  pose("Neck",Vector3.BACK,.35*lean)
@@ -171,8 +173,10 @@ func animate(dt):
  var yaw=.046*sin(t*.83)+expression.gaze.x*.006
  apply_joint_rotation(head,Basis.from_euler(Vector3(nod,yaw,.022*sin(t*.71)+.04*expression.weights.w)))
  pose("Chest",Vector3.RIGHT,.008*breath)
- camera.size=lerpf(camera.size,target,1.-exp(-10.*dt))
- camera.position.y=lerpf(camera.position.y,aim+.79,1.-exp(-10.*dt))
+ var extra=(1.74+morphs.rise)*pivot.scale.y-1.74
+ var wide=smoothstep(1.1,1.8,target)
+ camera.size=lerpf(camera.size,target+wide*(.16+max(0.,extra)*1.13),1.-exp(-10.*dt))
+ camera.position.y=lerpf(camera.position.y,aim+.79-.072*wide+extra*(1.-.55*wide),1.-exp(-10.*dt))
  camera.position.x=.21*camera.size*1280./720.
 func _process(dt):
  if shot=="":animate(min(dt,.045))

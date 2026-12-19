@@ -35,44 +35,6 @@ func offsets(p):
   Vector3(-4*s*corner,-3*lip+11*brow+5*lid,2*lip),
   Vector3(-2*s*corner,-3*corner+8*slope-4*brow-4*lid,0)]
 
-func install(body,mat):
- mesh_node=body
- material=mat
- var original=body.mesh
- var result=ArrayMesh.new()
- result.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_NORMALIZED
- for key in NAMES:result.add_blend_shape(key)
- for surface in original.get_surface_count():
-  var arrays=original.surface_get_arrays(surface)
-  var points=arrays[Mesh.ARRAY_VERTEX]
-  var targets:Array[Array]=[]
-  var deltas=[]
-  for key in NAMES:
-   var delta=points.duplicate()
-   delta.resize(points.size())
-   deltas.append(delta)
-  if surface==1:
-   var reference=PackedVector2Array()
-   for i in points.size():
-    var p=points[i]*1000.
-    reference.append(Vector2(p.x,p.y-1500.))
-    if p.z<36 or p.y<1445 or p.y>1630:continue
-    var values=offsets(p)
-    for j in NAMES.size():deltas[j][i]+=values[j]*.001
-   arrays[Mesh.ARRAY_TEX_UV2]=reference
-   material.set_shader_parameter("portrait",true)
-   material.set_shader_parameter("eye_uv",make_lookup(points,arrays[Mesh.ARRAY_TEX_UV],arrays[Mesh.ARRAY_INDEX]))
-  for delta in deltas:
-   var target=[]
-   target.resize(Mesh.ARRAY_MAX)
-   target[Mesh.ARRAY_VERTEX]=delta
-   target[Mesh.ARRAY_NORMAL]=arrays[Mesh.ARRAY_NORMAL]
-   target[Mesh.ARRAY_TANGENT]=arrays[Mesh.ARRAY_TANGENT]
-   targets.append(target)
-  result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays,targets)
-  result.surface_set_material(surface,original.surface_get_material(surface))
- body.mesh=result
-
 # Map the painted eyelids back to the original UV islands, once at load.
 func make_lookup(points,uv,indices):
  var image=Image.create(200,80,false,Image.FORMAT_RGF)

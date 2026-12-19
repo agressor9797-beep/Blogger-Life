@@ -7,10 +7,7 @@ uniform int kind;
 uniform vec3 tint:source_color;
 uniform vec3 tips:source_color;
 uniform vec3 iris:source_color;
-uniform vec4 shape;
-uniform vec4 face;
 uniform vec4 locks;
-uniform float chin;
 uniform float density;
 uniform float sway;
 varying vec3 pos;
@@ -18,28 +15,12 @@ float bell(float x){return exp(-x*x);}
 void vertex(){
  pos=VERTEX;
  float y=pos.y;
- float a=abs(pos.x);
- float height=smoothstep(1.40,1.51,y);
- float waist=bell((y-1.08)/.095);
- float hip=bell((y-.90)/.115);
- float shoulder=bell((y-1.31)/.089);
- float scale=1.+(shape.x+shape.y*waist+shape.z*hip+shape.w*shoulder)*(1.-height)*smoothstep(.10,.55,y);
- VERTEX.xz*=scale;
  if(kind==1){
   float fall=1.-smoothstep(1.13,1.56,y);
   VERTEX.x*=1.+locks.x+fall*density;
   VERTEX.z+=locks.x*pos.z;
   VERTEX.y+=fall*locks.y;
   VERTEX.x+=sway*fall;
- }
- if(kind<=1){
-  VERTEX.x*=1.+face.x*height;
-  float front=smoothstep(.04,.10,pos.z);
-  float eye=bell((a-.047)/.034)*bell((y-1.536)/.024)*front;
-  VERTEX.y+=eye*(y-1.536)*face.y;
-  VERTEX.x+=eye*(a-.047)*sign(pos.x)*face.y;
-  VERTEX.z+=front*(face.z*bell(pos.x/.018)*bell((y-1.506)/.017)+face.w*bell(pos.x/.026)*bell((y-1.476)/.012));
-  VERTEX.y+=chin*front*bell((y-1.446)/.026);
  }
 }
 uniform bool portrait=false;

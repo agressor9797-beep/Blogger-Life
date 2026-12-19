@@ -1,8 +1,15 @@
-# Blogger Life · Atelier 0.6.3
+# Blogger Life · Atelier 0.6.4
 
-Сборка Godot 4.5.1 для Android, код версии 11. Для обновления 0.6.2 используется тот же сертификат. Модель One и текстуры не изменены. Мимика создаётся при запуске. Путь сохранения образа остаётся user://one-look.json.
+[Скачать APK](https://raw.githubusercontent.com/agressor9797-beep/Blogger-Life/downloads/BloggerLife-Studio.apk) · [Морфинг в Godot](https://raw.githubusercontent.com/agressor9797-beep/Blogger-Life/downloads/One/morphs.mp4) · [Снимки редактора](https://github.com/agressor9797-beep/Blogger-Life/tree/downloads/One)
 
-[Скачать APK 0.6.3](https://raw.githubusercontent.com/agressor9797-beep/Blogger-Life/downloads/BloggerLife-Studio.apk) · [Мимика в Godot](https://raw.githubusercontent.com/agressor9797-beep/Blogger-Life/downloads/One/expressions.mp4) · [Снимки](https://github.com/agressor9797-beep/Blogger-Life/tree/downloads/One)
+Сборка Godot 4.5.1 для Android, код версии 12. Сохранены идентификатор пакета и сертификат 0.6.3. Файл образа остаётся в `user://one-look.json`. Старые параметры читаются по именам, а новые получают исходные значения One. Из-за изменения формул старые нестандартные образы могут выглядеть немного иначе.
+
+### Редактор
+
+- На вкладке «Лицо» доступны 16 настроек контура, глаз, бровей, носа и губ. На вкладке «Тело» есть 11 настроек фигуры и пропорций.
+- «Мягкий», «Спортивный» и «Утончённый» меняют одновременно лицо и фигуру. «Случайный» создаёт вариацию. «One» возвращает стандартные пропорции. Имя, цвета, волосы и выбранные аксессуары сохраняются.
+- Кнопка ↺ у ползунка возвращает один параметр к исходному значению. «Отмена» и «Повтор» работают в текущем сеансе. Удерживайте «До / после», чтобы увидеть образ на момент открытия редактора.
+- Сетка головы использует 16 форм внешности и 4 формы эмоций. Тело, футболка и шорты используют общие расчёты восьми форм. Рост, длина ног и туловища меняются через масштаб и позу скелета. Движение ткани физически не моделируется.
 
 Владелец проекта подтвердил право распространять One в составе игры. Это подтверждение не даёт разрешения распространять модель отдельно.
 
@@ -11,7 +18,9 @@
 ```sh
 godot --headless --path studio --import
 ATELIER_TEST=1 XDG_DATA_HOME="$(mktemp -d)" godot --headless --path studio --script res://smoke.gd
-mkdir -p build/one
+mkdir -p build/one/frames
+ATELIER_FRAMES="$PWD/build/one/frames" XDG_DATA_HOME="$(mktemp -d)" godot --path studio --resolution 960x540 --script "$PWD/tests/showcase.gd"
+ffmpeg -framerate 18 -i build/one/frames/%03d.png -pix_fmt yuv420p -crf 16 -movflags faststart build/one/morphs.mp4
 godot --path studio -- "capture=$PWD/build/one"
 godot --headless --path studio --export-release Android "$PWD/build/one-unsigned.apk"
 ```
