@@ -177,11 +177,11 @@ func animate(dt):
  pose("Jaw",Vector3.RIGHT,.017*expression.weights.x+.122*expression.mouth_open)
  var head=rig.find_bone("Head")
  var nod=.31*living.attention+.14*living.tidy+.021*sin(t*1.26)+.046*expression.weights.y-.03*expression.weights.z
- var yaw=-.19*living.attention+.24*living.tidy+.046*sin(t*.83)+expression.gaze.x*.006
+ var yaw=living.walk.look*living.walk.weight-.19*living.attention+.24*living.tidy+.046*sin(t*.83)+expression.gaze.x*.006
  apply_joint_rotation(head,Basis.from_euler(Vector3(nod,yaw,.022*sin(t*.71)+.04*expression.weights.w)))
- pose("Chest",Vector3.RIGHT,.008*breath)
+ pose("Chest",Vector3.RIGHT,.008*breath+.044*living.walk.stride*living.walk.weight)
  var chest=rig.find_bone("Chest")
- rig.set_bone_pose_rotation(chest,rig.get_bone_pose_rotation(chest)*Quaternion(Vector3.UP,.034*sin(.49*t+.3)))
+ rig.set_bone_pose_rotation(chest,rig.get_bone_pose_rotation(chest)*Quaternion(Vector3.UP,.034*sin(.49*t+.3)-1.85*living.walk.pelvis+.27*living.walk.look*living.walk.weight))
  var motion=hem.step(dt,spin,living.shift,parts.Muse.visible)
  if parts.Muse.visible:
   for mat in skirt_materials:mat.set_shader_parameter("hem_motion",motion)

@@ -32,13 +32,13 @@ func update(t,dt,enabled):
 func support(stage):
  var rig=stage.rig
  var scale=stage.morphs.leg_scale
- var roll=Basis(Vector3.BACK,.047*shift)
+ var roll=Basis(Vector3.UP,walk.pelvis)*Basis(Vector3.BACK,.047*shift)
  var hips=rig.find_bone("Hips")
  var x=.053*shift
  var drop=.0015+.0044*abs(shift)+x*x/(1.64*scale)
  # Lower the pelvis enough to reach the planted ankle across a stride.
  for foot in walk.feet:
-  drop=maxf(drop,.003+absf(shift)*.006+((absf(foot.x)+absf(x))**2+foot.z**2)/(1.56*scale)-foot.y)
+  drop=maxf(drop,.003+absf(shift)*.006+((absf(foot.x)+absf(x))**2+(absf(foot.z)+.093*absf(walk.pelvis))**2)/(1.56*scale)-foot.y)
  var offset=Vector3(x,.82*(scale-1.)-drop,0)
  rig.set_bone_pose_position(hips,rig.get_bone_rest(hips).origin+offset)
  stage.apply_joint_rotation(hips,roll)
@@ -56,7 +56,7 @@ func support(stage):
   stage.apply_joint_rotation(thigh,roll.inverse()*thigh_world)
   stage.pose("Shin"+side,Vector3.RIGHT,flex)
   stage.pose("Knee"+side,Vector3.RIGHT,.5*flex)
-  stage.apply_joint_rotation(rig.find_bone("Foot"+side),(thigh_world*shin).inverse()*Basis(Vector3.UP,walk.twist[leg]))
+  stage.apply_joint_rotation(rig.find_bone("Foot"+side),(thigh_world*shin).inverse()*Basis(Vector3.UP,walk.twist[leg])*Basis(Vector3.RIGHT,walk.pitch[leg]))
 
 func arm(stage,s,t,clearance,breath,move):
  var side=".L" if s==1 else ".R"
@@ -65,8 +65,8 @@ func arm(stage,s,t,clearance,breath,move):
  var stroke=sin((t-6.)*2.65)
  var spread=.172+clearance+.013*breath+.026*s*shift
  spread=lerpf(spread,.065+clearance+.024*stroke,brush)
- var upper=Basis(Vector3.RIGHT,-.09-.037*move+s*walk.swing-brush*(.23+.09*stroke))*Basis(Vector3.BACK,-s*(PI/2.-spread))
- var bend=-s*(.24+.046*move+.044*s*shift+.19*brush)
+ var upper=Basis(Vector3.RIGHT,-.09-.037*move+s*walk.swing*1.08-brush*(.23+.09*stroke))*Basis(Vector3.BACK,-s*(PI/2.-spread))
+ var bend=-s*(.24+.084*walk.stride*walk.weight-.31*s*walk.swing+.046*move+.044*s*shift+.19*brush)
  var elbow=Basis(Vector3(0,1,.23).normalized(),bend)
  var wrist=Basis(Vector3.BACK,-s*(.105+.026*move+.16*brush))
  if reach>0.:
