@@ -1,5 +1,6 @@
 extends CanvasLayer
 var stage
+var apartment
 var state
 var page=4
 var category=0
@@ -38,6 +39,7 @@ func build(scene):
  resize()
  label(root,"Blogger",52,9,119,42,27,paper,true)
  label(root,"Life",166,9,70,42,27,mint,true)
+ button(root,"Квартира",478,14,159,45,true,19).pressed.connect(enter_home)
  var mark=Polygon2D.new()
  root.add_child(mark)
  mark.polygon=PackedVector2Array([Vector2(18,16),Vector2(43,30),Vector2(18,44)])
@@ -159,6 +161,7 @@ func zoom(f):
  stage.target=clamp(stage.target*f,.39,2.14)
  stage.aim=clamp(stage.aim,min(.86,stage.target*.45),max(.86,1.725-stage.target*.45))
 func _unhandled_input(e):
+ if not root.visible:return
  if e is InputEventMouseButton:
   if e.button_index==MOUSE_BUTTON_LEFT:drag=e.pressed
   elif e.pressed and e.button_index in [4,5]:zoom(.88 if e.button_index==4 else 1.14)
@@ -167,6 +170,7 @@ func _unhandled_input(e):
   if stage.target<1.6:stage.aim=clamp(stage.aim+e.relative.y*.0015,.2,1.55)
  if e is InputEventMagnifyGesture:zoom(1./e.factor)
 func _input(e):
+ if not root.visible:return
  if e is InputEventMouseButton and !e.pressed:drag=false
  if e is InputEventScreenTouch:
   if e.pressed and e.position.x<pane.get_global_rect().position.x:touches[e.index]=e.position
@@ -390,3 +394,11 @@ func select_linen(upper):
   state.denims=0
   state.belt=false
  commit()
+
+func enter_home():
+ if not root.visible:return
+ if not apartment:
+  apartment=preload("res://apartment.gd").new()
+  stage.add_child(apartment)
+  apartment.setup(stage)
+ apartment.enter()
