@@ -50,7 +50,7 @@ func test():
  ui.choose("vest",3)
  assert(scene.parts.Cloud.visible and !scene.parts.Rider.visible)
  for vest in 5:
-  for bottom in 5:
+  for bottom in 6:
    for shoe in 5:
     scene.state.merge({"vest":vest,"denims":bottom,"foot":shoe},true)
     scene.apply()
@@ -60,7 +60,8 @@ func test():
     assert(scene.parts.Stride.visible==(shoe==4))
     assert(scene.parts.Haze.visible==(vest==4))
     assert(scene.parts.Muse.visible==(bottom==4))
- print("PASS 125 wardrobe variants")
+    assert(scene.parts.Contour.visible==(bottom==5))
+ print("PASS 150 wardrobe variants")
  for mode in [0,1,2,3]:
   if mode==0:ui.underwear()
   elif mode==1:ui.street()

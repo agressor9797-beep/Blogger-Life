@@ -54,6 +54,7 @@ func _ready():
    mats[key].append(mat)
  morphs.install(parts,mats,expression)
  install_kit()
+ install_contour()
  hair_motion.install(rig,mats.hair[0])
  necklace.chain(rig)
  bracelet.cuff(rig)
@@ -269,10 +270,12 @@ func install_kit():
 func dress():
  # Saves and undo snapshots can bypass editor.choose().
  for slot in ["vest","denims","foot"]:
-  if state[slot] < 0 or state[slot] > 4:state[slot]=0
+  if state[slot] < 0 or state[slot] > (5 if slot=="denims" else 4):state[slot]=0
  if state.vest in [3,4]:state.rider=false
  parts.Haze.visible=state.vest==4
  parts.Muse.visible=state.denims==4
+ parts.Contour.visible=state.denims==5
+ parts.Contour.material_override.set_shader_parameter("dye",Color("493953") if state.trouser==0 else Color(colors[state.trouser]))
  parts.Stride.visible=state.foot==4
  mats.body[0].set_shader_parameter("chunky",state.foot==4)
  parts.Cloud.visible=state.vest==3
@@ -297,3 +300,20 @@ func dress():
  for entry in swatches:
   var index=state[entry[2]]
   entry[0].set_shader_parameter("dye",entry[1] if index==0 else Color(colors[index]))
+
+func install_contour():
+ var body=parts.body
+ var item=MeshInstance3D.new()
+ item.name="Contour"
+ body.get_parent().add_child(item)
+ item.transform=body.transform
+ item.skin=body.skin
+ item.skeleton=body.skeleton
+ item.mesh=body.mesh
+ var mat=ShaderMaterial.new()
+ mat.shader=preload("res://contour.gdshader")
+ mat.set_shader_parameter("knit",preload("res://data/fiber.png"))
+ item.material_override=mat
+ parts.Contour=item
+ for i in morphs.body_keys.size():
+  morphs.bindings.append([item,i,morphs.body_keys[i]])

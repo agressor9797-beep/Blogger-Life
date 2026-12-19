@@ -317,19 +317,20 @@ func refresh():
      button(pane,["Цепочка","Браслет"][i],25+275*i,190,262,94,state[k],21).pressed.connect(choose.bind(k,!state[k]))
    else:
     var key=["vest","denims","foot"][category]
-    var pictures=[["Haze","Cloud","Noir","shirt"],["Muse","Jeans","Riviera","shorts"],["Stride","Court","Ivory","sneakers"]][category]
-    var titles=[["Худи","Оверсайз","Топ","Футболка"],["Плиссе","Джинсы","Бахрома","Шорты"],["Массивные","Высокие","Белые","Кроссовки"]][category]
-    for j in 4:
-     var val=[4,3,1,2][j]
+    var pictures=[["Haze","Cloud","Noir","shirt"],["Contour","Muse","Jeans","Riviera","shorts"],["Stride","Court","Ivory","sneakers"]][category]
+    var titles=[["Худи","Оверсайз","Топ","Футболка"],["Легинсы","Плиссе","Джинсы","Бахрома","Шорты"],["Массивные","Высокие","Белые","Кроссовки"]][category]
+    var stride=110 if category==1 else 138
+    for j in pictures.size():
+     var val=([5,4,3,1,2] if category==1 else [4,3,1,2])[j]
      var active=state[key]==val
-     var tile=button(pane,"",24+j*138,178,132,134,active)
+     var tile=button(pane,"",24+j*stride,178,stride-6,134,active)
      var pic=TextureRect.new()
      pic.texture=wardrobe_icon(pictures[j])
      pic.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
      pic.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
      pic.mouse_filter=Control.MOUSE_FILTER_IGNORE
-     place(tile,pic,5,4,122,96)
-     var caption=label(tile,titles[j],0,101,132,28,16,ink if active else paper)
+     place(tile,pic,5,4,stride-16,96)
+     var caption=label(tile,titles[j],0,101,stride-6,28,16,ink if active else paper)
      caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
      caption.mouse_filter=Control.MOUSE_FILTER_IGNORE
      tile.pressed.connect(choose.bind(key,0 if active else val))

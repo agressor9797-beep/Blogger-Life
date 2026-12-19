@@ -9,7 +9,7 @@ func run():
   var app=load("res://studio.tscn").instantiate()
   root.add_child(app)
   await process_frame
-  assert(app.rig.get_bone_count()==54 and app.parts.size()==18)
+  assert(app.rig.get_bone_count()==54 and app.parts.size()==19)
   for key in ["Haze","Muse","Stride","Rider","Jade","Noir","Riviera","Luna","Iris","Court","Cloud","Jeans"]:
    assert(app.parts.has(key))
   test_pose(app)
@@ -23,10 +23,12 @@ func run():
    for k in ["color","trouser","trainer","skin","eye","hue"]:app.panel.choose(k,2)
    for k in ["chain","watch"]:app.panel.choose(k,true)
    app.panel.choose("height",63)
+   app.panel.choose("denims",5)
    app.panel.camera_action(0)
    app.panel.zoom(.8)
    assert(app.panel.persist())
   else:
+   assert(app.state.denims==5 and app.parts.Contour.visible)
    assert(app.state.noseWidth==72 and app.state.legLength==65)
    assert(app.state.color==2 and app.state.trainer==2 and app.state.height==63)
    assert(app.necklace.visible and app.bracelet.visible)
