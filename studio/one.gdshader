@@ -30,10 +30,10 @@ vec3 garment_contact(vec3 p,bool front){
  if(front){
   float limit=mix(garment.y,.026,smoothstep(1.265,1.408,y));
   limit*=1.-.52*smoothstep(.105,.18,abs(p.x));
-  p.z=mix(p.z,max(p.z,limit+.003),active_area);
+  p.z=mix(p.z,max(p.z,limit+.007),active_area);
  }else{
   float depth=mix(garment.w,garment.x,smoothstep(1.15,1.29,y))-.05*smoothstep(1.36,1.46,y);
-  p.z=mix(p.z,min(p.z,-depth-.003),active_area);
+  p.z=mix(p.z,min(p.z,-depth-.008),active_area);
  }
  return p;
 }
@@ -95,6 +95,17 @@ vec3 expression_color(vec3 base,vec2 p,vec2 original){
   vec3 shifted=sample_face(moved,original);
   color=mix(color,shifted,inside*smoothstep(.01,.2,length(look.xy)));
   if(abs(x-48.)<19. && sy<55. && color.r>color.b*2.7 && color.r<.71)color*=iris;
+  // Catchlights follow the pupil and close with the lid.
+  vec2 pupil=vec2(abs(moved.x)-48.,moved.y-40.);
+  float opening=inside*(1.-smoothstep(.15,.83,blink));
+  float iris_mask=opening*(1.-smoothstep(12.,16.,length(pupil)));
+  vec2 glint=vec2(pupil.x*sign(p.x),pupil.y);
+  float reflection=1.-smoothstep(.65,2.25,length(glint-vec2(-4.,4.)));
+  reflection+=.48*(1.-smoothstep(.15,1.35,length(glint-vec2(4.,-2.))));
+  color*=1.-.25*iris_mask*smoothstep(-1.,8.,pupil.y);
+  color+=iris_mask*(vec3(.98,.96,.89)*reflection+vec3(.084,.035,.01)*bell((pupil.y+6.)/3.));
+  float liner=1.-smoothstep(.3,1.5,abs(sy-(51.-7.*d*d+1.6*d)));
+  color=mix(color,vec3(.031,.009,.007),liner*coverage*.22*(1.-blink));
   vec3 skin=sample_face(vec2(p.x,sy<34.?22.:68.),original);
   color=mix(color,skin,smoothstep(30.,34.,abs(source_y-36.))*blink);
   float lash=1.-smoothstep(.35,1.6,abs(h));
@@ -117,11 +128,37 @@ void fragment(){
   k=mix(k,tips,locks.w*(1.-smoothstep(1.15,1.56,pos.y)));
   k*=1.-locks.z*smoothstep(1.57,1.74,pos.y);
  }
+ float lip=0.;
+ float nail=0.;
+ if(kind==0 && portrait && pos.z>.045){
+  vec2 p=vec2(abs(UV2.x),UV2.y);
+  float cheek=bell((p.x-62.)/24.)*bell((p.y-12.)/12.);
+  c=mix(c,c*vec3(1.07,.72,.74),cheek*.22);
+  lip=bell(p.x/19.)*bell((p.y+23.)/5.6);
+  c=mix(c,vec3(.67,.14,.13),lip*.57);
+  c+=vec3(.14,.08,.07)*bell((p.y+25.)/1.1)*bell((p.x-5.)/6.);
+  float brow=bell((p.y-70.+.007*(p.x-47.)*(p.x-47.))/5.)*bell((p.x-48.)/29.);
+  c*=1.-brow*.24;
+ }else if(kind==0 && abs(pos.x)>.64){
+  vec2 q=vec2(abs(pos.x),-pos.z)*1000.;
+  float t=length((q-vec2(719.,43.))/vec2(7.,4.5));
+  t=min(t,length((q-vec2(726.,63.))/vec2(7.,4.8)));
+  t=min(t,length((q-vec2(718.,85.))/vec2(6.5,4.4)));
+  t=min(t,length((q-vec2(699.,102.))/vec2(5.,3.8)));
+  t=min(t,length((q-vec2(666.,17.))/vec2(6.,4.)));
+  nail=(1.-smoothstep(.76,1.,t))*smoothstep(1.318,1.327,pos.y+.029*(1.-smoothstep(20.,32.,q.y)));
+  c=mix(c,vec3(.81,.42,.38),nail*.67);
+ }else if(kind==1){
+  float fiber=pos.x*1620.+sin(pos.y*32.+pos.x*16.)*4.+pos.z*98.;
+  c*=1.+(.041*sin(fiber)+.026*sin(fiber*1.72))*(1.-smoothstep(.85,3.,fwidth(fiber)));
+  c*=.81+.19*smoothstep(1.15,1.47,pos.y);
+ }
  c*=k;
  ALBEDO=c;
  NORMAL_MAP_DEPTH=kind==1?.32:(kind>=2?.58:1.);
  if(portrait)NORMAL_MAP_DEPTH*=1.-look.z* smoothstep(20.,30.,UV2.y)*(1.-smoothstep(58.,73.,UV2.y))*smoothstep(15.,26.,abs(UV2.x));
- SPECULAR=kind>=2?.16:(kind==1?.24:.5);
+ SPECULAR=kind>=2?.16:(kind==1?.135:.285+.22*lip+.14*nail);
  NORMAL_MAP=texture(norm,UV).rgb;
- ROUGHNESS=clamp(texture(roughmap,UV).g,kind>=2?.72:(kind==1?.58:.34),.95);
+ ROUGHNESS=clamp(texture(roughmap,UV).g,kind>=2?.72:(kind==1?.67:.51),.95);
+ ROUGHNESS=mix(ROUGHNESS,.31,max(lip,nail));
 }

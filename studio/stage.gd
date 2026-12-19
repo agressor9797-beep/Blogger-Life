@@ -73,10 +73,10 @@ func lighting():
  env.background_mode=Environment.BG_COLOR
  env.background_color=Color("26434b")
  env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
- env.ambient_light_color=Color("fff3f6")
- env.ambient_light_energy=.52
+ env.ambient_light_color=Color("e4ecff")
+ env.ambient_light_energy=.60
  camera.environment=env
- for p in [[Vector3(-3,4,5),Color("ffead5"),1.03],[Vector3(4,1,3),Color("cbe4ff"),.48],[Vector3(3,3,-4),Color("a3e6ee"),1.55],[Vector3(-2,1,-3),Color("ffc597"),.88]]:
+ for p in [[Vector3(-3,2.6,5),Color("ffeada"),1.03],[Vector3(4,1,3),Color("cbe4ff"),.48],[Vector3(3,3,-4),Color("adeee6"),1.27],[Vector3(-2,1,-3),Color("ffc597"),.88]]:
   var l=DirectionalLight3D.new()
   add_child(l)
   l.position=p[0]
@@ -86,8 +86,9 @@ func lighting():
   l.shadow_enabled=p[2]==1.03
   l.directional_shadow_max_distance=9.
   l.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
-  l.shadow_bias=.02
-  l.shadow_normal_bias=.83
+  l.shadow_blur=1.6
+  l.shadow_bias=.015
+  l.shadow_normal_bias=.48
 func apply():
  morphs.apply(state,rig)
  hair_motion.configure(state)
@@ -145,12 +146,12 @@ func stance(t,breath,move):
   pose("LowerArm"+side,hinge,bend)
   pose("Elbow"+side,hinge,bend*.5)
   pose("Hand"+side,Vector3.BACK,-signum*(.075+.03*move))
-  var curl=.12+.042*sin(1.53*t+signum)
+  var curl=.155+.038*sin(1.53*t+signum)
   for finger in ["Thumb","Index","Middle","Ring","Little"]:
    var amount=curl*(.5 if finger=="Thumb" else 1.)
    for segment in 3:
     pose(finger+str(segment+1)+side,Vector3.BACK,-signum*amount*[.8,1.,.58][segment])
-   curl+=.021
+   curl+=.029
 
 func apply_joint_rotation(id,world_delta):
  var frame=rig.get_bone_global_rest(id).basis

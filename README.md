@@ -1,8 +1,13 @@
-# Blogger Life · Atelier 0.6.5.1
+# Blogger Life Atelier 0.6.6 · Preview
 
-[Скачать APK](https://raw.githubusercontent.com/agressor9797-beep/Blogger-Life/downloads/BloggerLife-Studio.apk) · [Волосы в движении](https://raw.githubusercontent.com/agressor9797-beep/Blogger-Life/downloads/One/hair.mp4) · [Морфинг в Godot](https://raw.githubusercontent.com/agressor9797-beep/Blogger-Life/downloads/One/morphs.mp4) · [Снимки редактора](https://github.com/agressor9797-beep/Blogger-Life/tree/downloads/One)
+[Тестовый APK](https://raw.githubusercontent.com/agressor9797-beep/Blogger-Life/downloads/Atelier-0.6.6-preview.apk) · [Снимки](https://github.com/agressor9797-beep/Blogger-Life/tree/downloads/One/0.6.6)
 
-Сборка Godot 4.5.1 для Android, код версии 14. Сохранены идентификатор пакета, сертификат версии 0.6.5 и формат образа `user://one-look.json`.
+Пакет com.bloggerlife.atelier.preview устанавливается отдельно и использует собственные сохранения. Тестовая подпись отличается от версии 0.6.5.1. Основной APK оставлен на 0.6.5.1.
+
+Доработано затенение лица, глаз, губ и волос. Добавлены маски ногтей и изменён сгиб пальцев. Увеличен зазор между волосами и одеждой, смягчены освещение и тени. База One не заменялась. Маски используют опорные координаты модели. В крайних позах и пропорциях возможны пересечения.
+
+Перед импортом выполните генерацию рта по инструкции ниже. Для тестовой сборки используйте пресет Preview вместо Android. Ключи и пароли в проект не входят.
+
 
 ### Мимика
 
