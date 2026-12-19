@@ -125,6 +125,9 @@ func pose(key,axis,theta):
 
 # Rotate both legs about their ankles while the pelvis shifts sideways.
 func stance(t,breath,move):
+ # Keep hands outside wide silhouettes without changing the default stance.
+ var clearance=.080*smoothstep(45.,100.,state.hip)+.048*smoothstep(38.,100.,state.weight)
+ if state.denims==4:clearance*=1.18
  var lean=.026*sin(.83*t)
  var hips=rig.find_bone("Hips")
  # The rest knee is 17 mm in front of the ankle. Account for it
@@ -146,7 +149,7 @@ func stance(t,breath,move):
   pose("Knee"+side,Vector3.RIGHT,.5*flex)
   apply_joint_rotation(rig.find_bone("Foot"+side),(thigh_basis*shin).inverse())
   pose("Shoulder"+side,Vector3.BACK,signum*.014*breath)
-  pose("UpperArm"+side,Vector3.BACK,-signum*(1.268+.014*breath)-.42*lean)
+  pose("UpperArm"+side,Vector3.BACK,-signum*(1.268-clearance+.014*breath)-.42*lean)
   var bend=-signum*(.31+.052*move+signum*.05)
   var hinge=Vector3(0,1,.23)
   pose("LowerArm"+side,hinge,bend)
