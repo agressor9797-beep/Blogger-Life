@@ -21,9 +21,14 @@ var zone=0
 var movement:Tween
 var saved=[]
 var panel
+var title
+var walk
+var following=false
+const ROUTE_NAMES=["на ковёр","к кровати","к столу","на кухню","в ванную"]
 
 func setup(scene):
  stage=scene
+ walk=stage.living.walk
  panel=stage.panel
  room=preload("res://data/starter.glb").instantiate()
  add_child(room)
@@ -49,18 +54,45 @@ func setup(scene):
  var plaque=Panel.new()
  plaque.add_theme_stylebox_override("panel",panel.box(Color("172532ed"),21))
  panel.place(hud,plaque,500,17,280,48)
- var title=panel.label(hud,"Первая квартира",465,15,350,50,25,panel.paper,true)
+ title=panel.label(hud,"Первая квартира",465,15,350,50,25,panel.paper,true)
  title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
  for i in ZONES.size():
   var b=panel.button(hud,ZONES[i],170+i*190,650,180,52,false,19)
-  b.pressed.connect(focus_zone.bind(i))
+  if i==0:b.pressed.connect(focus_zone.bind(0))
+  else:b.pressed.connect(go.bind(i))
   buttons.append(b)
+ panel.button(hud,"На ковёр",24,82,167,44,false,18).pressed.connect(go.bind(0))
  resize()
+
+func go(index):
+ if index==zone and not walk.active and walk.node==index:
+  focus_zone(0)
+  return
+ walk.request(index)
+ following=walk.active
+ if following:
+  if zone!=0:focus_zone(0)
+  title.text="Иду "+ROUTE_NAMES[index]
+ else:focus_zone(index)
+
+func _process(_dt):
+ if not visible:return
+ var p=stage.pivot.position
+ material.set_shader_parameter("one_position",Vector2(p.x,p.z))
+ # Cut away the partition before it can obscure the final kitchen steps.
+ if following and zone==0 and walk.destination==3 and p.x>1.03 and p.z<-.3:
+  focus_zone(3)
+ if following and not walk.active:
+  following=false
+  title.text="Первая квартира"
+  if zone!=walk.node:focus_zone(walk.node)
 
 func resize():
  hud.position=panel.root.position
 
 func enter():
+ walk.reset()
+ walk.base_y=stage.pivot.position.y
  saved=[stage.angle,stage.spin,stage.pivot.position,stage.target]
  panel.preview(false)
  panel.drag=false
@@ -81,6 +113,9 @@ func enter():
  focus_zone(0,true)
 
 func exit_room():
+ walk.reset()
+ following=false
+ title.text="Первая квартира"
  if movement:movement.kill()
  stage.camera.make_current()
  for part in stage.get_children():
@@ -152,6 +187,7 @@ func _unhandled_input(event):
  if not visible:return
  if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
   var selected=zone_at(event.position)
-  if selected!=0 and selected!=zone:focus_zone(selected)
+  if selected!=0:go(selected)
+  elif zone!=0:focus_zone(0)
  elif event.is_action_pressed("ui_cancel"):
   exit_room()

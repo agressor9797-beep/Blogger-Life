@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D grain: repeat_enable,filter_linear_mipmap;
+uniform vec2 one_position;
 uniform float night=0.;
 varying vec3 p;
 varying vec3 axis;
@@ -50,7 +51,7 @@ void fragment(){
   ao+=contact(p.xz-vec2(-.2,-1.8),vec2(.58,.12))*.6;
   ao+=contact(p.xz-vec2(2.,-1.85),vec2(1.31,.35));
   ao+=contact(p.xz-vec2(-2.86,1.22),vec2(.33,.53));
-  ao+=contact(p.xz-vec2(-.49,.43),vec2(.085,.033));
+  ao+=contact(p.xz-one_position,vec2(.085,.033));
   c*=1.-min(.58,.45*ao);
  }
  float light=smoothstep(-2.24,-1.95,p.z)*(1.-smoothstep(-.25,1.65,p.z));

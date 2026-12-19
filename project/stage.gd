@@ -167,10 +167,11 @@ func animate(dt):
  var t=time
  var breath=sin(t*1.49+.19*sin(.62*t))
  var move=sin(t*1.32)
+ living.walk.advance(self,dt)
  var delta=angle-spin
  spin+=delta*(1.-exp(-10.*dt))
  pivot.rotation.y=spin
- living.update(t,dt,target>1.35 and (panel==null or panel.page not in [1,2]))
+ living.update(t,dt,not living.walk.active and target>1.35 and (panel==null or not panel.root.visible or panel.page not in [1,2]))
  stance(t,breath,move)
  expression.update(dt,living.attention,living.smile,living.tidy)
  pose("Jaw",Vector3.RIGHT,.017*expression.weights.x+.122*expression.mouth_open)

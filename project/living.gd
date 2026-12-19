@@ -1,6 +1,7 @@
 extends RefCounted
 
 # Times in seconds. Holds are separated by eased changes of support.
+var walk=preload("res://walk.gd").new()
 var shift=0.
 var phone=0.
 var tidy=0.
@@ -18,6 +19,7 @@ func update(t,dt,enabled):
  var phase=fposmod(t,36.)
  shift=.82-1.74*window(phase,5.,16.,1.9)-1.54*window(phase,23.,33.,2.2)
  shift+=.055*sin(.91*t)
+ shift=lerpf(shift,walk.sway,walk.weight)
  var blend=smoothstep(0.,1.,activity)
  tidy=blend*window(phase,6.,9.4,.95)
  phone=blend*window(phase,16.8,23.,1.22)
@@ -34,6 +36,9 @@ func support(stage):
  var hips=rig.find_bone("Hips")
  var x=.053*shift
  var drop=.0015+.0044*abs(shift)+x*x/(1.64*scale)
+ # Lower the pelvis enough to reach the planted ankle across a stride.
+ for foot in walk.feet:
+  drop=maxf(drop,.003+absf(shift)*.006+((absf(foot.x)+absf(x))**2+foot.z**2)/(1.56*scale)-foot.y)
  var offset=Vector3(x,.82*(scale-1.)-drop,0)
  rig.set_bone_pose_position(hips,rig.get_bone_rest(hips).origin+offset)
  stage.apply_joint_rotation(hips,roll)
@@ -42,7 +47,8 @@ func support(stage):
  for side in [".L",".R"]:
   var thigh=rig.find_bone("Thigh"+side)
   var anchor=rig.get_bone_global_rest(thigh).origin-rig.get_bone_global_rest(hips).origin
-  var goal=(a+b-offset+anchor-roll*anchor)/scale
+  var leg=0 if side==".L" else 1
+  var goal=(a+b+walk.feet[leg]-offset+anchor-roll*anchor)/scale
   var cosine=(goal.length_squared()-a.length_squared()-b.length_squared())/(2.*a.length()*b.length())
   var flex=acos(clampf(cosine,-1.,1.))-a.angle_to(b)
   var shin=Basis(Vector3.RIGHT,flex)
@@ -50,7 +56,7 @@ func support(stage):
   stage.apply_joint_rotation(thigh,roll.inverse()*thigh_world)
   stage.pose("Shin"+side,Vector3.RIGHT,flex)
   stage.pose("Knee"+side,Vector3.RIGHT,.5*flex)
-  stage.apply_joint_rotation(rig.find_bone("Foot"+side),(thigh_world*shin).inverse())
+  stage.apply_joint_rotation(rig.find_bone("Foot"+side),(thigh_world*shin).inverse()*Basis(Vector3.UP,walk.twist[leg]))
 
 func arm(stage,s,t,clearance,breath,move):
  var side=".L" if s==1 else ".R"
@@ -59,7 +65,7 @@ func arm(stage,s,t,clearance,breath,move):
  var stroke=sin((t-6.)*2.65)
  var spread=.172+clearance+.013*breath+.026*s*shift
  spread=lerpf(spread,.065+clearance+.024*stroke,brush)
- var upper=Basis(Vector3.RIGHT,-.09-.037*move-brush*(.23+.09*stroke))*Basis(Vector3.BACK,-s*(PI/2.-spread))
+ var upper=Basis(Vector3.RIGHT,-.09-.037*move+s*walk.swing-brush*(.23+.09*stroke))*Basis(Vector3.BACK,-s*(PI/2.-spread))
  var bend=-s*(.24+.046*move+.044*s*shift+.19*brush)
  var elbow=Basis(Vector3(0,1,.23).normalized(),bend)
  var wrist=Basis(Vector3.BACK,-s*(.105+.026*move+.16*brush))
