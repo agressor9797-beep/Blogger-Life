@@ -1,0 +1,146 @@
+extends RefCounted
+
+# Seven guides across the back and an inner/outer pair at each temple.
+# Store particles in world space so turning the model produces real inertia.
+const LANES=11
+const ROWS=6
+const COUNT=LANES*ROWS
+const STEP=1./90.
+const FRONT=7
+var points=PackedVector3Array()
+var previous=PackedVector3Array()
+var rest=PackedVector3Array()
+var shifts=PackedVector3Array()
+var accumulator=0.
+var last_head=Transform3D.IDENTITY
+var last_chest=Transform3D.IDENTITY
+var ready=false
+var head_index
+var chest_index
+var head_bind:Transform3D
+var chest_bind:Transform3D
+var material:ShaderMaterial
+var fit=Vector4.ZERO
+var contacts=0
+var length_scale=1.
+
+func install(rig,mat):
+ material=mat
+ head_index=rig.find_bone("Head")
+ chest_index=rig.find_bone("Chest")
+ head_bind=rig.get_bone_global_rest(head_index).affine_inverse()
+ chest_bind=rig.get_bone_global_rest(chest_index).affine_inverse()
+ for buffer in [points,previous,rest,shifts]:buffer.resize(COUNT)
+
+func configure(state):
+ length_scale=1.+(state.length-65)*.0046
+ var face_width=.095*(state.face-45)/(45. if state.face<45 else 55.)
+ material.set_shader_parameter("face_width",face_width)
+ var volume=1.+(state.volume-40)*.0012
+ var density=(state.density-48)*.002
+ var weight=state.weight-38
+ var bust=state.chest-50
+ fit=Vector4(.115+weight*.00018,.135+weight*.0002+bust*.00055,
+  .213+(state.shoulder-44)*.0004+(state.arms-50)*.00015,
+  .087+weight*.00014+(state.waist-38)*.00014)
+ if state.get("rider",false):fit+=Vector4(.030,.023,.024,.021)
+ if state.vest==4:fit+=Vector4(.074,.04,.043,.049)
+ material.set_shader_parameter("garment",fit)
+ for lane in LANES:
+  var front=lane>=FRONT
+  var side=-1. if lane<9 else 1.
+  var outer=lane==7 or lane==10
+  var spread=(lane-3)/3.
+  for row in ROWS:
+   var u=row/5.
+   var y=1.49-u*(.186 if front else .38)
+   var fall=1.-smoothstep(1.13,1.56,y)
+   var x=spread*(.126+.054*sin(u*PI*.82))
+   var z=-.121-.033*sin(u*PI*1.25)+.045*spread*spread
+   if front:
+    x=side*(.097 if outer else .069)
+    z=lerp(.027,.084,u)+(-.012 if outer else .016)
+   rest[lane*ROWS+row]=Vector3(x*(1.+face_width*smoothstep(1.435,1.51,y))*(volume+fall*density),y+fall*(65-state.length)*.002,z*volume)
+
+# Conservative depth envelope in the bind pose of Chest, in metres.
+# The same profiles in the vertex shader catch gaps between guides.
+func resolve(p:Vector3,front:bool):
+ var y=p.y
+ var width=1.-smoothstep(fit.z-.015,fit.z+.046,abs(p.x))
+ var active=width*smoothstep(.98,1.09,y)*(1.-smoothstep(1.39,1.47,y))
+ var z=p.z
+ if front:
+  var boundary=lerp(fit.y,.026,smoothstep(1.265,1.408,y))
+  boundary*=1.-.52*smoothstep(.105,.18,abs(p.x))
+  p.z=lerp(z,max(z,boundary+.011),active)
+ else:
+  var depth=lerp(fit.w,fit.x,smoothstep(1.15,1.29,y))-.05*smoothstep(1.36,1.46,y)
+  p.z=lerp(z,min(z,-depth-.014),active)
+ if abs(p.z-z)>.00001:contacts+=1
+ return p
+
+func advance(head:Transform3D,chest:Transform3D):
+ var local=chest.affine_inverse()
+ for lane in LANES:
+  var first=lane*ROWS
+  points[first]=head*rest[first]
+  var front=lane>=FRONT
+  var rate=(135. if front else 77.)/length_scale
+  for row in range(1,ROWS):
+   var i=first+row
+   var target=head*rest[i]
+   var p=points[i]
+   var velocity=(p-previous[i])*(.873 if front else .905)
+   previous[i]=p
+   var restoring=(target-p)*(rate*(1.+1.8/row))
+   p+=velocity+(restoring+Vector3.DOWN*1.8)*STEP*STEP
+   # Limit strain during fast swipes. Keep the roots rigid.
+   var radius=(.008 if front else .014)*row*length_scale
+   p=target+(p-target).limit_length(radius)
+   var axis=p-points[i-1]
+   var length=rest[i].distance_to(rest[i-1])
+   if axis.length_squared()>.0000001:
+    p=p.lerp(points[i-1]+axis.normalized()*length,.84)
+   var corrected=chest*resolve(local*p,front)
+   if corrected.distance_squared_to(p)>.000001:
+    previous[i]=previous[i].lerp(corrected,.28)
+   points[i]=corrected
+
+func update(rig,spin,dt):
+ var head_pose=rig.get_bone_global_pose(head_index)*head_bind
+ var chest_pose=rig.get_bone_global_pose(chest_index)*chest_bind
+ var turn=Transform3D(Basis(Vector3.UP,spin),Vector3.ZERO)
+ var head=turn*head_pose
+ var chest=turn*chest_pose
+ contacts=0
+ if not ready or dt>.15:
+  for i in COUNT:
+   points[i]=head*rest[i]
+   previous[i]=points[i]
+  last_head=head
+  last_chest=chest
+  accumulator=0.
+  ready=true
+  advance(head,chest)
+ else:
+  accumulator+=dt
+  while accumulator>=STEP:
+   accumulator-=STEP
+   var t=clamp(1.-accumulator/dt,0.,1.)
+   advance(last_head.interpolate_with(head,t),last_chest.interpolate_with(chest,t))
+ last_head=head
+ last_chest=chest
+ # Predict the remainder of this render frame without advancing the
+ # fixed-step state. Reproject against the current moving shirt.
+ var inverse=head.affine_inverse()
+ var local=chest.affine_inverse()
+ for lane in LANES:
+  shifts[lane*ROWS]=Vector3.ZERO
+  for row in range(1,ROWS):
+   var i=lane*ROWS+row
+   var predicted=points[i]+(points[i]-previous[i])*(accumulator/STEP)
+   var visible=chest*resolve(local*predicted,lane>=FRONT)
+   shifts[i]=inverse*visible-rest[i]
+ material.set_shader_parameter("guide",shifts)
+ material.set_shader_parameter("head_in_chest",chest_pose.affine_inverse()*head_pose)
+ material.set_shader_parameter("chest_pose",chest_pose)

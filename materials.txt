@@ -1,0 +1,7 @@
+Blogger Life Atelier 0.6.7.2 • build 20
+Poly Haven • CC0 1.0 • https://polyhaven.com/license
+https://polyhaven.com/a/cotton_jersey
+https://polyhaven.com/a/denim_fabric
+https://polyhaven.com/a/brown_leather
+1K maps: Diffuse, nor_gl, arm (ambient occlusion, roughness, metallic).
+CC0 applies to these fabric textures only.

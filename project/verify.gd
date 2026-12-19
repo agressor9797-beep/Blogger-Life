@@ -1,0 +1,74 @@
+extends SceneTree
+func _initialize():call_deferred("test")
+func test():
+ var scene=load("res://studio.tscn").instantiate()
+ root.add_child(scene)
+ await process_frame
+ var ui=scene.panel
+ for i in 32:
+  for j in 5:
+   var key=["vest","denims","foot","rider","belt"][j]
+   scene.state[key]=type_convert((i>>j)&1,typeof(scene.state[key]))
+  scene.apply()
+  for j in 5:
+   var obj=scene.parts[["Noir","Riviera","sneakers","Rider","Jade"][j]]
+   assert(obj.visible==bool(i&(1<<j)))
+   for idx in obj.skin.get_bind_count():
+    if obj.skin.get_bind_name(idx)!=&"":assert(scene.rig.find_bone(obj.skin.get_bind_name(idx))>=0)
+ for k in ["weight","waist","hip","arms","legs","shoulder","muscle","chest"]:scene.state[k]=100
+ scene.apply()
+ for k in ["Rider","Jade","Riviera","Noir"]:
+  assert(scene.parts[k].get_blend_shape_value(0)>.99)
+ for c in 4:ui.navigate(c,true)
+ var a=scene.angle
+ ui.camera_action(0)
+ assert(a!=scene.angle)
+ ui.camera_action(3)
+ assert(scene.target<1.91)
+ scene.shot="test"
+ ui.underwear()
+ assert(!scene.parts.Cloud.visible and !scene.parts.Jeans.visible and !scene.parts.Court.visible)
+ ui.street()
+ for k in ["Jeans","Court","Cloud"]:
+  assert(scene.parts[k].visible and scene.parts[k].get_blend_shape_value(0)>.99)
+ ui.choose("rider",true)
+ assert(!scene.parts.Cloud.visible and scene.parts.Rider.visible)
+ ui.choose("vest",3)
+ assert(scene.parts.Cloud.visible and !scene.parts.Rider.visible)
+ for vest in 5:
+  for bottom in 5:
+   for shoe in 5:
+    scene.state.merge({"vest":vest,"denims":bottom,"foot":shoe},true)
+    scene.apply()
+    assert(scene.parts.Jeans.visible==(bottom==3))
+    assert(scene.parts.Cloud.visible==(vest==3))
+    assert(scene.parts.Court.visible==(shoe==3))
+    assert(scene.parts.Stride.visible==(shoe==4))
+    assert(scene.parts.Haze.visible==(vest==4))
+    assert(scene.parts.Muse.visible==(bottom==4))
+ print("PASS 125 wardrobe variants")
+ for mode in [0,1,2,3]:
+  if mode==0:ui.underwear()
+  elif mode==1:ui.street()
+  elif mode==2:ui.campus()
+  else:
+   ui.choose("vest",1)
+   ui.choose("denims",1)
+   ui.choose("foot",1)
+   ui.choose("rider",true)
+  for k in [["Iris","Luna"],["Jeans","Court","Cloud"],["Haze","Muse","Stride"],["Noir","Riviera","Rider"]][mode]:
+   var obj=scene.parts[k]
+   assert(obj.visible)
+   assert(obj.get_node(obj.skeleton)==scene.rig)
+   for idx in obj.skin.get_bind_count():
+    assert(scene.rig.find_bone(obj.skin.get_bind_name(idx))>=0)
+  for size in [0,50,100]:
+   for k in ["weight","muscle","shoulder","waist","hip","arms","legs","chest","legLength","torso"]:scene.state[k]=size
+   scene.apply()
+   for frame in 96:
+    scene.angle+=.018
+    scene.animate(.04166)
+    for i in scene.rig.get_bone_count():assert(scene.rig.get_bone_global_pose(i).is_finite())
+ print("PASS 1152 animation steps")
+ print("PASS 32 outfits, bones, morphs, tabs, zoom and rotation")
+ quit()
