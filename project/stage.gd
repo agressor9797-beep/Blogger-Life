@@ -1,5 +1,6 @@
 extends Node3D
 var pivot=Node3D.new()
+var disc:MeshInstance3D
 var camera=Camera3D.new()
 var rig:Skeleton3D
 var parts={}
@@ -36,7 +37,6 @@ func _ready():
    for k in state:
     if data.has(k):state[k]=type_convert(data[k],typeof(state[k]))
  add_child(pivot)
- pivot.position.y=.018
  var model=preload("res://data/one.glb").instantiate()
  pivot.add_child(model)
  rig=model.find_child("Skeleton3D",true,false)
@@ -120,6 +120,9 @@ func apply():
  necklace.visible=state.chain
  bracelet.visible=state.watch
  pivot.scale.y=1.+(state.height-52)*.0016
+ pivot.position.y=(-.0005 if state.foot==0 else .0026)*pivot.scale.y
+ if disc:disc.position.y=-pivot.position.y/pivot.scale.y
+ morphs.feet.select(state.foot==0,Color(tones[state.skin]))
  var tint={"body":tones[state.skin],"hair":hairs[state.hue],"shirt":colors[state.color],"shorts":colors[state.trouser],"sneakers":colors[state.trainer]}
  for key in mats:
   for mat in mats[key]:
@@ -218,12 +221,12 @@ func podium():
  foot.material_override=StandardMaterial3D.new()
  foot.material_override.albedo_color=Color("213039")
  add_child(foot)
- var light=MeshInstance3D.new()
- light.mesh=PlaneMesh.new()
- light.mesh.size=Vector2(1.24,1.24)
- light.material_override=ShaderMaterial.new()
- light.material_override.shader=preload("res://plinth.gdshader")
- add_child(light)
+ disc=MeshInstance3D.new()
+ disc.mesh=PlaneMesh.new()
+ disc.mesh.size=Vector2(1.24,1.24)
+ disc.material_override=ShaderMaterial.new()
+ disc.material_override.shader=preload("res://plinth.gdshader")
+ pivot.add_child(disc)
 
 
 var swatches=[]

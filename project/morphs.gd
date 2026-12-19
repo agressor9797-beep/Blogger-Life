@@ -17,6 +17,7 @@ var bindings=[]
 var face_keys=[]
 var body_keys=[]
 var head:MeshInstance3D
+var feet=preload("res://feet.gd").new()
 var leg_scale=1.
 var rise=0.
 
@@ -66,7 +67,8 @@ func body_offsets(p,loose_sleeve=false):
  var bicep=bell((x-.29)/.088)
  var limb=Vector3(0,y-1.328,p.z+.061)*arm*(1.-smoothstep(.48,.58,x))
  if loose_sleeve:limb*=.58
- var thigh=Vector3(p.x-s*.092,0,p.z)*smoothstep(.012,.065,x)*smoothstep(.125,.30,y)*(1.-smoothstep(.79,.94,y))
+ # Keep the complete ankle seam outside the leg morph falloff.
+ var thigh=Vector3(p.x-s*.092,0,p.z)*smoothstep(.012,.065,x)*smoothstep(.135,.30,y)*(1.-smoothstep(.79,.94,y))
  var bust=bell((y-1.23)/.074)*smoothstep(.0,.105,p.z)*(1.-smoothstep(.11,.19,x))
  return [
   radial*.086*trunk*smoothstep(.46,.81,y)+limb*.09+thigh*.07,
@@ -143,6 +145,7 @@ func install(parts,mats,expression):
  for part in ["body","shirt","shorts","hair"]:
   var node=parts[part]
   var surface=node.mesh.surface_get_arrays(0)
+  if part=="body":feet.install(node,surface,mats.body[0])
   if part=="hair":
    # Studio meshes follow animated head space in the hair shader.
    node.skin=null
