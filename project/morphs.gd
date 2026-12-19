@@ -55,7 +55,7 @@ func face_offsets(p):
   Vector3(0,0,7*nose),Vector3(0,-7*nose,0),Vector3(.48*p.x*nose,0,0),
   Vector3(0,(y-1477.)*.52*lip,5*lip),Vector3(p.x*.36*lip,0,0)]
 
-func body_offsets(p):
+func body_offsets(p,loose_sleeve=false):
  var x=abs(p.x)
  var y=p.y
  var s=sign(p.x)
@@ -65,6 +65,7 @@ func body_offsets(p):
  var upper=bell((y-1.30)/.094)
  var bicep=bell((x-.29)/.088)
  var limb=Vector3(0,y-1.328,p.z+.061)*arm*(1.-smoothstep(.48,.58,x))
+ if loose_sleeve:limb*=.58
  var thigh=Vector3(p.x-s*.092,0,p.z)*smoothstep(.012,.065,x)*smoothstep(.125,.30,y)*(1.-smoothstep(.79,.94,y))
  var bust=bell((y-1.23)/.074)*smoothstep(.0,.105,p.z)*(1.-smoothstep(.11,.19,x))
  return [
@@ -75,7 +76,7 @@ func body_offsets(p):
   Vector3(s*.020*upper*smoothstep(.05,.18,x)*(1.-smoothstep(.20,.36,x)),0,0),
   Vector3(p.x*.05*bust,0,.026*bust),limb*.18,thigh*.16]
 
-func add_targets(mesh,arrays,keys,face_part,expression=null,add_reference=false):
+func add_targets(mesh,arrays,keys,face_part,expression=null,add_reference=false,loose_sleeve=false):
  var points=arrays[Mesh.ARRAY_VERTEX]
  var targets:Array[Array]=[]
  var vertices=[]
@@ -91,7 +92,7 @@ func add_targets(mesh,arrays,keys,face_part,expression=null,add_reference=false)
    var opening=arrays[Mesh.ARRAY_TEX_UV2][i].x*10.
    offsets=expression.offsets(p,opening,not add_reference)
    offsets.append_array(face_offsets(p))
-  else:offsets=body_offsets(p)
+  else:offsets=body_offsets(p,loose_sleeve)
   for j in keys.size():
    vertices[j][i]+=offsets[j]*(.001 if face_part else 1.)
  if add_reference:arrays[Mesh.ARRAY_TEX_UV2]=reference

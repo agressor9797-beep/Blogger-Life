@@ -5,6 +5,8 @@ var rig:Skeleton3D
 var parts={}
 var mats={}
 var time=0.
+var hem=preload("res://hem_motion.gd").new()
+var skirt_materials=[]
 var angle=-.12
 var spin=-.12
 var hair_motion=preload("res://hair_motion.gd").new()
@@ -129,8 +131,14 @@ func pose(key,axis,theta):
 func stance(t,breath,move):
  # Keep hands outside wide silhouettes without changing the default stance.
  var clearance=.080*smoothstep(45.,100.,state.hip)+.048*smoothstep(38.,100.,state.weight)
- if state.denims==4:clearance*=1.18
- var lean=.026*sin(.83*t)
+ if state.denims==4:
+  clearance=clearance*1.18+.032
+ elif state.denims==1:
+  clearance+=.018
+ clearance+=.025*smoothstep(50.,100.,state.arms)
+ var shift=sin(.68*t+.24*sin(.37*t))
+ var lean=.021*shift+.005*sin(1.13*t)
+ var turn=.045*sin(.49*t+.3)
  var hips=rig.find_bone("Hips")
  # The rest knee is 17 mm in front of the ankle. Account for it
  # when shortening the chain, otherwise the sole floats during flexion.
@@ -150,9 +158,9 @@ func stance(t,breath,move):
   pose("Shin"+side,Vector3.RIGHT,flex)
   pose("Knee"+side,Vector3.RIGHT,.5*flex)
   apply_joint_rotation(rig.find_bone("Foot"+side),(thigh_basis*shin).inverse())
-  pose("Shoulder"+side,Vector3.BACK,signum*.014*breath)
-  pose("UpperArm"+side,Vector3.BACK,-signum*(1.268-clearance+.014*breath)-.42*lean)
-  var bend=-signum*(.31+.052*move+signum*.05)
+  pose("Shoulder"+side,Vector3.BACK,signum*.012*breath-.012*shift)
+  pose("UpperArm"+side,Vector3.BACK,-signum*(1.268-clearance+.014*breath)-.42*lean+turn*.28)
+  var bend=-signum*(.31+.045*move+signum*(.05+.034*shift))
   var hinge=Vector3(0,1,.23)
   pose("LowerArm"+side,hinge,bend)
   pose("Elbow"+side,hinge,bend*.5)
@@ -185,6 +193,11 @@ func animate(dt):
  var yaw=.046*sin(t*.83)+expression.gaze.x*.006
  apply_joint_rotation(head,Basis.from_euler(Vector3(nod,yaw,.022*sin(t*.71)+.04*expression.weights.w)))
  pose("Chest",Vector3.RIGHT,.008*breath)
+ var chest=rig.find_bone("Chest")
+ rig.set_bone_pose_rotation(chest,rig.get_bone_pose_rotation(chest)*Quaternion(Vector3.UP,.034*sin(.49*t+.3)))
+ var motion=hem.step(dt,spin,sin(.68*t+.24*sin(.37*t)),parts.Muse.visible)
+ if parts.Muse.visible:
+  for mat in skirt_materials:mat.set_shader_parameter("hem_motion",motion)
  hair_motion.update(rig,spin,dt)
  var extra=(1.74+morphs.rise)*pivot.scale.y-1.74
  var wide=smoothstep(1.1,1.8,target)
@@ -244,13 +257,21 @@ func install_kit():
   mesh.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_NORMALIZED
   for param in morphs.body_keys:mesh.add_blend_shape(param)
   for i in src.get_surface_count():
-   morphs.add_targets(mesh,src.surface_get_arrays(i),morphs.body_keys,false)
+   var arrays=src.surface_get_arrays(i)
+   if key in ["Muse","Haze","Jeans","Cloud","Rider"]:
+    var rest=PackedVector2Array()
+    for point in arrays[Mesh.ARRAY_VERTEX]:rest.append(Vector2(point.x,point.y))
+    arrays[Mesh.ARRAY_TEX_UV2]=rest
+   morphs.add_targets(mesh,arrays,morphs.body_keys,false,null,false,key=="Cloud")
    var old=src.surface_get_material(i)
    var label=old.resource_name
    if label.begins_with("02"):old.albedo_color=Color("81a5c9")
    var metal=label in ["Brushed nickel","Champagne"]
    var mat=ShaderMaterial.new()
    mat.shader=preload("res://cloth.gdshader")
+   var style={"Muse":1,"Haze":2,"Jeans":3,"Cloud":2,"Rider":4}.get(key,0)
+   mat.set_shader_parameter("cut",style)
+   if key=="Muse":skirt_materials.append(mat)
    mat.set_shader_parameter("textile",7 if key=="Cloud" else 5 if label=="Blue canvas" else 6 if label=="Modal rib" else 4 if label=="Stretch denim" else 1 if label.begins_with("02") else (2 if label.begins_with("03") else (3 if key=="Noir" else 0)))
    var fabric="cotton_jersey"
    if label.begins_with("02") or label=="Stretch denim":fabric="denim_fabric"

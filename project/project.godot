@@ -1,6 +1,6 @@
 config_version=5
 [application]
-config/version="0.6.8.2"
+config/version="0.6.8.4"
 config/name="Blogger Life · Atelier"
 config/icon="res://icon.svg"
 run/main_scene="res://studio.tscn"

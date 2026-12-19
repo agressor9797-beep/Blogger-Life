@@ -9,6 +9,37 @@ uniform sampler2D base_map:source_color,repeat_enable,filter_linear_mipmap;
 uniform sampler2D pbr_normal:hint_normal,repeat_enable,filter_linear_mipmap;
 uniform sampler2D arm_map:repeat_enable,filter_linear_mipmap;
 uniform int surface_kind;
+uniform int cut;
+uniform vec3 hem_motion;
+varying float fold;
+void vertex(){
+ float x=UV2.x;
+ float y=UV2.y;
+ fold=0.;
+ if(cut==1){
+  float free_edge=1.-smoothstep(.704,.966,y);
+  float theta=hem_motion.x*free_edge;
+  float c=cos(theta),s=sin(theta);
+  mat2 r=mat2(vec2(c,-s),vec2(s,c));
+  VERTEX.xz=r*VERTEX.xz;
+  NORMAL.xz=r*NORMAL.xz;
+  TANGENT.xz=r*TANGENT.xz;
+  BINORMAL.xz=r*BINORMAL.xz;
+  VERTEX.xz+=free_edge*(vec2(hem_motion.y,0.)+VERTEX.xz*hem_motion.z*4.);
+  VERTEX.y+=free_edge*hem_motion.z*.45;
+ }else if(cut>1){
+  // Folds concentrate at the elbow, waistband and bent knee.
+  float sleeve=smoothstep(.155,.24,abs(x));
+  float waist=1.-smoothstep(.015,.104,abs(y-1.10));
+  float elbow=1.-smoothstep(.01,.085,abs(abs(x)-.412));
+  float knee=1.-smoothstep(.015,.108,abs(y-.495));
+  float ankle=1.-smoothstep(.0,.072,abs(y-.205));
+  float stress=cut==3?knee+.58*ankle:mix(waist,elbow,sleeve);
+  float phase=mix(129.*y+15.*x,117.*x+32.*y,cut==3?0.:sleeve);
+  fold=stress*(.68*sin(phase)+.32*sin(phase*1.72+.8));
+  VERTEX+=NORMAL*(fold*(cut==4?.0014:.0026)+stress*.0028);
+ }
+}
 void fragment(){
  if(!FRONT_FACING) NORMAL=-NORMAL;
  vec4 weave=texture(fiber,UV*vec2(2.5,1.3));
@@ -45,11 +76,20 @@ void fragment(){
  if(OUTPUT_IS_SRGB)mid=surface_kind==0?.687:(surface_kind==1?.418:.205);
  float relief=clamp(luma/max(.01,mid),.44,1.52);
  float amount=1.-metal;
+ float leather=surface_kind==2?1.:0.;
+ float denim=surface_kind==1?1.:0.;
+ shade*=1.+.115*fold;
  ALBEDO=dye*shade*mix(1.,relief,amount*(surface_kind==1?.64:.43));
  AO=mix(1.,orm.r,.58*amount);
  METALLIC=max(metal,.08*orm.b);
  ROUGHNESS=clamp(mix(finish,orm.g,.45*amount)+.095*(weave.b-.5),.19,.96);
+ if(metal<.5){
+  ROUGHNESS=clamp(ROUGHNESS+.052-.21*leather-.036*denim-.035*fold,.36,.91);
+  SPECULAR=.20+.18*leather+.055*denim;
+  RIM=.095*(1.-leather);
+  RIM_TINT=.85;
+ }
  vec3 n=texture(pbr_normal,uv).rgb;
  NORMAL_MAP=vec3(n.rg+(weave.rg-.5)*bump,n.b);
- NORMAL_MAP_DEPTH=amount*(surface_kind==2?.47:.74);
+ NORMAL_MAP_DEPTH=amount*(surface_kind==2?.34:(surface_kind==1?.58:.43));
 }
