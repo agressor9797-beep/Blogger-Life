@@ -9,6 +9,7 @@ var hem=preload("res://hem_motion.gd").new()
 var skirt_materials=[]
 var angle=-.12
 var spin=-.12
+var styles=preload("res://hairstyles.gd").new()
 var hair_motion=preload("res://hair_motion.gd").new()
 var target=1.91
 var aim=.865
@@ -58,6 +59,7 @@ func _ready():
  install_kit()
  install_shell("Contour",preload("res://contour.gdshader"))
  install_shell("Satin",preload("res://satin.gdshader"))
+ styles.install(parts.hair)
  hair_motion.install(rig,mats.hair[0])
  necklace.chain(rig)
  bracelet.cuff(rig)
@@ -100,6 +102,8 @@ func lighting():
 func apply():
  morphs.apply(state,rig)
  dress()
+ state.hair=clampi(state.hair,0,4)
+ styles.select(state.hair)
  hair_motion.configure(state)
  get_viewport().msaa_3d=[0,1,2][state.quality]
  get_viewport().scaling_3d_scale=[.75,.95,1.][state.quality]

@@ -19,6 +19,8 @@ uniform vec3 iris:source_color;
 uniform vec4 locks;
 uniform float density;
 uniform float face_width;
+uniform int style;
+uniform float length_delta;
 uniform vec3 guide[66];
 uniform vec4 garment;
 uniform mat4 head_in_chest;
@@ -36,13 +38,14 @@ vec3 garment_contact(vec3 p,bool front){
  float y=p.y;
  float width=1.-smoothstep(garment.z-.015,garment.z+.046,abs(p.x));
  float active_area=width*smoothstep(.98,1.09,y)*(1.-smoothstep(1.39,1.47,y));
+ float shoulder=smoothstep(.085,.15,abs(p.x))*width*smoothstep(1.235,1.34,y)*(1.-smoothstep(1.365,1.43,y));
  if(front){
   float limit=mix(garment.y,.026,smoothstep(1.265,1.408,y));
   limit*=1.-.52*smoothstep(.105,.18,abs(p.x));
-  p.z=mix(p.z,max(p.z,limit+.007),active_area);
+  p.z=mix(p.z,max(p.z,max(limit+.007,shoulder*(.063+max(0.,garment.z-.21)))),active_area);
  }else{
   float depth=mix(garment.w,garment.x,smoothstep(1.15,1.29,y))-.05*smoothstep(1.36,1.46,y);
-  p.z=mix(p.z,min(p.z,-depth-.008),active_area);
+  p.z=mix(p.z,min(p.z,-max(depth+.008,shoulder*.128)),active_area);
  }
  return p;
 }
@@ -50,10 +53,11 @@ vec3 garment_contact(vec3 p,bool front){
 void vertex(){
  pos=VERTEX;
  if(kind==1){
-  float y=pos.y;
+  bool extra=UV2.x>1.;
+  float y=extra?pos.y:UV2.y;
   bool front=pos.z>-.018;
   float u=clamp((1.49-y)/(front?.186:.38),0.,1.);
-  float lane=clamp(3.+3.*pos.x/(.126+.054*sin(u*PI*.82)),0.,5.9999);
+  float lane=clamp(3.+3.*UV2.x/(.126+.054*sin(u*PI*.82)),0.,5.9999);
   if(front){
    float side=smoothstep(.065,.105,abs(pos.x));
    lane=pos.x<0.?7.+.9999*(1.-side):9.+.9999*side;
@@ -61,7 +65,15 @@ void vertex(){
   float fall=1.-smoothstep(1.13,1.56,y);
   VERTEX.x*=(1.+face_width*smoothstep(1.435,1.51,y))*(1.+locks.x+fall*density);
   VERTEX.z+=locks.x*pos.z;
-  VERTEX.y+=fall*locks.y;
+  if(extra){
+   u=UV2.y;
+   lane=3.;
+   if(style==1)VERTEX.y+=u*u*length_delta;
+  }else{
+   VERTEX.y+=fall*length_delta*((style==1 || style==4) && !front?0.:1.);
+   if(!front && (style==1 || style==4))u=0.;
+  }
+  if(extra && style==4)u=0.;
   vec3 bend=strand(lane,u*5.)*smoothstep(0.,.20,u);
   VERTEX+=bend;
   vec3 p=(head_in_chest*vec4(VERTEX,1.)).xyz;
@@ -142,7 +154,18 @@ void fragment(){
   // Soften the mirrored crown and fill isolated black texels at the fringe.
   c=max(c,vec3(.31,.18,.125)*smoothstep(1.60,1.64,pos.y));
   c*=1.+.12*smoothstep(1.693,1.72,pos.y)*bell(pos.x/.0028);
-  k=mix(k,tips,locks.w*(1.-smoothstep(1.15,1.56,pos.y)));
+  float gradient=1.-smoothstep(1.15,1.56,UV2.y);
+  if(style==1 || style==4)gradient*=.13;
+  if(UV2.x>1.){
+   gradient=smoothstep(.04,.94,UV.y);
+   if(style==1 && UV.y<.14)gradient=0.;
+   float thread=cos(UV.x*75.+UV.y*2.);
+   c=vec3(.397,.276,.226)*(.90+.09*thread+.07*sin(UV2.x*89.));
+   if(style==1 && UV.y>.103 && UV.y<.143)c*=.32;
+  }
+  // Retain original pigment at white, compensate the warm base for dyed ends.
+  vec3 pigment=tips/max(vec3(.48),vec3(.69,.51,.48));
+  k=mix(k,pigment,locks.w*gradient);
   k*=1.-locks.z*smoothstep(1.57,1.74,pos.y);
  }
  float lip=0.;
@@ -181,6 +204,7 @@ void fragment(){
  if(portrait)NORMAL_MAP_DEPTH*=1.-look.z* smoothstep(20.,30.,UV2.y)*(1.-smoothstep(58.,73.,UV2.y))*smoothstep(15.,26.,abs(UV2.x));
  SPECULAR=kind>=2?.16:(kind==1?.135:.285+.22*lip+.14*nail);
  NORMAL_MAP=texture(norm,UV).rgb;
+ if(kind==1 && UV2.x>1.)NORMAL_MAP_DEPTH=0.;
  ROUGHNESS=clamp(texture(roughmap,UV).g,kind>=2?.72:(kind==1?.67:.51),.95);
  ROUGHNESS=mix(ROUGHNESS,.31,max(lip,nail));
 }

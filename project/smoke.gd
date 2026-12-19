@@ -23,6 +23,9 @@ func run():
    for k in ["color","trouser","trainer","skin","eye","hue"]:app.panel.choose(k,2)
    for k in ["chain","watch"]:app.panel.choose(k,true)
    app.panel.choose("height",63)
+   app.panel.choose("hair",1)
+   app.panel.choose("tips",7)
+   app.panel.choose("ombre",78)
    app.panel.select_linen(true)
    app.panel.select_linen(false)
    assert(app.parts.Satin.visible and not app.parts.Luna.visible and not app.parts.Iris.visible)
@@ -31,6 +34,7 @@ func run():
    app.panel.zoom(.8)
    assert(app.panel.persist())
   else:
+   assert(app.state.hair==1 and app.styles.extra.visible and app.state.tips==7 and app.state.ombre==78)
    assert(app.state.denims==5 and app.parts.Contour.visible)
    assert(app.state.satin_top and app.state.satin_bottom and app.parts.Satin.visible)
    assert(app.state.noseWidth==72 and app.state.legLength==65)

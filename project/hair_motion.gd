@@ -23,6 +23,8 @@ var material:ShaderMaterial
 var fit=Vector4.ZERO
 var contacts=0
 var length_scale=1.
+const Styles=preload("res://hairstyles.gd")
+var style=-1
 
 func install(rig,mat):
  material=mat
@@ -33,7 +35,14 @@ func install(rig,mat):
  for buffer in [points,previous,rest,shifts]:buffer.resize(COUNT)
 
 func configure(state):
- length_scale=1.+(state.length-65)*.0046
+ if style!=state.hair:ready=false
+ var old_fit=fit
+ style=state.hair
+ material.set_shader_parameter("style",style)
+ var factor=[1.,.75,.31,1.,.16][style]
+ length_scale=(1.+(state.length-65)*.0046)*[1.,1.14,.46,1.08,.32][style]
+ var length_delta=(65-state.length)*.002*factor
+ material.set_shader_parameter("length_delta",length_delta)
  var face_width=.095*(state.face-45)/(45. if state.face<45 else 55.)
  material.set_shader_parameter("face_width",face_width)
  var volume=1.+(state.volume-40)*.0012
@@ -44,7 +53,10 @@ func configure(state):
   .213+(state.shoulder-44)*.0004+(state.arms-50)*.00015,
   .087+weight*.00014+(state.waist-38)*.00014)
  if state.get("rider",false):fit+=Vector4(.030,.023,.024,.021)
+ if state.vest==3:fit+=Vector4(.021,.022,.020,.023)
  if state.vest==4:fit+=Vector4(.074,.04,.043,.049)
+ if state.vest==2:fit+=Vector4(.012,.014,.014,.012)
+ if fit!=old_fit:ready=false
  material.set_shader_parameter("garment",fit)
  for lane in LANES:
   var front=lane>=FRONT
@@ -60,7 +72,15 @@ func configure(state):
    if front:
     x=side*(.097 if outer else .069)
     z=lerp(.027,.084,u)+(-.012 if outer else .016)
-   rest[lane*ROWS+row]=Vector3(x*(1.+face_width*smoothstep(1.435,1.51,y))*(volume+fall*density),y+fall*(65-state.length)*.002,z*volume)
+   var p=Styles.shape(Vector3(x,y,z),style,front)
+   p.x*=(1.+face_width*smoothstep(1.435,1.51,y))*(volume+fall*density)
+   p.y+=fall*length_delta
+   p.z*=volume
+   if style==1 and not front:
+    p=Styles.center(1,12,u)
+    p.x+=spread*.025
+    p.y+=u*u*length_delta
+   rest[lane*ROWS+row]=p
 
 # Conservative depth envelope in the bind pose of Chest, in metres.
 # The same profiles in the vertex shader catch gaps between guides.
@@ -69,13 +89,15 @@ func resolve(p:Vector3,front:bool):
  var width=1.-smoothstep(fit.z-.015,fit.z+.046,abs(p.x))
  var active=width*smoothstep(.98,1.09,y)*(1.-smoothstep(1.39,1.47,y))
  var z=p.z
+ # A soft shoulder cap prevents lateral strands from entering sleeves.
+ var shoulder=smoothstep(.085,.15,abs(p.x))*width*smoothstep(1.235,1.34,y)*(1.-smoothstep(1.365,1.43,y))
  if front:
   var boundary=lerp(fit.y,.026,smoothstep(1.265,1.408,y))
   boundary*=1.-.52*smoothstep(.105,.18,abs(p.x))
-  p.z=lerp(z,max(z,boundary+.011),active)
+  p.z=lerp(z,max(z,maxf(boundary+.011,shoulder*(.067+maxf(0.,fit.z-.21)))),active)
  else:
   var depth=lerp(fit.w,fit.x,smoothstep(1.15,1.29,y))-.05*smoothstep(1.36,1.46,y)
-  p.z=lerp(z,min(z,-depth-.014),active)
+  p.z=lerp(z,min(z,-maxf(depth+.014,shoulder*.132)),active)
  if abs(p.z-z)>.00001:contacts+=1
  return p
 

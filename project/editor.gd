@@ -292,22 +292,22 @@ func refresh():
     y+=64
    presets(565)
   2:
-   label(pane,"Длинные волосы",27,146,510,52,24)
-   palette("hue",stage.hairs,"Цвет волос",236)
-   if state.hair==0:
-    palette("tips",stage.hairs,"Кончики",325)
-    var scroll=ScrollContainer.new()
-    place(pane,scroll,0,420,578,184)
-    var parent=pane
-    pane=Control.new()
-    pane.custom_minimum_size=Vector2(557,340)
-    scroll.add_child(pane)
-    var fields={"length":"Длина","volume":"Объём","density":"Густота прядей","roots":"Затемнение корней","ombre":"Омбре"}
-    var y=0
-    for k in fields:
-     slider(k,fields[k],y)
-     y+=65
-    pane=parent
+   for i in stage.styles.NAMES.size():
+    button(pane,stage.styles.NAMES[i],24+110*i,140,105,47,state.hair==i,17).pressed.connect(choose.bind("hair",i))
+   palette("hue",stage.hairs,"Основной цвет",196)
+   palette("tips",stage.hairs,"Второй цвет · омбре",288)
+   var scroll=ScrollContainer.new()
+   place(pane,scroll,0,384,578,220)
+   var parent=pane
+   pane=Control.new()
+   pane.custom_minimum_size=Vector2(557,340)
+   scroll.add_child(pane)
+   var fields={"ombre":"Омбре","length":"Длина","volume":"Объём","density":"Густота прядей","roots":"Затемнение корней"}
+   var y=0
+   for k in fields:
+    slider(k,fields[k],y)
+    y+=65
+   pane=parent
   4:
    for i in 4:
     button(pane,["Верх","Низ","Обувь","Аксессуары"][i],24+i*137,128,131,41,i==category,17).pressed.connect(navigate.bind(i,true))
