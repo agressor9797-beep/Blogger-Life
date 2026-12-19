@@ -75,12 +75,11 @@ func body_offsets(p):
   Vector3(s*.020*upper*smoothstep(.05,.18,x)*(1.-smoothstep(.20,.36,x)),0,0),
   Vector3(p.x*.05*bust,0,.026*bust),limb*.18,thigh*.16]
 
-func add_targets(mesh,arrays,keys,face_part,expression=null):
+func add_targets(mesh,arrays,keys,face_part,expression=null,add_reference=false):
  var points=arrays[Mesh.ARRAY_VERTEX]
  var targets:Array[Array]=[]
  var vertices=[]
  for key in keys:
-  mesh.add_blend_shape(key)
   vertices.append(points.duplicate())
  var reference=PackedVector2Array()
  for i in points.size():
@@ -89,12 +88,13 @@ func add_targets(mesh,arrays,keys,face_part,expression=null):
   if face_part:
    p*=1000.
    reference.append(Vector2(p.x,p.y-1500.))
-   offsets=expression.offsets(p) if p.z>36 and p.y>1445 and p.y<1630 else [Vector3.ZERO,Vector3.ZERO,Vector3.ZERO,Vector3.ZERO]
+   var opening=arrays[Mesh.ARRAY_TEX_UV2][i].x*10.
+   offsets=expression.offsets(p,opening,not add_reference)
    offsets.append_array(face_offsets(p))
   else:offsets=body_offsets(p)
   for j in keys.size():
    vertices[j][i]+=offsets[j]*(.001 if face_part else 1.)
- if face_part:arrays[Mesh.ARRAY_TEX_UV2]=reference
+ if add_reference:arrays[Mesh.ARRAY_TEX_UV2]=reference
  for values in vertices:
   var target=[]
   target.resize(Mesh.ARRAY_MAX)
@@ -120,7 +120,25 @@ func install(parts,mats,expression):
  expression.material=mats.body[1]
  expression.material.set_shader_parameter("portrait",true)
  expression.material.set_shader_parameter("eye_uv",expression.make_lookup(arrays[0],arrays[Mesh.ARRAY_TEX_UV],arrays[Mesh.ARRAY_INDEX]))
- build(head,arrays,expression.NAMES+face_keys,mats.body[1],expression)
+ var portrait=ArrayMesh.new()
+ portrait.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_NORMALIZED
+ for key in expression.NAMES+face_keys:portrait.add_blend_shape(key)
+ add_targets(portrait,arrays,expression.NAMES+face_keys,true,expression,true)
+ head.mesh=portrait
+ head.set_surface_override_material(0,mats.body[1])
+ for i in face_keys.size():bindings.append([head,expression.NAMES.size()+i,face_keys[i]])
+ var mouth=parts.mouth
+ var anatomy=mouth.mesh
+ var fitted=ArrayMesh.new()
+ fitted.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_NORMALIZED
+ for key in expression.NAMES+face_keys:fitted.add_blend_shape(key)
+ for surface in anatomy.get_surface_count():
+  var mouth_arrays=anatomy.surface_get_arrays(surface)
+  add_targets(fitted,mouth_arrays,expression.NAMES+face_keys,true,expression)
+  fitted.surface_set_material(surface,anatomy.surface_get_material(surface))
+ mouth.mesh=fitted
+ expression.mouth=mouth
+ for i in face_keys.size():bindings.append([mouth,expression.NAMES.size()+i,face_keys[i]])
  for part in ["body","shirt","shorts","hair"]:
   var node=parts[part]
   var surface=node.mesh.surface_get_arrays(0)
@@ -136,10 +154,11 @@ func install(parts,mats,expression):
    node.set_surface_override_material(0,mats.hair[0])
   else:build(node,surface,body_keys,mats[part][0])
 
-func build(node,arrays,keys,mat,expression=null):
+func build(node,arrays,keys,mat):
  var mesh=ArrayMesh.new()
  mesh.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_NORMALIZED
- add_targets(mesh,arrays,keys,expression!=null,expression)
+ for key in keys:mesh.add_blend_shape(key)
+ add_targets(mesh,arrays,keys,false)
  node.mesh=mesh
  node.set_surface_override_material(0,mat)
  for i in keys.size():

@@ -2,8 +2,10 @@ extends RefCounted
 
 # Normalized targets, in millimetres in the neutral mesh coordinate system.
 const MOODS=["calm","joy","sad","surprise","annoyed"]
-const NAMES=["Joy","Sadness","Surprise","Displeasure"]
+const NAMES=["Joy","Sadness","Surprise","Displeasure","MouthOpen"]
 var mesh_node:MeshInstance3D
+var mouth:MeshInstance3D
+var mouth_open=0.
 var material:ShaderMaterial
 var rng=RandomNumberGenerator.new()
 var mood=0
@@ -15,25 +17,6 @@ var blink_wait=rng.randf_range(1.3,3.7)
 var next_mood=5.
 var automatic=true
 var closure=0.
-
-func bell(x):
- return exp(-x*x)
-
-func offsets(p):
- var x=abs(p.x)
- var y=p.y
- var lip=bell((y-1477.)/13.)*bell(x/24.)
- var corner=smoothstep(1.,26.,x)*bell((y-1476.)/16.)*bell(max(x-24.,0.)/13.)
- var cheek=bell((x-44.)/24.)*bell((y-1510.)/20.)
- var brow=bell((x-48.)/39.)*bell((y-1580.)/10.)
- var slope=clamp((x-50.)/25.,-1.,1.)*brow
- var lid=bell((x-50.)/30.)*bell((y-1559.)/12.)
- var s=sign(p.x)
- return [
-  Vector3(4*s*corner,11*corner-lip+4*cheek+3*brow-3*lid,2*cheek),
-  Vector3(-s*corner,-5*corner+lip-8*slope-2*lid,0),
-  Vector3(-4*s*corner,-3*lip+11*brow+5*lid,2*lip),
-  Vector3(-2*s*corner,-3*corner+8*slope-4*brow-4*lid,0)]
 
 # Map the painted eyelids back to the original UV islands, once at load.
 func make_lookup(points,uv,indices):
@@ -63,11 +46,14 @@ func update(dt):
  next_mood-=dt
  if automatic and next_mood<=0:
   mood=rng.randi_range(1,4) if mood==0 else 0
-  next_mood=rng.randf_range(4.,8.) if mood==0 else rng.randf_range(1.7,3.3)
+  next_mood=rng.randf_range(5.5,10.) if mood==0 else rng.randf_range(1.7,3.3)
  var target=Vector4.ZERO
  if mood>0:target[mood-1]=1.
- weights=weights.lerp(target,1.-exp(-dt*4.6))
- for i in 4:mesh_node.set_blend_shape_value(i,weights[i])
+ weights=weights.lerp(target,1.-exp(-dt*2.7))
+ mouth_open=weights.z
+ for node in [mesh_node,mouth]:
+  for i in 4:node.set_blend_shape_value(i,weights[i])
+  node.set_blend_shape_value(4,mouth_open)
  look_wait-=dt
  if look_wait<=0:
   destination=Vector2(rng.randf_range(-5.,5.),rng.randf_range(-2.,2.)) if rng.randf()>.35 else Vector2.ZERO
@@ -75,6 +61,25 @@ func update(dt):
  gaze=gaze.lerp(destination,1.-exp(-dt*19.))
  blink_wait-=dt
  if blink_wait<-.24:blink_wait=.29 if rng.randf()<.09 else rng.randf_range(1.9,5.7)
- closure=smoothstep(0.,.077,-blink_wait)*(1.-smoothstep(.109,.24,-blink_wait))
+ closure=smoothstep(0.,.077,-blink_wait)*(1.-smoothstep(.125,.24,-blink_wait))
  material.set_shader_parameter("look",Vector4(gaze.x,gaze.y,closure,weights.z))
- material.set_shader_parameter("mood",weights)
+
+# Same bind-space sculpt as tools/one_mouth.py. UV2 carries the upper-lip
+# corrective so the coincident lower edge can keep independent skin weights.
+func bell(value):
+ return exp(-value*value)
+
+func offsets(p,opening,interior):
+ var x=abs(p.x)
+ var y=1476.3 if interior else p.y
+ var mask=1. if interior else smoothstep(30.,80.,p.z)
+ var corner=smoothstep(0.,21.,x)*bell(max(x-22.,0.)/11.)*bell((y-1476.)/13.)*mask
+ var cheek=bell((x-42.)/22.)*bell((y-1508.)/18.)*mask
+ var brow=bell((x-50.)/36.)*bell((y-1580.)/11.)*mask
+ var slope=(x-50.)/32.*brow
+ return [
+  Vector3(sign(p.x)*2.1*corner,4.1*corner+1.6*cheek+1.5*brow,.8*cheek),
+  Vector3(0,-2.*corner-3.1*slope,0),
+  Vector3(-sign(p.x)*2.8*corner,3.2*brow,0),
+  Vector3(0,-1.3*corner+3.2*slope-1.6*brow,0),
+  Vector3(0,opening,0)]

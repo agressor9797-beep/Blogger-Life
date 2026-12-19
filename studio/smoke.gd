@@ -9,7 +9,7 @@ func run():
   var app=load("res://studio.tscn").instantiate()
   root.add_child(app)
   await process_frame
-  assert(app.rig.get_bone_count()==53 and app.parts.size()==5)
+  assert(app.rig.get_bone_count()==54 and app.parts.size()==6)
   test_pose(app)
   test_face(app)
   if pass_id==0:
@@ -55,7 +55,7 @@ func check_motion(skeleton,before,key):
 
 func test_face(app):
  var e=app.expression
- assert(e.mesh_node.get_blend_shape_count()==20)
+ assert(e.mesh_node.get_blend_shape_count()==21)
  e.automatic=false
  e.rng.seed=63
  var blinks=0
@@ -70,7 +70,8 @@ func test_face(app):
     var rest=app.rig.get_bone_global_rest(foot)
     var pose_now=app.rig.get_bone_global_pose(foot)
     assert(rest.origin.distance_to(pose_now.origin)<.00025)
-  if mood:assert(e.weights[mood-1]>.99)
+  if mood:assert(e.weights[mood-1]>.995)
+  assert(e.mouth.get_blend_shape_value(4)==e.mesh_node.get_blend_shape_value(4))
  assert(blinks>=2)
 
 func test_customization(app):
@@ -84,9 +85,9 @@ func test_customization(app):
  assert(styled.face!=before.face)
  editor.preview(true)
  assert(app.state==styled)
- assert(is_zero_approx(m.head.get_blend_shape_value(4)))
+ assert(is_zero_approx(m.head.get_blend_shape_value(5)))
  editor.preview(false)
- assert(m.head.get_blend_shape_value(4)>0)
+ assert(m.head.get_blend_shape_value(5)>0)
  editor.step_history(false)
  assert(app.state==before)
  editor.step_history(true)

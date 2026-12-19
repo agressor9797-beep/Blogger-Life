@@ -1,8 +1,22 @@
-# Blogger Life · Atelier 0.6.5
+# Blogger Life · Atelier 0.6.5.1
 
 [Скачать APK](https://raw.githubusercontent.com/agressor9797-beep/Blogger-Life/downloads/BloggerLife-Studio.apk) · [Волосы в движении](https://raw.githubusercontent.com/agressor9797-beep/Blogger-Life/downloads/One/hair.mp4) · [Морфинг в Godot](https://raw.githubusercontent.com/agressor9797-beep/Blogger-Life/downloads/One/morphs.mp4) · [Снимки редактора](https://github.com/agressor9797-beep/Blogger-Life/tree/downloads/One)
 
-Сборка Godot 4.5.1 для Android, код версии 13. Сохранены идентификатор пакета, сертификат версии 0.6.4 и формат образа `user://one-look.json`.
+Сборка Godot 4.5.1 для Android, код версии 14. Сохранены идентификатор пакета, сертификат версии 0.6.5 и формат образа `user://one-look.json`.
+
+### Мимика
+
+В 0.6.5.1 губы раскрываются по линии рта. Кость Jaw управляет нижней губой, нижними зубами и языком. Формы улыбки и раскрытия согласованы с формами бровей и щёк. Закрытое лицо сохраняет исходную текстуру губ. Смыкание век использует ту же текстуру глаз с более плавным переходом к закрытому веку.
+
+[Крупные планы Blender и Godot](https://github.com/agressor9797-beep/Blogger-Life/tree/downloads/One/0.6.5.1)
+
+Ветка с кодом содержит генератор геометрии и использует исходный ресурс из версии 0.6.5. Перед сборкой создайте рабочую копию ресурса. Генератору нужен NumPy.
+
+```sh
+git show 9956cf4:studio/data/one.glb > /tmp/one-0.6.5.glb
+python3 tools/one_mouth.py /tmp/one-0.6.5.glb studio/data/one.glb
+ONE_GLB="$PWD/studio/data/one.glb" ONE_REVIEW="$PWD/build/blender" blender -b -P tools/one_mouth_review.py
+```
 
 ### Волосы
 

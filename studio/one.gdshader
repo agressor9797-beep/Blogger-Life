@@ -71,7 +71,6 @@ void vertex(){
 uniform bool portrait=false;
 uniform sampler2D eye_uv:filter_linear,repeat_disable;
 uniform vec4 look;
-uniform vec4 mood;
 
 vec3 sample_face(vec2 p,vec2 fallback){
  vec2 uv=texture(eye_uv,(p+vec2(100.5,-9.5))/vec2(200.,80.)).rg;
@@ -83,7 +82,7 @@ vec3 expression_color(vec3 base,vec2 p,vec2 original){
  if(y>15. && y<72. && x>12. && x<96.){
   float d=(x-50.)/31.;
   float blink=look.z;
-  float line=34.+5.*d*d;
+  float line=33.+5.5*d*d;
   float h=y-line;
   float source_y=line+h/max(.06,1.-.94*blink);
   float coverage=smoothstep(15.,24.,x)*(1.-smoothstep(85.,92.,x));
@@ -98,14 +97,9 @@ vec3 expression_color(vec3 base,vec2 p,vec2 original){
   if(abs(x-48.)<19. && sy<55. && color.r>color.b*2.7 && color.r<.71)color*=iris;
   vec3 skin=sample_face(vec2(p.x,sy<34.?22.:68.),original);
   color=mix(color,skin,smoothstep(30.,34.,abs(source_y-36.))*blink);
-  float lash=1.-smoothstep(.65,1.95,abs(h));
-  color=mix(color,mix(skin,vec3(.088,.021,.008),lash*coverage),smoothstep(.69,.97,blink));
+  float lash=1.-smoothstep(.35,1.6,abs(h));
+  color=mix(color,mix(skin,vec3(.088,.021,.008),lash*coverage),smoothstep(.58,.94,blink));
   return mix(base,color,zone);
- }
- if(y<0. && x<25.){
-  float opening=length(vec2(x/10.,(y+23.)/6.5));
-  float mask=1.-smoothstep(mood.z-.11,mood.z+.05,opening);
-  return mix(base,mix(vec3(.32,.057,.047),vec3(.144,.029,.025),smoothstep(-29.,-23.,y)),mask*mood.z);
  }
  return base;
 }

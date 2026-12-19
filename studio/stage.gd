@@ -38,6 +38,7 @@ func _ready():
  for m in model.find_children("*","MeshInstance3D",true,false):
   var key=str(m.name)
   parts[key]=m
+  if key=="mouth":continue
   mats[key]=[]
   m.extra_cull_margin=.5
   for i in m.mesh.get_surface_count():
@@ -166,6 +167,7 @@ func animate(dt):
  pivot.rotation.y=spin
  stance(t,breath,move)
  expression.update(dt)
+ pose("Jaw",Vector3.RIGHT,.017*expression.weights.x+.122*expression.mouth_open)
  var head=rig.find_bone("Head")
  var nod=.021*sin(t*1.26)+.046*expression.weights.y-.03*expression.weights.z
  var yaw=.046*sin(t*.83)+expression.gaze.x*.006
