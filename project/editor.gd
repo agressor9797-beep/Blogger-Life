@@ -324,7 +324,7 @@ func refresh():
      var active=state[key]==val
      var tile=button(pane,"",24+j*138,178,132,134,active)
      var pic=TextureRect.new()
-     pic.texture=load("res://data/"+pictures[j]+".jpg")
+     pic.texture=wardrobe_icon(pictures[j])
      pic.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
      pic.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
      pic.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -351,7 +351,7 @@ func refresh():
 func card(icon,title,key,value,y):
  var active=state[key]==value
  var b=button(pane,title+("  ·  Снять" if active else "  ·  Надеть"),24,y,368,92,active,17)
- b.icon=load("res://data/"+icon+".jpg")
+ b.icon=wardrobe_icon(icon)
  b.expand_icon=true
  b.add_theme_constant_override("icon_max_width",78)
  b.pressed.connect(choose.bind(key,type_convert(0,typeof(value)) if active else value))
@@ -371,3 +371,7 @@ func campus():
  checkpoint()
  state.merge({"vest":4,"foot":4,"denims":4,"rider":false,"belt":false,"color":0,"trouser":0,"trainer":0},true)
  commit()
+
+func wardrobe_icon(key:String) -> Texture2D:
+ var base="res://data/"+key
+ return load(base+".png" if ResourceLoader.exists(base+".png") else base+".jpg")

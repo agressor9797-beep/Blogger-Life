@@ -9,7 +9,9 @@ func run():
   var app=load("res://studio.tscn").instantiate()
   root.add_child(app)
   await process_frame
-  assert(app.rig.get_bone_count()==54 and app.parts.size()==6)
+  assert(app.rig.get_bone_count()==54 and app.parts.size()==18)
+  for key in ["Haze","Muse","Stride","Rider","Jade","Noir","Riviera","Luna","Iris","Court","Cloud","Jeans"]:
+   assert(app.parts.has(key))
   test_pose(app)
   test_face(app)
   if pass_id==0:

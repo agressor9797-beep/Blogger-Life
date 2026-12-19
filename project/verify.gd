@@ -5,6 +5,20 @@ func test():
  root.add_child(scene)
  await process_frame
  var ui=scene.panel
+ for key in ["Ivory","Noir","Jade","Rider","Riviera","Haze","Muse","Stride"]:
+  assert(ui.wardrobe_icon(key)!=null)
+ for key in ["Cloud","Haze","Muse","Stride","Rider","Jade","Noir","Iris","Luna","Jeans","Court","Riviera"]:
+  var mesh=scene.parts[key].mesh
+  for surface in mesh.get_surface_count():
+   var mat=mesh.surface_get_material(surface)
+   for param in ["base_map","pbr_normal","arm_map","fiber"]:
+    assert(mat.get_shader_parameter(param) is Texture2D)
+   assert(mat.get_shader_parameter("arm_map").get_width()==512)
+ for top in [3,4]:
+  scene.state.merge({"vest":top,"rider":true,"foot":8,"denims":-1},true)
+  scene.apply()
+  assert(not scene.parts.Rider.visible and not scene.state.rider)
+  assert(scene.parts.Iris.visible and scene.state.foot==0)
  for i in 32:
   for j in 5:
    var key=["vest","denims","foot","rider","belt"][j]

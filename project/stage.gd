@@ -252,7 +252,7 @@ func install_kit():
    if label.begins_with("03") or label.begins_with("04") or label in ["Suede","Porcelain leather"]:fabric="brown_leather"
    mat.set_shader_parameter("surface_kind",["cotton_jersey","denim_fabric","brown_leather"].find(fabric))
    for pair in [["base_map","Diffuse"],["pbr_normal","nor_gl"],["arm_map","arm"]]:
-    mat.set_shader_parameter(pair[0],load("res://data/"+fabric+"_"+pair[1]+".jpg"))
+    mat.set_shader_parameter(pair[0],load("res://data/"+fabric+"_"+pair[1]+".png"))
    mat.set_shader_parameter("fiber",preload("res://data/fiber.png"))
    mat.set_shader_parameter("dye",old.albedo_color)
    mat.set_shader_parameter("metal",.82 if metal else .0)
@@ -264,6 +264,10 @@ func install_kit():
  kit.free()
 
 func dress():
+ # Saves and undo snapshots can bypass editor.choose().
+ for slot in ["vest","denims","foot"]:
+  if state[slot] < 0 or state[slot] > 4:state[slot]=0
+ if state.vest in [3,4]:state.rider=false
  parts.Haze.visible=state.vest==4
  parts.Muse.visible=state.denims==4
  parts.Stride.visible=state.foot==4
