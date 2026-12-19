@@ -1,8 +1,10 @@
 # Blogger Life · Atelier 0.6.3
 
-Локальная сборка Godot 4.5.1 для Android, код версии 11. Для обновления 0.6.2 используется тот же сертификат. Модель One и текстуры не изменены. Мимика создаётся при запуске. Путь сохранения образа остаётся user://one-look.json.
+Сборка Godot 4.5.1 для Android, код версии 11. Для обновления 0.6.2 используется тот же сертификат. Модель One и текстуры не изменены. Мимика создаётся при запуске. Путь сохранения образа остаётся user://one-look.json.
 
-[Публичная ветка с кодом без модели](https://github.com/agressor9797-beep/Blogger-Life/tree/atelier-0.6.3-code). Права на распространение модели не подтверждены. APK 0.6.3 доступен только в рабочей папке.
+[Скачать APK 0.6.3](https://raw.githubusercontent.com/agressor9797-beep/Blogger-Life/downloads/BloggerLife-Studio.apk) · [Мимика в Godot](https://raw.githubusercontent.com/agressor9797-beep/Blogger-Life/downloads/One/expressions.mp4) · [Снимки](https://github.com/agressor9797-beep/Blogger-Life/tree/downloads/One)
+
+Владелец проекта подтвердил право распространять One в составе игры. Это подтверждение не даёт разрешения распространять модель отдельно.
 
 ## Проверка и экспорт
 
