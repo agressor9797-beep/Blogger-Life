@@ -1,3 +1,29 @@
+# Blogger Life Atelier 0.8.3 · сборка №32
+
+Ветка для продолжения разработки — `source/0.8.3-gait32`. Исходники игры соответствуют коммиту `c693c0c`. На ветке `main` находится старая версия.
+
+- [Передача проекта и история этапов](PROJECT_HANDOVER.md)
+- [Тестовый APK №32](https://github.com/agressor9797-beep/Blogger-Life/raw/refs/heads/downloads/Atelier-0.8.3-Gait-32-Test.apk)
+- [Скачать весь проект в ZIP](https://github.com/agressor9797-beep/Blogger-Life/archive/refs/heads/source/0.8.3-gait32.zip)
+
+## Начало работы на другом аккаунте
+
+Распакуйте ZIP или выполните команду
+
+    git clone --branch source/0.8.3-gait32 --single-branch https://github.com/agressor9797-beep/Blogger-Life.git
+
+Откройте `project/project.godot` в Godot 4.5.1, дождитесь импорта, запустите F5.
+Готовая геометрия входит в проект. Blender 4.3.2 нужен для редактирования моделей.
+В редакторе нажмите «Квартира», затем «Кухня». One должна пройти до кухни.
+
+Для проверки файлов из корня архива в Linux выполните `sha256sum -c SHA256SUMS.txt`.
+Для проверки запуска и шага с отдельным профилем после импорта
+
+    cd project
+    HOME=$(mktemp -d) godot --headless -s "$PWD/../tests/stride.gd"
+
+## Архивные материалы №26
+
 # Blogger Life Atelier 0.6.9.1 · Hair Studio №26
 
 Ветка локального согласования. Исходная геометрия лица One не менялась.
