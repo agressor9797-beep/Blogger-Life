@@ -22,7 +22,7 @@ var bracelet=preload("res://jewelry.gd").new()
 var panel
 var morphs=preload("res://morphs.gd").new()
 func _ready():
- state.merge({"vest":0,"denims":0,"foot":0,"rider":false,"belt":false,"linen":1,"leather":0,"strap":0})
+ state.merge({"vest":0,"denims":0,"foot":0,"rider":false,"belt":false,"satin_top":false,"satin_bottom":false,"linen":1,"leather":0,"strap":0})
  morphs.setup(state)
  for arg in OS.get_cmdline_user_args():
   if arg.begins_with("capture="):shot=arg.trim_prefix("capture=")
@@ -54,7 +54,8 @@ func _ready():
    mats[key].append(mat)
  morphs.install(parts,mats,expression)
  install_kit()
- install_contour()
+ install_shell("Contour",preload("res://contour.gdshader"))
+ install_shell("Satin",preload("res://satin.gdshader"))
  hair_motion.install(rig,mats.hair[0])
  necklace.chain(rig)
  bracelet.cuff(rig)
@@ -281,8 +282,16 @@ func dress():
  parts.Cloud.visible=state.vest==3
  parts.Jeans.visible=state.denims==3
  parts.Court.visible=state.foot==3
- parts.Luna.visible=state.vest==0
- parts.Iris.visible=state.denims in [0,4]
+ var bra=state.vest==0 and state.satin_top
+ var high_cut=state.denims==0 and state.satin_bottom
+ mats.body[0].set_shader_parameter("satin_bottom",high_cut)
+ parts.Satin.visible=bra or high_cut
+ var satin=parts.Satin.material_override
+ satin.set_shader_parameter("bra",bra)
+ satin.set_shader_parameter("high_cut",high_cut)
+ satin.set_shader_parameter("dye",Color(colors[state.linen]))
+ parts.Luna.visible=state.vest==0 and not bra
+ parts.Iris.visible=state.denims in [0,4] and not high_cut
  mats.body[0].set_shader_parameter("long_jeans",state.denims==3)
  parts.shirt.visible=state.vest==2
  parts.shorts.visible=state.denims==2
@@ -293,27 +302,27 @@ func dress():
  parts.Jade.visible=state.belt
  mats.body[0].set_shader_parameter("denim",state.denims==1)
  for mat in [mats.body[0],mats.shirt[0]]:mat.set_shader_parameter("under_coat",state.rider)
- mats.body[0].set_shader_parameter("base_upper",state.vest==0)
- mats.body[0].set_shader_parameter("base_lower",state.denims in [0,4])
+ mats.body[0].set_shader_parameter("base_upper",parts.Luna.visible)
+ mats.body[0].set_shader_parameter("base_lower",parts.Iris.visible)
  for mat in mats.sneakers:mat.set_shader_parameter("ivory",state.foot in [1,3])
  for mat in mats.sneakers:mat.set_shader_parameter("court",state.foot==3 and state.trainer==0)
  for entry in swatches:
   var index=state[entry[2]]
   entry[0].set_shader_parameter("dye",entry[1] if index==0 else Color(colors[index]))
 
-func install_contour():
+func install_shell(key,shader):
  var body=parts.body
  var item=MeshInstance3D.new()
- item.name="Contour"
+ item.name=key
  body.get_parent().add_child(item)
  item.transform=body.transform
  item.skin=body.skin
  item.skeleton=body.skeleton
  item.mesh=body.mesh
  var mat=ShaderMaterial.new()
- mat.shader=preload("res://contour.gdshader")
+ mat.shader=shader
  mat.set_shader_parameter("knit",preload("res://data/fiber.png"))
  item.material_override=mat
- parts.Contour=item
+ parts[key]=item
  for i in morphs.body_keys.size():
   morphs.bindings.append([item,i,morphs.body_keys[i]])

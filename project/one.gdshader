@@ -12,6 +12,7 @@ uniform bool long_jeans=false;
 uniform bool under_coat=false;
 uniform bool base_upper=false;
 uniform bool base_lower=false;
+uniform bool satin_bottom=false;
 uniform vec3 tint:source_color;
 uniform vec3 tips:source_color;
 uniform vec3 iris:source_color;
@@ -127,6 +128,11 @@ void fragment(){
  if(kind==0 && long_jeans && !portrait && UV2.y>.158 && UV2.y<1.028)discard;
  if(kind==0 && denim && !portrait && UV2.y>.855 && UV2.y<1.028) discard;
  vec3 c=texture(tex,UV).rgb;
+ if(satin_bottom && kind==0 && !portrait){
+  float mask=smoothstep(.82,.87,UV2.y)*(1.-smoothstep(.988,1.035,UV2.y));
+  vec3 skin=OUTPUT_IS_SRGB?vec3(.725,.614,.565):vec3(.485,.335,.279);
+  c=mix(c,skin,mask);
+ }
  if(portrait && pos.z>.04)c=expression_color(c,UV2,UV);
  vec3 k=tint;
  if(kind==1){

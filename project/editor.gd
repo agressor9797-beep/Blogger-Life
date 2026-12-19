@@ -314,7 +314,7 @@ func refresh():
    if category==3:
     for i in 2:
      var k=["chain","watch"][i]
-     button(pane,["Цепочка","Браслет"][i],25+275*i,190,262,94,state[k],21).pressed.connect(choose.bind(k,!state[k]))
+     button(pane,["Цепочка","Браслет"][i],25+275*i,182,262,52,state[k],21).pressed.connect(choose.bind(k,!state[k]))
    else:
     var key=["vest","denims","foot"][category]
     var pictures=[["Haze","Cloud","Noir","shirt"],["Contour","Muse","Jeans","Riviera","shorts"],["Stride","Court","Ivory","sneakers"]][category]
@@ -340,6 +340,8 @@ func refresh():
      card(["Rider","Jade"][category],["Куртка","Ремень"][category],layer,true,409)
      palette(["leather","strap"][category],stage.colors,"Цвет "+["куртки","ремня"][category],510)
    if category==3:
+    button(pane,"Бюстгальтер",25,242,262,52,state.satin_top and state.vest==0,18).pressed.connect(select_linen.bind(true))
+    button(pane,"Стринги · высокая талия",300,242,262,52,state.satin_bottom and state.denims==0,16).pressed.connect(select_linen.bind(false))
     palette("linen",stage.colors,"Цвет белья",306)
     button(pane,"Остаться в белье",25,419,542,65).pressed.connect(underwear)
     button(pane,"Джинсы и футболка",25,500,265,65,false,17).pressed.connect(street)
@@ -376,3 +378,15 @@ func campus():
 func wardrobe_icon(key:String) -> Texture2D:
  var base="res://data/"+key
  return load(base+".png" if ResourceLoader.exists(base+".png") else base+".jpg")
+
+func select_linen(upper):
+ checkpoint()
+ if upper:
+  state.satin_top=not (state.satin_top and state.vest==0)
+  state.vest=0
+  state.rider=false
+ else:
+  state.satin_bottom=not (state.satin_bottom and state.denims==0)
+  state.denims=0
+  state.belt=false
+ commit()

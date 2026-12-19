@@ -62,6 +62,18 @@ func test():
     assert(scene.parts.Muse.visible==(bottom==4))
     assert(scene.parts.Contour.visible==(bottom==5))
  print("PASS 150 wardrobe variants")
+ for top in [false,true]:
+  for bottom in [false,true]:
+   for vest in [0,4]:
+    for cut in [0,4,5]:
+     scene.state.merge({"satin_top":top,"satin_bottom":bottom,"vest":vest,"denims":cut},true)
+     scene.apply()
+     assert(scene.parts.Satin.visible==((top and vest==0) or (bottom and cut==0)))
+     assert(scene.parts.Luna.visible==(vest==0 and not top))
+     assert(scene.parts.Iris.visible==(cut==4 or (cut==0 and not bottom)))
+     assert(scene.mats.body[0].get_shader_parameter("satin_bottom")==(bottom and cut==0))
+ scene.state.merge({"satin_top":false,"satin_bottom":false},true)
+ print("PASS 24 underwear combinations")
  for mode in [0,1,2,3]:
   if mode==0:ui.underwear()
   elif mode==1:ui.street()

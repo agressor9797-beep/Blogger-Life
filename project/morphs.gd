@@ -157,6 +157,11 @@ func install(parts,mats,expression):
 func build(node,arrays,keys,mat):
  var coords=PackedVector2Array()
  for p in arrays[Mesh.ARRAY_VERTEX]:coords.append(Vector2(abs(p.x),p.y))
+ if node.name=="body":
+  # Keep the front/back mask in bind space through skeletal animation.
+  var depth=PackedColorArray()
+  for p in arrays[Mesh.ARRAY_VERTEX]:depth.append(Color(p.z+.5,0,0))
+  arrays[Mesh.ARRAY_COLOR]=depth
  arrays[Mesh.ARRAY_TEX_UV2]=coords
  var mesh=ArrayMesh.new()
  mesh.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_NORMALIZED
