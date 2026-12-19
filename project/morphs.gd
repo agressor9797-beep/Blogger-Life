@@ -144,14 +144,8 @@ func install(parts,mats,expression):
   var node=parts[part]
   var surface=node.mesh.surface_get_arrays(0)
   if part=="hair":
-   # One hair has 100% Head influence. Apply it exactly once in the
-   # vertex shader, after simulating the guides in bind coordinates.
-   surface[Mesh.ARRAY_BONES]=null
-   surface[Mesh.ARRAY_WEIGHTS]=null
+   # Studio meshes follow animated head space in the hair shader.
    node.skin=null
-   var mesh=ArrayMesh.new()
-   mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,surface)
-   node.mesh=mesh
    node.set_surface_override_material(0,mats.hair[0])
   else:build(node,surface,body_keys,mats[part][0])
 

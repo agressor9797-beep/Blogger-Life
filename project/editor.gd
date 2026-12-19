@@ -202,8 +202,8 @@ func choose(k,v):
 func navigate(i,group=false):
  if group:category=i
  else:page=i
- stage.target=[1.91,.52,.86,1.91,1.91][page]
- stage.aim=[.865,1.51,1.37,.865,.865][page]
+ stage.target=[1.91,.52,.94,1.91,1.91][page]
+ stage.aim=[.865,1.51,1.394,.865,.865][page]
  refresh()
 func palette(k,arr,title,y):
  label(pane,title,26,y,540,28,20,muted)

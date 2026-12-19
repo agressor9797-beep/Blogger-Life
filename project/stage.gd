@@ -48,6 +48,10 @@ func _ready():
   for i in m.mesh.get_surface_count():
    var old=m.mesh.surface_get_material(i)
    var mat=ShaderMaterial.new()
+   if key=="hair":
+    m.set_surface_override_material(i,mat)
+    mats[key].append(mat)
+    continue
    mat.shader=preload("res://one.gdshader")
    mat.set_shader_parameter("tex",old.albedo_texture)
    mat.set_shader_parameter("norm",old.normal_texture)

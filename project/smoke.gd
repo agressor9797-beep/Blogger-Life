@@ -34,7 +34,7 @@ func run():
    app.panel.zoom(.8)
    assert(app.panel.persist())
   else:
-   assert(app.state.hair==1 and app.styles.extra.visible and app.state.tips==7 and app.state.ombre==78)
+   assert(app.state.hair==1 and app.styles.current==1 and app.state.tips==7 and app.state.ombre==78)
    assert(app.state.denims==5 and app.parts.Contour.visible)
    assert(app.state.satin_top and app.state.satin_bottom and app.parts.Satin.visible)
    assert(app.state.noseWidth==72 and app.state.legLength==65)

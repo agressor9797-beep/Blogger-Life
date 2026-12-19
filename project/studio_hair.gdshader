@@ -1,0 +1,102 @@
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D fibers: repeat_enable,filter_linear_mipmap;
+uniform vec3 tint:source_color;
+uniform vec3 tips:source_color;
+uniform vec4 locks;
+uniform float density;
+uniform float face_width;
+uniform int style;
+uniform float length_delta;
+uniform vec3 guide[66];
+uniform vec4 garment;
+uniform mat4 head_in_chest;
+uniform mat4 chest_pose;
+vec3 strand(float lane,float row){
+ int a=int(floor(lane))*6+min(4,int(floor(row)));
+ float v=row-float(min(4,int(floor(row))));
+ return mix(mix(guide[a],guide[a+1],v),mix(guide[a+6],guide[a+7],v),fract(lane));
+}
+
+vec3 garment_contact(vec3 p,bool front){
+ float y=p.y;
+ float width=1.-smoothstep(garment.z-.015,garment.z+.046,abs(p.x));
+ float active_area=width*smoothstep(.98,1.09,y)*(1.-smoothstep(1.39,1.47,y));
+ float shoulder=smoothstep(.085,.15,abs(p.x))*width*smoothstep(1.235,1.34,y)*(1.-smoothstep(1.365,1.43,y));
+ if(front){
+  float limit=mix(garment.y,.026,smoothstep(1.265,1.408,y));
+  limit*=1.-.52*smoothstep(.105,.18,abs(p.x));
+  p.z=mix(p.z,max(p.z,max(limit+.007,shoulder*(.063+max(0.,garment.z-.21)))),active_area);
+ }else{
+  float depth=mix(garment.w,garment.x,smoothstep(1.15,1.29,y))-.05*smoothstep(1.36,1.46,y);
+  // Soft depth constraint preserves the order of the lock layers at the hood.
+  float limit=-max(depth+.008,shoulder*.128);
+  float separation=limit-p.z;
+  float outer=limit-.5*(separation+sqrt(separation*separation+.00042));
+  p.z=mix(p.z,outer,active_area);
+ }
+ return p;
+}
+
+varying float gradient;
+varying vec3 direction;
+void vertex(){
+ int zone=int(floor(UV2.x));
+ float u=clamp(UV2.y,0.,1.);
+ vec3 p=VERTEX;
+ float base=p.y;
+ float side=smoothstep(.072,.11,abs(p.x));
+ bool front=zone==1;
+ bool tail=zone==3;
+ float lane=front?(p.x<0.?7.+.999*(1.-side):9.+.999*side):clamp(3.+p.x*18.,0.,5.999);
+ if(tail)lane=3.;
+ float f=smoothstep(0.,1.,u);
+ float width=1.+face_width*smoothstep(1.43,1.54,p.y);
+ p.x*=width*(1.+max(-.023,locks.x)+density*f*.62);
+ p.z*=1.+max(-.018,locks.x);
+ if(zone==1 || zone==2 || tail){
+  float scale=front?.47:1.;
+  p.y+=length_delta*f*scale;
+  vec3 bend=strand(lane,u*5.)*smoothstep(.0,.24,u);
+  p+=bend;
+  if(zone==2 && style!=2){
+   float hood=smoothstep(.15,.18,garment.x);
+   p.z-=hood*.014*(1.-smoothstep(1.39,1.47,base))*(1.-smoothstep(.0,.24,1.38-base));
+  }
+ }else if(zone==4){
+  p+=guide[20]*.09*f;
+ }
+ vec3 chest=(head_in_chest*vec4(p,1.)).xyz;
+ if((zone==1 || zone==2 || tail) && u>.001){
+  chest=mix(chest,garment_contact(chest,front),smoothstep(.0,.18,u));
+ }
+ VERTEX=(chest_pose*vec4(chest,1.)).xyz;
+ mat3 frame=mat3(chest_pose)*mat3(head_in_chest);
+ NORMAL=normalize(frame*NORMAL);
+ TANGENT=normalize(frame*TANGENT);
+ BINORMAL=normalize(frame*BINORMAL);
+ gradient=zone==0?.21*UV.y:mix(.06,1.,smoothstep(.11,.98,UV.y));
+ if(zone==4)gradient*=.72;
+}
+void fragment(){
+ if(!FRONT_FACING)NORMAL=-NORMAL;
+ direction=BINORMAL;
+ float seed=fract(UV2.x);
+ vec3 fiber=texture(fibers,vec2(UV.x*.38+seed,UV.y)).rgb;
+ vec3 natural=OUTPUT_IS_SRGB?vec3(.385,.253,.194):vec3(.123,.052,.031);
+ vec3 color=mix(natural*tint,tips*.62,locks.w*gradient);
+ float shadow=1.-(.14+locks.z)*(1.-smoothstep(.0,.36,UV.y));
+ ALBEDO=color*shadow*(.79+.36*seed)*(.55+.9*fiber.r);
+ if(UV2.x>5.)ALBEDO=vec3(.065,.033,.039);
+ NORMAL=normalize(NORMAL+.24*(fiber.g-.5)*TANGENT);
+ ROUGHNESS=.62;
+ SPECULAR=.2;
+}
+void light(){
+ vec3 h=normalize(LIGHT+VIEW);
+ float nl=max(0.,dot(NORMAL,LIGHT));
+ float a=dot(normalize(direction+.12*NORMAL),h);
+ float highlight=pow(max(0.,1.-a*a),34.);
+ DIFFUSE_LIGHT+=ALBEDO*LIGHT_COLOR*ATTENUATION*(nl*.87+.13)/PI;
+ SPECULAR_LIGHT+=LIGHT_COLOR*ATTENUATION*nl*highlight*.033;
+}

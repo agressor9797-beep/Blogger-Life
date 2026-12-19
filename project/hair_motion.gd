@@ -7,6 +7,7 @@ const ROWS=6
 const COUNT=LANES*ROWS
 const STEP=1./90.
 const FRONT=7
+const STIFFNESS=[77.,61.,128.,89.,245.]
 var points=PackedVector3Array()
 var previous=PackedVector3Array()
 var rest=PackedVector3Array()
@@ -23,7 +24,7 @@ var material:ShaderMaterial
 var fit=Vector4.ZERO
 var contacts=0
 var length_scale=1.
-const Styles=preload("res://hairstyles.gd")
+
 var style=-1
 
 func install(rig,mat):
@@ -72,14 +73,22 @@ func configure(state):
    if front:
     x=side*(.097 if outer else .069)
     z=lerp(.027,.084,u)+(-.012 if outer else .016)
-   var p=Styles.shape(Vector3(x,y,z),style,front)
+   var p=Vector3(x,y,z)
+   if style==2 and not front:
+    p.y=1.5-.113*u
+    p.z=-.131+.031*spread*spread
+   if style==3:
+    p.x+=.018*sin(u*13.+spread)*u
+    p.z-=.024*u
+   if front and style in [1,2,4]:p.y=1.48-.085*u
    p.x*=(1.+face_width*smoothstep(1.435,1.51,y))*(volume+fall*density)
    p.y+=fall*length_delta
    p.z*=volume
    if style==1 and not front:
-    p=Styles.center(1,12,u)
+    p=Vector3(.013*sin(u*6.),1.642+.058*sin(minf(PI,u*8.))-.45*pow(u,1.65),-.117-.106*sin(minf(PI*.5,u*4.4))+.019*sin(u*7.)*u)
     p.x+=spread*.025
     p.y+=u*u*length_delta
+   if style==4 and not front:p=Vector3(spread*.02,1.685+.077*u,-.076-.091*u)
    rest[lane*ROWS+row]=p
 
 # Conservative depth envelope in the bind pose of Chest, in metres.
@@ -107,7 +116,7 @@ func advance(head:Transform3D,chest:Transform3D):
   var first=lane*ROWS
   points[first]=head*rest[first]
   var front=lane>=FRONT
-  var rate=(135. if front else 77.)/length_scale
+  var rate=(135. if front else STIFFNESS[style])/length_scale
   for row in range(1,ROWS):
    var i=first+row
    var target=head*rest[i]
