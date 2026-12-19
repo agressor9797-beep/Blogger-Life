@@ -20,5 +20,5 @@ func run():
   home.cam.position=center+Vector3(.9,2.8,10.)
   home.cam.look_at(center)
   await RenderingServer.frame_post_draw
-  root.get_texture().get_image().save_jpg("/tmp/gait%03d.jpg"%frame,.95)
+  root.get_texture().get_image().save_jpg("/tmp/gait32-%03d.jpg"%frame,.95)
  quit()

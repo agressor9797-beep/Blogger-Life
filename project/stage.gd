@@ -154,7 +154,7 @@ func stance(t,breath,move):
  pose("Neck",Vector3.BACK,.016*living.shift)
  for s in [-1,1]:
   var side=".L" if s==1 else ".R"
-  pose("Shoulder"+side,Vector3.BACK,s*(.012*breath-.038)-.014*living.shift)
+  pose("Shoulder"+side,Vector3.BACK,s*(.012*breath-.038)-.014*living.shift+.011*living.walk.shoulder)
   living.arm(self,s,t,clearance,breath,move)
 
 func apply_joint_rotation(id,world_delta):
@@ -167,6 +167,7 @@ func animate(dt):
  var t=time
  var breath=sin(t*1.49+.19*sin(.62*t))
  var move=sin(t*1.32)
+ living.walk.ground_clearance=.115+(-.0005 if state.foot==0 else .0026)
  living.walk.advance(self,dt)
  var delta=angle-spin
  spin+=delta*(1.-exp(-10.*dt))
@@ -176,12 +177,12 @@ func animate(dt):
  expression.update(dt,living.attention,living.smile,living.tidy)
  pose("Jaw",Vector3.RIGHT,.017*expression.weights.x+.122*expression.mouth_open)
  var head=rig.find_bone("Head")
- var nod=.31*living.attention+.14*living.tidy+.021*sin(t*1.26)+.046*expression.weights.y-.03*expression.weights.z
- var yaw=living.walk.look*living.walk.weight-.19*living.attention+.24*living.tidy+.046*sin(t*.83)+expression.gaze.x*.006
+ var nod=-.018*living.walk.stride*living.walk.weight+.31*living.attention+.14*living.tidy+.021*sin(t*1.26)+.046*expression.weights.y-.03*expression.weights.z
+ var yaw=.56*living.walk.pelvis+living.walk.look*living.walk.weight-.19*living.attention+.24*living.tidy+.046*sin(t*.83)+expression.gaze.x*.006
  apply_joint_rotation(head,Basis.from_euler(Vector3(nod,yaw,.022*sin(t*.71)+.04*expression.weights.w)))
  pose("Chest",Vector3.RIGHT,.008*breath+.044*living.walk.stride*living.walk.weight)
  var chest=rig.find_bone("Chest")
- rig.set_bone_pose_rotation(chest,rig.get_bone_pose_rotation(chest)*Quaternion(Vector3.UP,.034*sin(.49*t+.3)-1.85*living.walk.pelvis+.27*living.walk.look*living.walk.weight))
+ rig.set_bone_pose_rotation(chest,rig.get_bone_pose_rotation(chest)*Quaternion(Vector3.UP,.034*sin(.49*t+.3)-1.71*living.walk.pelvis+.024*living.walk.shoulder+.27*living.walk.look*living.walk.weight))
  var motion=hem.step(dt,spin,living.shift,parts.Muse.visible)
  if parts.Muse.visible:
   for mat in skirt_materials:mat.set_shader_parameter("hem_motion",motion)
