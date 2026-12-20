@@ -1,0 +1,26 @@
+[
+ {
+  "id": "tennisdress",
+  "slot": "batch_top",
+  "name": "Теннисное платье",
+  "style": "sport",
+  "category": "sport",
+  "thumb": "res://data/batch1/thumb_tennisdress.jpg"
+ },
+ {
+  "id": "sportbra",
+  "slot": "batch_top",
+  "name": "Спортивный топ со спинкой-борцовкой",
+  "style": "sport",
+  "category": "sport",
+  "thumb": "res://data/batch1/thumb_sportbra.jpg"
+ },
+ {
+  "id": "sunvisor",
+  "slot": "batch_extra",
+  "name": "Солнцезащитный козырёк",
+  "style": "sport",
+  "category": "accessories",
+  "thumb": "res://data/batch1/thumb_sunvisor.jpg"
+ }
+]

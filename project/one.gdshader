@@ -1,0 +1,269 @@
+shader_type spatial;
+render_mode cull_disabled;
+#include "res://hosiery.gdshaderinc"
+uniform sampler2D tex: source_color,filter_linear_mipmap;
+uniform sampler2D norm: hint_normal,filter_linear_mipmap;
+uniform sampler2D roughmap:filter_linear_mipmap;
+uniform sampler2D skin_visibility:hint_default_white,repeat_disable,filter_linear_mipmap;
+uniform sampler2D dermis:repeat_enable,filter_linear_mipmap;
+uniform int kind;
+uniform bool ivory=false;
+uniform bool court=false;
+uniform bool chunky=false;
+uniform bool denim=false;
+uniform bool long_jeans=false;
+uniform bool under_coat=false;
+uniform bool base_upper=false;
+uniform bool base_lower=false;
+uniform bool satin_bottom=false;
+uniform vec3 tint:source_color;
+uniform vec3 tips:source_color;
+uniform vec3 iris:source_color;
+uniform vec4 locks;
+uniform float density;
+uniform float face_width;
+uniform int style;
+uniform float length_delta;
+uniform vec3 guide[66];
+uniform vec4 garment;
+uniform mat4 head_in_chest;
+uniform mat4 chest_pose;
+varying vec3 pos;
+float bell(float x){return exp(-x*x);}
+
+vec3 strand(float lane,float row){
+ int a=int(floor(lane))*6+min(4,int(floor(row)));
+ float v=row-float(min(4,int(floor(row))));
+ return mix(mix(guide[a],guide[a+1],v),mix(guide[a+6],guide[a+7],v),fract(lane));
+}
+
+vec3 garment_contact(vec3 p,bool front){
+ float y=p.y;
+ float width=1.-smoothstep(garment.z-.015,garment.z+.046,abs(p.x));
+ float active_area=width*smoothstep(.98,1.09,y)*(1.-smoothstep(1.39,1.47,y));
+ float shoulder=smoothstep(.085,.15,abs(p.x))*width*smoothstep(1.235,1.34,y)*(1.-smoothstep(1.365,1.43,y));
+ if(front){
+  float limit=mix(garment.y,.026,smoothstep(1.265,1.408,y));
+  limit*=1.-.52*smoothstep(.105,.18,abs(p.x));
+  p.z=mix(p.z,max(p.z,max(limit+.007,shoulder*(.063+max(0.,garment.z-.21)))),active_area);
+ }else{
+  float depth=mix(garment.w,garment.x,smoothstep(1.15,1.29,y))-.05*smoothstep(1.36,1.46,y);
+  p.z=mix(p.z,min(p.z,-max(depth+.008,shoulder*.128)),active_area);
+ }
+ return p;
+}
+
+void vertex(){
+ pos=VERTEX;
+ if(kind==1){
+  bool extra=UV2.x>1.;
+  float y=extra?pos.y:UV2.y;
+  bool front=pos.z>-.018;
+  float u=clamp((1.49-y)/(front?.186:.38),0.,1.);
+  float lane=clamp(3.+3.*UV2.x/(.126+.054*sin(u*PI*.82)),0.,5.9999);
+  if(front){
+   float side=smoothstep(.065,.105,abs(pos.x));
+   lane=pos.x<0.?7.+.9999*(1.-side):9.+.9999*side;
+  }
+  float fall=1.-smoothstep(1.13,1.56,y);
+  VERTEX.x*=(1.+face_width*smoothstep(1.435,1.51,y))*(1.+locks.x+fall*density);
+  VERTEX.z+=locks.x*pos.z;
+  if(extra){
+   u=UV2.y;
+   lane=3.;
+   if(style==1)VERTEX.y+=u*u*length_delta;
+  }else{
+   VERTEX.y+=fall*length_delta*((style==1 || style==4) && !front?0.:1.);
+   if(!front && (style==1 || style==4))u=0.;
+  }
+  if(extra && style==4)u=0.;
+  vec3 bend=strand(lane,u*5.)*smoothstep(0.,.20,u);
+  VERTEX+=bend;
+  vec3 p=(head_in_chest*vec4(VERTEX,1.)).xyz;
+  if(u>0.)p=garment_contact(p,front);
+  VERTEX=(chest_pose*vec4(p,1.)).xyz;
+  mat3 frame=mat3(chest_pose)*mat3(head_in_chest);
+  // Rotate the shading frame along the bent centreline.
+  vec3 slope=(strand(lane,max(0.,u*5.-.5))-strand(lane,min(5.,u*5.+.5)))
+    *smoothstep(0.,.35,u)/(front?.0372:.076);
+  slope=clamp(slope,vec3(-.55),vec3(.55));
+  NORMAL=normalize(frame*vec3(NORMAL.x,NORMAL.y-dot(NORMAL,slope),NORMAL.z));
+  TANGENT=normalize(frame*(TANGENT+slope*TANGENT.y));
+  BINORMAL=normalize(frame*(BINORMAL+slope*BINORMAL.y));
+ }
+}
+uniform bool portrait=false;
+uniform sampler2D eye_uv:filter_linear,repeat_disable;
+uniform vec4 look;
+
+vec3 sample_face(vec2 p,vec2 fallback,vec2 ddx,vec2 ddy){
+ vec2 uv=texture(eye_uv,(p+vec2(100.5,-9.5))/vec2(200.,80.)).rg;
+ return textureGrad(tex,uv.x<.05?fallback:uv,ddx,ddy).rgb;
+}
+vec3 expression_color(vec3 base,vec2 p,vec2 original,vec2 ddx,vec2 ddy){
+ float x=abs(p.x);
+ float y=p.y;
+ if(y>15. && y<72. && x>12. && x<96.){
+  float d=(x-50.)/31.;
+  float blink=look.z;
+  float line=33.+5.5*d*d;
+  float h=y-line;
+  float source_y=line+h/max(.06,1.-.94*blink);
+  float coverage=smoothstep(15.,24.,x)*(1.-smoothstep(85.,92.,x));
+  float zone=coverage*smoothstep(18.,26.,y)*(1.-smoothstep(66.,71.,y));
+  float sy=clamp(source_y,23.,67.);
+  vec2 q=vec2(p.x,sy);
+  vec3 color=blink<.001?base:sample_face(q,original,ddx,ddy);
+  float inside=1.-smoothstep(.82,1.,length(vec2(d,(sy-41.)/13.)));
+  vec2 moved=q-look.xy*inside;
+  vec3 shifted=sample_face(moved,original,ddx,ddy);
+  color=mix(color,shifted,inside*smoothstep(.01,.2,length(look.xy)));
+  if(abs(x-48.)<19. && sy<55. && color.r>color.b*2.7 && color.r<.71)color*=iris;
+  // Catchlights follow the pupil and close with the lid.
+  vec2 pupil=vec2(abs(moved.x)-48.,moved.y-40.);
+  float opening=inside*(1.-smoothstep(.15,.83,blink));
+  float iris_mask=opening*(1.-smoothstep(12.,16.,length(pupil)));
+  vec2 glint=vec2(pupil.x*sign(p.x),pupil.y);
+  float reflection=1.-smoothstep(.65,2.25,length(glint-vec2(-4.,4.)));
+  reflection+=.48*(1.-smoothstep(.15,1.35,length(glint-vec2(4.,-2.))));
+  color*=1.-.25*iris_mask*smoothstep(-1.,8.,pupil.y);
+  color+=iris_mask*(vec3(.98,.96,.89)*reflection+vec3(.084,.035,.01)*bell((pupil.y+6.)/3.));
+  float liner=1.-smoothstep(.3,1.5,abs(sy-(51.-7.*d*d+1.6*d)));
+  color=mix(color,vec3(.031,.009,.007),liner*coverage*.22*(1.-blink));
+  vec3 skin=sample_face(vec2(p.x,sy<34.?22.:68.),original,ddx,ddy);
+  color=mix(color,skin,smoothstep(30.,34.,abs(source_y-36.))*blink);
+  float lash=1.-smoothstep(.35,1.6,abs(h));
+  color=mix(color,mix(skin,vec3(.088,.021,.008),lash*coverage),smoothstep(.58,.94,blink));
+  return mix(base,color,zone);
+ }
+ return base;
+}
+void fragment(){
+ if(kind==0 && !portrait && chunky && UV2.y<.103)discard;
+ if(kind==0 && long_jeans && !portrait && UV2.y>.158 && UV2.y<1.028)discard;
+ if(kind==0 && denim && !portrait && UV2.y>.855 && UV2.y<1.028) discard;
+ vec3 c=texture(tex,UV).rgb;
+ if(satin_bottom && kind==0 && !portrait){
+  float mask=smoothstep(.82,.87,UV2.y)*(1.-smoothstep(.988,1.035,UV2.y));
+  vec3 skin=OUTPUT_IS_SRGB?vec3(.725,.614,.565):vec3(.485,.335,.279);
+  // Correct only the warm legacy pigment under the narrower 3D cut.
+  // Preserve unaffected skin colour gradients and physical shadow response.
+  float warmth=(c.r-c.b)/max(.001,c.r);
+  float baked=OUTPUT_IS_SRGB?smoothstep(.205,.343,warmth):smoothstep(.398,.609,warmth);
+  c=mix(c,skin*(.96+.055*clamp(c.r/(OUTPUT_IS_SRGB?.69:.434),.6,1.1)),mask*baked);
+ }
+ vec2 atlas_dx=dFdx(UV),atlas_dy=dFdy(UV);
+ if(portrait && pos.z>.04)c=expression_color(c,UV2,UV,atlas_dx,atlas_dy);
+ vec3 k=tint;
+ if(kind==1){
+  // Suppress desaturated streaks baked into the rear UV islands.
+  float streak=(1.-smoothstep(.055,.122,c.r-c.b))*smoothstep(.265,.405,c.b);
+  c=mix(c,vec3(.395,.275,.232),streak*(1.-smoothstep(-.085,-.04,pos.z)));
+  // Soften the mirrored crown and fill isolated black texels at the fringe.
+  c=max(c,vec3(.31,.18,.125)*smoothstep(1.60,1.64,pos.y));
+  c*=1.+.12*smoothstep(1.693,1.72,pos.y)*bell(pos.x/.0028);
+  float gradient=1.-smoothstep(1.15,1.56,UV2.y);
+  if(style==1 || style==4)gradient*=.13;
+  if(UV2.x>1.){
+   gradient=smoothstep(.04,.94,UV.y);
+   if(style==1 && UV.y<.14)gradient=0.;
+   float thread=cos(UV.x*75.+UV.y*2.);
+   c=vec3(.397,.276,.226)*(.90+.09*thread+.07*sin(UV2.x*89.));
+   if(style==1 && UV.y>.103 && UV.y<.143)c*=.32;
+  }
+  // Retain original pigment at white, compensate the warm base for dyed ends.
+  vec3 pigment=tips/max(vec3(.48),vec3(.69,.51,.48));
+  k=mix(k,pigment,locks.w*gradient);
+  k*=1.-locks.z*smoothstep(1.57,1.74,pos.y);
+ }
+ float lip=0.;
+ float nail=0.;
+ if(kind==0 && portrait && pos.z>.045){
+  vec2 p=vec2(abs(UV2.x),UV2.y);
+  float cheek=bell((p.x-62.)/24.)*bell((p.y-12.)/12.);
+  // Preserve the painted identity, but keep local flush from looking like two opaque circles.
+  c=mix(c,c*vec3(1.025,.90,.89),cheek*.14);
+  float side=bell((p.x-62.)/28.)*bell((p.y-10.)/24.);
+  c=mix(c,vec3(dot(c,vec3(.299,.587,.114))),side*.075);
+  lip=bell(p.x/19.)*bell((p.y+23.)/5.6);
+  c=mix(c,vec3(.67,.14,.13),lip*.57);
+  c+=vec3(.14,.08,.07)*bell((p.y+25.)/1.1)*bell((p.x-5.)/6.);
+  float brow=bell((p.y-70.+.007*(p.x-47.)*(p.x-47.))/5.)*bell((p.x-48.)/29.);
+  c*=1.-brow*.24;
+ }else if(kind==0 && abs(pos.x)>.64){
+  vec2 q=vec2(abs(pos.x),-pos.z)*1000.;
+  float t=length((q-vec2(719.,43.))/vec2(7.,4.5));
+  t=min(t,length((q-vec2(726.,63.))/vec2(7.,4.8)));
+  t=min(t,length((q-vec2(718.,85.))/vec2(6.5,4.4)));
+  t=min(t,length((q-vec2(699.,102.))/vec2(5.,3.8)));
+  t=min(t,length((q-vec2(666.,17.))/vec2(6.,4.)));
+  nail=(1.-smoothstep(.76,1.,t))*smoothstep(1.318,1.327,pos.y+.029*(1.-smoothstep(20.,32.,q.y)));
+  c=mix(c,vec3(.81,.42,.38),nail*.67);
+ }else if(kind==1){
+  float fiber=pos.x*1620.+sin(pos.y*32.+pos.x*16.)*4.+pos.z*98.;
+  c*=1.+(.041*sin(fiber)+.026*sin(fiber*1.72))*(1.-smoothstep(.85,3.,fwidth(fiber)));
+  c*=.81+.19*smoothstep(1.15,1.47,pos.y);
+ }
+ float canvas=1.-smoothstep(.07,.34,dot(c,vec3(.30,.55,.15)));
+ if(ivory){float luma=dot(c,vec3(.3,.55,.15)); c=mix(vec3(.48,.49,.52),vec3(.91,.89,.84),sqrt(luma)); c*=.81+.19*smoothstep(.0,.06,pos.y);}
+ if(court)c=mix(c,vec3(.041,.074,.138)*(.85+.4*c.r),canvas*smoothstep(.018,.034,pos.y));
+ c*=k;
+ // Real fitted undergarments leave the underlying body intact.
+ if(under_coat && UV2.y>1.19 && UV2.x>.147 && UV2.x<.545) {if(kind==2) discard; c=vec3(.019,.017,.024);}
+ vec3 hose=vec3(0.0);
+ if(kind==0 && !portrait && hosiery_mode!=0 && UV2.y<1.055){
+  hose=hose_layer(vec3(UV2.x,UV2.y,COLOR.r-.5));
+  c=hose_albedo(c,hose);
+ }
+ ALBEDO=c;
+ // The old white shoe boosted baked normals to 112%: leather pores read as gravel.
+ NORMAL_MAP_DEPTH=kind==4?.27:(kind==1?.32:(kind>=2?.44:.66));
+ if(kind>=2){
+  float white_peak=max(c.r,max(c.g,c.b));
+  ALBEDO*=1.-.14*smoothstep(OUTPUT_IS_SRGB?.68:.43,1.,white_peak);
+ }
+ if(portrait)NORMAL_MAP_DEPTH*=1.-look.z* smoothstep(20.,30.,UV2.y)*(1.-smoothstep(58.,73.,UV2.y))*smoothstep(15.,26.,abs(UV2.x));
+ SPECULAR=kind>=2?.16:(kind==1?.135:.285+.22*lip+.14*nail);
+ NORMAL_MAP=texture(norm,UV).rgb;
+ if(kind==1 && UV2.x>1.)NORMAL_MAP_DEPTH=0.;
+ ROUGHNESS=clamp(texture(roughmap,UV).g,kind>=2?.72:(kind==1?.67:.51),.95);
+ if(kind==0){
+  // Preserve eye highlights/expressions and local sebaceous variation, without a
+  // single shiny varnish over cheeks, jaw, shoulders and legs.
+  vec2 f=vec2(abs(UV2.x),UV2.y);
+  float tzone=0.;float eye=0.;
+  if(portrait && pos.z>.04){
+   tzone=.65*bell(f.x/18.)*bell((f.y-18.)/30.)+.40*bell(f.x/42.)*bell((f.y-76.)/19.);
+   eye=(1.-smoothstep(.78,1.,length((f-vec2(49.,41.))/vec2(34.,13.))))*(1.-look.z);
+  }
+  float local=texture(roughmap,UV).g;
+  // Fine pore slopes carry no screen-space noise. The rest-space atlas is
+  // mipmapped, vanishes naturally at a distance and excludes eyes and hosiery.
+  vec3 detail=texture(dermis,UV*(portrait?8.:18.)).rgb;
+  float bare=(1.-eye)*(1.-lip)*(1.-nail)*(1.-hose.r);
+  NORMAL_MAP.rg+=(detail.rg-.5)*.18*bare;
+  ALBEDO*=1.+.022*(detail.b-.5)*bare;
+  ROUGHNESS=clamp(.58+.23*local-.105*tzone-.18*eye+.043*(detail.b-.5)*bare,.39,.83);
+  SPECULAR=.179+.064*tzone+.115*eye;
+  // AO is ray-traced in the undeformed model, with neutral lighting and
+  // WITHOUT wardrobe/hair. The maps contain short/medium visibility and
+  // thin tissue. Attenuate indirect light, not the painted skin colour.
+  vec3 visibility=texture(skin_visibility,UV).rgb;
+  float cavity=1.-(.35*visibility.r+.65*visibility.g);
+  AO=1.-.69*cavity*bare;
+  AO_LIGHT_AFFECT=.16;
+  BACKLIGHT=ALBEDO*vec3(.086,.038,.022)*visibility.b*bare;
+  SPECULAR*=1.-.19*cavity*bare;
+  NORMAL_MAP_DEPTH*=1.-.27*eye;
+  // Subtle warmth in lit skin, with low energy transport only at soft edges.
+  // Keep ligature, iris and stocking regions out of that response.
+  float tissue=(1.-eye)*(1.-lip)*(1.-nail)*(1.-hose.r);
+  float grazing=pow(1.-clamp(dot(normalize(NORMAL),VIEW),0.,1.),2.);
+  ALBEDO*=vec3(1.+.018*tissue*grazing,1.-.016*tissue*grazing,1.-.023*tissue*grazing);
+ }
+ ROUGHNESS=mix(ROUGHNESS,.42,max(lip,nail));
+ SPECULAR=mix(SPECULAR,.26,max(lip,nail));
+ ROUGHNESS=mix(ROUGHNESS,.77,hose.r);
+ SPECULAR=mix(SPECULAR,.215,hose.r);
+ NORMAL_MAP_DEPTH*=1.-.34*hose.r;
+}
