@@ -1,0 +1,20 @@
+name: Publish Atelier 42
+on:
+  push:
+    branches: [distribution/atelier42]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the Android build and publish preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat apk-part-aa apk-part-ab > One-Anatomy-Test.apk
+          sha256sum -c checksums.txt
+          gh release create atelier-v0.9.8-preview.42 --target f3a9964bf3cbf55e200ed4acd778f8f8b865449c --prerelease --title "Blogger Life Atelier 0.9.8 — One Anatomy Test №42 (Android + исходники)" --notes-file notes.md One-Anatomy-Test.apk One-Motion.mp4 Anatomy-RU.md QA-logs.zip checksums.txt
