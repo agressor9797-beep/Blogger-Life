@@ -1,0 +1,51 @@
+name: Android HUD 57 preview
+
+on:
+  push:
+    branches:
+      - delivery/hud57-apk
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-atelier-hud57-preview-1
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: github.repository == 'agressor9797-beep/Blogger-Life'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      RELEASE_TAG: atelier-v0.9.23-hud-preview.1
+    steps:
+      - name: Fetch exact release source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite." >&2
+            exit 1
+          fi
+          git init "$RUNNER_TEMP/atelier"
+          git -C "$RUNNER_TEMP/atelier" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -C "$RUNNER_TEMP/atelier" fetch --no-tags --depth=2 origin "$GITHUB_SHA"
+          git -C "$RUNNER_TEMP/atelier" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/atelier" rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C "$RUNNER_TEMP/atelier" rev-parse HEAD^)" = bf633e975c0dd13ccccde4c4104fc0c5cc6b3cf9
+      - name: Build, sign and verify
+        run: |
+          set -euo pipefail
+          bash "$RUNNER_TEMP/atelier/tools/build-hud57-preview.sh" "$RUNNER_TEMP/atelier" "$RUNNER_TEMP/release"
+      - name: Publish new prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/release"
+          gh release create "$RELEASE_TAG" Atelier-57-HUD-OpenGLES.apk SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "Blogger Life Atelier №57 · Новый HUD" \
+            --notes "Отдельная тестовая Android-сборка с новым HUD. Android 8.0+, ARM64/ARMv7, OpenGL ES 3. Прежняя версия №57 и её данные останутся на устройстве; сохранения в эту отдельную сборку автоматически не переносятся. Проверены подпись, структура APK и ресурсы HUD; на физическом Android сборка не проверялась. Исходники доступны по тегу этого выпуска."
