@@ -1,8 +1,13 @@
 shader_type spatial;
 #include "res://hosiery.gdshaderinc"
+#include "res://sunset_rim54.gdshaderinc"
 uniform vec3 tint:source_color;
 varying vec3 rest;
-void vertex(){rest=VERTEX;}
+void vertex(){
+ rest=VERTEX;
+ window55=vec4(0.);
+ if(room_rim54>.001)window55=sample_window55((MODEL_MATRIX*vec4(VERTEX,1.)).xyz,mat3(VIEW_MATRIX));
+}
 void fragment(){
  float nail=UV.x;
  vec3 skin=OUTPUT_IS_SRGB?vec3(.722,.592,.541):vec3(.479,.310,.254);
@@ -22,5 +27,10 @@ void fragment(){
   ALBEDO=hose_albedo(covered_skin,layer);
   ROUGHNESS=.77;
   SPECULAR=.215;
+ }
+ if(room_rim54>.001){
+  float exposed=(1.-nail*.66);
+  if(hosiery_mode!=0)exposed*=1.-hose_layer(vec3(0.,UV.y,0.)).r;
+  EMISSION=room_rim54*exposed*skin_window55(ALBEDO,NORMAL,VIEW,VIEW_MATRIX[1].xyz,window55);
  }
 }

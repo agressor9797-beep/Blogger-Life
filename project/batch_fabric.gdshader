@@ -1,4 +1,5 @@
 shader_type spatial;
+global uniform float atelier_texture_bias;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 uniform sampler2D base_map : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D normal_map : hint_normal, filter_linear_mipmap_anisotropic, repeat_disable;
@@ -7,8 +8,8 @@ uniform vec4 main_color : source_color = vec4(1.0);
 uniform vec4 trim_color : source_color = vec4(1.0);
 void fragment(){
  vec3 p = texture(mask_map,UV).rgb;
- ALBEDO = texture(base_map,UV).rgb * mix(main_color.rgb, trim_color.rgb,p.r);
- NORMAL_MAP = texture(normal_map,UV).rgb;
+ ALBEDO = texture(base_map,UV,atelier_texture_bias).rgb * mix(main_color.rgb, trim_color.rgb,p.r);
+ NORMAL_MAP = texture(normal_map,UV,atelier_texture_bias).rgb;
  // Let the authored seams survive while the mip chain integrates sub-pixel weave.
  NORMAL_MAP_DEPTH = 0.43;
  // A bright dyed fibre still reflects less than a lit white card, even on GLES.

@@ -12,10 +12,16 @@ var points=PackedVector3Array()
 var previous=PackedVector3Array()
 var rest=PackedVector3Array()
 var shifts=PackedVector3Array()
+# Same guide geometry and 90 Hz stepping: these factors change only when
+# the selected hairstyle, fit or shape changes, not at every spring step.
+var segment_lengths=PackedFloat64Array()
+var restoring_gains=PackedFloat64Array()
+var guide_radii=PackedFloat64Array()
 var accumulator=0.
 var last_head=Transform3D.IDENTITY
 var last_chest=Transform3D.IDENTITY
 var ready=false
+var _diagnostic_rigid=false
 var head_index
 var chest_index
 var head_bind:Transform3D
@@ -26,6 +32,8 @@ var contacts=0
 var length_scale=1.
 
 var style=-1
+var last_fit_input:PackedInt32Array=[]
+const FIT_KEYS=["hair","length","face","volume","density","weight","chest","shoulder","arms","waist","rider","vest"]
 
 func install(rig,mat):
  material=mat
@@ -34,8 +42,15 @@ func install(rig,mat):
  head_bind=rig.get_bone_global_rest(head_index).affine_inverse()
  chest_bind=rig.get_bone_global_rest(chest_index).affine_inverse()
  for buffer in [points,previous,rest,shifts]:buffer.resize(COUNT)
+ segment_lengths.resize(COUNT);restoring_gains.resize(COUNT);guide_radii.resize(COUNT)
 
 func configure(state):
+ # Style, body fit and collars are the only inputs used to rebuild guides.
+ # Color or another editor edit must not do the same preparation again.
+ var sig=PackedInt32Array()
+ for key in FIT_KEYS:sig.append(int(state.get(key,0)))
+ if sig==last_fit_input:return
+ last_fit_input=sig
  if style!=state.hair:ready=false
  var old_fit=fit
  style=state.hair
@@ -89,7 +104,13 @@ func configure(state):
     p.x+=spread*.025
     p.y+=u*u*length_delta
    if style==4 and not front:p=Vector3(spread*.02,1.685+.077*u,-.076-.091*u)
-   rest[lane*ROWS+row]=p
+   var index=lane*ROWS+row
+   rest[index]=p
+   if row>0:
+    segment_lengths[index]=rest[index].distance_to(rest[index-1])
+    var rate=(135. if front else STIFFNESS[style])/length_scale
+    restoring_gains[index]=rate*(1.+1.8/row)
+    guide_radii[index]=(.008 if front else .014)*row*length_scale
 
 # Conservative depth envelope in the bind pose of Chest, in metres.
 # The same profiles in the vertex shader catch gaps between guides.
@@ -116,30 +137,40 @@ func advance(head:Transform3D,chest:Transform3D):
   var first=lane*ROWS
   points[first]=head*rest[first]
   var front=lane>=FRONT
-  var rate=(135. if front else STIFFNESS[style])/length_scale
   for row in range(1,ROWS):
    var i=first+row
    var target=head*rest[i]
    var p=points[i]
    var velocity=(p-previous[i])*(.873 if front else .905)
    previous[i]=p
-   var restoring=(target-p)*(rate*(1.+1.8/row))
+   var restoring=(target-p)*restoring_gains[i]
    p+=velocity+(restoring+Vector3.DOWN*1.8)*STEP*STEP
    # Limit strain during fast swipes. Keep the roots rigid.
-   var radius=(.008 if front else .014)*row*length_scale
-   p=target+(p-target).limit_length(radius)
+   p=target+(p-target).limit_length(guide_radii[i])
    var axis=p-points[i-1]
-   var length=rest[i].distance_to(rest[i-1])
    if axis.length_squared()>.0000001:
-    p=p.lerp(points[i-1]+axis.normalized()*length,.84)
+    p=p.lerp(points[i-1]+axis.normalized()*segment_lengths[i],.84)
    var corrected=chest*resolve(local*p,front)
    if corrected.distance_squared_to(p)>.000001:
     previous[i]=previous[i].lerp(corrected,.28)
    points[i]=corrected
 
-func update(rig,spin,dt):
+func update(rig,spin,dt,simulate:=true):
  var head_pose=rig.get_bone_global_pose(head_index)*head_bind
  var chest_pose=rig.get_bone_global_pose(chest_index)*chest_bind
+ if not simulate:
+  # Preserve bone attachment but submit no world-space guide behaviour.
+  if not _diagnostic_rigid:
+   var neutral:=PackedVector3Array()
+   neutral.resize(COUNT)
+   material.set_shader_parameter("guide",neutral)
+   _diagnostic_rigid=true
+  material.set_shader_parameter("head_in_chest",chest_pose.affine_inverse()*head_pose)
+  material.set_shader_parameter("chest_pose",chest_pose)
+  return
+ if _diagnostic_rigid:
+  _diagnostic_rigid=false
+  ready=false # resume from this current pose rather than an old world-space spring
  var turn=Transform3D(Basis(Vector3.UP,spin),Vector3.ZERO)
  var head=turn*head_pose
  var chest=turn*chest_pose
@@ -165,11 +196,12 @@ func update(rig,spin,dt):
  # fixed-step state. Reproject against the current moving shirt.
  var inverse=head.affine_inverse()
  var local=chest.affine_inverse()
+ var interpolation=accumulator/STEP
  for lane in LANES:
   shifts[lane*ROWS]=Vector3.ZERO
   for row in range(1,ROWS):
    var i=lane*ROWS+row
-   var predicted=points[i]+(points[i]-previous[i])*(accumulator/STEP)
+   var predicted=points[i]+(points[i]-previous[i])*interpolation
    var visible=chest*resolve(local*predicted,lane>=FRONT)
    shifts[i]=inverse*visible-rest[i]
  material.set_shader_parameter("guide",shifts)

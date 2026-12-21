@@ -1,6 +1,5 @@
 extends CanvasLayer
 var stage
-var apartment
 var lookbook=preload("res://wardrobe_lookbook.gd").new()
 var state
 const SECTIONS=["Общее","Лицо","Волосы","Тело","Стиль"]
@@ -49,7 +48,11 @@ func build(scene):
  label(root,"Life",166,9,70,42,27,mint,true)
  lookbook_button=button(root,"Гардероб",316,14,151,45,false,19)
  lookbook_button.pressed.connect(lookbook.open)
- button(root,"Квартира",478,14,159,45,true,19).pressed.connect(enter_home)
+ if is_instance_valid(stage.career_game):
+  lookbook_button.hide()
+  if "--legacy56" not in OS.get_cmdline_user_args():button(root,"☰  Меню",316,14,151,45,false,19).pressed.connect(func():stage.career_game.audio_session.open_menu())
+  button(root,"Начать игру",478,14,159,45,true,19).pressed.connect(stage.career_game.confirm_creation)
+ else:button(root,"Квартира",478,14,159,45,true,19).pressed.connect(enter_home)
  var mark=Polygon2D.new()
  root.add_child(mark)
  mark.polygon=PackedVector2Array([Vector2(18,16),Vector2(43,30),Vector2(18,44)])
@@ -177,7 +180,7 @@ func zoom(f):
  stage.target=clamp(stage.target*f,.39,2.14)
  stage.aim=clamp(stage.aim,min(.86,stage.target*.45),max(.86,1.725-stage.target*.45))
 func _unhandled_input(e):
- if not root.visible:return
+ if not root.visible or stage.graphics.is_menu_open():return
  if e is InputEventMouseButton:
   if e.button_index==MOUSE_BUTTON_LEFT:drag=e.pressed
   elif e.pressed and e.button_index in [4,5]:zoom(.88 if e.button_index==4 else 1.14)
@@ -186,7 +189,7 @@ func _unhandled_input(e):
   if stage.target<1.6:stage.aim=clamp(stage.aim+e.relative.y*.0015,.2,1.55)
  if e is InputEventMagnifyGesture:zoom(1./e.factor)
 func _input(e):
- if not root.visible:return
+ if not root.visible or stage.graphics.is_menu_open():return
  if e is InputEventMouseButton and !e.pressed:drag=false
  if e is InputEventScreenTouch:
   var preview=e.position.x<pane.get_global_rect().position.x
@@ -205,6 +208,7 @@ func _input(e):
   else:touches[e.index]=e.position
 func persist():
  if stage.shot!="":return
+ if is_instance_valid(stage.career_game):return stage.career_game.persist_appearance()
  var file=FileAccess.open("user://one-look.json",FileAccess.WRITE)
  if file:file.store_string(JSON.stringify(state))
  return file!=null
@@ -275,7 +279,7 @@ func refresh():
  for child in root.get_children():
   if child!=pane:child.visible=not lookbook.visible
  pane.position.x=0 if lookbook.visible and not lookbook.shelf else 675
- if is_instance_valid(lookbook_button):lookbook_button.visible=not lookbook.visible
+ if is_instance_valid(lookbook_button):lookbook_button.visible=not lookbook.visible and not is_instance_valid(stage.career_game)
  for n in pane.get_children():
   pane.remove_child(n)
   n.queue_free()
@@ -312,7 +316,7 @@ func refresh():
    palette("skin",stage.tones,"Оттенок кожи",248)
    palette("eye",stage.eyes,"Цвет глаз",359)
    label(pane,"Качество графики",27,474,530,29)
-   group("quality",["Экономия","Баланс","Высокое"],516)
+   button(pane,"Настройки графики",27,513,542,48,false,19).pressed.connect(stage.graphics.open)
   1,3:
    var groups=stage.morphs.GROUPS
    var names=groups.keys().slice(0,3) if page==1 else groups.keys().slice(3)
@@ -341,6 +345,19 @@ func refresh():
      slider(k,fields[k],y)
      y+=78
   4:
+   if is_instance_valid(stage.career_game):
+    stage.career_game.draw_starter(self)
+   else:
+    legacy_style()
+ var next_section=page+1
+ if next_section<SECTIONS.size():
+  button(pane,"Далее · "+SECTIONS[next_section],294,624,275,56,true,19).pressed.connect(navigate.bind(next_section))
+ var play=is_instance_valid(stage.career_game) and next_section==SECTIONS.size()
+ save_btn=button(pane,"Начать игру" if play else "Сохранить образ",24,624,256 if next_section<SECTIONS.size() else 545,56,next_section==SECTIONS.size(),20)
+ if play:save_btn.pressed.connect(stage.career_game.confirm_creation)
+ else:save_btn.pressed.connect(save)
+
+func legacy_style():
    var cat_w=[88,84,100,151,107]
    var cat_x=24
    for i in 5:
@@ -387,12 +404,6 @@ func refresh():
     button(pane,"Худи и юбка",300,500,267,65,false,17).pressed.connect(campus)
    elif category in [1,2]:
     button(pane,"Бельё",404,409,165,92).pressed.connect(underwear)
- var next_section=page+1
- if next_section<SECTIONS.size():
-  button(pane,"Далее · "+SECTIONS[next_section],294,624,275,56,true,19).pressed.connect(navigate.bind(next_section))
- save_btn=button(pane,"Сохранить образ",24,624,256 if next_section<SECTIONS.size() else 545,56,next_section==SECTIONS.size(),20)
- save_btn.pressed.connect(save)
-
 func legwear():
  label(pane,"Колготки и чулки",26,181,540,34,24,paper,true)
  label(pane,"Отдельный слой под одеждой и обувью",27,220,540,27,17,muted)
@@ -475,13 +486,15 @@ func select_linen(upper):
   state.belt=false
  commit()
 
+# The apartment now has exactly one entry and one perspective camera.
 func enter_home():
- if not root.visible:return
- if not apartment:
-  apartment=preload("res://apartment.gd").new()
-  stage.add_child(apartment)
-  apartment.setup(stage)
- apartment.enter()
+ if not root.visible or is_instance_valid(stage.roam):return
+ if is_instance_valid(stage.career_game) and not stage.career_game.is_created():return
+ preview(false)
+ drag=false;touches.clear()
+ stage.roam=preload("res://thirdperson.gd").new()
+ stage.roam.stage=stage
+ stage.add_child(stage.roam)
 
 func tops():
  var keys=["Haze","Rider","Cloud","shirt","Noir",""]

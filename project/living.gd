@@ -22,6 +22,9 @@ func update(t,dt,enabled):
  activity=move_toward(activity,float(enabled),dt*1.4)
  var phase=fposmod(t,36.)
  shift=.82-1.74*window(phase,5.,16.,1.9)-1.54*window(phase,23.,33.,2.2)
+ # A shallow release before changing the loaded hip. Keep both ankles pinned.
+ shift-=.36*window(phase,1.8,5.6,1.35)
+ shift+=.31*window(phase,10.,14.8,1.7)
  shift+=.055*sin(.91*t)
  shift=lerpf(shift,walk.sway,walk.weight)
  var blend=smoothstep(0.,1.,activity)
@@ -111,10 +114,13 @@ func arm(stage,s,t,clearance,breath,move):
  var stroke=sin((t-6.)*2.65)
  var spread=.172+clearance+.021*(1.-maxf(brush,reach))+.013*breath+.026*s*shift
  spread=lerpf(spread,.065+clearance+.024*stroke,brush)
- var idle_move=move*(1.-.83*walk.weight)
+ var free=(1.-maxf(brush,reach))*(1.-walk.weight)
+ var settle=sin(.87*t+1.4*s+.24*sin(.57*t))
+ var idle_move=move*(1.-.83*walk.weight)+free*(.72*settle-.47*s*shift)
+ spread+=free*(.012*settle+.012*s*shift)
  var side_gain=1.0 if s==-1 else .92
  var upper=Basis(Vector3.RIGHT,-.09-.037*idle_move+s*walk.swing*side_gain-brush*(.23+.09*stroke))*Basis(Vector3.BACK,-s*(PI/2.-spread))
- var bend=-s*(.24+.066*walk.stride*walk.weight-.52*s*walk.follow+.046*idle_move+.044*s*shift+.19*brush)
+ var bend=-s*(.24+.066*walk.stride*walk.weight-.52*s*walk.follow+.046*idle_move+.044*s*shift+.19*brush+.054*free*sin(.87*t+1.4*s-.33))
  var elbow=Basis(Vector3(0,1,.23).normalized(),bend)
  var wrist=Basis(Vector3.RIGHT,s*walk.follow*.16)*Basis(Vector3.BACK,-s*(.105+.026*idle_move+.16*brush+.17*s*(walk.swing-walk.follow)))
  if reach>0.:
@@ -133,7 +139,7 @@ func arm(stage,s,t,clearance,breath,move):
  stage.apply_joint_rotation(rig.find_bone("Hand"+side),wrist)
  var curl=.143+.022*sin(1.53*t+s)-.065*brush
  for finger in ["Thumb","Index","Middle","Ring","Little"]:
-  var amount=curl
+  var amount=curl+free*.027*sin(t*1.12+s+curl*12.)
   if finger=="Thumb":amount=.39*curl+reach*(.32+.23*tap)
   else:amount=lerpf(amount,.06 if finger!="Little" else .21,reach)
   var flex=[.84,1.14,.62] if finger!="Thumb" else [.65,.88,.52]

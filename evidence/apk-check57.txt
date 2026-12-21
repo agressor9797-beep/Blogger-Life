@@ -1,0 +1,16 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+zipalign -P 16: OK
+warn: resource com.godot.game:mipmap/themed_icon for config 'anydpi-v26' is a file reference to 'res/mipmap-anydpi-v26/themed_icon.xml' but no such path exists.
+package: com.bloggerlife.atelier.sound57.gles
+package: name='com.bloggerlife.atelier.sound57.gles' versionCode='57' versionName='0.9.23-sound-test' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+minSdkVersion:'26'
+targetSdkVersion:'35'
+native-code: 'arm64-v8a' 'armeabi-v7a'
+86d1e86c1289916d4c98a7c593918ecd66743236a0685ab850bf94fac18aca58  /workspace/scratch/d3618ed627bf/Work57/build-sound57/Atelier-Sound-57-OpenGLES.apk

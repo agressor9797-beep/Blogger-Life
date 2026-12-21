@@ -1,0 +1,30 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+OK: bus Music
+OK: bus Ambience
+OK: bus SFX
+OK: bus UI
+actual Master peak (linear): 0.04057069867849
+OK: nonzero actual stereo PCM from Godot mix
+OK: end-of-song handoff without immediate repeat
+OK: both soundtrack voices overlap, not hard cut
+OK: fitting room music
+OK: three independent physical daytime sources
+OK: correctly separated appliance emitters
+OK: different attenuation, silent daytime night layer
+OK: morning songbird and moving car
+OK: car travels past real windows
+OK: clock changes music + exterior layers
+OK: sampled footsteps originate at actual contact
+OK: door foley localised to fridge
+OK: all unique foley samples imported and loadable
+OK: ordinary pause holds room, keeps soundtrack
+OK: menu audible even with entire SceneTree paused
+OK: Android suspension also holds music
+OK: independent resume
+OK: zero actually mutes the bus
+OK: levels reach dedicated save file
+OK: room sounds stop on entering wardrobe
+resource count after 16 and 32 context switches: [110, 110]
+OK: repeated switching releases outgoing streams
+OK: fixed voice pool after room switching
+Godot audio integration: 26 checks; failures: []

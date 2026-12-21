@@ -1,0 +1,377 @@
+extends Node
+## Composes life, career and apartment. Gameplay state lives in life.gd, not in panels.
+const Life=preload("res://career/life.gd")
+const Channel=preload("res://career/channel.gd")
+const Phone=preload("res://career/phone.gd")
+const Desktop=preload("res://career/desktop.gd")
+const Closet=preload("res://career/closet.gd")
+const FREE=["shirt","Noir","shorts","sneakers"]
+const TITLES={"desk":"Компьютер","fridge":"Холодильник","bed":"Кровать","closet":"Гардероб"}
+const COST={"Haze":950,"Cloud":670,"Rider":1490,"Contour":790,"Muse":970,"Jeans":890,"Riviera":620,"Stride":1450,"Court":1190,"Ivory":840,"Jade":490,"chain":750,"cuff":540,"sportbra":700,"sunvisor":440,"tennisdress":1470,"tights":420,"stockings":470,"linen_top":570,"linen_bottom":440}
+const KIND={"top":"Верх","bottom":"Низ","shoe":"Обувь","outer":"Верхняя одежда","extra":"Аксессуары","dress":"Платья","layers":"Бельё и слои"}
+var life=Life.new()
+var audio_session:Node
+var channel
+var stage
+var roam
+var phone
+var pc
+var closet
+var overlay:Control
+var sheet:Control
+var stack:VBoxContainer
+var start_dialog:ConfirmationDialog
+var nearby:=""
+var current_panel:=""
+var last_pose:=""
+var previous_activity:=""
+var minute_seen:=-1
+var items:Dictionary={}
+var cached_text:=""
+var start_warn:=""
+var last_notice:Dictionary={}
+var toast_seconds:=0.0
+
+func setup(owner):
+ stage=owner
+ channel=Channel.new(life)
+ life.minute_hook=channel.on_time_advanced
+ if life.load_game() and is_created():
+  var appearance:Variant=life.s.profile.get("appearance",{})
+  if appearance is Dictionary:
+   for key in stage.state:
+    if appearance.has(key):stage.state[key]=type_convert(appearance[key],typeof(stage.state[key]))
+  stage.apply()
+ else:
+  apply_starter()
+
+func boot():
+ items=stage.panel.lookbook.items.duplicate(true)
+ for row in [["tights","Колготки","hosiery",1,"res://data/hosiery/tights.svg"],["stockings","Чулки","hosiery",2,"res://data/hosiery/stockings.svg"],["linen_top","Мягкий бра","satin_top",true,""],["linen_bottom","Комплект Iris · низ","satin_bottom",true,""]]:
+  items[row[0]]={"id":row[0],"name":row[1],"slot":row[2],"value":row[3],"thumb":row[4],"type":"layers","styles":["home"]}
+ if is_created():apply_saved_wear()
+ if "--legacy56" in OS.get_cmdline_user_args():
+  if is_created():call_deferred("open_world")
+ else:
+  audio_session=load("res://audio/session.gd").new()
+  add_child(audio_session)
+  audio_session.setup(self)
+
+func is_created()->bool:
+ return bool(life.s.profile.get("created",false))
+
+func apply_starter():
+ stage.state.merge({"vest":2,"denims":2,"foot":2,"satin_top":false,"satin_bottom":false,"rider":false,"belt":false,"chain":false,"watch":false,"hosiery":0,"batch_top":"","batch_bottom":"","batch_outer":"","batch_extra":""},true)
+ stage.apply()
+
+func persist_appearance()->bool:
+ if not is_created():
+  # Deliberately only session-local until the player accepts the one-way step.
+  return true
+ return save_wear()
+
+func draw_starter(editor):
+ editor.label(editor.pane,"Бесплатный стартовый набор",26,137,540,36,23,editor.paper,true)
+ editor.label(editor.pane,"Остальное можно купить в игре и надеть через шкаф",26,178,540,35,17,editor.muted)
+ var opts=[["Футболка","shirt",2],["Топ","Noir",1]]
+ for i in opts.size():
+  var b=editor.button(editor.pane,opts[i][0],26+i*270,228,255,124,int(stage.state.vest)==opts[i][2],19)
+  b.icon=editor.wardrobe_icon(opts[i][1]);b.expand_icon=true
+  b.pressed.connect(editor.choose.bind("vest",opts[i][2]))
+ editor.label(editor.pane,"Шорты и кроссовки уже в комплекте",26,380,540,32,18,editor.muted)
+ editor.palette("color",stage.colors,"Цвет верха",435)
+
+func confirm_creation():
+ if is_created() or is_instance_valid(start_dialog):return
+ start_warn=str(stage.state.name).strip_edges().substr(0,28)
+ start_dialog=ConfirmationDialog.new()
+ start_dialog.title="Новая жизнь в Ателье"
+ start_dialog.dialog_text=("Создать персонажа «%s»?\nПосле начала игры лицо, волосы и телосложение изменить нельзя. Одежду можно менять в шкафу." % start_warn) if not start_warn.is_empty() else "Введите имя персонажа на вкладке «Общее»."
+ start_dialog.ok_button_text="Подтвердить" if not start_warn.is_empty() else "Вернуться"
+ start_dialog.cancel_button_text="Отмена"
+ start_dialog.wrap_controls=true
+ start_dialog.min_size=Vector2i(530,165)
+ start_dialog.confirmed.connect(_finish_creation)
+ start_dialog.canceled.connect(_retire_dialog)
+ add_child(start_dialog)
+ start_dialog.popup_centered()
+
+func _retire_dialog():
+ if is_instance_valid(start_dialog):start_dialog.queue_free()
+ start_dialog=null
+
+func _finish_creation():
+ _retire_dialog()
+ if start_warn.is_empty() or is_created():return
+ stage.state.name=start_warn
+ life.s.profile={"created":true,"appearance":stage.state.duplicate(true)}
+ life.s.wardrobe={"owned":FREE.duplicate(),"wear":stage.panel.lookbook.snapshot()}
+ if not life.save_game():
+  life.s.profile={}
+  OS.alert("Не удалось записать сохранение. Освободи место и попробуй снова.","Сохранение")
+  return
+ open_world()
+
+func open_world():
+ if not is_created() or is_instance_valid(roam):return
+ stage.panel.enter_home()
+ roam=stage.roam
+ if not is_instance_valid(roam):return
+ roam.hud.enable_career(is_instance_valid(audio_session))
+ roam.hud.open_phone.connect(open_phone.bind("home"))
+ var overlay_layer=CanvasLayer.new();overlay_layer.layer=21
+ add_child(overlay_layer)
+ phone=Phone.new();overlay_layer.add_child(phone)
+ phone.setup(life,channel,shop_clothes,buy_clothes)
+ phone.dismissed.connect(_sync_input)
+ pc=Desktop.new();overlay_layer.add_child(pc);pc.setup(life,channel)
+ pc.closed.connect(_sync_input)
+ pc.food_requested.connect(open_phone.bind("food"))
+ closet=Closet.new();overlay_layer.add_child(closet);closet.setup(self)
+ closet.dismissed.connect(_closet_closed)
+ overlay=Control.new();overlay_layer.add_child(overlay)
+ overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);overlay.mouse_filter=Control.MOUSE_FILTER_STOP
+ overlay.hide()
+ if not life.s.notices.is_empty():last_notice=life.s.notices.back().duplicate()
+ if is_instance_valid(audio_session):audio_session.bind_room(roam)
+ _refresh_hud(true)
+ if life.is_busy():_apply_activity()
+
+func view():
+ return stage.state.duplicate(true)
+
+func preview_appearance(candidate:Dictionary):
+ stage.state.merge(candidate,true)
+ stage.apply()
+
+func sound(id:String,positioned:bool=false):
+ if not is_instance_valid(audio_session):return
+ if positioned:audio_session.cue_world(id)
+ else:audio_session.cue(id)
+
+func _closet_closed():
+ sound("closet_close",true)
+ _sync_input()
+
+func save_wear()->bool:
+ # Clothing never overwrites the locked visual profile; it is a separate domain.
+ var old:Variant=life.s.wardrobe.get("wear",{})
+ life.s.wardrobe.wear=stage.panel.lookbook.snapshot()
+ if life.save_game():
+  if old!=life.s.wardrobe.wear:sound("dress",true)
+  return true
+ life.s.wardrobe.wear=old
+ return false
+
+func apply_saved_wear():
+ var wear:Variant=life.s.wardrobe.get("wear",{})
+ if wear is Dictionary:
+  for k in stage.panel.lookbook.snapshot():
+   if wear.has(k):stage.state[k]=type_convert(wear[k],typeof(stage.state[k]))
+ stage.apply()
+
+func shop_clothes()->Array:
+ return _clothes(false)
+
+func _clothes(owned_only:bool)->Array:
+ var owned:Array=life.s.wardrobe.get("owned",FREE)
+ var list:Array=[]
+ for id in items:
+  var have:bool=id in owned or id in FREE
+  if owned_only and not have:continue
+  var q:Dictionary=items[id]
+  var texture:Texture2D
+  if not str(q.thumb).is_empty() and ResourceLoader.exists(q.thumb):texture=load(q.thumb)
+  list.append({"id":id,"name":q.name,"category":KIND.get(q.type,q.type),"price":0 if id in FREE else COST.get(id,730),"owned":have,"texture":texture,"slot":q.slot,"value":q.value,"type":q.type})
+ return list
+
+func buy_clothes(id:String)->Dictionary:
+ var price:int=COST.get(id,730)
+ if not is_created() or not items.has(id):return {"ok":false,"message":"Вещь не найдена"}
+ var owned:Array=life.s.wardrobe.get("owned",FREE.duplicate())
+ if id in owned or id in FREE:return {"ok":false,"message":"Уже в шкафу"}
+ var before:Dictionary=life.s.duplicate(true)
+ if not life.spend(price,"Одежда · "+items[id].name):return {"ok":false,"message":"Не хватает денег"}
+ owned.append(id)
+ life.s.wardrobe.owned=owned
+ life.notify("Покупка в шкафу: "+items[id].name,"")
+ if not life.save_game():
+  life.s=before
+  return {"ok":false,"message":"Не удалось сохранить покупку"}
+ sound("purchase")
+ return {"ok":true,"message":items[id].name+" в шкафу"}
+
+func update_nearby(id:String):
+ nearby=id
+ if is_instance_valid(roam):roam.hud.career_context(_context())
+func _context()->String:
+ return str(TITLES.get(nearby,"")) if not life.is_busy() else ""
+
+func use_nearby():
+ if life.is_busy() or is_modal():return
+ match nearby:
+  "desk":
+   sound("pc_on",true)
+   _set_pose("desk")
+   pc.open_page("home")
+  "closet":
+   sound("closet_open",true)
+   closet.open_closet()
+  "bed","fridge":
+   show_room_menu(nearby)
+   if nearby=="fridge":sound("fridge_open",true)
+ _sync_input()
+
+func open_phone(app:String="home"):
+ if not is_instance_valid(phone) or overlay.visible or closet.visible:return
+ if pc.visible:
+  pc.close_panel()
+ phone.open_app(app)
+ sound("ui")
+ _sync_input()
+func is_modal()->bool:
+ return is_instance_valid(overlay) and (overlay.visible or phone.visible or pc.visible or closet.visible)
+
+func _sync_input():
+ if not is_instance_valid(roam):return
+ roam.hud.clear_input()
+ roam.hud.modal_input=is_modal()
+ if not pc.visible and not life.is_busy() and last_pose=="desk":_set_pose("")
+
+func go_back():
+ if not is_instance_valid(roam):return
+ if closet.visible:closet.close_closet(false)
+ elif phone.visible:phone.close_phone()
+ elif pc.visible:pc.close_panel()
+ elif is_instance_valid(overlay) and overlay.visible:close_sheet()
+ elif is_instance_valid(audio_session):
+  audio_session.back()
+ elif not life.is_busy():
+  roam.open_graphics_panel()
+ _sync_input()
+
+func _input(event):
+ if not is_instance_valid(roam) or not is_modal():return
+ if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE:
+  get_viewport().set_input_as_handled()
+  go_back()
+
+func _process(delta):
+ if not is_instance_valid(roam) or roam.suspended:return
+ if stage.graphics.is_menu_open() or roam.hud.controls_open():return
+ life.tick(maxf(delta,0.0))
+ if int(life.s.minute)!=minute_seen:_refresh_hud()
+ if toast_seconds>0.0:
+  toast_seconds=maxf(toast_seconds-delta,0.0)
+  if toast_seconds==0.0:roam.hud.career_notice("")
+ _apply_activity()
+
+func _set_pose(p:String):
+ if p==last_pose:return
+ var previous:=last_pose
+ last_pose=p
+ if is_instance_valid(roam):roam.career_pose(p)
+ if is_instance_valid(audio_session):audio_session.pose_changed(previous,p)
+
+func _apply_activity():
+ var activity:Dictionary=life.activity()
+ var kind:=str(activity.get("kind",""))
+ if kind==previous_activity:return
+ previous_activity=kind
+ if kind.is_empty():_set_pose("desk" if pc.visible else "")
+ elif kind=="sleep":_set_pose("bed")
+ elif kind=="rest":_set_pose("rest")
+ elif kind in ["eat","help"]:_set_pose("fridge")
+ else:_set_pose("desk")
+ roam.hud.career_context(_context())
+
+func _refresh_hud(force:bool=false):
+ var minute:=int(life.s.minute)
+ if force or minute!=minute_seen:
+  minute_seen=minute
+  roam.career_set_clock(minute)
+  if is_instance_valid(audio_session):audio_session.clock_changed(minute)
+
+ var activity:Dictionary=life.activity()
+ var period:=""
+ var hour:=posmod(minute,1440)/60
+ if hour>=18 and hour<21:period="Закат"
+ elif hour>=6 and hour<10:period="Утро"
+ elif hour>=10 and hour<18:period="День"
+ else:period="Ночь"
+ var hint:="%s   ·   День %d   ·   %s"%[life.clock_text(),life.day(),period]
+ if not activity.is_empty():hint+="   ·   "+str(activity.get("label",""))
+ var stats:="  %d ₽    ·    Сытость %d    ·    Энергия %d    ·    Подписчики %d  "%[life.s.cash,roundi(life.s.satiety),roundi(life.s.energy),int(life.s.career.get("subscribers",0))]
+ if force or stats!=cached_text:
+  cached_text=stats
+  roam.hud.career_status(stats,hint)
+ elif roam.hud.hint.text!=hint:roam.hud.hint.text=hint
+ if not life.s.notices.is_empty():
+  var note:Dictionary=life.s.notices.back()
+  if note!=last_notice:
+   last_notice=note.duplicate()
+   if not is_modal():
+    roam.hud.career_notice(str(note.get("text","")))
+    toast_seconds=4.5
+
+func show_room_menu(kind:String):
+ close_sheet()
+ current_panel=kind
+ overlay.show()
+ var shade=ColorRect.new();shade.color=Color("08161abd");overlay.add_child(shade);shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);shade.mouse_filter=Control.MOUSE_FILTER_IGNORE
+ var center=CenterContainer.new();overlay.add_child(center);center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ var panel=PanelContainer.new();center.add_child(panel);panel.custom_minimum_size=Vector2(530,0)
+ var box=StyleBoxFlat.new();box.bg_color=Color("142629");box.border_color=Color("5daa96")
+ box.set_border_width_all(1);box.set_corner_radius_all(23)
+ for side in [SIDE_LEFT,SIDE_RIGHT,SIDE_TOP,SIDE_BOTTOM]:box.set_content_margin(side,24.)
+ panel.add_theme_stylebox_override("panel",box)
+ stack=VBoxContainer.new();panel.add_child(stack);stack.add_theme_constant_override("separation",10)
+ _line(TITLES[kind],28,Color("9bf0d3"))
+ if kind=="bed":
+  _line("Сон восстанавливает энергию. Время ускоряется.",17)
+  for hours in [2,4,8]:_choice("%d ч · Спать"%hours,_begin_sleep.bind(hours))
+  _choice("Отдохнуть · 30 мин",_begin_rest)
+ elif kind=="fridge":
+  var has_food:=false
+  for food_id in life.s.fridge:
+   var rec:Dictionary=Life.FOOD.get(food_id,{})
+   if rec.is_empty() or int(life.s.fridge[food_id])<=0:continue
+   has_food=true
+   _choice("%s × %d  ·  +%s сытости"%[rec.name,life.s.fridge[food_id],rec.satiety],_begin_meal.bind(food_id))
+  if not has_food:_line("Холодильник пуст. Можно заказать доставку.",17)
+  if life.can_emergency_meal():_choice("Съесть бесплатный резерв",_begin_meal.bind(""))
+  _choice("Открыть доставку",_delivery)
+ _choice("Назад",close_sheet)
+ _sync_input()
+
+func _line(t:String,size_px:int,tint:=Color("e5efee")):
+ var l=Label.new();l.text=t;l.add_theme_font_size_override("font_size",size_px);l.add_theme_color_override("font_color",tint);stack.add_child(l)
+func _choice(t:String,callback:Callable):
+ var b=Button.new();b.text=t;b.custom_minimum_size.y=49;b.focus_mode=Control.FOCUS_NONE;b.add_theme_font_size_override("font_size",19)
+ for mode in ["normal","hover","pressed"]:
+  var s=StyleBoxFlat.new();s.bg_color=Color("274847") if mode=="normal" else Color("38665c");s.set_corner_radius_all(11)
+  b.add_theme_stylebox_override(mode,s)
+ stack.add_child(b);b.pressed.connect(callback)
+func _delivery():
+ close_sheet()
+ open_phone("food")
+func _begin_sleep(hours:int):
+ if life.begin_sleep(hours):close_sheet();_apply_activity()
+func _begin_rest():
+ if life.begin_rest(30):close_sheet();_apply_activity()
+func _begin_meal(id:String):
+ if (life.begin_emergency_meal() if id.is_empty() else life.begin_meal(id)):close_sheet();_apply_activity()
+func close_sheet():
+ if not is_instance_valid(overlay):return
+ if overlay.visible and current_panel=="fridge":sound("fridge_close",true)
+ overlay.hide()
+ for child in overlay.get_children():
+  overlay.remove_child(child);child.queue_free()
+ current_panel=""
+ _sync_input()
+
+func _notification(what):
+ if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_WM_CLOSE_REQUEST] and is_created():
+  life.save_game()
+func _exit_tree():
+ if channel!=null:life.minute_hook=Callable()

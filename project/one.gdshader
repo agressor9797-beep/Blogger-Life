@@ -1,4 +1,6 @@
 shader_type spatial;
+#include "res://sunset_rim54.gdshaderinc"
+global uniform float atelier_texture_bias;
 render_mode cull_disabled;
 #include "res://hosiery.gdshaderinc"
 uniform sampler2D tex: source_color,filter_linear_mipmap;
@@ -91,6 +93,8 @@ void vertex(){
   TANGENT=normalize(frame*(TANGENT+slope*TANGENT.y));
   BINORMAL=normalize(frame*(BINORMAL+slope*BINORMAL.y));
  }
+ window55=vec4(0.);
+ if(room_rim54>.001 && kind==0)window55=sample_window55((MODEL_MATRIX*vec4(VERTEX,1.)).xyz,mat3(VIEW_MATRIX));
 }
 uniform bool portrait=false;
 uniform sampler2D eye_uv:filter_linear,repeat_disable;
@@ -142,7 +146,7 @@ void fragment(){
  if(kind==0 && !portrait && chunky && UV2.y<.103)discard;
  if(kind==0 && long_jeans && !portrait && UV2.y>.158 && UV2.y<1.028)discard;
  if(kind==0 && denim && !portrait && UV2.y>.855 && UV2.y<1.028) discard;
- vec3 c=texture(tex,UV).rgb;
+ vec3 c=texture(tex,UV,atelier_texture_bias).rgb;
  if(satin_bottom && kind==0 && !portrait){
   float mask=smoothstep(.82,.87,UV2.y)*(1.-smoothstep(.988,1.035,UV2.y));
   vec3 skin=OUTPUT_IS_SRGB?vec3(.725,.614,.565):vec3(.485,.335,.279);
@@ -224,9 +228,9 @@ void fragment(){
  }
  if(portrait)NORMAL_MAP_DEPTH*=1.-look.z* smoothstep(20.,30.,UV2.y)*(1.-smoothstep(58.,73.,UV2.y))*smoothstep(15.,26.,abs(UV2.x));
  SPECULAR=kind>=2?.16:(kind==1?.135:.285+.22*lip+.14*nail);
- NORMAL_MAP=texture(norm,UV).rgb;
+ NORMAL_MAP=texture(norm,UV,atelier_texture_bias).rgb;
  if(kind==1 && UV2.x>1.)NORMAL_MAP_DEPTH=0.;
- ROUGHNESS=clamp(texture(roughmap,UV).g,kind>=2?.72:(kind==1?.67:.51),.95);
+ ROUGHNESS=clamp(texture(roughmap,UV,atelier_texture_bias).g,kind>=2?.72:(kind==1?.67:.51),.95);
  if(kind==0){
   // Preserve eye highlights/expressions and local sebaceous variation, without a
   // single shiny varnish over cheeks, jaw, shoulders and legs.
@@ -236,10 +240,10 @@ void fragment(){
    tzone=.65*bell(f.x/18.)*bell((f.y-18.)/30.)+.40*bell(f.x/42.)*bell((f.y-76.)/19.);
    eye=(1.-smoothstep(.78,1.,length((f-vec2(49.,41.))/vec2(34.,13.))))*(1.-look.z);
   }
-  float local=texture(roughmap,UV).g;
+  float local=texture(roughmap,UV,atelier_texture_bias).g;
   // Fine pore slopes carry no screen-space noise. The rest-space atlas is
   // mipmapped, vanishes naturally at a distance and excludes eyes and hosiery.
-  vec3 detail=texture(dermis,UV*(portrait?8.:18.)).rgb;
+  vec3 detail=texture(dermis,UV*(portrait?8.:18.),atelier_texture_bias).rgb;
   float bare=(1.-eye)*(1.-lip)*(1.-nail)*(1.-hose.r);
   NORMAL_MAP.rg+=(detail.rg-.5)*.18*bare;
   ALBEDO*=1.+.022*(detail.b-.5)*bare;
@@ -260,6 +264,9 @@ void fragment(){
   float tissue=(1.-eye)*(1.-lip)*(1.-nail)*(1.-hose.r);
   float grazing=pow(1.-clamp(dot(normalize(NORMAL),VIEW),0.,1.),2.);
   ALBEDO*=vec3(1.+.018*tissue*grazing,1.-.016*tissue*grazing,1.-.023*tissue*grazing);
+  if(room_rim54>.001){
+   EMISSION+=room_rim54*tissue*skin_window55(ALBEDO,NORMAL,VIEW,VIEW_MATRIX[1].xyz,window55);
+  }
  }
  ROUGHNESS=mix(ROUGHNESS,.42,max(lip,nail));
  SPECULAR=mix(SPECULAR,.26,max(lip,nail));

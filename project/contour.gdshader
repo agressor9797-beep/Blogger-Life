@@ -1,4 +1,5 @@
 shader_type spatial;
+global uniform float atelier_texture_bias;
 uniform vec3 dye : source_color;
 uniform sampler2D knit : repeat_enable, filter_linear_mipmap;
 varying float depth;
@@ -27,7 +28,7 @@ void fragment(){
  float seam=1.-smoothstep(.001,.002+aa,edge);
  float panel=abs(depth+.033+.04*smoothstep(.47,.86,y));
  float piping=(1.-smoothstep(.001,.003+aa,panel))*smoothstep(.077,.129,x);
- float rib=texture(knit,vec2(x,y)*4.).b;
+ float rib=texture(knit,vec2(x,y)*4.,atelier_texture_bias).b;
  float hem=min(abs(y-1.063),abs(y-.143));
  float stitch=1.-smoothstep(.0008,.0016+aa,hem);
  float zone=smoothstep(band-aa,band+aa,y);

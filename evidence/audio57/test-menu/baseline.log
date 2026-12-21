@@ -1,0 +1,1 @@
+Development note: first probe attempted a synthetic click in the same frame as the layout rebuild, before the BoxContainer had sorted children. The probe now waits for layout before sampling button coordinates. Final actual headless results: see 1280x720.log, 1600x720.log, 800x360.log. Android touch hardware and rendered screenshots are not covered by this isolated check.

@@ -1,4 +1,5 @@
 shader_type spatial;
+global uniform float atelier_texture_bias;
 render_mode cull_disabled;
 uniform vec3 dye : source_color;
 uniform sampler2D base_map : source_color, repeat_enable,filter_linear_mipmap_anisotropic;
@@ -24,9 +25,9 @@ void fragment(){
  if(select_panels && ((COLOR.r>.5 && !bra)||(COLOR.r<=.5 && !high_cut)))discard;
  vec2 uv=(UV*vec2(2.1,1.45));
  float trim=smoothstep(.19,.70,COLOR.g);
- vec3 base=texture(base_map,uv).rgb;
- float weave=texture(fiber,uv*1.7).g;
- vec3 arm=texture(arm_map,uv).rgb;
+ vec3 base=texture(base_map,uv,atelier_texture_bias).rgb;
+ float weave=texture(fiber,uv*1.7,atelier_texture_bias).g;
+ vec3 arm=texture(arm_map,uv,atelier_texture_bias).rgb;
  float tonal=.89+.09*dot(base,vec3(.3,.58,.12))+.04*weave;
  // Raised facing and discreet tonal lockstitch along the constructed edge.
  float u=abs(dFdx(UV.x))+abs(dFdy(UV.x));float scale=140.;
@@ -40,5 +41,5 @@ void fragment(){
  ROUGHNESS=clamp(.72+.16*arm.g+.05*trim,.76,.94);
  SPECULAR=.16+.017*trim;
  AO=mix(1.,arm.r,.19);
- NORMAL_MAP=texture(pbr_normal,uv).rgb;NORMAL_MAP_DEPTH=.15+.05*trim;
+ NORMAL_MAP=texture(pbr_normal,uv,atelier_texture_bias).rgb;NORMAL_MAP_DEPTH=.15+.05*trim;
 }

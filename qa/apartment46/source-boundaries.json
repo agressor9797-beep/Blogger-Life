@@ -1,0 +1,47 @@
+{
+  "asset_files_unchanged": 202,
+  "original_art_changes": [],
+  "same": 514,
+  "edited": [
+    "project/editor.gd",
+    "project/export_presets.cfg",
+    "project/project.godot",
+    "project/stage.gd",
+    "project/thirdperson.gd",
+    "project/thirdperson_hud.gd",
+    "project/thirdperson_room.gd"
+  ],
+  "new": [
+    "blender/Atelier-Apartment-46.blend",
+    "blender/apartment46.py",
+    "handoff46/archive45/apartment-overhead.gd.txt",
+    "handoff46/archive45/apartment-overhead.gd.uid.txt",
+    "project/apartment46_desk.gd",
+    "project/apartment46_desk.gd.uid",
+    "project/apartment46_finish.gdshader",
+    "project/apartment46_finish.gdshader.uid",
+    "project/data/atelier_room/apartment46.glb",
+    "project/data/atelier_room/apartment46.glb.import",
+    "project/thirdperson.gd.uid",
+    "project/thirdperson_hud.gd.uid",
+    "project/thirdperson_room.gd.uid",
+    "project/thirdperson_walk.gd.uid",
+    "qa/apartment46/scenario-1280.log",
+    "qa/apartment46/scenario-2048.log",
+    "qa/apartment46/source-boundaries.json",
+    "tests/LEGACY-TESTS.md",
+    "tests/apartment46.gd",
+    "tests/apk-apartment46.gd",
+    "tests/run-apartment46.sh",
+    "tests/wardrobe46.gd",
+    "tools/ANDROID46-RU.md",
+    "tools/build-apartment46.sh",
+    "tools/check-packed46.sh",
+    "НАЧАТЬ-ЗДЕСЬ-46.md",
+    "ОТЧЁТ-46.md"
+  ],
+  "removed": [
+    "project/apartment.gd",
+    "project/apartment.gd.uid"
+  ]
+}

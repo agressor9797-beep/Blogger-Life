@@ -106,6 +106,7 @@ func apply(stage):
  var rig=stage.rig
  if not ready:setup(rig)
  var w=stage.living.walk
+ var live=w.has_method("free_flat_surface")
  var raw=CLIP.data
  var split=int(raw.half)
  var total=clips.size()
@@ -131,6 +132,12 @@ func apply(stage):
  var turn_w=smoothstep(.045,.86,absf(w.turn_gain))*.92
  var start_w=1.-smoothstep(.55,1.,w.sample_u) if w.step==0 else 0.
  var stop_w=smoothstep(0.,.62,w.sample_u) if w.step+3==w.landings.size() else 0.
+ if live:
+  # Strong captured pivot variants are for bigger scripted turns; small
+  # player corrections should retain shoulder swing through the turn.
+  turn_w*=.69*(1.-w.route_gain*.36)
+  start_w=.92*(1.-smoothstep(.24,.90,w.sample_u)) if w.step==0 else 0.
+  stop_w=smoothstep(.22,.93,w.sample_u)*(.72 if w.planted_recovery else .18*w.stop_blend)
  var dt=stage.living.pose_dt
  if w.plan_serial!=last_plan:
   var active_handoff=last_plan!=-1 and history.size()==ids.size() and w.weight>.96
@@ -161,7 +168,18 @@ func apply(stage):
   preceding[k]=q if history[k]==null else history[k]
   history[k]=q
   var id=ids[k]
-  rig.set_bone_pose_rotation(id,rig.get_bone_pose_rotation(id).slerp(q,mix))
+  var idle_rotation=rig.get_bone_pose_rotation(id)
+  if live:
+   # Preserve the measured phase. Give breathing and existing idle pose
+   # some weight in the arms/neck; avoid pinning elbows at tiny stick speeds.
+   var key:String=raw.bones[k]
+   var factor=1.
+   if key.begins_with("UpperArm") or key.begins_with("LowerArm"):
+    factor=lerpf(.52,1.,w.route_gain)
+   if key=="Head" or key=="Neck":factor=.70
+   rig.set_bone_pose_rotation(id,idle_rotation.slerp(q,mix*factor))
+  else:
+   rig.set_bone_pose_rotation(id,idle_rotation.slerp(q,mix))
  bridge_time+=dt
  previous_dt=dt
  var move_end=int(floor(p))>=hi-1
@@ -194,6 +212,12 @@ func apply(stage):
  var short_step=1.-smoothstep(.10,.72,w.route_gain)
  var vertical_motion=(h.y+.045)*lerpf(.74,.28,maxf(transition,short_step*.7))
  var locomotion_y=root_h-.015*mix+vertical_motion
+ if live:
+  # Center the capture on One's standing height, not on the captured
+  # performer's fixed downward translation. Relax the deep anticipatory
+  # crouch without removing the natural transfer on the loaded leg.
+  vertical_motion=(h.y+.045)*lerpf(.55,.18,maxf(transition,short_step*.78))
+  locomotion_y=root_h-.006*mix+vertical_motion
  var provisional=rest_hip+Vector3(h.x*.77*stride_gain,locomotion_y,h.z*.65*stride_gain)
  var desired_hip=old_hip.lerp(provisional,mix)
  rig.set_bone_pose_position(hips,desired_hip)
@@ -226,6 +250,13 @@ func apply(stage):
   # above 32 degrees. Preserve the captured heel-first touchdown.
   var pitch=angles.x*lerpf(.48,1.,w.route_gain)
   if pitch>.56:pitch=relax_flex(pitch,.56,.29)
+  if live:
+   # Tame the swing's toe-down extension (keeps a heel-first strike),
+   # and avoid repeatedly rocking on the toes while pivoting in place.
+   if pitch>.22:pitch=relax_flex(pitch,.22,.21)
+   pitch*=lerpf(.62,1.,w.route_gain)
+   if moving:pitch*=1.-.24*solo_phase
+   pitch*=1.-.34*w.stop_blend
   var yaw=angle_difference(stage.spin,place.y)+angles.y*.55*solo_phase
   var roll=angles.z*.20
   foot=Basis(Vector3.UP,yaw)*Basis(Vector3.RIGHT,pitch)*Basis(Vector3.BACK,roll)
@@ -239,7 +270,7 @@ func apply(stage):
   var raise=(moving_lift*lerpf(.58,1.,w.route_gain) if moving else 0.)
   var target=Vector3(planar.x-stage.pivot.position.x,0.,planar.z-stage.pivot.position.z).rotated(Vector3.UP,-stage.spin)
   var neutral=idle_ankles[s]
-  if initiating and mix<1.:
+  if (initiating or (live and w.step==0)) and mix<1.:
    # A blend from a neutral ankle in BODY coordinates slides as the
    # character translates. Anchor the outgoing idle pose to the room.
    var a0=w.landings[0]
@@ -257,7 +288,7 @@ func apply(stage):
   targets[s].y=min_y+raise*mix
   floorlimit.append(min_y)
   var planar2=Vector2(thigh.origin.x-targets[s].x,thigh.origin.z-targets[s].z).length_squared()
-  var desired_len=ab.length()+bc.length()-.0018
+  var desired_len=ab.length()+bc.length()-(.0041 if live else .0018)
   var free_y=targets[s].y+sqrt(maxf(.02,desired_len*desired_len-planar2))-thigh.origin.y
   if moving:
    # Spare a small amount of true aerial clearance while the foot crosses
@@ -277,6 +308,8 @@ func apply(stage):
  var shared=1.-smoothstep(0.,.16,w.sample_u)*(1.-smoothstep(.81,1.,w.sample_u))
  var stance=lerpf(comfortable_y[1-w.lifted],(comfortable_y[0]+comfortable_y[1])*.5,shared*.72)
  var wanted=desired_hip.y+clampf(stance-desired_hip.y,-.044,.020)*lerpf(.52,.23,transition)
+ if live:
+  wanted=desired_hip.y+clampf(stance-desired_hip.y,-.028,.018)*lerpf(.40,.16,transition)
  if not tracked_height or w.weight<.08:pelvis_height=old_hip.y
  tracked_height=true
  pelvis_height=lerpf(pelvis_height,wanted,1.-exp(-stage.living.pose_dt*14.))
@@ -284,6 +317,11 @@ func apply(stage):
  # translated to fake a comfortable pose. Blend the bound smoothly.
  var ceiling=minf(reachable_y[0],reachable_y[1])
  var allowed=pelvis_height-smoothmax(0.,pelvis_height-ceiling,.011)
+ if live:
+  # Do not let the tracked hips build up a latent upward correction
+  # under a planted-leg reach limit. When the rear foot leaves, release
+  # from the real rendered height rather than popping to the old target.
+  pelvis_height=minf(pelvis_height,allowed+.0045)
  rig.set_bone_pose_position(hips,Vector3(desired_hip.x,allowed,desired_hip.z))
  for s in 2:
   var g=groups[s]
@@ -296,6 +334,10 @@ func apply(stage):
    # Preserve measured aerial knee extension when the shorter apartment
    # stride would otherwise pull the knee nearly straight mid-swing.
    var flex=relax_flex(recorded_flex[s],deg_to_rad(lerpf(36.,27.,maxf(transition,short_step))),deg_to_rad(lerpf(24.,17.,maxf(transition,short_step))))
+   if live:
+    # Preserve the characteristic measured swing flex, just cap its
+    # non-linear amplification on short recovery steps and sharp turns.
+    flex=relax_flex(recorded_flex[s],deg_to_rad(lerpf(31.,23.,short_step)),deg_to_rad(lerpf(22.,16.,short_step)))
    var c=l.x*l.x+l.y*l.y+2.*l.x*l.y*cos(flex)
    var lateral=Vector2(t.origin.x-targets[s].x,t.origin.z-targets[s].z).length_squared()
    var ideal=t.origin.y-sqrt(maxf(.02,c-lateral))

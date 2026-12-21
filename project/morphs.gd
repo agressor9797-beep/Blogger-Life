@@ -212,17 +212,26 @@ func build(node,arrays,keys,mat):
   if defaults.has(keys[i]) or keys[i]=="chestCompact":bindings.append([node,i,keys[i]])
 
 func apply(state,rig):
+ # Each normalized slider value is computed once even though as many
+ # as seventeen meshes may bind it. Compare in the engine's exact real_t
+ # representation before queuing a renderer blend-shape update.
+ var weights={}
+ var engine_float=PackedFloat32Array([0.])
  for binding in bindings:
   var key=binding[2]
-  var source_key="chest" if key=="chestCompact" else key
-  var delta=state[source_key]-defaults[source_key]
-  var span=100.-defaults[source_key] if delta>0 else float(defaults[source_key])
-  var value=clampf(delta/span,-1.,1.)
-  # Ease into the minimum to prevent dark shading at extreme combinations.
-  if key=="chest" or key=="chestCompact":
-   value=maxf(0.,-value if key=="chestCompact" else value)
-   value*=smoothstep(0.,.10,value) # C1 at neutral; a single continuous editor slider.
-  elif value<-.9:value=-.9+(value+.9)*.8
+  if not weights.has(key):
+   var source_key="chest" if key=="chestCompact" else key
+   var delta=state[source_key]-defaults[source_key]
+   var span=100.-defaults[source_key] if delta>0 else float(defaults[source_key])
+   var value=clampf(delta/span,-1.,1.)
+   # Same endpoints, same mathematical drive, then one engine float conversion.
+   if key=="chest" or key=="chestCompact":
+    value=maxf(0.,-value if key=="chestCompact" else value)
+    value*=smoothstep(0.,.10,value)
+   elif value<-.9:value=-.9+(value+.9)*.8
+   engine_float[0]=value
+   weights[key]=engine_float[0]
+  var value:float=weights[key]
   if binding[0].get_blend_shape_value(binding[1])!=value:
    binding[0].set_blend_shape_value(binding[1],value)
  leg_scale=1.+(state.legLength-50)*.00135

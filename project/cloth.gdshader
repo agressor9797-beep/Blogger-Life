@@ -1,4 +1,5 @@
 shader_type spatial;
+global uniform float atelier_texture_bias;
 render_mode cull_disabled;
 uniform vec3 dye:source_color;
 uniform float finish;
@@ -55,13 +56,13 @@ void vertex(){
 }
 void fragment(){
  if(!FRONT_FACING) NORMAL=-NORMAL;
- vec4 weave=texture(fiber,UV*vec2(2.5,1.3));
+ vec4 weave=texture(fiber,UV*vec2(2.5,1.3),atelier_texture_bias);
  float shade=.86+.28*weave.b;
  float bump=.18;
  if(textile==7){shade=.85+.18*weave.b; bump=.105;}
  if(textile==1 || textile==4){
   float y=UV.y;
-  float wash=texture(fiber,UV*vec2(1.7,.64)).a;
+  float wash=texture(fiber,UV*vec2(1.7,.64),atelier_texture_bias).a;
   float creases=sin(42.*y+4.*cos(12.*UV.x)+wash*2.);
   shade=.84+.24*(wash-.5)+.29*(weave.b-.5)+.066*creases*smoothstep(.35,.68,y);
   if(textile==1)shade*=1.-.23*(1.-smoothstep(.15,.23,y));
@@ -83,8 +84,8 @@ void fragment(){
  }
  vec2 tiling=surface_kind==2?vec2(2.4,1.3):vec2(1.7,1.);
  vec2 uv=UV*tiling;
- vec3 orm=texture(arm_map,uv).rgb;
- float luma=dot(texture(base_map,uv).rgb,vec3(.2126,.7152,.0722));
+ vec3 orm=texture(arm_map,uv,atelier_texture_bias).rgb;
+ float luma=dot(texture(base_map,uv,atelier_texture_bias).rgb,vec3(.2126,.7152,.0722));
  float mid=surface_kind==0?.431:(surface_kind==1?.153:.044);
  if(OUTPUT_IS_SRGB)mid=surface_kind==0?.687:(surface_kind==1?.418:.205);
  float relief=clamp(luma/max(.01,mid),.44,1.52);
@@ -114,7 +115,7 @@ void fragment(){
   RIM=.095*(1.-leather);
   RIM_TINT=.85;
  }
- vec3 n=texture(pbr_normal,uv).rgb;
+ vec3 n=texture(pbr_normal,uv,atelier_texture_bias).rgb;
  NORMAL_MAP=vec3(n.rg+(weave.rg-.5)*bump,n.b);
  // Do not amplify very small leather pores or brushed-metal/denim sparkle.
  NORMAL_MAP_DEPTH=amount*(surface_kind==2?.22:(surface_kind==1?.43:.34));
@@ -124,7 +125,7 @@ void fragment(){
   // RG: yarn, pore or nap slopes. Mip footprints filter them at room distance.
   vec2 xy=UV*material_scale;
   if(cloth_profile==6 || cloth_profile==9)xy*=vec2(1.8,1.);
-  vec4 micro=texture(swatch,xy);
+  vec4 micro=texture(swatch,xy,atelier_texture_bias);
   // Integrating a normal/height texture alone does not fully remove lobe
   // shimmer when the repeat approaches 1–2 screen pixels. Narrow the
   // micro-lobe contrast before the Nyquist edge, retaining the bulk finish.

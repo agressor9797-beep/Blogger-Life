@@ -1,0 +1,10 @@
+Studio-only demonstration of actual project SFX, not Android playback.
+00.00 — Wood, shoes
+01.47 — Carpet, shoes
+02.52 — Wood, bare
+03.61 — Tile, bare
+04.74 — Chair and wardrobe
+07.66 — Kitchen
+09.83 — Desk
+14.02 — Delivery
+15.20 — Evening

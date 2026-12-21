@@ -45,6 +45,9 @@ static func required_y(shoe:int,s:int,rot:Basis,xz:Vector2,scale_y:float,_walk)-
  var i=clampi(roundi((xz.y-oz)*inv_spacing),0,h-1)*w+clampi(roundi((xz.x-ox)*inv_spacing),0,w-1)
  var y=Vector3(rot.x.y,rot.y.y,rot.z.y)*scale_y
  var res=-1.
+ if _walk!=null and _walk.has_method("free_flat_surface"):
+  for p in flat_points[k][s]:res=maxf(res,-y.dot(p))
+  return res+.00030+(.00125 if shoe==4 else 0.)
  if uniform[i]:
   for p in flat_points[k][s]:res=maxf(res,-y.dot(p))
   res+=field[i]*.00025

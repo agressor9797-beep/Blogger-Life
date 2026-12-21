@@ -1,0 +1,90 @@
+extends SceneTree
+## ZIP/PCK-integrity test; headless does not prove a rendered GPU backend.
+var cases: Array[String] = []
+var failed: Array[String] = []
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(ok: bool, label: String) -> bool:
+	cases.append(label)
+	if not ok:
+		failed.append(label)
+	print("ok ",label) if ok else print("FAIL ",label)
+	return ok
+
+func frames(count: int) -> void:
+	for i in count:
+		await physics_frame
+
+func tap(button: Button) -> void:
+	for down in [true,false]:
+		var ev := InputEventScreenTouch.new()
+		ev.window_id = root.get_window_id()
+		ev.index = 0
+		ev.position = root.get_final_transform() * button.get_global_rect().get_center()
+		ev.pressed = down
+		Input.parse_input_event(ev)
+		Input.flush_buffered_events()
+		await frames(3)
+
+func finish() -> void:
+	print("APK50 ",cases.size()," checked, ",failed.size()," failed: ",failed)
+	quit(0 if failed.is_empty() else 1)
+
+func run() -> void:
+	root.size = Vector2i(1280,720)
+	var expected := OS.get_environment("APK50_EXPECT_VARIANT")
+	var method := "gl_compatibility" if expected == "gles" else "mobile"
+	check(ProjectSettings.get_setting("application/config/version") == "0.9.16-diagnostics-test", "packaged version №50")
+	check(ProjectSettings.get_setting("atelier/diagnostics50/export_variant") == expected, "packaged renderer variant")
+	check(ProjectSettings.get_setting("rendering/renderer/rendering_method") == method and ProjectSettings.get_setting("rendering/renderer/rendering_method.mobile") == method, "matching requested renderer on desktop/mobile")
+	check(ProjectSettings.get_setting("rendering/rendering_device/fallback_to_opengl3") == true, "OpenGL fallback permitted; actual method reported separately")
+	var bridge = load("res://diagnostics50_android.gd")
+	if check(bridge is Script, "stock Android report/PSS bridge loads from APK"):
+		check(bridge.sdk_level() == 0 and bridge.process_memory() == null and bridge.device_metrics().android_thermal_status == null, "non-Android JVM data remains explicitly unavailable")
+		check(bridge.save_report("test.json","{}") == "", "desktop cannot be passed off as Android export")
+		check(not bridge.request_report_file("test.json","{}",func(_v):pass) and not bridge.share_report("test.json","{}",func(_v):pass), "desktop doesn't claim Android chooser")
+		check(bridge._safe_name("../a.json") == "" and bridge._safe_name("Atelier-Diagnostic50-20261221.json") != "", "report filename traversal rejected")
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		print("APK50 ACTIVE ",JSON.stringify({"requested":method,"active":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"reported_version":RenderingServer.get_video_adapter_api_version(),"adapter":RenderingServer.get_video_adapter_name(),"fallback":RenderingServer.get_current_rendering_method()!=method,"platform":OS.get_name()}))
+	else:
+		print("APK50 headless; no actual GPU adapter claim")
+	var main = load(ProjectSettings.get_setting("application/run/main_scene"))
+	if not check(main is PackedScene, "packaged normal startup scene present"):
+		finish()
+		return
+	var stage = main.instantiate()
+	root.add_child(stage)
+	await frames(10)
+	var entry: Button = null
+	for candidate in stage.panel.root.find_children("*","Button",true,false):
+		if candidate.is_visible_in_tree() and candidate.text == "Квартира":
+			entry = candidate
+			break
+	if not check(entry != null, "real entry «Квартира» is visible"):
+		finish()
+		return
+	var prior: Dictionary = stage.state.duplicate(true)
+	await tap(entry)
+	await frames(6)
+	var roam = stage.get("roam")
+	if not check(is_instance_valid(roam) and roam.cam.current, "ordinary touch opens real third-person apartment"):
+		finish()
+		return
+	var button: Button = roam.hud.get("diagnostics_button")
+	if not check(button != null and button.is_visible_in_tree(), "actual diagnostic launch button"):
+		finish()
+		return
+	await tap(button)
+	await frames(6)
+	var diag = roam.get("diagnostics")
+	if check(is_instance_valid(diag) and diag.is_open(), "actual touch opens diagnosis panel"):
+		check(stage.state == prior and not diag.active(), "opening diagnostics alone doesn't modify avatar or start profiling")
+		diag.close()
+	await frames(7)
+	check(not diag.is_open(), "diagnostic panel closes and does not change saves")
+	stage.queue_free()
+	await frames(2)
+	finish()

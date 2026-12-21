@@ -1,0 +1,495 @@
+{
+  "audio": "Dummy",
+  "checks": [
+    {
+      "label": "Загружен настоящий studio.tscn и модуль №57",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Чистая установка: титул, карьеры ещё нет",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Музыка титула воспроизводится в паузе",
+      "observed": [
+        [
+          "res://audio/music/menu_01.ogg",
+          -4.46128034591675,
+          "Music"
+        ]
+      ],
+      "ok": true
+    },
+    {
+      "label": "Кнопка доступна: Настройки",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Настройки доступны до создания",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Кнопка доступна: Звук",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Пять действующих каналов громкости",
+      "observed": 5,
+      "ok": true
+    },
+    {
+      "label": "Клавиша на ползунке изменила уровень музыки в микшере",
+      "observed": [
+        56.0,
+        55.0,
+        0.55
+      ],
+      "ok": true
+    },
+    {
+      "label": "Уровень 37% дошёл до звуковой подсистемы",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Кнопка доступна: Назад",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Кнопка доступна: Закрыть",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Возврат к титулу без нежелательного старта игры",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Кнопка доступна: Начать игру",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Титул → редактор",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "При смене титул → редактор перекрываются две реальные музыкальные дорожки",
+      "observed": [
+        [
+          "res://audio/music/editor_02.ogg",
+          -12.1204481124878,
+          "Music"
+        ],
+        [
+          "res://audio/music/menu_01.ogg",
+          -4.13455247879028,
+          "Music"
+        ],
+        [
+          "res://audio/sfx/ui_3.wav",
+          -4.6521258354187,
+          "UI"
+        ]
+      ],
+      "ok": true
+    },
+    {
+      "label": "В редакторе отдельная композиция",
+      "observed": [
+        [
+          "res://audio/music/editor_02.ogg",
+          -3.11981296539307,
+          "Music"
+        ],
+        [
+          "res://audio/music/menu_01.ogg",
+          -19.2198505401611,
+          "Music"
+        ]
+      ],
+      "ok": true
+    },
+    {
+      "label": "Кнопка доступна: Начать игру",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Диалог создания One показан",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "One в квартире; редактор закрыт",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Днём в квартире другой трек",
+      "observed": [
+        [
+          "res://audio/music/day_01.ogg",
+          -3.0,
+          "Music"
+        ]
+      ],
+      "ok": true
+    },
+    {
+      "label": "В сцене есть разные пространственные источники квартиры",
+      "observed": [
+        {
+          "bus": "Ambience",
+          "name": "WindowStreet",
+          "path": "res://audio/room_tone/window_city.ogg",
+          "paused": false,
+          "playing": true,
+          "xyz": "(-0.34, 1.66, -2.36)"
+        },
+        {
+          "bus": "Ambience",
+          "name": "BedroomNight",
+          "path": "res://audio/room_tone/night_air.ogg",
+          "paused": false,
+          "playing": false,
+          "xyz": "(-3.35, 1.62, -2.36)"
+        },
+        {
+          "bus": "Ambience",
+          "name": "RefrigeratorCompressor",
+          "path": "res://audio/room_tone/fridge_motor.ogg",
+          "paused": false,
+          "playing": true,
+          "xyz": "(2.925, 0.66, -1.765)"
+        },
+        {
+          "bus": "Ambience",
+          "name": "ComputerFan",
+          "path": "res://audio/room_tone/pc_air.ogg",
+          "paused": false,
+          "playing": true,
+          "xyz": "(-0.22, 0.9, -1.79)"
+        },
+        {
+          "bus": "Ambience",
+          "name": "WindowBird",
+          "path": "res://audio/room_tone/birds_3.ogg",
+          "paused": false,
+          "playing": true,
+          "xyz": "(-3.408607, 1.9, -2.71)"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "label": "Заказ еды действительно в пути",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Рабочий заказ запущен",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Кнопка доступна: GameMenu",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Меню HUD реально ставит SceneTree на паузу",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "180 кадров паузы: не изменились время, потребности, остаток таймера работы, доставка и позиция",
+      "observed": {
+        "after": {
+          "carry": 0.81666666666667,
+          "cash": 420,
+          "energy": 87.925,
+          "fridge": {
+
+          },
+          "jobs": {
+            "end": 564,
+            "job_id": "0:clip",
+            "kind": "job",
+            "label": "Вертикальный клип для кафе",
+            "level": 1,
+            "pay": 195,
+            "start": 482
+          },
+          "minute": 482,
+          "orders": [
+            {
+              "due": 514,
+              "id": 1,
+              "items": {
+                "oats": 1
+              }
+            }
+          ],
+          "personal": {
+
+          },
+          "pos": "(0.38, 0.0, 1.02)",
+          "satiety": 74.905
+        },
+        "before": {
+          "carry": 0.81666666666667,
+          "cash": 420,
+          "energy": 87.925,
+          "fridge": {
+
+          },
+          "jobs": {
+            "end": 564,
+            "job_id": "0:clip",
+            "kind": "job",
+            "label": "Вертикальный клип для кафе",
+            "level": 1,
+            "pay": 195,
+            "start": 482
+          },
+          "minute": 482,
+          "orders": [
+            {
+              "due": 514,
+              "id": 1,
+              "items": {
+                "oats": 1
+              }
+            }
+          ],
+          "personal": {
+
+          },
+          "pos": "(0.38, 0.0, 1.02)",
+          "satiety": 74.905
+        }
+      },
+      "ok": true
+    },
+    {
+      "label": "Кнопка доступна: Настройки",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Кнопка доступна: Графика",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Панель графики работает в паузе",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Закрытие графики вернуло в настройки и сохранило паузу",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Кнопка доступна: Управление",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Панель чувствительности открылась в паузе",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Закрытие управления вернуло в паузу",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "После снятия паузы работа идёт, без скачка на время паузы",
+      "observed": [
+        483,
+        500
+      ],
+      "ok": true
+    },
+    {
+      "label": "Доставка после снятия паузы действительно может завершиться",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Начат настоящий сон",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Кнопка доступна: GameMenu",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Меню HUD реально ставит SceneTree на паузу",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Пауза во время сна: не продвигается ускоренная симуляция",
+      "observed": {
+        "after": {
+          "carry": 0.633333333333336,
+          "cash": 615,
+          "energy": 81.8016666666667,
+          "fridge": {
+            "oats": 1
+          },
+          "jobs": {
+
+          },
+          "minute": 572,
+          "orders": [],
+          "personal": {
+            "done": "One проснулась.",
+            "end": 1044,
+            "kind": "sleep",
+            "label": "Сон",
+            "nutrition": 0.0,
+            "start": 564
+          },
+          "pos": "(0.38, 0.0, 1.02)",
+          "satiety": 69.9016666666666
+        },
+        "before": {
+          "carry": 0.633333333333336,
+          "cash": 615,
+          "energy": 81.8016666666667,
+          "fridge": {
+            "oats": 1
+          },
+          "jobs": {
+
+          },
+          "minute": 572,
+          "orders": [],
+          "personal": {
+            "done": "One проснулась.",
+            "end": 1044,
+            "kind": "sleep",
+            "label": "Сон",
+            "nutrition": 0.0,
+            "start": 564
+          },
+          "pos": "(0.38, 0.0, 1.02)",
+          "satiety": 69.9016666666666
+        }
+      },
+      "ok": true
+    },
+    {
+      "label": "Кнопка доступна: Сохранить",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Кнопка сохранить оставляет игру на паузе",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Кнопка доступна: На главный экран",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Выход с незавершённым сном ведёт на титул",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Загружен настоящий studio.tscn и модуль №57",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Перезапуск восстановил карьеру и уровень звука",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Кнопка доступна: Продолжить",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Продолжить после перезапуска ведёт в квартиру",
+      "observed": null,
+      "ok": true
+    },
+    {
+      "label": "Треки не запускаются заново в 338 минут",
+      "observed": {
+        "after": {
+          "day": "day_02",
+          "night": "night_02",
+          "title": "menu_01"
+        },
+        "before": {
+          "day": "day_02",
+          "title": "menu_01"
+        },
+        "fade": 2.45,
+        "old_fade": 2.45
+      },
+      "ok": true
+    },
+    {
+      "label": "Треки не запускаются заново в 1210 минут",
+      "observed": {
+        "after": {
+          "day": "day_02",
+          "night": "night_02",
+          "title": "menu_01"
+        },
+        "before": {
+          "day": "day_02",
+          "night": "night_02",
+          "title": "menu_01"
+        },
+        "fade": 2.45,
+        "old_fade": 2.45
+      },
+      "ok": true
+    },
+    {
+      "label": "После реального изменения часов включилась ночная композиция",
+      "observed": [
+        [
+          "res://audio/music/night_02.ogg",
+          -3.0,
+          "Music"
+        ],
+        [
+          "res://audio/sfx/notify_3.wav",
+          -4.10010004043579,
+          "SFX"
+        ]
+      ],
+      "ok": true
+    }
+  ],
+  "engine": "4.5.1-stable (official)",
+  "failed": [],
+  "limits": "Desktop headless, synthetic pointer; no Android latency, loudspeaker quality or finger ergonomics claim. Fixed 60 simulation FPS, not a performance benchmark.",
+  "render": "gl_compatibility",
+  "viewport": "[P: (0.0, 0.0), S: (1280.0, 1280.0)]"
+}

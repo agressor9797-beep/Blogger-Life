@@ -26,6 +26,14 @@ var eyes=["ffffff","b17438","528365","4d739a"]
 var necklace=preload("res://jewelry.gd").new()
 var bracelet=preload("res://jewelry.gd").new()
 var panel
+var career_game: Node
+var roam # primary apartment controller; editor remains independent
+# Diagnostics #50 are temporary runtime masks; no normal or saved default changes.
+var diagnostic_no_character50:=false
+var diagnostic_no_hair50:=false
+var diagnostic_no_ik50:=false
+var diagnostic_no_morph_writes50:=false
+var graphics=preload("res://graphics49.gd").new()
 var morphs=preload("res://morphs.gd").new()
 var garment_clearance=preload("res://garment_clearance.gd").new()
 var batch=preload("res://batch_assets.gd").new()
@@ -41,7 +49,9 @@ func _ready():
    for k in state:
     if data.has(k):state[k]=type_convert(data[k],typeof(state[k]))
  add_child(pivot)
- var model=preload("res://data/one.glb").instantiate()
+ # One's authored materials/parts keep their own references; the source
+ # PackedScene need not stay resident after its meshes are fitted.
+ var model=load("res://data/one.glb").instantiate()
  pivot.add_child(model)
  rig=model.find_child("Skeleton3D",true,false)
  for m in model.find_children("*","MeshInstance3D",true,false):
@@ -79,6 +89,9 @@ func _ready():
  bracelet.cuff(rig)
  rig.add_child(living.device)
  lighting()
+ graphics.name="GraphicsSettings"
+ add_child(graphics)
+ graphics.setup(self,state.quality)
  if shot!="catalog":podium()
  add_child(camera)
  camera.projection=Camera3D.PROJECTION_ORTHOGONAL
@@ -89,7 +102,12 @@ func _ready():
  if shot!="catalog":
   panel=preload("res://editor.gd").new()
   add_child(panel)
+  if shot=="" and "--legacy55" not in OS.get_cmdline_user_args():
+   career_game=load("res://career/game.gd").new()
+   add_child(career_game)
+   career_game.setup(self)
   panel.build(self)
+  if is_instance_valid(career_game):career_game.boot()
  if shot!="":capture()
 var key_light:DirectionalLight3D
 func lighting():
@@ -122,10 +140,6 @@ func apply():
  state.hair=clampi(state.hair,0,4)
  styles.select(state.hair)
  hair_motion.configure(state)
- get_viewport().msaa_3d=[0,1,2][state.quality]
- get_viewport().scaling_3d_scale=[.75,.95,1.][state.quality]
- key_light.shadow_enabled=state.quality>0
- Engine.max_fps=60 if state.quality==2 else 30
  # The chain is modelled in body space before its chest attachment.
  necklace.scale=Vector3(1.+.001*(state.shoulder-44),1.,1.+.0014*(state.weight-38)+.0023*(state.chest-50))
  necklace.visible=state.chain
@@ -183,10 +197,51 @@ func apply_joint_rotation(id,world_delta):
  var local=frame.inverse()*world_delta*frame
  rig.set_bone_pose_rotation(id,(rig.get_bone_rest(id).basis*local).get_rotation_quaternion())
 
+var eye_lead=0.
+var head_focus=Vector2.ZERO
+var chest_focus=0.
+
+func update_focus(dt):
+ var w=living.walk
+ var travel=smoothstep(0.,1.,w.weight)
+ var cue=0.
+ if w.data_pose and not w.settling:
+  # Look one landing ahead. Interpolate through the wrap at +/- pi.
+  var i=w.step+2
+  var next=min(i+1,w.landings.size()-1)
+  var heading=lerp_angle(w.landings[i].y,w.landings[next].y,w.sample_u)
+  cue=clampf(angle_difference(spin,heading)/.86,-1.,1.)
+ eye_lead=lerpf(eye_lead,cue,1.-exp(-dt*14.))
+ expression.update(dt,living.attention,living.smile,living.tidy,travel,eye_lead,not diagnostic_no_morph_writes50)
+ var free=1.-maxf(living.tidy,living.phone)
+ var focus=Vector2(expression.gaze.x*.032+travel*.146*eye_lead,-expression.gaze.y*.023)
+ head_focus=head_focus.lerp(focus*free,1.-exp(-dt*5.7))
+ chest_focus=lerpf(chest_focus,head_focus.x,1.-exp(-dt*3.5))
+
+# Add small rotations in the bind frame after the captured clip is blended.
+# Each affected bone is rebuilt from its rest pose every frame by stance/animate.
+func orient(id,angles):
+ var frame=rig.get_bone_global_rest(id).basis.orthonormalized()
+ var delta=frame.inverse()*Basis.from_euler(angles)*frame
+ rig.set_bone_pose_rotation(id,(rig.get_bone_pose_rotation(id)*delta.get_rotation_quaternion()).normalized())
+
+func follow_focus(head,chest,breath):
+ var free=1.-maxf(living.tidy,living.phone)
+ var travel=smoothstep(0.,1.,living.walk.weight)
+ var lift=-.009*breath*free*(1.-.65*travel)
+ orient(chest,Vector3(lift,.21*chest_focus*free,0.))
+ var turn=(head_focus.x-.21*chest_focus)*free
+ var tilt=(head_focus.y-lift)*free
+ orient(rig.find_bone("Neck"),Vector3(.34*tilt,.37*turn,-.055*turn))
+ orient(head,Vector3(.66*tilt,.63*turn,-.09*turn))
+
 func animate(dt):
+ if diagnostic_no_character50:return
  time+=dt
  var t=time
- var breath=sin(t*1.49+.19*sin(.62*t))
+ # Shorter inhale and a slower release, with a quiet pause at the bottom.
+ var phase=fposmod(t*1.49+.19*sin(.62*t),TAU)/TAU
+ var breath=-1.+2.*smoothstep(0.,.39,phase)*(1.-smoothstep(.39,.94,phase))
  var move=sin(t*1.32)
  living.walk.rocker_shoe=state.foot
  living.walk.ground_clearance=.115+(-.0005 if state.foot==0 else .0026)
@@ -196,25 +251,26 @@ func animate(dt):
  pivot.rotation.y=spin
  living.update(t,dt,not living.walk.active and target>1.35 and (panel==null or not panel.root.visible or panel.page not in [1,2]))
  stance(t,breath,move)
- expression.update(dt,living.attention,living.smile,living.tidy)
+ update_focus(dt)
  pose("Jaw",Vector3.RIGHT,.017*expression.weights.x+.122*expression.mouth_open)
  var head=rig.find_bone("Head")
  var nod=-.018*living.walk.stride*living.walk.weight+.31*living.attention+.14*living.tidy+.021*sin(t*1.26)+.046*expression.weights.y-.03*expression.weights.z
- var yaw=.56*living.walk.pelvis+living.walk.look*living.walk.weight-.19*living.attention+.24*living.tidy+.046*sin(t*.83)+expression.gaze.x*.006
+ var yaw=.56*living.walk.pelvis+living.walk.look*living.walk.weight-.19*living.attention+.24*living.tidy+.012*sin(t*.83)
  apply_joint_rotation(head,Basis.from_euler(Vector3(nod,yaw,.022*sin(t*.71)+.04*expression.weights.w)))
- pose("Chest",Vector3.RIGHT,.008*breath+living.walk.lean*living.walk.weight)
+ pose("Chest",Vector3.RIGHT,-.005*breath+living.walk.lean*living.walk.weight)
  var chest=rig.find_bone("Chest")
  rig.set_bone_pose_rotation(chest,rig.get_bone_pose_rotation(chest)*Quaternion(Vector3.UP,.034*sin(.49*t+.3)*(1.-.70*living.walk.weight)-1.44*living.walk.pelvis+.022*living.walk.shoulder+living.walk.chest_turn*living.walk.weight))
  if living.walk.data_pose:
   mocap.apply(self)
- elif is_instance_valid(panel) and is_instance_valid(panel.apartment) and panel.apartment.visible:
+ elif is_instance_valid(roam) and not diagnostic_no_ik50:
   mocap.settle_idle_floor(self)
+ follow_focus(head,chest,breath)
  garment_clearance.apply(self)
  var motion=hem.step(dt,spin,living.shift,parts.Muse.visible)
  if parts.Muse.visible:
   for mat in skirt_materials:mat.set_shader_parameter("hem_motion",motion)
  living.device.follow(rig,living.phone)
- hair_motion.update(rig,spin,dt)
+ hair_motion.update(rig,spin,dt,not diagnostic_no_hair50)
  var extra=(1.74+morphs.rise)*pivot.scale.y-1.74
  var wide=smoothstep(1.1,1.8,target)
  camera.size=lerpf(camera.size,target+wide*(.16+max(0.,extra)*1.13),1.-exp(-10.*dt))
@@ -265,7 +321,9 @@ func podium():
 
 var swatches=[]
 func install_kit():
- var kit=preload("res://data/kit.glb").instantiate()
+ # The temporary imported kit scene must not pin the discarded raw
+ # clothing meshes after the independent morph-ready arrays are installed.
+ var kit=load("res://data/kit.glb").instantiate()
  var shoes=preload("res://stride_skin.gd")
  for node in kit.find_children("*","MeshInstance3D",true,false):
   var key=str(node.name)

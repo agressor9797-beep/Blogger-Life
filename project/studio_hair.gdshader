@@ -1,5 +1,7 @@
 shader_type spatial;
+global uniform float atelier_texture_bias;
 render_mode cull_disabled;
+#include "res://sunset_rim54.gdshaderinc"
 uniform sampler2D fibers: repeat_enable,filter_linear_mipmap;
 uniform vec3 tint:source_color;
 uniform vec3 tips:source_color;
@@ -41,6 +43,7 @@ vec3 garment_contact(vec3 p,bool front){
 varying float gradient;
 varying vec3 direction;
 varying float shaft_mask;
+varying vec3 outer_lock_n55;
 varying float shift_mask;
 void vertex(){
  int zone=int(floor(UV2.x));
@@ -79,6 +82,15 @@ void vertex(){
  BINORMAL=normalize(frame*BINORMAL);
  gradient=zone==0?.21*UV.y:mix(.06,1.,smoothstep(.11,.98,UV.y));
  if(zone==4)gradient*=.72;
+ window55=vec4(0.);
+ outer_lock_n55=vec3(0.,0.,1.);
+ if(room_rim54>.001){
+  window55=sample_window55((MODEL_MATRIX*vec4(VERTEX,1.)).xyz,mat3(VIEW_MATRIX));
+  // Continuous outer hair mantle, not the alternating front/back normals
+  // of individual ribbon edges; avoid glittering wires at the 50% profile.
+  vec3 radial=vec3(p.x*6.4,max(p.y-1.57,0.)*9.+.012,(p.z+.017)*6.9);
+  outer_lock_n55=normalize(mat3(MODELVIEW_MATRIX)*frame*normalize(radial));
+ }
 }
 void fragment(){
  if(!FRONT_FACING)NORMAL=-NORMAL;
@@ -86,7 +98,7 @@ void fragment(){
  float seed=fract(UV2.x);
  // Fiber atlas: bundled pigment (R), signed cross-fibre slope (G), shaft
  // thickness (B). One mip-filtered fetch, fixed to the authored lock coordinates.
- vec3 fiber=texture(fibers,vec2(UV.x*.38+seed,UV.y)).rgb;
+ vec3 fiber=texture(fibers,vec2(UV.x*.38+seed,UV.y),atelier_texture_bias).rgb;
  shaft_mask=fiber.b;
  shift_mask=fiber.g-.5;
  vec3 natural=OUTPUT_IS_SRGB?vec3(.365,.244,.193):vec3(.110,.048,.031);
@@ -96,6 +108,22 @@ void fragment(){
  ALBEDO*=mix(vec3(.955,.94,.93),vec3(1.055,1.035,1.015),fiber.b);
  if(UV2.x>5.)ALBEDO=vec3(.065,.033,.039);
  NORMAL=normalize(NORMAL+.37*(fiber.g-.5)*TANGENT);
+ if(room_rim54>.001 && UV2.x<5.){
+  vec3 n=normalize(NORMAL);
+  vec3 envelope=normalize(mix(outer_lock_n55,n,.24));
+  vec3 t=light_terms55(envelope,VIEW,window55.xyz);
+  // A soft fibre-aligned sheen, separated from edge transmission. Atlas masks
+  // modulate both; this does not add a flat colored stripe along every strand.
+  vec3 half_vec=normalize(window55.xyz+VIEW+vec3(.0001));
+  float dot_f=dot(direction,half_vec)+.17*dot(n,half_vec)+.08*shift_mask;
+  float sheen=max(1.-dot_f*dot_f,0.);
+  sheen*=sheen; sheen*=sheen; sheen*=sheen;
+  vec3 body=ALBEDO*(vec3(.28,.22,.21)+vec3(.99,.53,.27)*t.x);
+  float mask_f=.39+.61*fiber.b;
+  vec3 shaft=vec3(.34,.17,.071)*t.z*sheen*(.35+.65*fiber.r);
+  vec3 edge=vec3(.61,.363,.171)*t.y;
+  EMISSION=room_rim54*window55.w*(body+mask_f*(shaft+edge));
+ }
  ROUGHNESS=.62;
  SPECULAR=.2;
 }

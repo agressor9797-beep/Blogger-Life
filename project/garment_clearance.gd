@@ -19,7 +19,8 @@ func apply(app):
  var lower=int(app.state.denims)
  # These four authored silhouettes individually intersected the hands. Keep
  # leggings, hosiery, underwear and bare poses exactly as they were.
- if not dress and lower not in [1,2,3,4]:return
+ if not dress and (lower<1 or lower>4):return
+ var narrow=not dress and lower!=4
  var r=app.rig
  if hips<0:install(r)
  var to_hip=rest_hip*r.get_bone_global_pose(hips).affine_inverse()
@@ -28,6 +29,7 @@ func apply(app):
  for i in 2:
   var side=1. if i==0 else -1.
   var upper=groups[i][0];var U=r.get_bone_global_pose(upper)
+  var upper_y=(to_hip*U.origin).y
   var rot=0.
   for pair in groups[i][1]:
    var at=r.get_bone_global_pose(pair[0]).origin
@@ -37,7 +39,7 @@ func apply(app):
    var rib=1.-smoothstep(1.005,1.12,p.y)
    var rx=lerpf(.177,.256,1.-smoothstep(.81,1.035,p.y))*shape
    var rz=.207*shape
-   if not dress and lower!=4:
+   if narrow:
     # Straight denim/shorts vs. A-line flare; prevent a needless outward
     # offset on narrow pieces, and only steer while alongside the garment.
     rx=lerpf(.152,.216,1.-smoothstep(.868,1.057,p.y))*shape
@@ -48,7 +50,7 @@ func apply(app):
    if z>=rz+.017:continue
    var x=rx*pow(maxf(0.,1.-(z/rz)**3.),1./3.)
    var missing=(x+float(pair[1])+.025-p.x*side)*rib
-   var lever=maxf(.19,(to_hip*U.origin).y-p.y)
+   var lever=maxf(.19,upper_y-p.y)
    rot=maxf(rot,clampf(missing/lever,0.,.27))
   if rot>.00001:
    # The sampled clip remains authoritative; apply only a bounded local-space
