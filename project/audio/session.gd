@@ -28,12 +28,13 @@ func setup(owner):
  title=Title.new();layer.add_child(title)
  title.play_requested.connect(_play)
  title.settings_requested.connect(open_menu.bind("settings"))
- menu=Menu.new();layer.add_child(menu);menu.setup(director)
+ menu=Menu.new();layer.add_child(menu);menu.setup(director,game.life)
  menu.resume_requested.connect(resume)
  menu.save_requested.connect(_save)
  menu.title_requested.connect(_title_leave)
  menu.graphics_requested.connect(_graphics)
  menu.controls_requested.connect(_controls)
+ menu.portable_reload_requested.connect(_reload_portable)
  game.stage.graphics.closed.connect(_side_closed)
  game.life.sound_event.connect(cue)
  get_tree().node_added.connect(_on_node)
@@ -64,6 +65,7 @@ func show_title():
  menu.dismiss()
  game.stage.panel.root.hide()
  title.present(game.is_created(),str(game.stage.state.name))
+ title.set_process_input(true)
  director.set_scene("title")
  _pause(true)
 
@@ -114,6 +116,9 @@ func open_menu(page:String="home"):
  if not return_from.is_empty() or menu.visible:return
  if context=="world" and game.is_modal():return
  if is_instance_valid(game.start_dialog):return
+ # Keep the title art behind settings but stop its raw-touch router.
+ # Otherwise it consumes the emulated clicks used by the transfer editor.
+ if context=="title":title.set_process_input(false)
  _pause(true)
  menu.present(context,page)
 
@@ -121,6 +126,7 @@ func resume():
  menu.dismiss()
  if context=="title":
   title.show()
+  title.set_process_input(true)
   return
  _pause(false)
  if is_instance_valid(game.roam):game._sync_input()
@@ -132,6 +138,17 @@ func _result(label:String):
 func _save():
  if not game.is_created():return
  _result("Игра сохранена." if game.life.save_game() else "Не удалось сохранить. Проверь свободное место.")
+
+func _reload_portable():
+ # The backend has committed and locked the old Life. Never resume the
+ # already-instantiated apartment after a transfer.
+ _pause(true)
+ call_deferred("_reload_portable_scene")
+
+func _reload_portable_scene():
+ if not is_inside_tree():return
+ var result:=get_tree().reload_current_scene()
+ if result!=OK and is_instance_valid(menu):menu.portable_restart_failed()
 
 func _graphics():
  if title.visible:title.hide()

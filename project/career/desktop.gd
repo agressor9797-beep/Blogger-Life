@@ -36,6 +36,7 @@ const HERO_PLATE := preload("res://data/ui57/desktop/hero-plate.svg")
 const MINT_PLATE := preload("res://data/ui57/desktop/mint-button.svg")
 const STEP_ORDER := ["prepare","record","edit","publish"]
 const CAPTURE_GEAR := preload("res://career/capture_gear.gd")
+const VLOG_VIEWFINDER := preload("res://career/vlog_viewfinder.gd")
 const STEPS := {"prepare":"Подготовка","record":"Съёмка","edit":"Монтаж","publish":"Публикация"}
 var life
 var channel
@@ -513,6 +514,9 @@ func _studio(s:Dictionary) -> void:
 		return
 	if _active_work(s):
 		_work(s)
+		var work:Dictionary=s.get("work",{})
+		if d.get("topic","")=="vlog" and work.get("kind","")=="record" and channel.VLOG_FOCUS_NAMES.has(work.get("vlog_focus","")):
+			_vlog_viewfinder(str(work.vlog_focus),true)
 		_txt(_main,"Пока идёт работа, можно посмотреть аналитику и баланс. Повторный запуск заказа не требуется.",17,MUTED);return
 	if d.is_empty():
 		_new_draft()
@@ -542,6 +546,8 @@ func _new_draft() -> void:
 		for each in channel.ideas(_topic):
 			var d:Dictionary=each
 			var c:=_card(_main)
+			if d.has("viewer_request"):
+				_caption(c,"ИДЕЯ ОТ ЗРИТЕЛЯ")
 			_txt(c,String(d.get("name","")),21)
 			if not String(d.get("description","")).is_empty(): _txt(c,String(d.description),17,MUTED)
 			_button(c,"Взять в работу",_begin_draft.bind(String(d.get("id",""))))
@@ -625,6 +631,43 @@ func _choose_framing(id:String) -> void:
 	_notice=""; _bad=false
 	_content(false)
 
+func _vlog_viewfinder(selected:String,locked:bool=false) -> void:
+	var panel:=_card(_main,Color("#392b54"),10)
+	panel.get_parent().name="VlogViewfinder"
+	_caption(panel,"ВИДОИСКАТЕЛЬ · ВЛОГ")
+	var row:=_row(panel,11)
+	var preview:=VLOG_VIEWFINDER.new()
+	preview.name="VlogFocusPreview"
+	preview.focus_id=selected
+	row.add_child(preview)
+	var text:=_col(row,5)
+	text.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	text.custom_minimum_size.x=204.
+	if locked:
+		_bold(_txt(text,"Акцент выбран",19,SOFT))
+		_txt(text,str(channel.VLOG_FOCUS_NAMES[selected]),17,MINT)
+		_txt(text,"Кадр сохранится в выпуске.",15,MUTED)
+		return
+	var prompt:={ "desk":"Показать детали рабочего места. Зрители смогут обсудить их после публикации.", "presenter":"Сделать акцент на One и её истории. Зрители смогут отреагировать после публикации."}
+	var desk:=_button(text,str(channel.VLOG_FOCUS_NAMES.desk),_select_vlog_focus.bind("desk"),selected=="desk",true)
+	desk.name="VlogFocusDesk"
+	var presenter:=_button(text,str(channel.VLOG_FOCUS_NAMES.presenter),_select_vlog_focus.bind("presenter"),selected=="presenter",true)
+	presenter.name="VlogFocusPresenter"
+	_txt(text,str(prompt.get(selected,"Выбери акцент для влога или начни съёмку как обычно.")),15,SOFT)
+	if not selected.is_empty():
+		var reset:=_button(text,"Без акцента",_select_vlog_focus.bind(""),false,true)
+		reset.name="VlogFocusReset"
+		reset.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+		reset.custom_minimum_size=Vector2(136,36)
+
+func _select_vlog_focus(id:String) -> void:
+	var result:Dictionary=channel.set_vlog_focus(id)
+	if not bool(result.get("ok",false)):
+		_result(result,false)
+		return
+	_notice=""; _bad=false
+	_content(false)
+
 func _production(d:Dictionary) -> void:
 	var stage:=String(d.get("stage","prepare"))
 	var c:=_card(_main,Color("#41315d"),11)
@@ -633,7 +676,9 @@ func _production(d:Dictionary) -> void:
 	_stage_strip(c,stage)
 	var description:={ "prepare":"Соберите материал, продумайте план и найдите удачную подачу.", "record":"Камера, микрофон и свет влияют на исходную запись.", "edit":"Соберите сюжет и обработайте звук. Скорость зависит от комплектующих и навыка монтажа."}
 	_txt(c,String(description.get(stage,"")),16,MUTED)
-	if stage=="record":_capture_card(_main)
+	if stage=="record":
+		if d.get("topic","")=="vlog":_vlog_viewfinder(str(d.get("vlog_focus","")))
+		_capture_card(_main)
 	var workbench:=_card(_main,Color("#302647"),9)
 	_caption(workbench,"МОНТАЖНЫЙ СТОЛ" if stage=="edit" else "ПЛАН РАБОТЫ")
 	var panel:=_row(workbench,9)
@@ -850,6 +895,47 @@ func _channel_identity(info: Dictionary) -> void:
 	_metric(cohorts,"Вернулись",_num(int(latest.get("returning",0))),"audience")
 	_txt(card,String(latest.get("reason","")),17,MINT)
 
+func _live_audience(info: Dictionary, available: bool) -> void:
+	var card := _card(_main,Color("#42315f"),13)
+	card.name="LiveAudienceCard"
+	var heading := _row(card,9)
+	_art(heading,"notification",Vector2(40,40))
+	var words := _col(heading,2)
+	words.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_caption(words,"КОММЕНТАРИИ ЗРИТЕЛЕЙ")
+	_bold(_txt(words,"Что заметили зрители",22))
+	var posts: Array=info.get("posts",[])
+	if posts.is_empty():
+		_txt(card,"Именные комментарии появятся, когда новые ролики соберут отклики.",17,MUTED)
+		return
+	var requests: Array=info.get("requests",[])
+	if not requests.is_empty():
+		var proposal: Dictionary=requests[0]
+		var callout := _card(card,Color("#503e6b"),11)
+		_caption(callout,"ПРОСЬБА ОТ ЗРИТЕЛЯ",GOLD)
+		_bold(_txt(callout,String(proposal.get("name","")),21))
+		_txt(callout,"%s: «%s»"%[proposal.get("author",""),proposal.get("ask","")],16,SOFT)
+		var accept := _button(callout,"Снять по просьбе",_accept_viewer_request.bind(String(proposal.get("id",""))),true)
+		accept.name="ViewerRequest"
+		accept.disabled=not available
+		if not available:
+			_txt(callout,"Закончите текущую работу и опубликуйте открытый черновик, если он есть.",15,MUTED)
+	for item in posts:
+		var post: Dictionary=item
+		var bubble := _card(card,TILE,10)
+		var name_row := _row(bubble,6)
+		var by := _bold(_txt(name_row,String(post.get("author","")),17,MINT))
+		by.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		_txt(bubble,"К ролику «%s»"%String(post.get("video_title","")),15,MUTED)
+		_txt(bubble,String(post.get("text","")),17,SOFT)
+
+func _accept_viewer_request(id: String) -> void:
+	var result: Dictionary=channel.start_viewer_request(id)
+	if bool(result.get("ok",false)):
+		_page="create"; _mode=""; _topic=""; _effort=1
+	_result(result,false)
+	_content()
+
 func _analytics(s:Dictionary) -> void:
 	set_meta("shown_views",int(s.get("views",0)))
 	_heading("Канал / статистика",str(s.get("name","")) if str(s.get("name",""))!="" else "Аналитика", "Опубликованные ролики продолжают собирать просмотры с течением игрового времени.")
@@ -861,6 +947,7 @@ func _analytics(s:Dictionary) -> void:
 	_metric(res,"Отметки «Нравится»",_num(int(s.get("likes",0))))
 	_metric(res,"Комментарии",_num(int(s.get("comments",0))))
 	_channel_identity(s.get("audience",{}))
+	_live_audience(s.get("live_audience",{}), (s.get("draft",{}) as Dictionary).is_empty() and not life.is_busy())
 	var vids:Array=s.get("publications",[])
 	var analytics:=_card(_main,Color("#3b2d57"),12)
 	_caption(analytics,"ОХВАТ КАНАЛА")

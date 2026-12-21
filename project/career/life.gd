@@ -10,6 +10,7 @@ const DAY_MINUTES := 24 * 60
 const SAVE_VERSION := 1
 const SAVE_MAGIC := "BLA-LIFE-56"
 const MAX_SAVE_BYTES := 32 * 1024 * 1024
+const PortableSave = preload("res://career/portable_save.gd")
 const FOOD := {
 	"oats": {"name":"Овсянка с ягодами","price":80,"satiety":26,"eta":32,"description":"Тёплая каша с ягодами и орехами."},
 	"sandwich": {"name":"Сэндвич с сыром","price":135,"satiety":37,"eta":27,"description":"Цельнозерновой хлеб, сыр и свежая зелень."},
@@ -41,6 +42,7 @@ var _last_save_minute := START_MINUTE
 var _since_save_seconds := 0.0
 var _completed_since_save := false
 var _retry_after_seconds := 0.0
+var _portable_import_pending := false
 
 func _init() -> void:
 	s = _fresh_state()
@@ -78,7 +80,7 @@ func condition_factor() -> float:
 	return 0.40 + 0.38 * e + 0.22 * f
 
 func tick(real_delta: float) -> void:
-	if not s.profile.get("created", false) or not is_finite(real_delta) or real_delta <= 0.0:
+	if _portable_import_pending or not s.profile.get("created", false) or not is_finite(real_delta) or real_delta <= 0.0:
 		return
 	_since_save_seconds += real_delta
 	_retry_after_seconds = maxf(0.0, _retry_after_seconds - real_delta)
@@ -362,7 +364,9 @@ func begin_emergency_meal() -> bool:
 ## Plain Godot Variant bytes (no object instantiation), preserving Color/Vector
 ## values used by legacy creator/wardrobe presets as well as exact money ints.
 func _pack_snapshot(revision: int) -> PackedByteArray:
-	var snapshot := {"magic":SAVE_MAGIC,"version":SAVE_VERSION,"revision":revision,"carry":_carry,"state":s}
+	return _encode_snapshot({"magic":SAVE_MAGIC,"version":SAVE_VERSION,"revision":revision,"carry":_carry,"state":s})
+
+func _encode_snapshot(snapshot: Dictionary) -> PackedByteArray:
 	var payload := var_to_bytes(snapshot)
 	var hash_ctx := HashingContext.new()
 	hash_ctx.start(HashingContext.HASH_SHA256)
@@ -414,12 +418,19 @@ func _read_snapshot(path: String) -> Dictionary:
 		return {}
 	var length := f.get_length()
 	if length < 36 or length > MAX_SAVE_BYTES:
+		f.close()
 		return {}
-	var claimed := f.get_buffer(32)
-	var body := f.get_buffer(length - 32)
+	var encoded := f.get_buffer(length)
 	f.close()
-	if body.size() != length - 32:
+	if encoded.size() != length:
 		return {}
+	return _decode_snapshot(encoded)
+
+func _decode_snapshot(encoded: PackedByteArray) -> Dictionary:
+	if encoded.size() < 36 or encoded.size() > MAX_SAVE_BYTES:
+		return {}
+	var claimed := encoded.slice(0,32)
+	var body := encoded.slice(32)
 	var hash_ctx := HashingContext.new()
 	hash_ctx.start(HashingContext.HASH_SHA256)
 	hash_ctx.update(body)
@@ -433,6 +444,9 @@ func _read_snapshot(path: String) -> Dictionary:
 	return result
 
 func save_game() -> bool:
+	# The app can deliver background/close notifications before a scene reload.
+	# Never let the pre-import model overwrite the successfully restored slot.
+	if _portable_import_pending:return _no("Перезапусти игру, чтобы загрузить перенесённое сохранение.")
 	# On storage failure retry on a timer, never in every render frame. Explicit
 	# save_game() after the player frees space is still allowed immediately.
 	_retry_after_seconds = 12.0
@@ -476,6 +490,80 @@ func save_game() -> bool:
 	_retry_after_seconds = 0.0
 	last_error = ""
 	return true
+
+func export_portable_save() -> Dictionary:
+	if _portable_import_pending:
+		return PortableSave.failure("Сначала перезапусти игру и загрузи перенесённое сохранение.")
+	if not _valid_state(s) or not PortableSave.state_is_portable(s):
+		return PortableSave.failure("Нет готового сохранения для переноса. Сначала создай персонажа.")
+	return PortableSave.encode(_pack_snapshot(maxi(1,_revision)))
+
+func _portable_snapshot(text: String) -> Dictionary:
+	var result:=PortableSave.decode(text)
+	if not result.ok:return result
+	var snapshot:=_decode_snapshot(result.snapshot)
+	if snapshot.is_empty() or not PortableSave.state_is_portable(snapshot.state) or not PortableSave.number(snapshot.get("carry"),0.,1.):
+		return PortableSave.failure("Сохранение в коде повреждено или не поддерживается.")
+	return {"ok":true,"snapshot":snapshot}
+
+func inspect_portable_save(text: String) -> Dictionary:
+	var result:=_portable_snapshot(text)
+	if not result.ok:return result
+	var state:Dictionary=result.snapshot.state
+	var appearance:Dictionary=state.profile.get("appearance",{})
+	var name:=str(appearance.get("name",state.profile.get("name","One"))).replace("\n"," ").replace("\r"," ").strip_edges().substr(0,28)
+	return {"ok":true,"message":"Сохранение готово к переносу.","preview":{
+		"name":"One" if name.is_empty() else name,"day":floori(float(state.minute)/float(DAY_MINUTES))+1,
+		"clock":format_clock(int(state.minute)),"cash":int(state.cash)}}
+
+func import_portable_save(text: String, confirm_replace: bool=false) -> Dictionary:
+	if _portable_import_pending:return PortableSave.failure("Перенос уже выполнен. Перезапусти игру.")
+	var result:=_portable_snapshot(text)
+	if not result.ok:return result
+	var path_a:=save_path+".a"
+	var path_b:=save_path+".b"
+	if not confirm_replace and (bool(s.profile.get("created",false)) or FileAccess.file_exists(path_a) or FileAccess.file_exists(path_b)):
+		return {"ok":false,"needs_confirmation":true,"message":"Здесь уже есть карьера. Подтверди замену сохранения."}
+	var a:=_read_snapshot(path_a)
+	var b:=_read_snapshot(path_b)
+	var saved_a := not a.is_empty()
+	var saved_b := not b.is_empty()
+	var latest_revision := maxi(int(a.get("revision",0)),int(b.get("revision",0)))
+	if latest_revision>=9007199254740991:
+		return PortableSave.failure("Нельзя безопасно заменить текущую ревизию сохранения.")
+	var to_a := (saved_b and (not saved_a or int(b.revision)>int(a.revision))) or (not saved_a and not saved_b and not FileAccess.file_exists(path_a))
+	var dest := path_a if to_a else path_b
+	var incoming:Dictionary=result.snapshot
+	incoming.revision=latest_revision+1
+	var encoded:=_encode_snapshot(incoming)
+	# Stage and verify the full new snapshot before an atomic replace of the
+	# older slot. No delete-and-retry fallback: the last good slot is untouched.
+	var temp:=dest+".portable-writing-"+str(Time.get_ticks_usec())
+	var out:=FileAccess.open(temp,FileAccess.WRITE)
+	if out==null:return PortableSave.failure("Не удалось создать файл переноса. Проверь свободное место.")
+	out.store_buffer(encoded)
+	out.flush()
+	var status:=out.get_error()
+	out.close()
+	var verified:=_read_snapshot(temp) if status==OK else {}
+	if verified.is_empty() or verified!=incoming or DirAccess.rename_absolute(temp,dest)!=OK:
+		DirAccess.remove_absolute(temp)
+		return PortableSave.failure("Не удалось завершить перенос. Предыдущее сохранение не изменено.")
+	_portable_import_pending=true
+	autosave=false
+	return {"ok":true,"message":"Сохранение перенесено. Перезапусти игру, чтобы его открыть."}
+
+## CLI bridge for user-held A/B backups only. Binary bytes use the existing
+## checksum/schema checks. The converter never accesses another Android app.
+func portable_backup_snapshot(encoded: PackedByteArray) -> Dictionary:
+	var snapshot:=_decode_snapshot(encoded)
+	if snapshot.is_empty() or not PortableSave.state_is_portable(snapshot.state) or not PortableSave.number(snapshot.get("carry"),0.,1.):
+		return PortableSave.failure("Файл не является поддерживаемым сохранением Blogger Life.")
+	return {"ok":true,"revision":snapshot.revision}
+
+func portable_code_from_backup(encoded: PackedByteArray) -> Dictionary:
+	var verified:=portable_backup_snapshot(encoded)
+	return PortableSave.encode(encoded) if verified.ok else verified
 
 func load_game() -> bool:
 	var a := _read_snapshot(save_path + ".a")

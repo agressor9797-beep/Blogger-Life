@@ -2,6 +2,7 @@ extends RefCounted
 ## Offline editorial desk. All mutable data belongs to a single life snapshot; no system clock,
 ## asynchronous callbacks, or RNG state can duplicate a payout after an interrupted session.
 const AUDIENCE := preload("res://career/audience.gd")
+const LIVE_AUDIENCE := preload("res://career/live_audience.gd")
 const TOPIC_NAMES = {
 	"games":"Игры", "talk":"Разговорные видео", "reviews":"Обзоры",
 	"react":"Реакции", "vlog":"Повседневные влоги"
@@ -28,6 +29,7 @@ const TASKS = [
 const SKILLS = {"editing":"Монтаж","charisma":"Харизма","camera":"Операторское мастерство"}
 const CAPTURE_GEAR := preload("res://career/capture_gear.gd")
 const RushBoard = preload("res://career/rush_jobs.gd")
+const VLOG_FOCUS_NAMES := {"desk":"Показать рабочий стол","presenter":"Остаться в кадре"}
 const STAGES = ["prepare","record","edit"]
 const STAGE_NAMES = {"prepare":"Подготовка","record":"Запись","edit":"Монтаж"}
 const COMMENT_TEXTS = {
@@ -117,6 +119,12 @@ func ideas(topic_id:String) -> Array:
 			if _repeat_idea(c.publications,topic_id,String(pair[0]),_now()) < 1.:
 				description += " Этот сюжет недавно выходил: возможно меньше показов." if not description.is_empty() else "Этот сюжет недавно выходил: возможно меньше показов."
 		result.append({"id":pair[0],"name":pair[1],"description":description})
+	if life != null:
+		var c := _ensure()
+		for proposal in LIVE_AUDIENCE.digest(c.publications,c.draft).requests:
+			if proposal.topic==topic_id:
+				result.append({"id":proposal.id,"name":proposal.name,
+					"description":"Просьба от %s: «%s»" % [proposal.author,proposal.ask], "viewer_request":proposal})
 	return result
 
 func covers() -> Array:
@@ -170,11 +178,23 @@ func start_video(topic_id:String, idea_id:String) -> Dictionary:
 		return _no("Сначала опубликуйте текущий черновик.")
 	for idea in ideas(topic_id):
 		if idea.id==idea_id:
+			var proposal: Dictionary=idea.get("viewer_request",{})
+			var subject := "request_" + String(proposal.get("subject","")) if not proposal.is_empty() else idea_id
 			c.seq = int(c.seq)+1
 			c.draft = {"id":int(c.seq),"stage":"prepare","topic":topic_id,"topic_name":TOPIC_NAMES[topic_id],
-				"idea":idea_id,"idea_name":idea.name,"created_at":_now(),"prep_score":0.0,"record_score":0.0,"edit_score":0.0}
+				"idea":subject,"idea_name":idea.name,"created_at":_now(),"prep_score":0.0,"record_score":0.0,"edit_score":0.0}
+			if not proposal.is_empty():
+				c.draft["viewer_request"]=proposal.duplicate(true)
+				return _commit("Просьба зрителя добавлена в черновик.")
 			return _commit("Идея записана в черновик.")
 	return _no("Неверная тема или идея.")
+
+func start_viewer_request(request_id: String) -> Dictionary:
+	var c := _ensure()
+	for proposal in LIVE_AUDIENCE.digest(c.publications,c.draft).requests:
+		if String(proposal.id)==request_id:
+			return start_video(String(proposal.topic),request_id)
+	return _no("Эта просьба уже взята или больше не доступна.")
 
 func set_record_framing(id:String) -> Dictionary:
 	var d:Dictionary=_ensure().draft
@@ -188,6 +208,24 @@ func set_record_framing(id:String) -> Dictionary:
 		return _ok("План кадра выбран.")
 	d["framing"]=id
 	return _commit("План кадра выбран: %s."%CAPTURE_GEAR.FRAME_NAMES[id])
+
+func set_vlog_focus(id:String) -> Dictionary:
+	var d:Dictionary=_ensure().draft
+	if d.get("topic","")!="vlog" or d.get("stage","")!="record" or _occupied():
+		return _no("Акцент влога можно выбрать перед съёмкой.")
+	if not id.is_empty() and not VLOG_FOCUS_NAMES.has(id):
+		return _no("Неизвестный акцент съёмки.")
+	if str(d.get("vlog_focus",""))==id:
+		return _ok("Акцент влога не изменился.")
+	if id.is_empty():
+		d.erase("vlog_focus")
+	else:
+		d["vlog_focus"]=id
+	return _commit("Акцент влога сохранён.")
+
+func _vlog_focus(draft:Dictionary,source:Dictionary) -> String:
+	var id:=str(source.get("vlog_focus",""))
+	return id if draft.get("topic","")=="vlog" and VLOG_FOCUS_NAMES.has(id) else ""
 
 func record_setup() -> Dictionary:
 	var d:Dictionary=_ensure().draft
@@ -237,6 +275,8 @@ func start_stage(stage_id:String, effort:int=1) -> Dictionary:
 		# Starting fixes the conditions; gear purchases or sunset mid-recording
 		# do not change a job that is already active or was loaded from disk.
 		c.work["capture"]=capture
+		var focus:=_vlog_focus(c.draft,c.draft)
+		if not focus.is_empty():c.work["vlog_focus"]=focus
 	var result:=_commit("%s: %d мин."%[STAGE_NAMES[stage_id],minutes])
 	if result.ok and stage_id=="record":life.sound_event.emit("record_start")
 	return result
@@ -305,6 +345,12 @@ func _complete_work(c:Dictionary) -> void:
 			c.draft.record_score = w.quality
 			if w.has("capture"):
 				c.draft["capture"]=w.capture.duplicate(true)
+			# Preserve what was actually filmed, not a later draft edit or UI label.
+			var focus:=_vlog_focus(c.draft,w)
+			if not focus.is_empty():
+				c.draft["vlog_focus"]=focus
+			else:
+				c.draft.erase("vlog_focus")
 			c.draft.stage = "edit"
 			_experience("camera",gain)
 			_experience("charisma",gain)
@@ -369,12 +415,13 @@ func publish(raw_title:String,cover_id:String) -> Dictionary:
 	var sub_rate:float=clampf(0.003+q*0.00018+float(mini(charisma,20))*0.00065,0.004,0.05)
 	var cents_per_view:int=2 if int(c.subscribers)<100 else 4 # Fictional platform rewards, whole roubles accrued only.
 	if int(c.subscribers)>=1000: cents_per_view=7
+	var live := LIVE_AUDIENCE.compose(archives,d,title)
 	archives.append({"id":int(d.id),"title":title,"topic":d.topic,"topic_name":d.topic_name,"idea":d.idea,
 		"cover":cover_id,"published_at":minute,"quality":roundi(q),"interest":roundi(interest*100),
 		"audience_fit":snappedf(affinity,0.01),"potential":potential,"likes_rate":likes_rate,"sub_rate":sub_rate,
 		"comment_rate":0.003+q*0.00008,"cents_per_view":cents_per_view,
 		"views":0,"likes":0,"comments":0,"subscribers":0,"income":0,"comment_samples":[],
-		"audience":{"return_share":cohort.return_share,"return_boost":cohort.return_boost,
+		"live_audience":live,"audience":{"return_share":cohort.return_share,"return_boost":cohort.return_boost,
 			"discovery_boost":cohort.discovery_boost,"reason":cohort.reason}})
 	c.draft={}
 	var cue := String(cohort.cue)
@@ -415,8 +462,10 @@ func _advance_publications(c:Dictionary, now:int) -> void:
 		v.income=income
 		var pool:Array=COMMENT_TEXTS[v.topic]
 		while v.comment_samples.size()<mini(comments,pool.size()):
-			var idx:int=(int(v.id)+v.comment_samples.size())%pool.size()
-			v.comment_samples.append(pool[idx])
+			var index_in_video: int=v.comment_samples.size()
+			var idx:int=(int(v.id)+index_in_video)%pool.size()
+			var authored := LIVE_AUDIENCE.line(v,index_in_video)
+			v.comment_samples.append(authored if not authored.is_empty() else pool[idx])
 	c["settled"]=next_bound
 	if pending_cash>0:
 		life.credit(pending_cash,"Вознаграждение платформы за просмотры",pending_cash>=5)
@@ -451,4 +500,5 @@ func summary() -> Dictionary:
 	reputation["latest"] = AUDIENCE.views_by_cohort(recent[0]) if not recent.is_empty() else {"tracked":false}
 	return {"name":String(c.name),"views":int(c.views),"likes":int(c.likes),"comments":int(c.comments),
 		"income":int(c.income),"subscribers":int(c.subscribers),"work":c.work.duplicate(true),
-		"draft":c.draft.duplicate(true),"publications":recent,"audience":reputation}
+		"draft":c.draft.duplicate(true),"publications":recent,"audience":reputation,
+		"live_audience":LIVE_AUDIENCE.digest(c.publications,c.draft)}

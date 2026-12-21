@@ -6,8 +6,10 @@ signal save_requested
 signal title_requested
 signal graphics_requested
 signal controls_requested
+signal portable_reload_requested
 
 const ATELIER := preload("res://ui57_system_theme.gd")
+const PortableSavePanel := preload("res://audio/portable_save_panel.gd")
 const MINT := ATELIER.MINT
 const INK := ATELIER.INK
 const PAPER := ATELIER.PAPER
@@ -26,6 +28,8 @@ const CHANNELS := [
 ]
 
 var _director: Node
+var _life: RefCounted
+var _portable: PortableSavePanel
 var _panel: Panel
 var _body: VBoxContainer
 var _home_focus: Control
@@ -171,10 +175,17 @@ func _layout() -> void:
 	_panel.position = (area.get_center() - BOX_SIZE * k * 0.5).round()
 
 func _input(event: InputEvent) -> void:
-	if visible and _armed:_touch.route(self, event)
+	# Keep native emulated touch here for TextEdit, its context menu and
+	# Android's software keyboard; Fingers is for the other settings pages.
+	if visible and _armed and _page != "transfer": _touch.route(self, event)
 
-func setup(director: Node) -> void:
+func setup(director: Node, life: RefCounted = null) -> void:
 	_director = director
+	_life = life
+
+func portable_restart_failed() -> void:
+	if is_instance_valid(_portable): _portable.restart_failed()
+
 
 func present(context: String = "world", page: String = "home") -> void:
 	if not is_node_ready():
@@ -193,6 +204,10 @@ func present(context: String = "world", page: String = "home") -> void:
 func dismiss() -> void:
 	_touch.clear()
 	_armed = false
+	if is_instance_valid(_portable):
+		_body.remove_child(_portable)
+		_portable.queue_free()
+		_portable = null
 	visible = false
 	if _last_focus:
 		var old: Control = _last_focus.get_ref() as Control
@@ -206,6 +221,8 @@ func back() -> void:
 	if _page == _entry or _page == "home":
 		_armed = false
 		resume_requested.emit()
+	elif _page == "transfer":
+		if not is_instance_valid(_portable) or not _portable.back(): _rebuild("settings")
 	elif _page == "audio":
 		_rebuild("settings")
 	else:
@@ -243,6 +260,12 @@ func _wire(btn: Button, cb: Callable) -> void:
 			cb.call()
 	)
 
+func _deferred_transfer_back(origin: WeakRef) -> void:
+	if not is_inside_tree() or not visible or not _armed or _page != "transfer": return
+	var b := origin.get_ref() as Button
+	if not is_instance_valid(b) or not b.is_inside_tree() or not b.is_visible_in_tree() or b.disabled: return
+	back()
+
 func _option(caption: String, event: Callable, strong: bool = false) -> Button:
 	var b := button(caption, strong)
 	_body.add_child(b)
@@ -254,6 +277,7 @@ func _rebuild(page: String) -> void:
 	_page = page
 	_home_focus = null
 	_footer = null
+	_portable = null
 	for child in _body.get_children():
 		_body.remove_child(child)
 		child.queue_free()
@@ -270,11 +294,18 @@ func _rebuild(page: String) -> void:
 	h.add_theme_font_override("font", ATELIER.title_font(h.get_theme_font("font")))
 	if page == "settings": h.text = "Настройки"
 	elif page == "audio": h.text = "Звук"
+	elif page == "transfer":
+		h.text = "Перенос сохранения"
+		h.add_theme_font_size_override("font_size", 33)
 	h.size_flags_horizontal = SIZE_EXPAND_FILL
 	heading.add_child(h)
 	var back_btn := button("Закрыть" if page == _entry and _context == "title" else "Назад", false, 44)
 	back_btn.add_theme_font_size_override("font_size", 16)
-	_wire(back_btn, back)
+	if page == "transfer":
+		var origin: WeakRef = weakref(back_btn)
+		back_btn.pressed.connect(func(): _deferred_transfer_back.call_deferred(origin))
+	else:
+		_wire(back_btn, back)
 	heading.add_child(back_btn)
 	back_btn.visible = page != "home"
 	if not back_btn.visible:
@@ -294,6 +325,22 @@ func _rebuild(page: String) -> void:
 			_option("Графика", func(): graphics_requested.emit())
 			if _context == "world":
 				_option("Управление", func(): controls_requested.emit())
+			var transfer := _option("Перенос сохранения", func(): _rebuild("transfer"))
+			transfer.name = "PortableTransferOption"
+		"transfer":
+			_portable = PortableSavePanel.new()
+			_body.add_child(_portable)
+			_portable.focus_requested.connect(func(target: Control):
+				contain_focus(_body)
+				call_deferred("_primary", target)
+			)
+			_portable.imported.connect(func():
+				_armed = false
+				back_btn.disabled = true
+				portable_reload_requested.emit()
+			)
+			_portable.setup(_life)
+			_home_focus = _portable.first_focus()
 		"audio":
 			for channel in CHANNELS:
 				_slider(String(channel[0]), String(channel[1]))
@@ -310,6 +357,7 @@ func _rebuild(page: String) -> void:
 	_footer = label("Громкость сохраняется автоматически." if _page == "audio" else "Игра на паузе." if _context != "title" else "Настройки можно изменить и во время игры.", 15, MUTED)
 	_footer.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_body.add_child(_footer)
+	_footer.visible = page != "transfer"
 	contain_focus(_body)
 	call_deferred("_primary", _home_focus if is_instance_valid(_home_focus) else back_btn)
 
