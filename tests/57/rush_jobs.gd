@@ -42,7 +42,7 @@ func model() -> void:
 	life.s.minute=479
 	var waiting:Dictionary=offer(channel,MID)
 	ck(waiting.status=="upcoming" and not channel.start_job(MID).ok,"offer cannot be taken before opening")
-	ck(int(life.s.cash)==500 and life.s.career.job_claims.is_empty(),"inspecting or skipping does not touch cash or claims")
+	ck(int(life.s.cash)==Life.START_CASH and life.s.career.job_claims.is_empty(),"inspecting or skipping does not touch cash or claims")
 	life.s.minute=480
 	var quoted:Dictionary=offer(channel,MID)
 	ck(quoted.available and quoted.deadline==720 and quoted.pay>channel.jobs()[0].pay,"rush opens with a premium alongside ordinary work")
@@ -147,7 +147,7 @@ func ui()->void:
 	var accept:=find_button(game.pc,"Начать заказ")
 	ck(accept!=null and accept.disabled and copy_visible(game.pc).contains("До срока уже не успеть"),"open review refreshes when its deadline no longer fits")
 	if not await press(game.pc,"Назад"):return
-	ck(game.life.s.career.work.is_empty() and game.life.s.career.job_claims.is_empty() and int(game.life.s.cash)==500,
+	ck(game.life.s.career.work.is_empty() and game.life.s.career.job_claims.is_empty() and int(game.life.s.cash)==Life.START_CASH,
 		"backing out of review makes no commitment")
 	game.life.s.minute=575
 	await frames(50)

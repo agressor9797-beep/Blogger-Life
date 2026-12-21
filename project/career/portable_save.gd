@@ -92,6 +92,7 @@ static func plain_tree(v: Variant) -> bool:
 
 static func appearance(v: Variant) -> bool:
 	if not v is Dictionary:return false
+	if v.has("ash_v2") and not v.ash_v2 is bool:return false
 	if v.has("name") and (not v.name is String or v.name.length()>28):return false
 	for key in v:
 		if APPEARANCE_LIMITS.has(key) and not integer(v[key],0,APPEARANCE_LIMITS[key]):return false

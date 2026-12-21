@@ -90,21 +90,21 @@ func run():
     if not check("Открылась квартира с фиксированной внешностью",g.is_created() and roam!=null and not stage.panel.root.visible and g.life.s.profile.appearance.name==creator_name):
         save_report();return
     check("Убраны ручные кнопки времени, диагностики и редактора",not roam.hud.light_button.visible and not roam.hud.diagnostics_button.visible and not roam.hud.exit_button.visible)
-    check("На HUD есть пять показателей, время и день",roam.hud.stats.text.contains("500") and roam.hud.stats.text.contains("Сытость") and roam.hud.stats.text.contains("Энергия") and roam.hud.stats.text.contains("Подписчики") and roam.hud.hint.text.contains("День"))
+    check("На HUD есть пять показателей, время и день",roam.hud.hud_skin57.cash==g.life.START_CASH and roam.hud.stats.text.contains("Сытость") and roam.hud.stats.text.contains("Энергия") and roam.hud.stats.text.contains("Подписчики") and roam.hud.hint.text.contains("День"))
     await press(roam.hud,"Смартфон")
     if not check("Смартфон открывается поверх квартиры",g.phone.visible and g.phone.app=="home"):save_report();return
     await press(g.phone,"Одежда")
     await press(g.phone,"420 ₽")
-    if not check("Покупка одежды требует подтверждения",g.phone.app=="confirm" and g.life.s.cash==500): save_report();return
+    if not check("Покупка одежды требует подтверждения",g.phone.app=="confirm" and g.life.s.cash==g.life.START_CASH): save_report();return
     await press(g.phone,"Купить")
-    check("Колготки куплены один раз",g.life.s.cash==80 and "tights" in g.life.s.wardrobe.owned)
+    check("Колготки куплены один раз",g.life.s.cash==g.life.START_CASH-420 and "tights" in g.life.s.wardrobe.owned)
     await press(g.phone,"Назад")
     await press(g.phone,"Доставка еды")
     await press(g.phone,"Добавить одну порцию")
     await press(g.phone,"Корзина")
-    check("До подтверждения за еду ничего не списано",g.phone.app=="cart" and g.life.s.cash==80)
+    check("До подтверждения за еду ничего не списано",g.phone.app=="cart" and g.life.s.cash==g.life.START_CASH-420)
     await press(g.phone,"Оплатить")
-    check("Доставка оплачена и ожидается",g.life.s.cash==0 and g.life.s.deliveries.size()==1)
+    check("Доставка оплачена и ожидается",g.life.s.cash==g.life.START_CASH-500 and g.life.s.deliveries.size()==1)
     if g.life.s.deliveries.size()==0:save_report();return
     var target=int(g.life.s.deliveries[0].due)
     g.phone.close_phone();await create_timer(.2).timeout

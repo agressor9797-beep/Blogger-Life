@@ -15,7 +15,7 @@ func _initialize() -> void:
 	var a = Life.new()
 	a.autosave = false
 	a.save_path = path
-	ck(a.day() == 1 and a.clock_text() == "08:00" and a.s.cash == 500, "first launch budget / day")
+	ck(a.day() == 1 and a.clock_text() == "08:00" and a.s.cash == Life.START_CASH, "first launch budget / day")
 	a.tick(35)
 	ck(a.s.minute == 480, "creator freezes time")
 	a.s.profile = {"created":true,"name":"Саша","skin":Color(0.7,0.5,0.4)}
@@ -24,6 +24,7 @@ func _initialize() -> void:
 	ck(a.s.minute == 480, "fractional subminute")
 	a.tick(0.001)
 	ck(a.s.minute == 481, "framerate independent clock")
+	a.s.cash = 500 # Low-balance fixture for insufficient-funds checks.
 	ck(a.order_food({"oats":2,"soup":1}) and a.s.cash == 130, "order settle")
 	ck(a.s.deliveries.size() == 1 and a.s.deliveries[0].due == 522, "delivery ETA")
 	ck(not a.order_food({"oats":2}) and not a.order_food({"oats":-1}) and not a.order_food({"oats":1.5}) and not a.order_food({"bad":1}) and not a.order_food({}), "invalid orders never debit")

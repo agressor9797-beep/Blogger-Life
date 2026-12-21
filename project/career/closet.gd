@@ -112,7 +112,7 @@ func _render(index:int):
  var visible_items:=0
  for q in game._clothes(true):
   if index>0 and categories[index]!=q.category:continue
-  var active:bool=working.get(q.slot)==q.value
+  var active:bool=game.stage.panel.lookbook.equipped(working,q)
   var b:=_button(rows,("✓  " if active else "")+q.name,_queue_try_on.bind(q,row_generation),"selected" if active else "raised",true)
   b.custom_minimum_size.y=55
   if q.texture:

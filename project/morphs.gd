@@ -111,7 +111,10 @@ func add_targets(mesh,arrays,keys,face_part,expression=null,add_reference=false,
    var opening=arrays[Mesh.ARRAY_TEX_UV2][i].x*10.
    offsets=expression.offsets(p,opening,not add_reference)
    offsets.append_array(face_offsets(p))
-  else:offsets=body_offsets(p,loose_sleeve)
+  else:
+   offsets=body_offsets(p,loose_sleeve)
+   if keys.size()>body_keys.size() and keys.back()=="seatCurve":
+    offsets.append(preload("res://atelier_fit.gd").curve_offset(p))
   for j in keys.size():
    vertices[j][i]+=offsets[j]*(.001 if face_part else 1.)
  if add_reference:arrays[Mesh.ARRAY_TEX_UV2]=reference
@@ -197,6 +200,8 @@ func build(node,arrays,keys,mat):
  var coords=PackedVector2Array()
  for p in arrays[Mesh.ARRAY_VERTEX]:coords.append(Vector2(abs(p.x),p.y))
  if node.name=="body":
+  # Append only on the body so existing clothing indices stay stable.
+  keys=keys+["seatCurve"]
   # Keep the front/back mask in bind space through skeletal animation.
   var depth=PackedColorArray()
   for p in arrays[Mesh.ARRAY_VERTEX]:depth.append(Color(p.z+.5,0,0))

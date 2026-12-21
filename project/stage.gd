@@ -39,9 +39,10 @@ var garment_clearance=preload("res://garment_clearance.gd").new()
 var batch=preload("res://batch_assets.gd").new()
 var _bath_towel=preload("res://career/bath_towel.gd").new()
 var towel_visible:=false
+var ash=preload("res://atelier_fit.gd").new()
 func _ready():
  batch.defaults(state)
- state.merge({"vest":0,"denims":0,"foot":0,"rider":false,"belt":false,"satin_top":false,"satin_bottom":false,"linen":1,"leather":0,"strap":0,"hosiery":0,"hosiery_color":0})
+ state.merge({"ash_v2":false,"vest":0,"denims":0,"foot":0,"rider":false,"belt":false,"satin_top":false,"satin_bottom":false,"linen":1,"leather":0,"strap":0,"hosiery":0,"hosiery_color":0})
  morphs.setup(state)
  for arg in OS.get_cmdline_user_args():
   if arg.begins_with("capture="):shot=arg.trim_prefix("capture=")
@@ -135,7 +136,8 @@ func lighting():
   l.shadow_bias=.015
   l.shadow_normal_bias=.48
 func visible_footwear() -> int:
- return 0 if towel_visible else int(state.foot)
+ if towel_visible:return 0
+ return 4 if state.ash_v2 else int(state.foot)
 
 func set_towel_mode(covered: bool) -> void:
  if towel_visible==covered:return
@@ -143,6 +145,7 @@ func set_towel_mode(covered: bool) -> void:
  apply()
 
 func apply():
+ if state.ash_v2 and not towel_visible and not ash.ensure_loaded(self):state.ash_v2=false
  morphs.apply(state,rig)
  dress()
  batch.dress(self)
@@ -175,6 +178,7 @@ func apply():
    mat.set_shader_parameter("locks",Vector4((state.volume-40)*.0012,(65-state.length)*.002,state.roots*.007,state.ombre*.01))
    mat.set_shader_parameter("density",(state.density-48)*.002)
  mats.body[0].set_shader_parameter("bath_towel_cover",towel_visible)
+ ash.dress(self,state.ash_v2 and not towel_visible)
  _bath_towel.apply(self,towel_visible)
 const SOLE_GEOMETRY=preload("res://sole_profiles.gd")
 var mocap=preload("res://captured_gait.gd").new()

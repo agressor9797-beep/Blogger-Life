@@ -177,7 +177,7 @@ func do_jobs(quota:int,first:=false) ->void:
 
 func main_week() ->bool:
     fresh("week")
-    if not claim("Старт: 500 ₽, 0 подписчиков, день 1",int(life.s.cash)==500 and int(channel.summary().subscribers)==0 and life.day()==1):return false
+    if not claim("Стартовый баланс, 0 подписчиков, день 1",int(life.s.cash)==Life.START_CASH and int(channel.summary().subscribers)==0 and life.day()==1):return false
     life.s.profile={"name":"Анна","created":true,"appearance":{"preset":"One"}}
     life.s.wardrobe["qa_outfit"]="Мой первый образ"
     if not claim("Создан именной канал",accepted(channel.create_channel("Будни Анны"))):return false
@@ -259,6 +259,7 @@ func run_scenario() -> bool:
 
 func isolated_cases() -> bool:
     fresh("invalid")
+    life.s.cash=500 # Exercise unaffordable purchases independently of the test budget.
     life.s.profile={"name":"Тест","created":true}
     var before=life.s.duplicate(true)
     for cart in [{},{"oats":-1},{"oats":0},{"oats":1.5},{"oats":21},{"not_food":5},{"salmon":20}]:

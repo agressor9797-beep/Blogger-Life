@@ -6,6 +6,8 @@ signal sms_changed
 ## channel's paid-through counters. No wall clock is used for income or orders.
 ## One real minute = one game hour, independent of display FPS.
 const REAL_SECONDS_PER_GAME_HOUR := 60.0
+# Test economy. Restore 500 here after playtesting. Existing saves own their balance.
+const START_CASH := 100_000
 const START_MINUTE := 8 * 60
 const DAY_MINUTES := 24 * 60
 const SAVE_VERSION := 1
@@ -59,10 +61,10 @@ func _fresh_state() -> Dictionary:
 	for id in GEAR:
 		gear[id] = 0
 	return {
-		"minute":START_MINUTE,"cash":500,"energy":88.0,"satiety":75.0,
+		"minute":START_MINUTE,"cash":START_CASH,"energy":88.0,"satiety":75.0,
 		"hygiene":HYGIENE_START,"towel_mode":false,
 		"gear":gear,"fridge":{},"deliveries":[],"last_order_id":0,
-		"ledger":[{"at":START_MINUTE,"amount":500,"label":"Стартовый капитал","balance":500}],
+		"ledger":[{"at":START_MINUTE,"amount":START_CASH,"label":"Стартовый капитал","balance":START_CASH}],
 		"notices":[],"sms":{},"donations":Donations57.fresh(),"moderation":Moderation57.fresh(),"social":SocialPlatforms57.fresh(),"personal_action":{},"last_help_day":0,"profile":{},"wardrobe":{},"career":{}
 	}
 
