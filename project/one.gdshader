@@ -162,19 +162,8 @@ void fragment(){
  if(kind==0 && long_jeans && !portrait && UV2.y>.158 && UV2.y<1.028)discard;
  if(kind==0 && denim && !portrait && UV2.y>.855 && UV2.y<1.028) discard;
  vec3 c=texture(tex,UV,atelier_texture_bias).rgb;
- // The source atlas has an ochre waistband, including the mip fringes.
- // Restore the adjacent neutral skin gradient in bind space before dye,
- // pores, visibility and lighting. No UV seam or animated mask boundary.
+ // One's neutral albedo, normal and roughness atlases are shared by every outfit.
  if(kind==0 && !portrait){
-  float region=smoothstep(.675,.737,UV2.y)*(1.-smoothstep(1.014,1.038,UV2.y));
-  float waist=smoothstep(.80,1.025,UV2.y);
-  vec3 thigh=OUTPUT_IS_SRGB?vec3(.72549,.61961,.57647):vec3(.48515,.34191,.29177);
-  vec3 abdomen=OUTPUT_IS_SRGB?vec3(.72549,.60784,.55294):vec3(.48515,.32778,.26636);
-  c=mix(c,mix(thigh,abdomen,waist),region);
-  // Upper legacy pigment extends beyond the edge of Satin and the Noir neckline.
-  float rib=smoothstep(1.122,1.158,UV2.y)*(1.-smoothstep(1.285,1.318,UV2.y));
-  rib*=1.-smoothstep(.15,.193,UV2.x);
-  c=mix(c,mix(abdomen,thigh,smoothstep(1.154,1.30,UV2.y)),rib);
   // Keep the subtle warm flush on elbows and knees tied to the rest mesh.
   float joint=bell((UV2.y-.515)/.042)+bell((UV2.x-.35)/.044)*smoothstep(1.24,1.30,UV2.y);
   c*=vec3(1.+.014*joint,1.-.028*joint,1.-.021*joint);
@@ -279,11 +268,6 @@ void fragment(){
   // WITHOUT wardrobe/hair. The maps contain short/medium visibility and
   // thin tissue. Attenuate indirect light, not the painted skin colour.
   vec3 visibility=texture(skin_visibility,UV).rgb;
-  if(!portrait && COLOR.r>.55){
-   float bridge=bell(UV2.x/.032)*bell((UV2.y-1.264)/.033);
-   visibility=mix(visibility,vec3(.99,.98,.18),bridge);
-   NORMAL_MAP_DEPTH*=1.-bridge;
-  }
   float cavity=1.-(.35*visibility.r+.65*visibility.g);
   AO=1.-.69*cavity*bare;
   AO_LIGHT_AFFECT=.16;

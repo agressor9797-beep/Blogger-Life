@@ -1,6 +1,6 @@
 config_version=5
 [application]
-config/version="0.9.25-anatomy-test"
+config/version="0.9.26-skin-test"
 config/name="Atelier 57 · Ash Test"
 config/icon="res://icon.svg"
 config/quit_on_go_back=false
