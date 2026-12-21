@@ -104,7 +104,7 @@ void fragment(){
  vec3 natural=OUTPUT_IS_SRGB?vec3(.365,.244,.193):vec3(.110,.048,.031);
  vec3 color=mix(natural*tint,tips*.62,locks.w*gradient);
  float shadow=1.-(.14+locks.z)*(1.-smoothstep(.0,.36,UV.y));
- ALBEDO=color*shadow*(.83+.30*seed)*(.57+.88*fiber.r);
+ ALBEDO=color*shadow*(.87+.22*seed)*(.62+.77*fiber.r);
  ALBEDO*=mix(vec3(.955,.94,.93),vec3(1.055,1.035,1.015),fiber.b);
  if(UV2.x>5.)ALBEDO=vec3(.065,.033,.039);
  NORMAL=normalize(NORMAL+.37*(fiber.g-.5)*TANGENT);
@@ -132,11 +132,11 @@ void light(){
  float nl=max(0.,dot(NORMAL,LIGHT));
  // Two broad, slightly offset longitudinal reflection lobes break up a
  // varnished band while letting the locks read against the crown.
- float a=dot(normalize(direction+(.19+.11*shift_mask)*NORMAL),h);
- float b=dot(normalize(direction-(.17-.07*shift_mask)*NORMAL),h);
+ float a=dot(normalize(direction+(.16+.16*shift_mask)*NORMAL),h);
+ float b=dot(normalize(direction-(.21-.11*shift_mask)*NORMAL),h);
  float primary=pow(max(0.,1.-a*a),30.);
  float secondary=pow(max(0.,1.-b*b),12.);
  DIFFUSE_LIGHT+=ALBEDO*LIGHT_COLOR*ATTENUATION*(nl*.87+.13)/PI;
- SPECULAR_LIGHT+=LIGHT_COLOR*ATTENUATION*nl*(.022*primary+
-  vec3(.024,.020,.017)*secondary)*(.67+.62*shaft_mask);
+ SPECULAR_LIGHT+=LIGHT_COLOR*ATTENUATION*nl*(.031*primary+
+  vec3(.025,.018,.014)*secondary)*(.67+.62*shaft_mask);
 }

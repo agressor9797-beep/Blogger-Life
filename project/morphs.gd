@@ -12,6 +12,14 @@ const PRESETS={
  "Мягкий":{"face":64,"jaw":60,"chin":32,"cheeks":67,"eyeSize":65,"eyeTilt":37,"browHeight":59,"mouth":57,"height":39,"weight":57,"hip":61,"shoulder":34,"waist":46,"chest":65,"seatCurve":69,"chestSpacing":54},
  "Спортивный":{"face":47,"jaw":71,"chinWidth":69,"eyeSize":34,"eyeTilt":63,"arch":33,"nose":56,"mouth":64,"height":58,"muscle":82,"shoulder":69,"arms":62,"legs":65,"waist":41,"torso":61,"seatLift":69,"seatCurve":60,"chestLift":64},
  "Утончённый":{"face":24,"jaw":26,"chin":63,"cheekHeight":69,"cheeks":71,"eyeTilt":74,"browHeight":63,"arch":73,"noseWidth":30,"lips":60,"height":63,"weight":25,"waist":23,"legLength":73,"shoulder":39,"seatCurve":36,"chest":39,"chestSpacing":44}}
+# Only these measurements change when choosing a physique. Face, height,
+# leg length, colours and the active outfit are deliberately untouched.
+const PHYSIQUES={
+ "Стройная":[23,24,35,27,37,35,43,32,41],
+ "Атлетичная":[47,86,71,36,49,49,58,68,66],
+ "Пышная":[77,32,47,63,76,78,79,61,73],
+ "Груша":[48,35,31,34,88,41,73,46,74]}
+const MEASUREMENTS=["weight","muscle","shoulder","waist","hip","chest","seatCurve","arms","legs"]
 var defaults={}
 var bindings=[]
 var face_keys=[]
@@ -239,6 +247,7 @@ func apply(state,rig):
  # Each normalized slider value is computed once even though as many
  # as seventeen meshes may bind it. Compare in the engine's exact real_t
  # representation before queuing a renderer blend-shape update.
+ lift_bindings.clear()
  var weights={}
  var engine_float=PackedFloat32Array([0.])
  for binding in bindings:
@@ -258,6 +267,10 @@ func apply(state,rig):
    elif value<-.9:value=-.9+(value+.9)*.8
    engine_float[0]=value
    weights[key]=engine_float[0]
+  if key=="chestLift" or key=="seatLift":
+   var axis=0 if key=="chestLift" else 1
+   neutral_lift[axis]=weights[key]
+   lift_bindings.append([binding[0],binding[1],axis])
   var value:float=weights[key]
   if binding[0].get_blend_shape_value(binding[1])!=value:
    binding[0].set_blend_shape_value(binding[1],value)
@@ -270,3 +283,38 @@ func apply(state,rig):
  for key in ["Spine","Chest"]:
   var id=rig.find_bone(key)
   rig.set_bone_pose_position(id,rig.get_bone_rest(id).origin+Vector3.UP*torso_delta*.5)
+
+# Two damped modes driven by the animated hip velocity, in metres and seconds.
+# Reuse the two lift channels on visible meshes; no extra morph buffers on mobile.
+var last_height:=0.
+var last_speed:=0.
+var displacement:=Vector2.ZERO
+var velocity:=Vector2.ZERO
+var lift_bindings=[]
+var neutral_lift:=Vector2.ZERO
+var moving:=false
+
+func step_inertia(dt:float,height:float,walk:float):
+ if dt<=0.:return
+ if not moving:
+  if walk<=0.:return
+  last_height=height
+  moving=true
+ var speed:=clampf((height-last_height)/dt,-.65,.65)
+ last_height=height
+ velocity-=Vector2(.23,.18)*(speed-last_speed)*walk
+ last_speed=speed
+ var steps:=maxi(1,ceili(dt*120.))
+ var h:=dt/steps
+ for i in steps:
+  velocity-=(Vector2(784.,1024.)*displacement+Vector2(32.,40.)*velocity)*h
+  displacement=(displacement+velocity*h).clamp(Vector2(-.0035,-.0026),Vector2(.0035,.0026))
+ if walk<=0. and displacement.length_squared()<1.e-10 and velocity.length_squared()<1.e-7:
+  moving=false
+  displacement=Vector2.ZERO
+  velocity=Vector2.ZERO
+  last_speed=0.
+ var lift:=(neutral_lift+displacement/Vector2(.021,.018)).clamp(Vector2(-.98,-.98),Vector2.ONE)
+ for item in lift_bindings:
+  if item[0].visible:
+   item[0].set_blend_shape_value(item[1],lift[item[2]])

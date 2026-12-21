@@ -65,7 +65,7 @@ func configure(state):
  var density=(state.density-48)*.002
  var weight=state.weight-38
  var bust=state.chest-50
- fit=Vector4(.115+weight*.00018,.135+weight*.0002+bust*.00055,
+ fit=Vector4(.115+weight*.00018,.153+weight*.0002+bust*.00062,
   .213+(state.shoulder-44)*.0004+(state.arms-50)*.00015,
   .087+weight*.00014+(state.waist-38)*.00014)
  if state.get("rider",false):fit+=Vector4(.030,.023,.024,.021)

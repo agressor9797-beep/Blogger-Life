@@ -282,6 +282,8 @@ func animate(dt):
   mocap.settle_idle_floor(self)
  follow_focus(head,chest,breath)
  garment_clearance.apply(self)
+ if not diagnostic_no_morph_writes50 and (living.walk.weight>0. or morphs.moving):
+  morphs.step_inertia(dt,rig.get_bone_pose_position(rig.find_bone("Hips")).y,living.walk.weight)
  var motion=hem.step(dt,spin,living.shift,parts.Muse.visible)
  if parts.Muse.visible:
   for mat in skirt_materials:mat.set_shader_parameter("hem_motion",motion)

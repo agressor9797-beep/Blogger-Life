@@ -133,6 +133,10 @@ vec3 expression_color(vec3 base,vec2 p,vec2 original,vec2 ddx,vec2 ddy){
   vec2 glint=vec2(pupil.x*sign(p.x),pupil.y);
   float reflection=1.-smoothstep(.65,2.25,length(glint-vec2(-4.,4.)));
   reflection+=.48*(1.-smoothstep(.15,1.35,length(glint-vec2(4.,-2.))));
+  float radius=length(pupil);
+  float limbus=smoothstep(8.5,11.8,radius)*(1.-smoothstep(11.8,14.,radius));
+  color*=1.-.26*opening*limbus;
+  color+=vec3(.11,.076,.042)*iris_mask*bell((radius-8.)/2.5)*smoothstep(0.,6.,-pupil.y);
   color*=1.-.25*iris_mask*smoothstep(-1.,8.,pupil.y);
   color+=iris_mask*(vec3(.98,.96,.89)*reflection+vec3(.084,.035,.01)*bell((pupil.y+6.)/3.));
   float liner=1.-smoothstep(.3,1.5,abs(sy-(51.-7.*d*d+1.6*d)));
@@ -149,6 +153,7 @@ void fragment(){
  // Body rest-space clipping is limited to the part under the opaque wrap.
  // Head, shoulder caps, arms and lower legs are not affected.
  if(kind==0 && !portrait){
+  if(ash_cargo && UV2.x>.225 && UV2.x<.535 && UV2.y>1.22)discard;
   if(ash_cargo && UV2.y>.148 && UV2.y<.923)discard;
   if(iris_trainers && UV2.y<.152)discard;
  }
@@ -160,12 +165,19 @@ void fragment(){
  // The source atlas has an ochre waistband, including the mip fringes.
  // Restore the adjacent neutral skin gradient in bind space before dye,
  // pores, visibility and lighting. No UV seam or animated mask boundary.
- if((ash_cargo || satin_bottom) && kind==0 && !portrait){
+ if(kind==0 && !portrait){
   float region=smoothstep(.675,.737,UV2.y)*(1.-smoothstep(1.014,1.038,UV2.y));
   float waist=smoothstep(.80,1.025,UV2.y);
   vec3 thigh=OUTPUT_IS_SRGB?vec3(.72549,.61961,.57647):vec3(.48515,.34191,.29177);
   vec3 abdomen=OUTPUT_IS_SRGB?vec3(.72549,.60784,.55294):vec3(.48515,.32778,.26636);
   c=mix(c,mix(thigh,abdomen,waist),region);
+  // Upper legacy pigment extends beyond the edge of Satin and the Noir neckline.
+  float rib=smoothstep(1.122,1.158,UV2.y)*(1.-smoothstep(1.285,1.318,UV2.y));
+  rib*=1.-smoothstep(.15,.193,UV2.x);
+  c=mix(c,mix(abdomen,thigh,smoothstep(1.154,1.30,UV2.y)),rib);
+  // Keep the subtle warm flush on elbows and knees tied to the rest mesh.
+  float joint=bell((UV2.y-.515)/.042)+bell((UV2.x-.35)/.044)*smoothstep(1.24,1.30,UV2.y);
+  c*=vec3(1.+.014*joint,1.-.028*joint,1.-.021*joint);
  }
  vec2 atlas_dx=dFdx(UV),atlas_dy=dFdy(UV);
  if(portrait && pos.z>.04)c=expression_color(c,UV2,UV,atlas_dx,atlas_dy);
@@ -200,8 +212,11 @@ void fragment(){
   c=mix(c,c*vec3(1.025,.90,.89),cheek*.14);
   float side=bell((p.x-62.)/28.)*bell((p.y-10.)/24.);
   c=mix(c,vec3(dot(c,vec3(.299,.587,.114))),side*.075);
-  lip=bell(p.x/19.)*bell((p.y+23.)/5.6);
-  c=mix(c,vec3(.67,.14,.13),lip*.57);
+
+  float cupid=bell((abs(p.x)-5.)/4.);
+  lip=bell(p.x/18.5)*bell((p.y+23.+1.45*cupid)/5.1);
+  c=mix(c,vec3(.62,.119,.149),lip*.61);
+  c*=1.-.14*bell(p.x/15.)*bell((p.y+23.)/1.1);
   c+=vec3(.14,.08,.07)*bell((p.y+25.)/1.1)*bell((p.x-5.)/6.);
   float brow=bell((p.y-70.+.007*(p.x-47.)*(p.x-47.))/5.)*bell((p.x-48.)/29.);
   c*=1.-brow*.24;
@@ -256,14 +271,19 @@ void fragment(){
   // mipmapped, vanishes naturally at a distance and excludes eyes and hosiery.
   vec3 detail=texture(dermis,UV*(portrait?8.:18.),atelier_texture_bias).rgb;
   float bare=(1.-eye)*(1.-lip)*(1.-nail)*(1.-hose.r);
-  NORMAL_MAP.rg+=(detail.rg-.5)*.18*bare;
-  ALBEDO*=1.+.022*(detail.b-.5)*bare;
-  ROUGHNESS=clamp(.58+.23*local-.105*tzone-.18*eye+.043*(detail.b-.5)*bare,.39,.83);
-  SPECULAR=.179+.064*tzone+.115*eye;
+  NORMAL_MAP.rg+=(detail.rg-.5)*.24*bare;
+  ALBEDO*=1.+.032*(detail.b-.5)*bare;
+  ROUGHNESS=clamp(.58+.23*local-.105*tzone-.22*eye-.16*lip+.052*(detail.b-.5)*bare,.39,.83);
+  SPECULAR=.179+.064*tzone+.14*eye+.065*lip;
   // AO is ray-traced in the undeformed model, with neutral lighting and
   // WITHOUT wardrobe/hair. The maps contain short/medium visibility and
   // thin tissue. Attenuate indirect light, not the painted skin colour.
   vec3 visibility=texture(skin_visibility,UV).rgb;
+  if(!portrait && COLOR.r>.55){
+   float bridge=bell(UV2.x/.032)*bell((UV2.y-1.264)/.033);
+   visibility=mix(visibility,vec3(.99,.98,.18),bridge);
+   NORMAL_MAP_DEPTH*=1.-bridge;
+  }
   float cavity=1.-(.35*visibility.r+.65*visibility.g);
   AO=1.-.69*cavity*bare;
   AO_LIGHT_AFFECT=.16;

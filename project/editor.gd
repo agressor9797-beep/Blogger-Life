@@ -131,6 +131,13 @@ func preset(key):
  state.merge(values,true)
  commit()
 
+func physique(title):
+ var values=stage.morphs.PHYSIQUES[title]
+ var keys=stage.morphs.MEASUREMENTS
+ checkpoint()
+ for i in keys.size():state[keys[i]]=values[i]
+ commit()
+
 func presets(y):
  var keys=["base"]+stage.morphs.PRESETS.keys()+["random"]
  var titles=["One","Мягкий","Спортивный","Утончённый","Случайный"]
@@ -337,6 +344,13 @@ func refresh():
    for k in fields:
     slider(k,fields[k],y,true)
     y+=64
+   if page==3 and morph_tab[3]==0:
+    label(pane,"Тип фигуры",27,439,530,30,19,muted)
+    var x=25
+    for title in stage.morphs.PHYSIQUES:
+     var w={"Стройная":138,"Атлетичная":161,"Пышная":134,"Груша":117}[title]
+     button(pane,title,x,478,w-5,49,false,16).pressed.connect(physique.bind(title))
+     x+=w
    presets(565)
   2:
    for i in 2:
