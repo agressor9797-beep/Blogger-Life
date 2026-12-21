@@ -1,0 +1,51 @@
+name: Android full UI 57 preview
+
+on:
+  push:
+    branches:
+      - delivery/full-ui57-apk
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-atelier-full-ui57-preview-1
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: github.repository == 'agressor9797-beep/Blogger-Life'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      RELEASE_TAG: atelier-v0.9.23-full-ui-preview.1
+    steps:
+      - name: Fetch exact release source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite." >&2
+            exit 1
+          fi
+          git init "$RUNNER_TEMP/atelier"
+          git -C "$RUNNER_TEMP/atelier" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -C "$RUNNER_TEMP/atelier" fetch --no-tags --depth=6 origin "$GITHUB_SHA"
+          git -C "$RUNNER_TEMP/atelier" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/atelier" rev-parse HEAD)" = "$GITHUB_SHA"
+          git -C "$RUNNER_TEMP/atelier" merge-base --is-ancestor 61d828c52dc5c19de3d7380ec65ad4fafe4263dd "$GITHUB_SHA"
+      - name: Build, sign and verify
+        run: |
+          set -euo pipefail
+          bash "$RUNNER_TEMP/atelier/tools/build-full-ui57-preview.sh" "$RUNNER_TEMP/atelier" "$RUNNER_TEMP/release"
+      - name: Publish new prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/release"
+          gh release create "$RELEASE_TAG" Atelier-57-Full-UI-OpenGLES.apk SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "Blogger Life Atelier №57 · Новый интерфейс" \
+            --notes "Отдельная тестовая Android-сборка. Обновлены игровые панели, смартфон с приложениями, компьютер, гардероб, взаимодействия в квартире, редактор и меню. Android 8.0+, ARM64/ARMv7, OpenGL ES 3. Старые приложения и сохранения не затрагиваются; автоматического переноса между приложениями нет. Проверены подпись и ресурсы APK; на физическом Android сборка не проверялась. Исходники доступны по тегу выпуска."
