@@ -1,0 +1,23 @@
+name: Publish verified Forms 58 APK
+on:
+  push:
+    branches: [publish/forms58]
+    paths: ['release-data/apk.00']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: release-data
+      - run: |
+          cat release-data/apk.* > Atelier-58-Forms-Test.apk
+          cat release-data/zip.* > Blogger-Life-58-Forms-Godot.zip
+          sha256sum --check release-data/sums
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create atelier-v0.9.24-forms-preview.1 Atelier-58-Forms-Test.apk Blogger-Life-58-Forms-Godot.zip --repo "$GITHUB_REPOSITORY" --target d0008bb74e526344ba79ab2d719ed43bcd651eb9 --prerelease --title 'Blogger Life Atelier №58 · Редактор фигуры' --notes-file release-data/notes.md
