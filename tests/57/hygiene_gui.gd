@@ -445,6 +445,9 @@ func restart_real()->bool:
  return true
 
 func open_closet()->bool:
+ for i in 45:
+  if game.last_pose!="closet_exit":break
+  await physics_frame
  if not check(game.nearby=="closet","гардероб доступен именно у физического шкафа",game.nearby):return false
  if not await touch_node(hud.action_button,"Шкаф"):return false
  return check(game.closet.visible and hud.modal_input,"действительный шкаф открылся")

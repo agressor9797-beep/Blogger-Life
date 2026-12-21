@@ -55,6 +55,7 @@ var _since := 0.0
 var _key := ""
 var _generation := 0
 var _frame: PanelContainer
+var _backdrop: ColorRect
 var _main: VBoxContainer
 var _rail: VBoxContainer
 var _clock: Label
@@ -131,7 +132,7 @@ func setup(p_life,p_channel) -> void:
 	life=p_life
 	channel=p_channel
 
-func open_page(which: String="home") -> void:
+func open_page(which: String="home", room_entry: bool=false) -> void:
 	if life==null or channel==null: return
 	_page=which if NAMES.has(which) else "home"
 	_notice=""; _bad=false; _mode=""; _job_id=""
@@ -139,12 +140,21 @@ func open_page(which: String="home") -> void:
 	_build_shell()
 	_content()
 	if is_instance_valid(_tween): _tween.kill()
-	_frame.modulate.a=0.15
+	# After using the physical desk, leave the first weight shift visible
+	# behind the panel. The modal and its actions still open immediately.
+	_frame.modulate.a=0.09 if room_entry else 0.15
 	_tween=create_tween()
-	_tween.tween_property(_frame,"modulate:a",1.0,0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if room_entry:
+		_backdrop.modulate.a=0.0
+		_tween.tween_interval(0.75)
+		_tween.tween_property(_frame,"modulate:a",1.0,0.86).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		_tween.parallel().tween_property(_backdrop,"modulate:a",1.0,0.86).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	else:
+		_tween.tween_property(_frame,"modulate:a",1.0,0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 func close_panel() -> void:
 	if not visible: return
+	if is_instance_valid(_tween): _tween.kill()
 	_flush_form()
 	hide();set_process(false)
 	closed.emit()
@@ -258,7 +268,7 @@ func _entry(p:Control,prompt:String,current:String,maxlen:int,changed:Callable) 
 
 func _build_shell() -> void:
 	_free_children(self)
-	var dim:=ColorRect.new();dim.color=Color("#110b268e");dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(dim)
+	_backdrop=ColorRect.new();_backdrop.color=Color("#110b268e");_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(_backdrop)
 	_frame=PanelContainer.new();_frame.name="BloggerStudio";add_child(_frame)
 	_frame.anchor_left=.027;_frame.anchor_right=.973;_frame.anchor_top=.03;_frame.anchor_bottom=.97
 	var frame_style:=_box(Color("#211b37"),26,Color("#8b70b6"),2,14)

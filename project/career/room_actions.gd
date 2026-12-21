@@ -13,6 +13,10 @@ const SITES = {
 const PRIVATE_ACTIONS := ["toilet","shower"]
 const BED_MOTION := preload("res://career/bed_motion.gd")
 var bed_motion:=BED_MOTION.new()
+const WARDROBE_MOTION := preload("res://career/wardrobe_motion.gd")
+var wardrobe_motion:=WARDROBE_MOTION.new()
+const DESK_MOTION := preload("res://career/desk_motion.gd")
+var desk_motion:=DESK_MOTION.new()
 func restore(roam):
  # A restored, unfinished job is already underway at a known, reachable station.
  # Do not translate the physical capsule through rooms or write every-frame saves.
@@ -60,16 +64,31 @@ func site(roam)->String:
  selected=candidate
  return candidate
 func pose(id:String):
- wanted = id if id in ["desk","rest","fridge"] or id in PRIVATE_ACTIONS or id in BED_MOTION.PHASES else ""
-func posing()->bool:return wanted!="" or blend>0.
+ wanted = id if id in ["desk","rest","fridge"] or id in PRIVATE_ACTIONS or id in BED_MOTION.PHASES or id in WARDROBE_MOTION.PHASES else ""
+func posing()->bool:return wanted!="" or blend>0. or desk_motion.active()
 func bed_phase_done()->bool:return bed_motion.phase==wanted and bed_motion.done
+func wardrobe_phase_done()->bool:return wardrobe_motion.phase==wanted and wardrobe_motion.done
 func step(roam,dt:float):
+ if wanted=="desk" or (wanted.is_empty() and desk_motion.active()):
+  if not bed_motion.phase.is_empty():bed_motion.reset()
+  if not wardrobe_motion.phase.is_empty():wardrobe_motion.reset()
+  mode="";blend=0.;age=0.
+  if is_instance_valid(bowl):bowl.hide();spoon.hide()
+  desk_motion.step(roam,self,wanted=="desk",dt)
+  return
+ if desk_motion.active():desk_motion.reset()
  if wanted in BED_MOTION.PHASES:
   mode="";blend=0.;age=0.
   bed_motion.step(roam,self,wanted,dt)
   if is_instance_valid(bowl):bowl.hide();spoon.hide()
   return
  if not bed_motion.phase.is_empty():bed_motion.reset()
+ if wanted in WARDROBE_MOTION.PHASES:
+  mode="";blend=0.;age=0.
+  wardrobe_motion.step(roam,self,wanted,dt)
+  if is_instance_valid(bowl):bowl.hide();spoon.hide()
+  return
+ if not wardrobe_motion.phase.is_empty():wardrobe_motion.reset()
  # Keep movement locked via posing(), without depicting bathroom use.
  # The fully covered avatar remains standing in the aisle until completion.
  if wanted in PRIVATE_ACTIONS:
@@ -89,13 +108,11 @@ func step(roam,dt:float):
  var ground:=pivot.position
  var face:float=roam.facing
  var k:=float(pivot.scale.y)
- var seat:bool=mode in ["rest","desk"]
+ var seat:bool=mode=="rest"
  var site_pos:=ground
  if seat:
-  var cushion:=.515 if mode=="desk" else .64
-  var xz:=Vector2(-.242,-1.155) if mode=="desk" else Vector2(-2.87,-.47)
-  site_pos=Vector3(xz.x,cushion+.095*k-h*k,xz.y)
-  face=PI if mode=="desk" else PI*.5
+  site_pos=Vector3(-2.87,.64+.095*k-h*k,-.47)
+  face=PI*.5
  elif mode=="fridge":
   face=atan2(2.925-ground.x,-1.76-ground.z)
  pivot.position=ground.lerp(site_pos,w)
@@ -105,19 +122,17 @@ func step(roam,dt:float):
   var lift:float=sin(PI*w)*.085
   pivot.position.y+=lift
   set_from_rest(rig,"Hips",Basis.from_euler(Vector3(.015,0.,0.)),w)
-  set_from_rest(rig,"Spine",Basis.from_euler(Vector3(.194 if mode=="desk" else -.048,.014,.017)),w)
+  set_from_rest(rig,"Spine",Basis.from_euler(Vector3(-.048,.014,.017)),w)
   set_from_rest(rig,"Chest",Basis.from_euler(Vector3(.028,.006*sin(age),0.)),w)
   set_from_rest(rig,"Head",Basis.from_euler(Vector3(.055,.014*sin(age*.6),.012)),w)
   for sign_k in [1,-1]:
    var side: String=".L" if sign_k==1 else ".R"
    var root_pos:Vector3=rig.get_bone_global_pose(ids["Thigh"+side]).origin
-   var ankle:=Vector3(root_pos.x+float(sign_k)*.052,(.091-pivot.position.y)/k,root_pos.z+(.35 if mode=="desk" else .26)+float(sign_k)*.040)
+   var ankle:=Vector3(root_pos.x+float(sign_k)*.052,(.091-pivot.position.y)/k,root_pos.z+.26+float(sign_k)*.040)
    bend(rig,"Thigh"+side,"Shin"+side,"Foot"+side,ankle,Vector3(.12*sign_k,-.05,1.),w)
    set_from_rest(rig,"Foot"+side,Basis(Vector3.UP,sign_k*.055),w)
-   # Flat keyboard has independent left/right tapping and a right-hand mouse reach.
    var tap:=sin(age*(4.3 if sign_k>0 else 3.14)+float(sign_k))
-   var target:=Vector3(.105*sign_k,(.818-pivot.position.y)/k,.542+.012*tap)
-   if mode=="rest":target=Vector3(.13*sign_k,h-.07+.006*tap,.235)
+   var target:=Vector3(.13*sign_k,h-.07+.006*tap,.235)
    bend(rig,"UpperArm"+side,"LowerArm"+side,"Hand"+side,target,Vector3(.8*sign_k,-1.,-.18),w)
    set_from_rest(rig,"Hand"+side,Basis(Vector3.UP,-sign_k*1.19)*Basis(Vector3.BACK,-sign_k*.11),w)
  elif mode=="fridge":

@@ -77,6 +77,9 @@ func cover() -> MeshInstance3D:
 	return stage.find_child("BathTowel",true,false) as MeshInstance3D
 
 func dress_screen() -> void:
+	for i in 45:
+		if game.last_pose!="closet_exit":break
+		await physics_frame
 	game.update_nearby("closet")
 	game.use_nearby()
 	await frames()

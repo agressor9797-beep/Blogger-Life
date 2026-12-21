@@ -201,6 +201,9 @@ func home_and_pc() -> bool:
 		# Preserve the failed UI assertion but leave the modal to test later screens.
 		game.closet.close_closet(false)
 		await frames()
+	for i in 45:
+		if game.last_pose!="closet_exit":break
+		await physics_frame
 	check(not game.closet.visible and not hud.modal_input, "closet cancellation returns gameplay")
 
 	if not await step_to("bed", "Кровать"):

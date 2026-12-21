@@ -33,6 +33,8 @@ var _floor_ankle: Array[float] = []
 var _bed_ankle: Array[float] = []
 var _pillow_wrists: Array[Quaternion] = []
 var _neutral_wrists: Array[Quaternion] = []
+var _wake_idle_feet: Array[Vector3] = []
+var _wake_idle_rotation: Array[Quaternion] = []
 
 func reset() -> void:
  phase="";elapsed=0.;done=false;progress=0.
@@ -49,6 +51,7 @@ func _capture(roam,guide,rig: Skeleton3D) -> void:
  _rest_z=clampf(PILLOW_Z+head_reach*.982,-1.075,-.73)
  _ankles.clear();_ankle_rot.clear();_leg_reach.clear();_floor_ankle.clear();_bed_ankle.clear()
  _pillow_wrists.clear();_neutral_wrists.clear()
+ _wake_idle_feet.clear();_wake_idle_rotation.clear()
  var unyaw:=Basis(Vector3.UP,-_stand_yaw)
  var body_basis:=rig.global_transform.basis.orthonormalized()
  var shoe: int=roam.stage.visible_footwear()
@@ -154,8 +157,70 @@ func _flight(i: int,t: float,wake: bool) -> Vector3:
   position.z-=(.181 if i==0 else .038)*sin(PI*air)
  return position
 
+# Approach ankles can be captured between steps. Releasing into that stale
+# pose leaves the nominal supporting shoe above the floor on a compact rig.
+# The idle pose already computed this frame is our final planted destination.
+func _capture_wake_idle(stage,rig: Skeleton3D,guide) -> void:
+ var pivot: Node3D=stage.pivot
+ var prior_rotation:=pivot.quaternion
+ # The locomotion pose is rebuilt before fixtures, but the stage node can
+ # retain the bed's previous X/Z tilt. Sample the neutral aisle orientation.
+ pivot.quaternion=Quaternion(Vector3.UP,_stand_yaw)
+ var shoe: int=stage.visible_footwear()
+ for suffix: String in [".L",".R"]:
+  var id: int=guide.ids["Foot"+suffix]
+  var world_pose:=rig.global_transform*rig.get_bone_global_pose(id)
+  var relative:=world_pose.basis*rig.get_bone_global_rest(id).basis.orthonormalized().inverse()
+  var offset_y:=0.
+  var i:=_wake_idle_feet.size()
+  for point: Vector3 in SOLES.flat_points[SOLES.kind(shoe)][i]:
+   offset_y=minf(offset_y,(relative*point).y)
+  # Use actual transformed stock hull height rather than an ankle radius
+  # or the residual tilt of the frame where the player tapped the bed.
+  var heel:=world_pose.origin
+  heel.y=.003-offset_y
+  _wake_idle_feet.append(heel)
+  _wake_idle_rotation.append(world_pose.basis.orthonormalized().get_rotation_quaternion())
+ pivot.quaternion=prior_rotation
+
+# Solve vertical reach in the same rig coordinates as RoomActions.bend.
+# This matters for short morphs: the pivot scales vertically but not in X/Z,
+# so a world-space leg length cannot be used as a spherical limit.
+func _wake_stance_drop(rig: Skeleton3D,guide,t: float) -> float:
+ if _height>=.99 or t<=.731:return 0.
+ var inv:=rig.global_transform.affine_inverse()
+ var up:=inv.basis*Vector3.UP
+ var up_squared:=up.length_squared()
+ if up_squared<.0001:return 0.
+ var required:=0.
+ for i in 2:
+  var left:=i==0
+  var suffix: String=".L" if left else ".R"
+  var u:=_floor_step(i,t,true)
+  var lift:=.059*_height*sin(PI*u)
+  var support:=1.-_ease(.004,.033,lift)
+  if support<=.0001:continue
+  var floor_goal:=_floor_point(i).lerp(_wake_idle_feet[i],u)
+  var thigh:=rig.get_bone_global_pose(guide.ids["Thigh"+suffix]).origin
+  var knee:=rig.get_bone_global_pose(guide.ids["Shin"+suffix]).origin
+  var ankle:=rig.get_bone_global_pose(guide.ids["Foot"+suffix]).origin
+  var reach:=thigh.distance_to(knee)+knee.distance_to(ankle)-.004
+  var offset:=inv*floor_goal-thigh
+  var excess:=offset.length_squared()-reach*reach
+  if reach<=.001 or excess<=0.:continue
+  # Lowering the pelvis adds world-up to the target in rig space. Take
+  # the nearest root of that reach equation instead of guessing a dip.
+  var projection:=offset.dot(up)
+  if projection>=0.:continue
+  var discriminant:=projection*projection-up_squared*excess
+  var drop:=(-projection-sqrt(maxf(0.,discriminant)))/up_squared
+  required=maxf(required,drop*support)
+ return minf(required,.105)*_ease(.731,.798,t)*(1.-_ease(.978,1.,t))
+
 func _apply(stage,guide,rig: Skeleton3D,t: float,wake: bool) -> void:
  if (not wake and t<=.00001) or (wake and t>=.99999):return
+ var short_return:=wake and _height<.99 and t>.731
+ if short_return and _wake_idle_feet.is_empty():_capture_wake_idle(stage,rig,guide)
  var pivot: Node3D=stage.pivot
  var influence:=1.-_ease(.974,1.,t) if wake else _ease(.004,.107,t)
  var align:=1.-_ease(.811,.997,t) if wake else _ease(.06,.308,t)
@@ -185,8 +250,14 @@ func _apply(stage,guide,rig: Skeleton3D,t: float,wake: bool) -> void:
  var roll:=SIDE_ROLL*side-.12*sin(PI*shift)
  var basis:=Basis(Vector3.UP,yaw)*Basis(Vector3.RIGHT,pitch)*Basis(Vector3.UP,roll)
  var gait_hips:=_point(rig,guide.ids.Hips)
+ if short_return:
+  hip.y=lerpf(hip.y,gait_hips.y,_ease(.771,.980,t))
  pivot.quaternion=basis.get_rotation_quaternion()
  pivot.global_position+=hip.lerp(gait_hips,1.-influence)-_point(rig,guide.ids.Hips)
+ if short_return:
+  var stance_drop:=_wake_stance_drop(rig,guide,t)
+  pivot.global_position.y-=stance_drop
+  hip.y-=stance_drop
  var shoulder_lead:=shoulders-down
  var head_lead:=nod-down
  var look_yaw:=angle_difference(yaw,atan2(REST_X-hip.x,PILLOW_Z-hip.z))
@@ -206,7 +277,8 @@ func _apply(stage,guide,rig: Skeleton3D,t: float,wake: bool) -> void:
   var sign_f:=1. if left else -1.
   var step_w:=_floor_step(i,t,wake)
   var floor_goal:=_floor_point(i)
-  var ground_foot:=floor_goal.lerp(_ankles[i],step_w) if wake else _ankles[i].lerp(floor_goal,step_w)
+  var return_ankle:=_wake_idle_feet[i] if short_return else _ankles[i]
+  var ground_foot:=floor_goal.lerp(return_ankle,step_w) if wake else _ankles[i].lerp(floor_goal,step_w)
   ground_foot.y+=.059*_height*sin(PI*step_w)
   var foot:=ground_foot
   if (wake and t<.725) or (not wake and t>.444):foot=_flight(i,t,wake)
@@ -236,6 +308,7 @@ func _apply(stage,guide,rig: Skeleton3D,t: float,wake: bool) -> void:
     knee_world=knee_world.rotated(leg_axis.normalized(),deg_to_rad(60.)*_pulse(.245,.351,.444,.548,t))
   guide.bend(rig,"Thigh"+suffix,"Shin"+suffix,"Foot"+suffix,inv*foot,inv.basis*knee_world,influence)
   var start_q: Quaternion=Basis(Vector3.UP,_stand_yaw).get_rotation_quaternion()*_ankle_rot[i]
+  if short_return:start_q=_wake_idle_rotation[i]
   var planted_q: Quaternion=Basis(Vector3.UP,AISLE_YAW).get_rotation_quaternion()*_ankle_rot[i]
   var floor_q:=planted_q.slerp(start_q,step_w) if wake else start_q.slerp(planted_q,step_w)
   var bed_q: Quaternion=_bed_foot_basis(i).get_rotation_quaternion()*_ankle_rot[i]

@@ -115,6 +115,10 @@ func run():
     check("Покупку можно примерить на 3D-модели",int(stage.state.hosiery)==1)
     await press(g.closet,"Сохранить образ")
     check("Образ сохранён",not g.closet.visible and int(g.life.s.wardrobe.wear.get("hosiery",-1))==1)
+    for i in 45:
+        if g.last_pose!="closet_exit":break
+        await physics_frame
+    if not check("Гардероб вернул управление после завершения движения",g.last_pose!="closet_exit"):save_report();return
     g.life.advance_minutes(maxi(0,target-int(g.life.s.minute)),"idle")
     await move_to_station("fridge")
     await press(roam.hud,"Холодильник")

@@ -171,7 +171,11 @@ func sound(id:String,positioned:bool=false):
 
 func _closet_closed():
  sound("closet_close",true)
+ if last_pose=="closet":_set_pose("closet_exit")
  _sync_input()
+
+func _closet_pose_active()->bool:
+ return last_pose in ["closet","closet_exit"]
 
 func save_wear(dress_after_shower: bool=false)->bool:
  # Towel and outfit commit in one transaction. Other save paths do not
@@ -234,18 +238,20 @@ func update_nearby(id:String):
  nearby=id
  if is_instance_valid(roam):roam.hud.career_context(_context())
 func _context()->String:
- return str(TITLES.get(nearby,"")) if not life.is_busy() and bed_phase.is_empty() else ""
+ return str(TITLES.get(nearby,"")) if not life.is_busy() and bed_phase.is_empty() and not _closet_pose_active() else ""
 
 func use_nearby():
- if life.is_busy() or is_modal() or not bed_phase.is_empty():return
+ if life.is_busy() or is_modal() or not bed_phase.is_empty() or _closet_pose_active():return
  match nearby:
   "desk":
    sound("pc_on",true)
    _set_pose("desk")
-   pc.open_page("home")
+   pc.open_page("home",true)
   "closet":
    sound("closet_open",true)
+   _set_pose("closet")
    closet.open_closet()
+   roam.hud.career_context(_context())
   "bed","fridge":
    show_room_menu(nearby)
    if nearby=="fridge":sound("fridge_open",true)
@@ -254,7 +260,7 @@ func use_nearby():
  _sync_input()
 
 func open_phone(app:String="home"):
- if not is_instance_valid(phone) or overlay.visible or closet.visible or not bed_phase.is_empty():return
+ if not is_instance_valid(phone) or overlay.visible or closet.visible or not bed_phase.is_empty() or _closet_pose_active():return
  if pc.visible:
   pc.close_panel()
  phone.open_app(app)
@@ -267,7 +273,7 @@ func _sync_input():
  if not is_instance_valid(roam):return
  roam.hud.clear_input()
  roam.hud.bed_pause_only=not bed_phase.is_empty()
- roam.hud.modal_input=is_modal() or roam.hud.bed_pause_only
+ roam.hud.modal_input=is_modal() or roam.hud.bed_pause_only or _closet_pose_active()
  if not pc.visible and not life.is_busy() and last_pose=="desk":_set_pose("")
 
 func go_back():
@@ -291,6 +297,10 @@ func _input(event):
 func _process(delta):
  if not is_instance_valid(roam) or roam.suspended:return
  if stage.graphics.is_menu_open() or roam.hud.controls_open():return
+ if last_pose=="closet_exit" and roam.career_actions.wardrobe_phase_done():
+  _set_pose("")
+  _sync_input()
+  roam.hud.career_context(_context())
  _step_life(maxf(delta,0.0))
  apply_towel_mode()
  if int(life.s.minute)!=minute_seen:_refresh_hud()
@@ -338,7 +348,7 @@ func _set_pose(p:String):
 func _apply_activity():
  var activity:Dictionary=life.activity()
  var kind:=str(activity.get("kind",""))
- if not bed_phase.is_empty():return
+ if not bed_phase.is_empty() or _closet_pose_active():return
  if kind=="sleep":
   _set_bed_phase("sleep")
   return
