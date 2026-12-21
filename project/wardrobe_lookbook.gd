@@ -3,9 +3,10 @@ extends RefCounted
 # proportions, hair, renderer quality or the player's existing single-look save.
 const SAVE="user://atelier-looks-v1.json"
 const SLOTS=["batch_top","batch_bottom","batch_outer","batch_extra"]
-const ASH_THUMB="res://data/atelier57/ash_preview.png"
-const ASH_SLOTS=["vest","rider","denims","belt","foot","satin_top","satin_bottom","hosiery","batch_top","batch_outer","batch_bottom"]
-const KEYS=["ash_v2","vest","denims","foot","rider","belt","chain","watch","hosiery","hosiery_color","satin_top","satin_bottom","linen","color","trouser","trainer","leather","strap","top","bottom","shoe"]
+const STREET_ID="street_signal"
+const STREET_THUMB="res://data/atelier57/street_signal_v65_shop.png"
+const STREET_SLOTS=["vest","rider","denims","belt","foot","chain","watch","satin_top","satin_bottom","hosiery","batch_top","batch_outer","batch_bottom","batch_extra"]
+const KEYS=[STREET_ID,"vest","denims","foot","rider","belt","chain","watch","hosiery","hosiery_color","satin_top","satin_bottom","linen","color","trouser","trainer","leather","strap","top","bottom","shoe"]
 const STYLES={"all":"Все стили","casual":"Повседневная","sport":"Спортивная","home":"Домашняя","business":"Деловая","evening":"Вечерняя","outerwear":"Верхняя одежда","accessories":"Аксессуары"}
 const TYPES={"all":"Все предметы","outfit":"Комплекты","top":"Верх","bottom":"Низ","outer":"Верхний слой","dress":"Платья","shoe":"Обувь","extra":"Аксессуары"}
 # title, setting, value, actual rendered catalog image, style tags, item type
@@ -46,7 +47,11 @@ func setup(owner):
   if id in ["chain","cuff"]:tex="res://data/lookbook/"+id+".png"
   items[id]={"id":id,"name":r[0],"slot":r[1],"value":r[2],"thumb":tex,"styles":r[4].split(" "),"type":r[5]}
  load_catalog()
- items.ash_v2={"id":"ash_v2","name":"Комплект Ash","slot":"ash_v2","value":true,"thumb":ASH_THUMB,"styles":["casual","sport"],"type":"outfit"}
+ # The paid complete outfit shares the career catalog, never the free editor.
+ var catalog={}
+ catalog[STREET_ID]={"id":STREET_ID,"name":"Стрит-сигнал","slot":STREET_ID,"value":true,"thumb":STREET_THUMB,"styles":["casual","sport"],"type":"outfit","shop_only":true}
+ catalog.merge(items,false)
+ items=catalog
  read_looks()
 
 func load_catalog():
@@ -139,23 +144,24 @@ func full_length():
 func rows()->Array:
  var out=[]
  for v in items.values():
+  if bool(v.get("shop_only",false)):continue
   if (style=="all" or style in v.styles) and (kind=="all" or kind==v.type):out.append(v)
  return out
 
 func equipped(s,v):
- return s.get(v.slot)==v.value and not (s.get("ash_v2",false) and v.slot in ASH_SLOTS)
+ return s.get(v.slot)==v.value and not (s.get(STREET_ID,false) and v.slot in STREET_SLOTS)
 
 func conflicts(k):
- if ui.state.get("ash_v2",false) and k in ASH_SLOTS:return true
+ if ui.state.get(STREET_ID,false) and k in STREET_SLOTS:return true
  var s=ui.state
  return (k in ["vest","rider"] and (s.get("batch_top","")!="" or s.get("batch_outer","")!="")) or (k in ["denims","belt"] and (s.get("batch_bottom","")!="" or s.get("batch_top","")=="tennisdress"))
 func clear_new():
- ui.state.ash_v2=false
+ if ui.state.has(STREET_ID):ui.state[STREET_ID]=false
  for k in SLOTS:
   if ui.state.has(k):ui.state[k]=""
 func legacy_clear(k):
  var s=ui.state
- if k in ASH_SLOTS:s.ash_v2=false
+ if k in STREET_SLOTS and s.has(STREET_ID):s[STREET_ID]=false
  if k in ["vest","rider"]:
   if s.has("batch_top"):s.batch_top=""
   if s.has("batch_outer"):s.batch_outer=""
@@ -163,11 +169,12 @@ func legacy_clear(k):
   if s.has("batch_bottom"):s.batch_bottom=""
   if s.get("batch_top","")=="tennisdress":s.batch_top=""
 
-func apply_item(s,v):
+func apply_item(s,v,can_equip_purchased:bool=false):
  var k=v.slot
  var id=v.id
+ if (k==STREET_ID or bool(v.get("shop_only",false))) and not can_equip_purchased:return false
  if not s.has(k):return false
- if k in ASH_SLOTS:s.ash_v2=false
+ if k in STREET_SLOTS and s.has(STREET_ID):s[STREET_ID]=false
  if k=="batch_top":
   s.vest=0
   s.rider=false
@@ -194,7 +201,7 @@ func apply_item(s,v):
 func pick(id):
  if not items.has(id):return
  var v=items[id]
- if not ui.state.has(v.slot):return
+ if bool(v.get("shop_only",false)) or not ui.state.has(v.slot):return
  if not items.has(chosen) or items[chosen].type!=v.type:focus_item(v.type)
  chosen=id
  trim=false
@@ -270,9 +277,10 @@ func mix_outfit():
  message="Комплект подобран"
  ui.commit()
 
-func snapshot():
+func snapshot(include_purchased:bool=true):
  var out={}
  for k in ui.state:
+  if k==STREET_ID and not include_purchased:continue
   if k in KEYS or str(k).begins_with("batch_"):out[k]=ui.state[k]
  return out
 
@@ -305,7 +313,7 @@ func store_slot(i):
  var title=draft_name.strip_edges().substr(0,24)
  if title=="":title=looks[i].name if looks[i]!=null else ("Образ %d"%(i+1))
  var before=looks[i]
- looks[i]={"name":title,"wear":snapshot()}
+ looks[i]={"name":title,"wear":snapshot(false)}
  if write_looks():message="Сохранено: "+title;draft_name=""
  else:
   looks[i]=before
@@ -315,9 +323,9 @@ func store_slot(i):
 
 func apply_slot(i):
  if i not in range(4) or looks[i]==null:return
- var valid=snapshot()
+ var valid=snapshot(false)
  ui.checkpoint()
- ui.state.ash_v2=false
+ if ui.state.has(STREET_ID):ui.state[STREET_ID]=false
  for k in looks[i].wear:
   if valid.has(k):
    var val=type_convert(looks[i].wear[k],typeof(valid[k]))

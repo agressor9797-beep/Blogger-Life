@@ -2,6 +2,7 @@ extends Control
 signal dismissed
 
 const ClosetSkin=preload("res://career/home_skin.gd")
+const Lookbook=preload("res://wardrobe_lookbook.gd")
 const CREST=preload("res://data/ui57/home/wardrobe.svg")
 
 var game
@@ -115,6 +116,9 @@ func _render(index:int):
   var active:bool=game.stage.panel.lookbook.equipped(working,q)
   var b:=_button(rows,("✓  " if active else "")+q.name,_queue_try_on.bind(q,row_generation),"selected" if active else "raised",true)
   b.custom_minimum_size.y=55
+  if str(q.id)==Lookbook.STREET_ID:
+   b.name="StreetSignalClosetItem"
+   b.tooltip_text="Купленный комплект целиком"
   if q.texture:
    b.icon=q.texture;b.expand_icon=true;b.add_theme_constant_override("icon_max_width",47)
   visible_items+=1
@@ -129,13 +133,18 @@ func _deferred_try_on(q:Dictionary,generation:int):
   _try_on(q)
 
 func _try_on(q:Dictionary):
+ var id:=str(q.get("id",""))
+ var paid:bool=id==Lookbook.STREET_ID
+ if paid and not game.can_equip_street_signal():
+  status.text="Сначала купи комплект в магазине одежды."
+  return
+ var item:Dictionary=game.items.get(id,{})
+ # Apply one compatible outfit; paid looks may only be tried from the owned closet.
+ if item.is_empty() or not game.stage.panel.lookbook.apply_item(game.stage.state,item,paid):return
  selected=q
  has_fit=true
  if game.towel_mode():game.set_wardrobe_preview(true)
  accept_button.disabled=false
- var item:Dictionary=game.items[q.id]
- # The legacy helper clears mutually exclusive layers in the shared live state.
- game.stage.panel.lookbook.apply_item(game.stage.state,item)
  if q.slot=="satin_top":
   game.stage.state.vest=0;game.stage.state.rider=false
   game.stage.state.batch_top="";game.stage.state.batch_outer=""

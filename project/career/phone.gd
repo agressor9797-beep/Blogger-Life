@@ -17,6 +17,7 @@ const ACCENT := Color("#b18cf4")
 const NAMES := {"food":"Доставка еды","gear":"Электроника","clothes":"Одежда","bank":"Банк","stats":"Мой канал","notifications":"Уведомления","messages":"Сообщения","donations":"Донаты"}
 const HOME_NAMES := {"food":"Еда","gear":"Техника","clothes":"Одежда","bank":"Банк","stats":"Мой канал","notifications":"События","messages":"Сообщения","donations":"Донаты"}
 const CAPTIONS := {"food":"Блюда и заказы","gear":"Техника для студии","clothes":"Вещи для One","bank":"Счёт и операции","stats":"Аудитория и ролики","notifications":"События дня","messages":"Письма, счета и приглашения","donations":"Кошелёк трансляций и вопросы зрителей"}
+const WARDROBE_CATALOG := preload("res://wardrobe_lookbook.gd")
 const SMS_VIEW := preload("res://career/phone_messages57.gd")
 const DONATIONS_VIEW := preload("res://career/phone_donations57.gd")
 const SOCIAL_VIEW := preload("res://career/social_platforms_view57.gd")
@@ -909,20 +910,25 @@ func _clothing() -> void:
 	for item in items:
 		if filtered_style!="Все" and str(item.get("category",""))!=filtered_style: continue
 		var id:=str(item.get("id",""))
+		var is_street:=id==WARDROBE_CATALOG.STREET_ID
 		var row:=_row(_body)
+		if is_street:row.name="StreetSignalShopItem"
 		var tex= item.get("texture")
 		if tex is Texture2D:
 			var art:=TextureRect.new()
 			art.texture=tex
 			art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 			art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			art.custom_minimum_size=Vector2(62,54)
+			art.custom_minimum_size=Vector2(74,76) if is_street else Vector2(62,54)
+			art.mouse_filter=Control.MOUSE_FILTER_IGNORE
+			if is_street:art.name="StreetSignalThumbnail"
 			row.add_child(art)
 		var col:=_column(row)
 		col.add_child(_label(str(item.get("name",id)),18,INK,true))
-		col.add_child(_label(str(item.get("category","")),15,SUB))
+		col.add_child(_label("Комплект целиком" if is_street else str(item.get("category","")),15,SUB))
 		var owned:=bool(item.get("owned",false))
 		var btn:=_button("В шкафу" if owned else _money(int(item.get("price",0))),func(): _confirm_for("clothes",id))
+		if is_street:btn.name="StreetSignalPurchase"
 		btn.disabled=owned or not buy_clothes.is_valid()
 		row.add_child(btn)
 	if items.is_empty(): _section("Нет доступных позиций","")
@@ -949,7 +955,9 @@ func _confirmation() -> void:
 				price=int(i.price)
 				break
 	if name_.is_empty(): _show(prev_app); return
+	var is_street:=prev_app=="clothes" and _pending_id==WARDROBE_CATALOG.STREET_ID
 	_section("Подтверждение",name_)
+	if is_street:_info("Покупка","Комплект целиком")
 	_info("Стоимость",_money(price))
 	_info("На счёте",_money(int(life.s.cash)))
 	if price<=int(life.s.cash): _info("После покупки",_money(int(life.s.cash)-price))
@@ -972,6 +980,7 @@ func _confirmation() -> void:
 			_feedback("Покупка завершена: "+name_,true)
 		else: _feedback(msg if not msg.is_empty() else "Покупка не выполнена.")
 	,true)
+	if is_street:btn.name="StreetSignalConfirmPurchase"
 	btn.disabled=price>int(life.s.cash)
 	_wide_footer(btn)
 
