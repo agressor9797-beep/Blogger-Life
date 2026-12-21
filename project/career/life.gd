@@ -13,6 +13,7 @@ const SAVE_MAGIC := "BLA-LIFE-56"
 const MAX_SAVE_BYTES := 32 * 1024 * 1024
 const PortableSave = preload("res://career/portable_save.gd")
 const Messages57 = preload("res://career/messages57.gd")
+const Donations57 = preload("res://career/donations57.gd")
 const SocialPlatforms57 = preload("res://career/social_platforms57.gd")
 const HYGIENE_START := 90.0
 const HYGIENE_LOSS_PER_HOUR := 2.0
@@ -61,7 +62,7 @@ func _fresh_state() -> Dictionary:
 		"hygiene":HYGIENE_START,"towel_mode":false,
 		"gear":gear,"fridge":{},"deliveries":[],"last_order_id":0,
 		"ledger":[{"at":START_MINUTE,"amount":500,"label":"Стартовый капитал","balance":500}],
-		"notices":[],"sms":{},"social":SocialPlatforms57.fresh(),"personal_action":{},"last_help_day":0,"profile":{},"wardrobe":{},"career":{}
+		"notices":[],"sms":{},"donations":Donations57.fresh(),"social":SocialPlatforms57.fresh(),"personal_action":{},"last_help_day":0,"profile":{},"wardrobe":{},"career":{}
 	}
 
 func _no(reason: String) -> bool:
@@ -158,7 +159,7 @@ func _advance_slice(n: int, mode: String) -> void:
 	var energy_rate := -2.25
 	var satiety_rate := -2.85
 	match mode:
-		"work", "edit", "record", "shoot", "freelance":
+		"work", "edit", "record", "shoot", "freelance", "stream":
 			energy_rate = -5.70
 			satiety_rate = -3.50
 		"sleep":
@@ -494,6 +495,7 @@ func _valid_state(v: Variant) -> bool:
 	return (PortableSave.hygiene_fields_are_valid(v)
 		and PortableSave.personal_action_is_valid(v.get("personal_action", {}), int(v.minute))
 		and Messages57.fields_are_valid(v.get("sms", {}), int(v.minute))
+		and Donations57.fields_are_valid(v.get("donations", {}), int(v.minute))
 		and SocialPlatforms57.fields_are_valid(v.get("social", {}), int(v.minute)))
 
 func _read_snapshot(path: String) -> Dictionary:

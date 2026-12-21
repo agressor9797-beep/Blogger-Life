@@ -37,6 +37,7 @@ const PHOTOS := [{"id":"portrait","title":"Портрет"},{"id":"workspace","t
 const STORIES := [{"id":"morning","title":"Привет из Ателье"},{"id":"behind","title":"За кадром"},{"id":"outfit","title":"Образ дня"}]
 const POLLS := [{"id":"next","title":"Что снять дальше?"},{"id":"theme","title":"Какое настроение выбрать?"}]
 const POLL_ANSWERS := {"next":["Утро блогера","Закулисье съёмки"],"theme":["Уют","Драйв"]}
+const LiveChat57 := preload("res://career/live_chat_library57.gd")
 const LIVE_TOPICS := [{"id":"chat","title":"Разговор с чатом"},{"id":"setup","title":"Мой рабочий уголок"},{"id":"challenge","title":"Творческое испытание"}]
 const LIVE_CHOICES := [{"id":"answer","title":"Ответить зрителям"},{"id":"demo","title":"Показать процесс"},{"id":"challenge","title":"Принять челлендж"},{"id":"decline","title":"Пропустить челлендж"}]
 
@@ -49,20 +50,6 @@ const LIVE_HANDLES := ["Лис в чате","Мила","Антон","СоваН�
 	"ЧайникНаПроводе","РыжийКадр","Кира_Вечер","Саша_Монтирует","ТихийГость","Дворник Луны",
 	"ТёплыйШум","Оля с блокнотом","PixelMoss","Лампа87","МятныйКот","Рита Ракурс",
 	"НочнойБалкон","КадрыПаруса","ТочкаСвета","Кешью","Марко_Кино"]
-const LIVE_PHRASES := {
-	"chat":["Новеньким привет!", "Можно спросить, как начинался канал?", "Сижу с чаем, отлично слышу.",
-		"Как не откладывать первую съёмку?", "Давно не попадала на прямой эфир.", "А вы часто смотрите эфиры?",
-		"Уютно здесь сегодня.", "Расскажи смешную историю со съёмки.", "Какой ролик у тебя любимый?",
-		"Пусть следующий выпуск будет про обычный день.", "Пока просто слушаю, потом напишу."],
-	"setup":["Что у тебя на рабочем столе?", "Свет мягкий, это лампа или окно?", "Где обычно ставишь камеру?",
-		"Интересно увидеть монтаж по шагам.", "А ты записываешь голос отдельно?", "Покажи, как готовишь рабочее место.",
-		"Не ожидала, что маленький уголок так хорошо выглядит.", "У меня дома тоже узкий стол.",
-		"Можно крупнее показать детали?", "Тёплый свет сегодня прямо в тему.", "А что в кадре было самым трудным?"],
-	"challenge":["Чат, голосуем за испытание!", "Даю тебе минуту на идею!", "Давай без спешки, главное интересно.",
-		"Засекаю по игровым часам.", "Хочется посмотреть, что получится с первого дубля.", "А если попробовать другой ракурс?",
-		"Я за вариант с рабочим столом!", "Досмотрю до результата.", "У кого есть ещё идея для испытания?",
-		"Получается куда уютнее, чем я ожидала.", "Предлагаю потом сделать из этого короткий ролик."],
-}
 const LIVE_CAMERA_OFF := ["Картинки нет, звук остаётся?", "Камера пока выключена, я слушаю.", "У меня остался только чат, это нормально?"]
 const LIVE_DURING_CHALLENGE := ["Ждём обещанный показ!", "А вот теперь интересно увидеть процесс.", "Челлендж принят, не переключаюсь."]
 const LIVE_REPLY_PHRASES := {
@@ -523,8 +510,15 @@ static func _viewer_line(active: Dictionary,beat: int,index: int) -> void:
 	var anchor:=int(active.at)
 	var topic:=String(active.topic)
 	var author:=String(LIVE_HANDLES[(anchor*7+beat*11+index*5)%LIVE_HANDLES.size()])
-	var library: Array=LIVE_PHRASES[topic]
-	var phrase:=String(library[(anchor*3+beat*7+index*3)%library.size()])
+	# Stateless per-slot draw: a save/reload or a large clock skip produces
+	# the same recent chat, without walking a random generator forward.
+	var ticket:=posmod(anchor*48271 + (beat*6+index+1)*69621,2147483629)
+	ticket=posmod(ticket*48271 + (beat+11)*227,2147483629)
+	var context:=topic
+	if ticket%11 in [0,1]:context=""
+	elif ticket%17==4:context="milestone"
+	elif topic=="chat" and ticket%11==3:context="vlog"
+	var phrase:=LiveChat57.message_at(ticket,context)
 	if index==0 and beat%4==0:
 		if not bool(active.webcam):
 			phrase=String(LIVE_CAMERA_OFF[(anchor+beat/4)%LIVE_CAMERA_OFF.size()])
@@ -678,6 +672,19 @@ func _live(p: Dictionary,id: String,value: Variant,arg: String,now: int) -> Dict
 			p.active={}
 			return _ok("Эфир завершён. Итоги и переписка сохранены.",1)
 	return _deny("В «Эфире» нет такого действия.")
+
+## Adds text for a transaction already processed by the separate wallet.
+## Neither a chat row nor a replay can credit money.
+func broadcast_support(session_at:int,at:int,author:String,text:String,kind:String="system") -> bool:
+	var all:=_state()
+	var active:Dictionary=all.efir.active
+	if active.is_empty() or int(active.at)!=session_at or kind not in ["host","system"]:
+		return false
+	_live_progress(active,at)
+	_line(active,author.substr(0,40),text.substr(0,240),at,kind)
+	all.rev=_cap_add(int(all.rev),1)
+	return true
+
 
 func advance(now: int) -> bool:
 	if life==null:return false

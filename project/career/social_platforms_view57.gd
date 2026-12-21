@@ -3,6 +3,7 @@ extends RefCounted
 ## Build takes a read-only model snapshot; only validated button intents cross
 ## back to the host. It never advances time, writes a save or calls a network.
 const ART := "res://data/ui57/social/"
+const DONATION_VIEW := preload("res://career/phone_donations57.gd")
 const INK := Color("#fff4e8")
 const SUB := Color("#c9bddc")
 const DARK := Color("#20192f")
@@ -19,6 +20,7 @@ var _posted: Dictionary = {}
 var _textures: Dictionary = {}
 var _bold: FontVariation
 var _efir_nodes: Dictionary = {}
+var _efir_donations := DONATION_VIEW.new()
 var _efir_latest: Dictionary = {}
 var _efir_action := Callable()
 var _efir_compact := false
@@ -325,6 +327,9 @@ func _efir(root: VBoxContainer,data: Dictionary,action: Callable,accent: Color,c
 		"screen_caption":screen.caption,"screen_status":screen.status,"camera_hint":camera_hint,"toggle":toggle})
 	_bind(toggle,_efir_toggle)
 	video.add_child(toggle)
+	var spotlight:=_column(video,0)
+	spotlight.name="SocialEfirDonationSpotlight"
+	_efir_nodes["donations"]=spotlight
 
 	var talk:=_card(columns,_panel("efir"),Color("#674d7c"),8)
 	var chat_panel:Control=talk.get_parent() as Control
@@ -545,7 +550,12 @@ func _update_efir(data: Dictionary) -> void:
 	var can_end:=bool(live.get("can_end",int(live.get("round",0))>0))
 	_efir_nodes.end.disabled=not can_end
 	_efir_nodes.end_hint.visible=not can_end
+	var gifts:Dictionary=data.get("donations",{})
+	_efir_donations.refresh_spotlight(_efir_nodes.donations,gifts,_efir_session_at,_efir_donation_action)
 	_render_efir_chat()
+
+func _efir_donation_action(kind: String,value: Variant) -> void:
+	if kind=="answer" and _efir_action.is_valid():_efir_action.call("donation_answer",value)
 
 func _efir_toggle() -> void:
 	var active:Dictionary=_efir_latest.get("active",{})

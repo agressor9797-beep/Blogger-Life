@@ -3,6 +3,7 @@ extends Node
 const Life=preload("res://career/life.gd")
 const Channel=preload("res://career/channel.gd")
 const Social=preload("res://career/social_platforms57.gd")
+const Donations=preload("res://career/donations57.gd")
 const StreamWebcam=preload("res://career/stream_webcam57.gd")
 const Phone=preload("res://career/phone.gd")
 const Desktop=preload("res://career/desktop.gd")
@@ -45,6 +46,7 @@ var last_notice:Dictionary={}
 var toast_seconds:=0.0
 var wardrobe_preview:=false
 var _sms_due:=true
+var _donations_dirty:=false
 var _indexed_publications:Array=[]
 var _linked_videos:Dictionary={}
 
@@ -145,6 +147,7 @@ func open_world():
  phone=Phone.new();overlay_layer.add_child(phone)
  phone.setup(life,channel,shop_clothes,buy_clothes)
  phone.setup_social(social_snapshot,social_action)
+ phone.setup_donations(donation_snapshot,donation_action)
  phone.dismissed.connect(_sync_input)
  life.sms_changed.connect(_refresh_sms_badge)
  pc=Desktop.new();overlay_layer.add_child(pc);pc.setup(life,channel)
@@ -320,6 +323,7 @@ func _process(delta):
   _sync_input()
   roam.hud.career_context(_context())
  _step_life(maxf(delta,0.0))
+ _checkpoint_donations()
  _sync_phone_messages()
  apply_towel_mode()
  if int(life.s.minute)!=minute_seen:_refresh_hud()
@@ -334,6 +338,7 @@ func _on_career_minute(previous_minute:int,current_minute:int,mode:String):
  # Defer the inbox update until the simulation has finished its current tick.
  channel.on_time_advanced(previous_minute,current_minute,mode)
  if is_instance_valid(social):social.advance(current_minute)
+ _stream_donations_tick(previous_minute,current_minute,mode)
  _sms_due=true
 
 func social_snapshot(platform:String)->Dictionary:
@@ -341,6 +346,8 @@ func social_snapshot(platform:String)->Dictionary:
  var data:Dictionary=social.snapshot(platform)
  if platform=="efir":
   var active_view:Dictionary=data.get("active",{})
+  data["donations"]=donation_snapshot()
+  data["refresh_key"]="%s:%s:%s" % [data.get("refresh_key",""),data.donations.get("wallet_revision",0),data.donations.get("today",0)]
   var possible:=is_instance_valid(roam) and is_instance_valid(stage.rig)
   data["webcam_available"]=possible
   if possible and not active_view.is_empty() and bool(active_view.get("webcam",true)):
@@ -404,6 +411,7 @@ func _owned_video(id:int)->Dictionary:
 func social_action(platform:String,kind:String,value:Variant=null)->Dictionary:
  if not is_instance_valid(social) or not is_created() or life._portable_import_pending:
   return {"ok":false,"message":"Сначала открой свою карьеру."}
+ if kind=="donation_answer" and platform=="efir":return donation_action("answer",value)
  if kind=="name_channel" and platform=="kadr":
   return channel.create_channel(str(value))
  var busy:=life.is_busy()
@@ -430,14 +438,115 @@ func social_action(platform:String,kind:String,value:Variant=null)->Dictionary:
   if reward!=260 or not life.credit(reward,"Лента · партнёрская публикация"):
    life.s.social=previous
    return {"ok":false,"message":"Вознаграждение не зачислено. Предложение сохранено."}
+ if platform=="efir":_mark_stream_activity(kind,value)
  var elapsed:=clampi(int(result.get("minutes",0)),0,120)
- if elapsed>0 and not busy:life.advance_minutes(elapsed,"record" if kind=="capture" else "work")
+ if elapsed>0 and not busy:life.advance_minutes(elapsed,"stream" if platform=="efir" else ("record" if kind=="capture" else "work"))
  # Action, time, settlement and any money change go to the same A/B generation.
- if life.autosave and not life.save_game():
-  result["saved"]=false
-  result["message"]=str(result.get("message",""))+" Только в этой сессии: "+life.last_error
+ if life.autosave:
+  if life.save_game():_donations_dirty=false
+  else:
+   result["saved"]=false
+   result["message"]=str(result.get("message",""))+" Только в этой сессии: "+life.last_error
  if is_instance_valid(roam):_refresh_hud()
  return result
+
+func _stream_state()->Dictionary:
+ return life.s.get("social",{}).get("efir",{})
+
+func _donation_box()->Dictionary:
+ if not life.s.get("donations") is Dictionary or (life.s.donations as Dictionary).is_empty():
+  life.s["donations"]=Donations.fresh()
+ return life.s.donations
+
+func donation_snapshot()->Dictionary:
+ var followers:=int(_stream_state().get("stats",{}).get("followers",0))
+ return Donations.snapshot(_donation_box(),followers,int(life.s.minute))
+
+func _mark_stream_activity(kind:String,value:Variant)->void:
+ var active:Dictionary=_stream_state().get("active",{})
+ if active.is_empty():return
+ var key:=""
+ match kind:
+  "topic":key="topic:"+str(value)
+  "respond":key=str(value)
+  "reply":key="reply"
+ if not key.is_empty():Donations.note_activity(_donation_box(),int(active.at),int(life.s.minute),key)
+
+func _stream_donations_tick(previous:int,now:int,mode:String)->void:
+ if not is_created() or not is_instance_valid(social):return
+ var stream:=_stream_state()
+ var active:Dictionary=stream.get("active",{})
+ if active.is_empty():return
+ var context:={"session":int(active.at),"followers":int(stream.stats.get("followers",0)),
+  "viewers":int(active.get("viewers",0)),"topic":str(active.get("topic","chat")),
+  "eligible":mode in ["idle","stream"] and not life.is_busy(),"previous_minute":previous}
+ var receipt:=Donations.refresh(_donation_box(),now,context)
+ if receipt.is_empty():return
+ var line:="Донат: %s · %d ₽. %s" % [str(receipt.donor),int(receipt.amount),str(receipt.question) if not str(receipt.question).is_empty() else str(receipt.note)]
+ social.broadcast_support(int(active.at),now,"Донаты",line)
+ life.notify("Донат %d ₽ от %s. Деньги в кошельке «Донаты»." % [int(receipt.amount),str(receipt.donor)],"notify")
+ _donations_dirty=true
+
+func _checkpoint_donations()->void:
+ # Outside Life's current clock callback. Ordinary Life autosave may have
+ # already written this very minute; don't rewrite the same state twice.
+ if not _donations_dirty or not life.autosave:return
+ if life._last_save_minute==int(life.s.minute) or (life._retry_after_seconds<=0. and life.save_game()):
+  _donations_dirty=false
+
+func donation_action(kind:String,value:Variant=null)->Dictionary:
+ if not is_created() or life._portable_import_pending:
+  return {"ok":false,"message":"Сначала открой свою карьеру."}
+ if not value is Dictionary:return {"ok":false,"message":"Открой действие ещё раз."}
+ var box:=_donation_box()
+ var view:=donation_snapshot()
+ var previous_box:=box.duplicate(true)
+ var result:Dictionary
+ match kind:
+  "withdraw":
+   if not value.get("amount") is int or not value.get("revision") is int or value.amount!=view.balance or value.revision!=view.wallet_revision:
+    return {"ok":false,"message":"Баланс изменился. Проверь сумму и нажми снова."}
+   var old_cash:=int(life.s.cash)
+   var old_ledger:Array=life.s.ledger.duplicate(true)
+   result=Donations.withdraw(box,int(value.amount),int(value.revision))
+   if not bool(result.get("ok",false)):return result
+   var payout:=int(result.get("rub",0))
+   if not life.credit(payout,"Донаты · перевод на счёт",false):
+    life.s.donations=previous_box
+    return {"ok":false,"message":"Пока не удалось перевести деньги. Они остались в кошельке."}
+   if life.autosave and not life.save_game():
+    life.s.donations=previous_box
+    life.s.cash=old_cash
+    life.s.ledger=old_ledger
+    return {"ok":false,"message":"Перевод не сохранён. Деньги остались в кошельке."}
+   result["message"]="Переведено на игровой счёт: %d ₽." % payout
+   life.sound_event.emit("money")
+  "answer":
+   if not value.get("id") is int or not value.get("option") is String:
+    return {"ok":false,"message":"Сначала выбери вариант ответа."}
+   var target:Dictionary={}
+   for row:Dictionary in view.history:
+    if int(row.id)==int(value.id):
+     target=row
+     break
+   var previous_social:Dictionary=life.s.social.duplicate(true)
+   result=Donations.answer(box,int(value.id),str(value.option),int(life.s.minute))
+   if not bool(result.get("ok",false)):return result
+   if not target.is_empty() and is_instance_valid(social):
+    for option:Dictionary in target.options:
+     if str(option.id)==str(value.option):
+      social.broadcast_support(int(target.get("session",-1)),int(life.s.minute),"One","Для %s: %s" % [str(target.donor),str(option.text)],"host")
+      break
+   if life.autosave and not life.save_game():
+    life.s.donations=previous_box
+    life.s.social=previous_social
+    return {"ok":false,"message":"Ответ не удалось сохранить. Можно попробовать снова."}
+  _:
+   return {"ok":false,"message":"Неизвестное действие кошелька."}
+ _donations_dirty=false
+ if is_instance_valid(roam):_refresh_hud()
+ return result
+
 
 func _sync_phone_messages(force:bool=false):
  if not force and not _sms_due:return

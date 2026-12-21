@@ -14,10 +14,11 @@ const ICE := Color("#8fd8f5")
 const TILE := Color("#2a2446")
 const EDGE := Color("#594977")
 const ACCENT := Color("#b18cf4")
-const NAMES := {"food":"Доставка еды","gear":"Электроника","clothes":"Одежда","bank":"Банк","stats":"Мой канал","notifications":"Уведомления","messages":"Сообщения"}
-const HOME_NAMES := {"food":"Еда","gear":"Техника","clothes":"Одежда","bank":"Банк","stats":"Мой канал","notifications":"События","messages":"Сообщения"}
-const CAPTIONS := {"food":"Блюда и заказы","gear":"Техника для студии","clothes":"Вещи для One","bank":"Счёт и операции","stats":"Аудитория и ролики","notifications":"События дня","messages":"Письма, счета и приглашения"}
+const NAMES := {"food":"Доставка еды","gear":"Электроника","clothes":"Одежда","bank":"Банк","stats":"Мой канал","notifications":"Уведомления","messages":"Сообщения","donations":"Донаты"}
+const HOME_NAMES := {"food":"Еда","gear":"Техника","clothes":"Одежда","bank":"Банк","stats":"Мой канал","notifications":"События","messages":"Сообщения","donations":"Донаты"}
+const CAPTIONS := {"food":"Блюда и заказы","gear":"Техника для студии","clothes":"Вещи для One","bank":"Счёт и операции","stats":"Аудитория и ролики","notifications":"События дня","messages":"Письма, счета и приглашения","donations":"Кошелёк трансляций и вопросы зрителей"}
 const SMS_VIEW := preload("res://career/phone_messages57.gd")
+const DONATIONS_VIEW := preload("res://career/phone_donations57.gd")
 const SOCIAL_VIEW := preload("res://career/social_platforms_view57.gd")
 const SOCIAL_NAMES := {"kadr":"Кадр","efir":"Эфир"}
 const SOCIAL_CAPTIONS := {"kadr":"Съёмка и монтаж влогов","efir":"Прямые эфиры и чат"}
@@ -79,6 +80,18 @@ var _social_feedback := ""
 var _social_ok := false
 var _social_channel_text := ""
 var _social_origin := 0
+
+var _donations_view := DONATIONS_VIEW.new()
+var _donation_peek := Callable()
+var _donation_apply := Callable()
+var _donation_key := ""
+var _donation_feedback := ""
+var _donation_ok := false
+var _donation_badge: Label
+
+func setup_donations(peek:Callable,apply:Callable) -> void:
+	_donation_peek=peek
+	_donation_apply=apply
 
 func setup_social(peek:Callable,apply:Callable) -> void:
 	_social_peek=peek
@@ -336,7 +349,9 @@ func _show(id:String, keep_scroll:=false) -> void:
 	var old_scroll := _scroll.scroll_vertical
 	if previous_app=="home" and SOCIAL_NAMES.has(id):_social_origin=old_scroll
 	app=id
-	if previous_app!=id: _social_feedback=""
+	if previous_app!=id:
+		_social_feedback=""
+		_donation_feedback=""
 	if not keep_scroll and previous_app!=id: _row_window=16
 	_clear(_body)
 	_clear(_footer)
@@ -344,6 +359,7 @@ func _show(id:String, keep_scroll:=false) -> void:
 	_note.name="SmsFeedback" if id=="sms_thread" else "PhoneFeedback"
 	_sms_badge=null
 	_sms_badge_number=null
+	_donation_badge=null
 	_vital_labels.clear()
 	_vital_bars.clear()
 	_header.visible=id!="home"
@@ -362,6 +378,7 @@ func _show(id:String, keep_scroll:=false) -> void:
 		"stats": _stats()
 		"notifications": _notifications()
 		"messages": _sms_view.inbox(self,_inbox_rows(),_unread_count())
+		"donations": _render_donations()
 		"sms_thread": _sms_view.conversation(self,_current_sms())
 		"confirm": _confirmation()
 		"kadr","efir": _render_social(id)
@@ -399,6 +416,11 @@ func _refresh_live() -> void:
 				return
 	if app=="home":
 		_refresh_home()
+	elif app=="donations" and _donation_peek.is_valid() and int(_swipe.get("_finger"))<0:
+		var data:Dictionary=_donation_peek.call()
+		if _wallet_render_key(data)!=_donation_key:
+			_show(app,true)
+			return
 	elif app in ["messages","sms_thread"]:
 		# Clock/ETA samples alone don't repaint a stable thread; a raw held
 		# touch also wins over a redraw when a new message arrives.
@@ -479,8 +501,9 @@ func _home() -> void:
 	grid.add_theme_constant_override("h_separation",5)
 	grid.add_theme_constant_override("v_separation",4)
 	_body.add_child(grid)
-	for id in ["messages","food","gear","clothes","bank","stats","notifications"]:
-		_launcher_tile(grid,id,str(NAMES[id]),str(HOME_NAMES[id]),str(CAPTIONS[id]),ART_PATH)
+	for id in ["messages","food","gear","clothes","bank","donations","stats","notifications"]:
+		if id!="donations" or _donation_peek.is_valid():
+			_launcher_tile(grid,id,str(NAMES[id]),str(HOME_NAMES[id]),str(CAPTIONS[id]),ART_PATH)
 	if _social_peek.is_valid():
 		var title:=_label("СОЦСЕТИ",12,SUB,false,true)
 		title.name="PhoneSocialSection"
@@ -541,6 +564,36 @@ func _launcher_tile(grid:GridContainer,id:String,label:String,short_name:String,
 	if id=="messages":
 		btn.name="PhoneMessages"
 		_add_sms_badge(btn)
+
+
+	if id=="donations":
+		btn.name="PhoneDonations"
+		var amount:=_label("",11,Color("#241832"),false,true)
+		amount.name="PhoneDonationsBadge"
+		amount.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		amount.add_theme_stylebox_override("normal",_box(Color("#ffd8a1"),13,Color("#fff0cb"),1,6,2))
+		btn.add_child(amount)
+		amount.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		amount.offset_top=3;amount.offset_bottom=25
+		amount.offset_left=-56;amount.offset_right=-4
+		_donation_badge=amount
+
+func _wallet_render_key(data:Dictionary) -> String:
+	return "%s/%s/%s" % [data.get("wallet_revision",0),data.get("today",0),data.get("tier",0)]
+
+func _render_donations() -> void:
+	if not _donation_peek.is_valid():return
+	var data:Dictionary=_donation_peek.call()
+	_donation_key=_wallet_render_key(data)
+	_donations_view.build(_body,data,_donation_action)
+	if not _donation_feedback.is_empty():_feedback(_donation_feedback,_donation_ok)
+
+func _donation_action(kind:String,value:Variant) -> void:
+	if app!="donations" or _closing or not visible or not _donation_apply.is_valid():return
+	var result:Dictionary=_donation_apply.call(kind,value)
+	_donation_ok=bool(result.get("ok",false))
+	_donation_feedback=str(result.get("message",""))
+	_show(app,true)
 
 
 func _social_refresh_key(data:Dictionary) -> String:
@@ -653,6 +706,12 @@ func _refresh_home() -> void:
 		var value:=clampi(roundi(float(life.s.get(key,90.0 if key=="hygiene" else 0.0))),0,100)
 		_vital_labels[key].text=str(value)
 		_vital_bars[key].value=value
+
+	if is_instance_valid(_donation_badge) and _donation_peek.is_valid():
+		var wallet:Dictionary=_donation_peek.call()
+		var cash:=int(wallet.get("balance",0))
+		_donation_badge.visible=cash>0
+		_donation_badge.text=("%d ₽" % cash) if cash<1000 else "999+ ₽"
 
 func _add_sms_badge(tile:Button) -> void:
 	_sms_badge=PanelContainer.new()
