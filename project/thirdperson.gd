@@ -12,6 +12,10 @@ var _clock_tick:=0.
 func career_pose(id:String):
  if career_actions!=null:
   career_actions.pose(id)
+  # Continuing a saved sleep may render before the first physics tick.
+  # Prime only that direct held pose, not the normal entry/exit timeline.
+  if id=="bed" and career_actions.bed_motion.phase.is_empty():
+   career_actions.step(self,0.0)
   room.set_desk_active(id=="desk")
   hud.clear_input()
 func career_set_clock(minute:int):

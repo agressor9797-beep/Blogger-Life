@@ -207,3 +207,12 @@ func update(rig,spin,dt,simulate:=true):
  material.set_shader_parameter("guide",shifts)
  material.set_shader_parameter("head_in_chest",chest_pose.affine_inverse()*head_pose)
  material.set_shader_parameter("chest_pose",chest_pose)
+
+# When an apartment fixture poses the rig after the spring step, correct only
+# the attachment transforms; do not advance the spring a second time.
+func refresh_attachment(rig: Skeleton3D) -> void:
+ if material==null or head_index<0 or chest_index<0:return
+ var head_pose:Transform3D=rig.get_bone_global_pose(head_index)*head_bind
+ var chest_pose:Transform3D=rig.get_bone_global_pose(chest_index)*chest_bind
+ material.set_shader_parameter("head_in_chest",chest_pose.affine_inverse()*head_pose)
+ material.set_shader_parameter("chest_pose",chest_pose)
