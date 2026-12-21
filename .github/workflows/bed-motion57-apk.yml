@@ -1,0 +1,55 @@
+name: Android bed motion 57 preview
+
+on:
+  push:
+    branches:
+      - delivery/bed-motion57-apk
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-atelier-bed-motion57-preview-1
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: github.repository == 'agressor9797-beep/Blogger-Life' && github.ref == 'refs/heads/delivery/bed-motion57-apk' && github.event.deleted == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      RELEASE_TAG: atelier-v0.9.23-bed-motion-preview.1
+    steps:
+      - name: Fetch exact release source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite." >&2
+            exit 1
+          fi
+          git init "$RUNNER_TEMP/atelier"
+          git -C "$RUNNER_TEMP/atelier" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          existing=$(git -C "$RUNNER_TEMP/atelier" ls-remote --refs --tags origin "refs/tags/$RELEASE_TAG")
+          test -z "$existing"
+          git -C "$RUNNER_TEMP/atelier" fetch --no-tags --depth=12 origin "$GITHUB_SHA"
+          git -C "$RUNNER_TEMP/atelier" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/atelier" rev-parse HEAD)" = "$GITHUB_SHA"
+          git -C "$RUNNER_TEMP/atelier" merge-base --is-ancestor 663f9572d7047b92c4950f37b1b3b960f2d3f706 "$GITHUB_SHA"
+      - name: Build, sign and verify
+        run: |
+          set -euo pipefail
+          bash "$RUNNER_TEMP/atelier/tools/build-bed-motion57-preview.sh" "$RUNNER_TEMP/atelier" "$RUNNER_TEMP/release"
+      - name: Publish new prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          existing=$(git -C "$RUNNER_TEMP/atelier" ls-remote --refs --tags origin "refs/tags/$RELEASE_TAG")
+          test -z "$existing"
+          cd "$RUNNER_TEMP/release"
+          gh release create "$RELEASE_TAG" Atelier-57-Bed-Motion-OpenGLES.apk SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "Blogger Life Atelier №57 · Сон и пробуждение" \
+            --notes "Тестовая сборка: обновлены укладывание на кровать и пробуждение. Основана на выпуске «Гигиена и гардероб» №57. APK устанавливается отдельно и не заменяет прошлую версию. Для переноса карьеры экспортируйте код в настройках старой версии с экспортом и импортируйте в новой. Android 8.0+, ARM64/ARMv7, OpenGL ES 3. Полные исходники доступны по тегу."
