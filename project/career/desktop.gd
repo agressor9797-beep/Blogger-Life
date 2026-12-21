@@ -66,6 +66,7 @@ var _work_label: Label
 var _capture_conditions: Label
 var _capture_bonuses: Label
 var _scroll: ScrollContainer
+var _swipe: Node
 var _tween: Tween
 
 class CoverArt extends Control:
@@ -305,6 +306,9 @@ func _build_shell() -> void:
 	_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;_scroll.follow_focus=true;column.add_child(_scroll)
 	_style_scroll(_scroll)
 	_main=_col(_scroll,11);_main.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_swipe=preload("res://career/device_swipe.gd").new()
+	_frame.add_child(_swipe)
+	_swipe.setup(self,_frame,_scroll,left_scroller)
 	_msg=_bold(_txt(column,"",16,MINT))
 	_msg.add_theme_stylebox_override("normal",_box(Color("#3a2f58"),14,LINE,1,8))
 	_top_values()
@@ -391,6 +395,7 @@ func _process(delta:float) -> void:
 
 func _content(reset_scroll:bool=true) -> void:
 	if not is_instance_valid(_main): return
+	_swipe.invalidate_taps()
 	_generation+=1
 	var old_scroll:=_scroll.scroll_vertical
 	_free_children(_main); _leftnav()

@@ -41,6 +41,7 @@ var _vital_bars: Dictionary = {}
 var _bold_font: FontVariation
 var _body: VBoxContainer
 var _scroll: ScrollContainer
+var _swipe: Node
 var _footer: HFlowContainer
 var _back: Button
 var _title: Label
@@ -71,6 +72,9 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	z_index = 80
 	_build()
+	_swipe=preload("res://career/device_swipe.gd").new()
+	add_child(_swipe)
+	_swipe.setup(self,_device,_scroll)
 	resized.connect(_layout)
 	_layout()
 
@@ -268,6 +272,7 @@ func open_app(id: String="home") -> void:
 func close_phone() -> void:
 	if not visible or _closing: return
 	_closing=true
+	_swipe.cancel()
 	_timer.stop()
 	if _tween: _tween.kill()
 	_tween=create_tween()
@@ -294,6 +299,7 @@ func _go_back() -> void:
 
 func _show(id:String, keep_scroll:=false) -> void:
 	if _closing: return
+	_swipe.invalidate_taps()
 	var previous_app := app
 	var old_scroll := _scroll.scroll_vertical
 	app=id
