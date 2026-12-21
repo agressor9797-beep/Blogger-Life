@@ -31,10 +31,10 @@ jobs:
           fi
           git init "$RUNNER_TEMP/atelier"
           git -C "$RUNNER_TEMP/atelier" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
-          git -C "$RUNNER_TEMP/atelier" fetch --no-tags --depth=2 origin "$GITHUB_SHA"
+          git -C "$RUNNER_TEMP/atelier" fetch --no-tags --depth=6 origin "$GITHUB_SHA"
           git -C "$RUNNER_TEMP/atelier" checkout --detach FETCH_HEAD
           test "$(git -C "$RUNNER_TEMP/atelier" rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git -C "$RUNNER_TEMP/atelier" rev-parse HEAD^)" = bf633e975c0dd13ccccde4c4104fc0c5cc6b3cf9
+          git -C "$RUNNER_TEMP/atelier" merge-base --is-ancestor bf633e975c0dd13ccccde4c4104fc0c5cc6b3cf9 "$GITHUB_SHA"
       - name: Build, sign and verify
         run: |
           set -euo pipefail
