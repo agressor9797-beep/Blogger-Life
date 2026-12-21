@@ -215,7 +215,8 @@ func efir_cases()->void:
  var switched:Dictionary=snap(f,EFIR).active
  check(switched.topic=="challenge" and str(switched.get("responses"))!=str(initial.get("responses")),"mid-session topic switch changes live state after a real chat answer")
  if not good(f,EFIR,"respond","challenge") or not good(f,EFIR,"respond","demo"):return
- check(snap(f,EFIR).active.challenge_state=="done" and not act(f,EFIR,"respond","answer").get("ok",false),"demonstration completes the accepted challenge within four actual live beats")
+ check(snap(f,EFIR).active.challenge_state=="done" and int(snap(f,EFIR).active.round)==4,"demonstration completes the accepted challenge in four actual live beats")
+ check(good(f,EFIR,"respond","answer") and int(snap(f,EFIR).active.round)==5,"a completed challenge doesn't lock continuing chat after the fourth live beat")
  if not good(f,EFIR,"end"):return
  var finished:=snap(f,EFIR)
  check(finished.get("active",{}).is_empty() and finished.get("history",[]).size()==1 and int(finished.stats.views)>0,"finishing deposits an actual replay and simulated viewers exactly once",finished)

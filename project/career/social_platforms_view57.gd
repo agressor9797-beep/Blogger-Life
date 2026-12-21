@@ -18,6 +18,16 @@ var _titles: Dictionary = {}
 var _posted: Dictionary = {}
 var _textures: Dictionary = {}
 var _bold: FontVariation
+var _efir_nodes: Dictionary = {}
+var _efir_latest: Dictionary = {}
+var _efir_action := Callable()
+var _efir_compact := false
+var _efir_session_at := -1
+var _efir_history_anchor := -1
+var _efir_chat_signature := 0
+var _efir_host_replies := 0
+var _efir_reply_text := ""
+var _efir_reply_pending := ""
 
 func build(parent: Control, platform: String, snapshot: Dictionary, on_action: Callable, compact := false) -> Control:
 	if not TINT.has(platform): return null
@@ -25,6 +35,8 @@ func build(parent: Control, platform: String, snapshot: Dictionary, on_action: C
 		_bold=FontVariation.new();_bold.base_font=ThemeDB.fallback_font;_bold.variation_embolden=.46
 	var root:=_column(parent,8)
 	root.name="SocialPlatform_"+platform
+	_efir_nodes.clear()
+	if platform=="efir":_efir_latest=snapshot
 	var stats:Dictionary=snapshot.get("stats",{})
 	var posts:=int(stats.get("posts",0))
 	if posts>int(_posted.get(platform,posts)):
@@ -63,14 +75,15 @@ func _page(root: VBoxContainer, id: String, data: Dictionary, action: Callable, 
 				"kadr": _kadr(root,data,action,accent)
 				"iskra": _iskra(root,data,action,accent)
 				"lenta": _lenta(root,data,action,accent)
-				"efir": _efir(root,data,action,accent)
+				"efir": _efir(root,data,action,accent,compact)
 
 func _open_tab(ref: WeakRef, id: String, state: String, data: Dictionary, action: Callable, compact: bool) -> void:
 	var root:VBoxContainer=ref.get_ref()
 	if not is_instance_valid(root) or not root.is_visible_in_tree() or _tab.get(id,"create")==state:return
 	_tab[id]=state
 	for old in root.get_children():root.remove_child(old);old.queue_free()
-	_page(root,id,data,action,compact)
+	if id=="efir":_efir_nodes.clear()
+	_page(root,id,_efir_latest if id=="efir" else data,action,compact)
 	var parent:=root.get_parent()
 	while is_instance_valid(parent):
 		if parent is ScrollContainer:
@@ -219,58 +232,410 @@ func _ad_progress(ad: VBoxContainer,stats: Dictionary,sponsor: Dictionary,accent
 	var days:=maxi(1,int(sponsor.get("required_days",2)))
 	ad.add_child(_label("Дней с публикациями: %d / %d"%[mini(days,int(stats.get("days",0))),days],13,SUB,false,true))
 
-func _efir(root: VBoxContainer,data: Dictionary,action: Callable,accent: Color) -> void:
+## The phone and PC keep one instance each. A new live batch only changes
+## existing labels, the texture reference and chat rows; the composer and its
+## focus survive. Returning false lets the host rebuild actual route changes.
+func refresh_live(platform: String, data: Dictionary) -> bool:
+	if platform!="efir" or _efir_nodes.is_empty() or _tab.get("efir","create")!="create":return false
+	var root:Control=_efir_nodes.get("root") as Control
+	if not is_instance_valid(root) or not root.is_inside_tree() or not root.is_visible_in_tree():return false
+	var active:Dictionary=data.get("active",{})
+	if active.is_empty() or int(active.get("at",0))!=_efir_session_at:return false
+	_efir_latest=data
+	_update_efir(data)
+	return true
+
+func visible_webcam() -> Control:
+	var feed:TextureRect=_efir_nodes.get("feed") as TextureRect
+	return feed if is_instance_valid(feed) and feed.is_inside_tree() else null
+
+## Lets the host's raw touch arbiter choose chat before its outer app scroll.
+func visible_chat_scroll() -> ScrollContainer:
+	var scroll:ScrollContainer=_efir_nodes.get("scroll") as ScrollContainer
+	return scroll if is_instance_valid(scroll) and scroll.is_inside_tree() else null
+
+func _efir(root: VBoxContainer,data: Dictionary,action: Callable,accent: Color,compact: bool) -> void:
+	_efir_nodes.clear()
+	_efir_latest=data
+	_efir_action=action
+	_efir_compact=compact
+	_efir_chat_signature=0
 	var live:Dictionary=data.get("active",{})
 	if live.is_empty():
+		_efir_session_at=-1
+		_efir_reply_text=""
+		_efir_reply_pending=""
+		_efir_history_anchor=-1
 		var start:=_card(root,_panel("efir"))
 		var top:=_row(start,8)
-		top.add_child(_art("efir_cover",Vector2(66,66)))
+		top.add_child(_art("efir_cam_header",Vector2(53,53)))
 		var copy:=_column(top,2)
-		_heading(copy,"Начать эфир",accent,"Выбери тему. В эфире можно ответить в чат, показать процесс или принять челлендж.")
+		_heading(copy,"Начать эфир",accent,"Виртуальная камера покажет героиню и её квартиру. Камера и микрофон устройства не используются.")
+		var preview:=_efir_screen(start,accent)
+		var cover:Control=preview.frame
+		cover.custom_minimum_size.y=154 if compact else 205
+		var status:Label=preview.status
+		status.text="ОФЛАЙН"
+		var caption:Label=preview.caption
+		caption.text="Виртуальная камера включится с началом эфира"
+		preview.feed.hide()
+		preview.overlay.hide()
 		_choice_buttons(start,data,"start","",action,accent)
 		return
-	var banner:=_card(root,Color("#4d3159"),Color("#a26db3"))
-	_heading(banner,"● В ЭФИРЕ",accent,str(live.get("title","Прямой эфир")))
-	var round_count:=int(live.get("round",0))
-	banner.add_child(_label("Смотрят: %s · Пик: %s"%[_number(int(live.get("viewers",0))),_number(int(live.get("peak",0)))],16,INK,true,true))
-	banner.add_child(_label("Реплик и действий в эфире: %d / 4"%round_count,13,SUB,false,true))
-	var talk:=_card(root,_panel("efir"))
-	_heading(talk,"Чат",accent)
-	var chat:Array=live.get("chat",[])
-	for raw in chat:
+	var session_at:=int(live.get("at",0))
+	if session_at!=_efir_session_at:
+		_efir_session_at=session_at
+		_efir_reply_text=""
+		_efir_reply_pending=""
+		_efir_history_anchor=-1
+		_efir_host_replies=int(live.get("host_replies",0))
+	_efir_nodes["root"]=root
+	var banner:=_card(root,Color("#4d3159"),Color("#a26db3"),10)
+	var heading:=_row(banner,8)
+	heading.add_child(_art("efir_cam_header",Vector2(36,36)))
+	var name_plate:=_column(heading,1)
+	var status:=_label("● В ЭФИРЕ",13,Color("#ffc3cd"),true)
+	status.name="SocialEfirStatus"
+	name_plate.add_child(status)
+	var title:=_label("",20,INK,true,true)
+	name_plate.add_child(title)
+	var metrics:=_choices_flow(banner)
+	var viewers:=_efir_metric(metrics,"SocialEfirViewers")
+	var followers:=_efir_metric(metrics,"SocialEfirFollowers")
+	var peak:=_efir_metric(metrics,"SocialEfirPeak")
+	var elapsed:=_efir_metric(metrics,"SocialEfirElapsed")
+	_efir_nodes.merge({"title":title,"viewers":viewers,"followers":followers,"peak":peak,"elapsed":elapsed})
+
+	var columns:=BoxContainer.new()
+	columns.name="SocialEfirColumns"
+	columns.vertical=true
+	columns.add_theme_constant_override("separation",10)
+	columns.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	root.add_child(columns)
+	var video:=_card(columns,Color("#30233f"),Color("#674d7c"),8)
+	var video_panel:Control=video.get_parent() as Control
+	video_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	video_panel.size_flags_stretch_ratio=1.42
+	var screen:=_efir_screen(video,accent)
+	var camera_hint:=_label("Снимается только игровой мир.",12,SUB,false,true)
+	camera_hint.name="SocialEfirCameraHint"
+	video.add_child(camera_hint)
+	var toggle:=_button("Выключить камеру","SocialAction_webcam_false",accent,false)
+	_efir_nodes.merge({"aspect":screen.frame,"feed":screen.feed,"overlay":screen.overlay,"offline":screen.offline,
+		"screen_caption":screen.caption,"screen_status":screen.status,"camera_hint":camera_hint,"toggle":toggle})
+	_bind(toggle,_efir_toggle)
+	video.add_child(toggle)
+
+	var talk:=_card(columns,_panel("efir"),Color("#674d7c"),8)
+	var chat_panel:Control=talk.get_parent() as Control
+	chat_panel.name="SocialEfirLiveChat"
+	chat_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	chat_panel.size_flags_stretch_ratio=1.0
+	var chat_head:=_row(talk,6)
+	var chat_title:=_label("Чат эфира",19,INK,true)
+	chat_title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	chat_head.add_child(chat_title)
+	var pace:=_label("",12,accent,false,true)
+	pace.name="SocialEfirChatPace"
+	talk.add_child(pace)
+	var scroll:=ScrollContainer.new()
+	scroll.name="SocialEfirChatScroll"
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus=false
+	scroll.custom_minimum_size.y=152 if compact else 207
+	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	talk.add_child(scroll)
+	var scrollbar:=scroll.get_v_scroll_bar()
+	scrollbar.add_theme_stylebox_override("scroll",_skin(Color("#2b2039"),Color.TRANSPARENT,3,1))
+	scrollbar.add_theme_stylebox_override("grabber",_skin(Color("#89639d"),Color.TRANSPARENT,3,1))
+	var entries:=_column(scroll,4)
+	entries.name="SocialEfirChatEntries"
+	var pager:=_row(talk,5)
+	var earlier:=_button("Ранее","SocialEfirChatEarlier",accent,false)
+	var recent:=_button("К последним","SocialEfirChatLatest",accent,false)
+	earlier.custom_minimum_size.y=37;recent.custom_minimum_size.y=37
+	_bind(earlier,_efir_page_chat.bind(true));_bind(recent,_efir_page_chat.bind(false))
+	pager.add_child(earlier);pager.add_child(recent)
+	var input:=LineEdit.new()
+	input.name="SocialEfirReplyText"
+	input.placeholder_text="Ответить в игровой чат"
+	input.max_length=120
+	input.custom_minimum_size.y=44
+	input.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	input.add_theme_font_size_override("font_size",14)
+	input.add_theme_color_override("font_color",INK)
+	input.add_theme_color_override("font_placeholder_color",SUB)
+	input.add_theme_stylebox_override("normal",_skin(DARK,Color("#745780"),11,7))
+	input.add_theme_stylebox_override("focus",_skin(DARK,accent,11,7))
+	input.text=_efir_reply_text
+	talk.add_child(input)
+	var send:=_button("Ответить в чат","SocialAction_reply",accent,true)
+	talk.add_child(send)
+	var advice:=_label("Ответ увидят только игровые зрители.",12,SUB,false,true)
+	talk.add_child(advice)
+	_efir_nodes.merge({"columns":columns,"video_panel":video_panel,"chat_panel":chat_panel,"scroll":scroll,
+		"entries":entries,"earlier":earlier,"recent":recent,"pace":pace,"input":input,"send":send,"advice":advice})
+	input.text_changed.connect(_efir_edit)
+	input.text_submitted.connect(func(_value: String): _efir_send_reply.call_deferred())
+	_bind(send,_efir_send_reply)
+	columns.resized.connect(_layout_efir)
+	video_panel.resized.connect(_layout_efir)
+	_layout_efir.call_deferred()
+
+	var tools:=_card(root,_panel("efir"))
+	var challenge:=_label("",15,accent,true,true)
+	challenge.name="SocialEfirChallenge"
+	tools.add_child(challenge)
+	var votes:=_label("",13,SUB,false,true)
+	votes.name="SocialEfirChallengeVotes"
+	tools.add_child(votes)
+	tools.add_child(_label("Быстрые действия",17,INK,true))
+	var actions:=_choices_flow(tools)
+	var response_buttons:Dictionary={}
+	for pick in _choices(data,"respond"):
+		var key:=str(pick.get("id",""))
+		response_buttons[key]=_act(actions,str(pick.get("title",key)),"respond",key,action,accent,false)
+	tools.add_child(_label("Сменить тему",14,SUB,true))
+	var change:=_choices_flow(tools)
+	var topic_buttons:Dictionary={}
+	for pick in _choices(data,"topic"):
+		var key:=str(pick.get("id",""))
+		var b:=_act(change,str(pick.get("title",key)),"topic",key,action,accent,false)
+		b.toggle_mode=true
+		topic_buttons[key]=b
+	var end:=_act(tools,"Завершить эфир","end",null,action,accent,true)
+	var end_hint:=_label("В эфире можно ответить в чат или дождаться первых зрителей.",13,SUB,false,true)
+	tools.add_child(end_hint)
+	_efir_nodes.merge({"challenge":challenge,"votes":votes,"respond":response_buttons,"topics":topic_buttons,
+		"end":end,"end_hint":end_hint})
+	_update_efir(data)
+
+func _efir_screen(parent: VBoxContainer,accent: Color) -> Dictionary:
+	var aspect:=AspectRatioContainer.new()
+	aspect.name="SocialEfirVideo"
+	aspect.ratio=16./9.
+	aspect.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	aspect.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	parent.add_child(aspect)
+	var stage:=Control.new()
+	stage.clip_contents=true;stage.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	aspect.add_child(stage)
+	var background:=ColorRect.new();background.color=Color("#1b1428");background.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	stage.add_child(background);background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var offline:=_art("efir_cam_offline",Vector2.ZERO)
+	stage.add_child(offline);offline.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var feed:=TextureRect.new()
+	feed.name="SocialEfirWebcamFeed"
+	feed.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	feed.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	feed.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	stage.add_child(feed);feed.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var contour:=_art("efir_cam_frame",Vector2.ZERO)
+	stage.add_child(contour);contour.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var chip:=PanelContainer.new()
+	chip.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	chip.position=Vector2(10,9)
+	chip.add_theme_stylebox_override("panel",_skin(Color("#24172cf0"),Color("#895772"),9,5))
+	stage.add_child(chip)
+	var status:=_label("",11,Color("#ffbec8"),true)
+	status.name="SocialEfirCameraStatus"
+	chip.add_child(status)
+	var footer:=PanelContainer.new()
+	footer.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	footer.add_theme_stylebox_override("panel",_skin(Color("#21162be3"),Color.TRANSPARENT,9,4))
+	stage.add_child(footer)
+	footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	footer.offset_left=9;footer.offset_right=-9;footer.offset_top=-29;footer.offset_bottom=-7
+	var caption:=_label("",12,accent,true,true)
+	caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	footer.add_child(caption)
+	return {"frame":aspect,"feed":feed,"overlay":contour,"offline":offline,"status":status,"caption":caption}
+
+func _efir_metric(parent: Control,name_: String) -> Label:
+	var chip:=PanelContainer.new()
+	chip.add_theme_stylebox_override("panel",_skin(Color("#30223e"),Color("#6d507b"),9,5))
+	parent.add_child(chip)
+	var text:=_label("",13,INK,true)
+	text.name=name_
+	chip.add_child(text)
+	return text
+
+func _layout_efir() -> void:
+	var columns:BoxContainer=_efir_nodes.get("columns") as BoxContainer
+	var video:Control=_efir_nodes.get("video_panel") as Control
+	var chat:Control=_efir_nodes.get("chat_panel") as Control
+	var aspect:AspectRatioContainer=_efir_nodes.get("aspect") as AspectRatioContainer
+	if not is_instance_valid(columns) or not is_instance_valid(video) or not is_instance_valid(chat) or not is_instance_valid(aspect):return
+	var split:=not _efir_compact and columns.size.x>=650.
+	if columns.vertical==split:columns.set_deferred("vertical",not split)
+	chat.custom_minimum_size.x=238. if split else 0.
+	# Containers don't implement height-for-width; choose the stage height
+	# from its measured slot instead of letting the camera asset set a width.
+	var slot:=video.size.x-16.
+	if slot>60.:
+		var height:=maxf(130.,floorf(slot*9./16.))
+		if not is_equal_approx(aspect.custom_minimum_size.y,height):aspect.set_deferred("custom_minimum_size",Vector2(0.,height))
+
+func _update_efir(data: Dictionary) -> void:
+	var live:Dictionary=data.get("active",{})
+	var stats:Dictionary=data.get("stats",{})
+	var accent:=Color(TINT["efir"].accent)
+	var title:Label=_efir_nodes.title
+	title.text=str(live.get("title","Прямой эфир"))
+	_efir_nodes.viewers.text="Зрителей: "+_number(int(live.get("viewers",0)))
+	_efir_nodes.followers.text="Подписчики: "+_number(int(stats.get("followers",0)))
+	_efir_nodes.peak.text="Пик: "+_number(int(live.get("peak",0)))
+	_efir_nodes.elapsed.text="%d мин в эфире"%int(live.get("elapsed",0))
+	_efir_nodes.pace.text="Сообщений: %s · до %d за %d мин"%[_number(int(live.get("chat_total",(live.get("chat",[]) as Array).size()))),int(live.get("messages_per_batch",0)),int(live.get("batch_minutes",2))]
+	var enabled:=bool(live.get("webcam",true))
+	var available:=bool(data.get("webcam_available",false))
+	var tex:Variant=data.get("webcam_texture")
+	var feed:TextureRect=_efir_nodes.feed
+	var shows_frame:=enabled and available and tex is Texture2D
+	# Keep the visual slot measurable while the game is bringing its own
+	# viewport online, but never replace the real feed with a pretend actor.
+	feed.visible=enabled and available
+	feed.texture=tex if shows_frame else null
+	_efir_nodes.overlay.visible=shows_frame
+	_efir_nodes.offline.visible=not shows_frame
+	_efir_nodes.screen_status.text="● ИГРОВАЯ КАМЕРА" if shows_frame else "● В ЭФИРЕ"
+	var caption:Label=_efir_nodes.screen_caption
+	var plate:Control=caption.get_parent() as Control
+	plate.visible=not shows_frame
+	caption.text= "Камера выключена" if not enabled else ("Подключается игровая камера…" if available else "Игровая камера недоступна")
+	var toggle:Button=_efir_nodes.toggle
+	toggle.name="SocialAction_webcam_false" if enabled else "SocialAction_webcam_true"
+	toggle.text="Выключить камеру" if enabled else "Включить камеру"
+	toggle.disabled=not available and not enabled
+	_efir_nodes.camera_hint.visible=shows_frame
+	var host_count:=int(live.get("host_replies",0))
+	var editor:LineEdit=_efir_nodes.input
+	if host_count>_efir_host_replies and not _efir_reply_pending.is_empty():
+		if editor.text.strip_edges()==_efir_reply_pending:
+			editor.text=""
+			_efir_reply_text=""
+		_efir_reply_pending=""
+	_efir_host_replies=host_count
+	_efir_nodes.advice.text="Ответ увидят только игровые зрители." if bool(live.get("can_reply",true)) else "Подожди немного: чат читает твой ответ."
+	_efir_update_send()
+	var challenge_state:=str(live.get("challenge_state","offered"))
+	var challenge_text:=str(live.get("challenge",""))
+	var challenge:Label=_efir_nodes.challenge
+	challenge.visible=not challenge_text.is_empty()
+	challenge.text="Челлендж: "+challenge_text
+	match challenge_state:
+		"chosen":challenge.text="Покажи процесс, чтобы завершить челлендж."
+		"done":challenge.text="Челлендж выполнен"
+		"declined":challenge.text="Челлендж пропущен"
+	var votes_label:Label=_efir_nodes.votes
+	var votes:Array=live.get("challenge_votes",[])
+	votes_label.visible=votes.size()>=2
+	if votes.size()>=2:votes_label.text="Голоса чата: за %s · против %s"%[_number(int(votes[0])),_number(int(votes[1]))]
+	var reacts:Dictionary=_efir_nodes.respond
+	for key in reacts:
+		var response:Button=reacts[key]
+		response.visible=key not in ["challenge","decline"] or challenge_state=="offered"
+		response.disabled=not bool(live.get("can_respond",true))
+	var topics:Dictionary=_efir_nodes.topics
+	for key in topics:
+		var topic:Button=topics[key]
+		var current:bool=key==str(live.get("topic",""))
+		topic.set_pressed_no_signal(current)
+		topic.disabled=current or not bool(live.get("can_respond",true))
+	var can_end:=bool(live.get("can_end",int(live.get("round",0))>0))
+	_efir_nodes.end.disabled=not can_end
+	_efir_nodes.end_hint.visible=not can_end
+	_render_efir_chat()
+
+func _efir_toggle() -> void:
+	var active:Dictionary=_efir_latest.get("active",{})
+	if not active.is_empty() and _efir_action.is_valid():_efir_action.call("webcam",not bool(active.get("webcam",true)))
+
+func _efir_edit(text: String) -> void:
+	_efir_reply_text=text
+	_efir_update_send()
+
+func _efir_update_send() -> void:
+	var send:Button=_efir_nodes.get("send") as Button
+	var editor:LineEdit=_efir_nodes.get("input") as LineEdit
+	var current:Dictionary=_efir_latest.get("active",{})
+	if is_instance_valid(send) and is_instance_valid(editor):send.disabled=editor.text.strip_edges().is_empty() or not bool(current.get("can_reply",true))
+
+func _efir_send_reply() -> void:
+	var editor:LineEdit=_efir_nodes.get("input") as LineEdit
+	var send:Button=_efir_nodes.get("send") as Button
+	if not is_instance_valid(editor) or not editor.is_visible_in_tree() or not is_instance_valid(send) or send.disabled or not _efir_action.is_valid():return
+	var msg:=editor.text.strip_edges()
+	if msg.is_empty():return
+	_efir_reply_pending=msg
+	_efir_action.call("reply",msg)
+
+func _efir_tail(chat: Array) -> int:
+	if _efir_history_anchor<0:return chat.size()
+	for i in range(chat.size()-1,-1,-1):
+		if int((chat[i] as Dictionary).get("id",i+1))<=_efir_history_anchor:return i+1
+	return 0
+
+func _efir_page_chat(earlier: bool) -> void:
+	var live:Dictionary=_efir_latest.get("active",{})
+	var all:Array=live.get("chat",[])
+	var limit:=4 if _efir_compact else 7
+	var tail:=_efir_tail(all)
+	if earlier and tail>limit:
+		var previous:=tail-limit-1
+		_efir_history_anchor=int((all[previous] as Dictionary).get("id",previous+1))
+	else:
+		_efir_history_anchor=-1
+	_render_efir_chat()
+
+func _render_efir_chat() -> void:
+	var live:Dictionary=_efir_latest.get("active",{})
+	var all:Array=live.get("chat",[])
+	var entries:VBoxContainer=_efir_nodes.get("entries") as VBoxContainer
+	var scroll:ScrollContainer=_efir_nodes.get("scroll") as ScrollContainer
+	if not is_instance_valid(entries) or not is_instance_valid(scroll):return
+	var limit:=4 if _efir_compact else 7
+	var tail:=_efir_tail(all)
+	if tail==0 and not all.is_empty():
+		_efir_history_anchor=-1
+		tail=all.size()
+	var first:=maxi(0,tail-limit)
+	var messages:=all.slice(first,tail)
+	_efir_nodes.earlier.visible=first>0
+	_efir_nodes.recent.visible=_efir_history_anchor>=0
+	var signature:=hash(messages)
+	if _efir_chat_signature==signature and entries.get_child_count()>0:return
+	var bar:=scroll.get_v_scroll_bar()
+	var previous:=scroll.scroll_vertical
+	var follow:=_efir_history_anchor<0 and previous>=bar.max_value-bar.page-10.
+	_efir_chat_signature=signature
+	for item in entries.get_children():entries.remove_child(item);item.queue_free()
+	var accent:=Color(TINT["efir"].accent)
+	if messages.is_empty():entries.add_child(_label("Чат пока тихий.",14,SUB,false,true))
+	for raw in messages:
 		if not raw is Dictionary:continue
 		var line:Dictionary=raw
-		var bubble:=_card(talk,Color("#453354"),Color.TRANSPARENT,6)
-		bubble.add_child(_label(str(line.get("author","Зритель")),13,accent,true,true))
-		bubble.add_child(_label(str(line.get("text","")),15,INK,false,true))
-	var challenge_text:=str(live.get("challenge",""))
-	var challenge:=str(live.get("challenge_state","offered"))
-	if not challenge_text.is_empty():
-		var text:="Челлендж: "+challenge_text
-		match challenge:
-			"chosen":text="Покажи процесс, чтобы завершить челлендж."
-			"done":text="Челлендж выполнен"
-			"declined":text="Челлендж пропущен"
-		talk.add_child(_label(text,14,accent,true,true))
-		var votes:Array=live.get("challenge_votes",[])
-		if votes.size()>=2:
-			talk.add_child(_label("Голоса чата: за %s · против %s"%[_number(int(votes[0])),_number(int(votes[1]))],13,SUB,false,true))
-	var able:=bool(live.get("can_respond",round_count<4))
-	var tools:=_card(root,_panel("efir"))
-	_heading(tools,"Ответить зрителям",accent)
-	var buttons:=_choices_flow(tools)
-	for choice in _choices(data,"respond"):
-		var key:=str(choice.get("id",""))
-		if key in ["challenge","decline"] and challenge!="offered": continue
-		_act(buttons,str(choice.get("title",key)),"respond",key,action,accent,false,able)
-	tools.add_child(_label("Сменить тему",14,SUB,true))
-	var current:=str(live.get("topic",""))
-	var topics:=_choices_flow(tools)
-	for choice in _choices(data,"topic"):
-		var key:=str(choice.get("id",""))
-		_act(topics,str(choice.get("title",key)),"topic",key,action,accent,key==current,able and key!=current)
-	_act(tools,"Завершить эфир","end",null,action,accent,true,round_count>0)
-	if round_count==0:tools.add_child(_label("Сначала сделай хотя бы одно действие в эфире.",13,SUB,false,true))
+		var kind:=str(line.get("kind","viewer"))
+		var chip:=_card(entries,Color("#49335a") if kind=="host" else Color("#35283f"),Color.TRANSPARENT,5)
+		chip.get_parent().set_meta("chat_row",true)
+		chip.get_parent().name="SocialEfirChatRow_%d"%int(line.get("id",chip.get_index()+1))
+		var byline:=_row(chip,5)
+		var color:=Color("#b9d1ff") if kind=="viewer" else (accent if kind=="host" else SUB)
+		var sender:=_label(str(line.get("author","Зритель")),12,color,true,true)
+		sender.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		byline.add_child(sender)
+		var stamped:=int(line.get("at",-1))
+		if stamped>=0:
+			var hhmm:="%02d:%02d"%[int((stamped%1440)/60.0),stamped%60]
+			byline.add_child(_label(hhmm,11,SUB,false))
+		chip.add_child(_label(str(line.get("text","")),14,INK,false,true))
+	if follow:_efir_chat_bottom.call_deferred(weakref(scroll))
+	elif _efir_history_anchor>=0:scroll.set_deferred("scroll_vertical",0)
+	else:scroll.set_deferred("scroll_vertical",previous)
+
+func _efir_chat_bottom(ref: WeakRef) -> void:
+	var scroll:ScrollContainer=ref.get_ref()
+	if is_instance_valid(scroll) and scroll.is_inside_tree():scroll.scroll_vertical=int(scroll.get_v_scroll_bar().max_value)
 
 func _feed(root: VBoxContainer,id: String,data: Dictionary,accent: Color) -> void:
 	var list:Array=data.get("history",[])
@@ -311,6 +676,8 @@ func _feed(root: VBoxContainer,id: String,data: Dictionary,accent: Color) -> voi
 			"efir":
 				var result:=str(item.get("result",""))
 				if not result.is_empty():card.add_child(_label(result,14,SUB,false,true))
+				if item.has("chat_total"):
+					card.add_child(_label("Сообщений: %s · Ответов ведущей: %s"%[_number(int(item.chat_total)),_number(int(item.get("host_replies",0)))],13,SUB,false,true))
 
 class RetentionPlot extends Control:
 	var values:PackedFloat32Array

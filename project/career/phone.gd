@@ -19,8 +19,8 @@ const HOME_NAMES := {"food":"Еда","gear":"Техника","clothes":"Одеж
 const CAPTIONS := {"food":"Блюда и заказы","gear":"Техника для студии","clothes":"Вещи для One","bank":"Счёт и операции","stats":"Аудитория и ролики","notifications":"События дня","messages":"Письма, счета и приглашения"}
 const SMS_VIEW := preload("res://career/phone_messages57.gd")
 const SOCIAL_VIEW := preload("res://career/social_platforms_view57.gd")
-const SOCIAL_NAMES := {"kadr":"Кадр","iskra":"Искра","lenta":"Лента","efir":"Эфир"}
-const SOCIAL_CAPTIONS := {"kadr":"Съёмка и монтаж влогов","iskra":"Короткие ролики и тренды","lenta":"Фото, истории и опросы","efir":"Эфиры и чат"}
+const SOCIAL_NAMES := {"kadr":"Кадр","efir":"Эфир"}
+const SOCIAL_CAPTIONS := {"kadr":"Съёмка и монтаж влогов","efir":"Прямые эфиры и чат"}
 const PATH := "res://career/phone_assets/"
 const ART_PATH := "res://data/ui57/phone/"
 const HUD_PATH := "res://data/ui57/"
@@ -98,7 +98,7 @@ func _ready() -> void:
 	_build()
 	_swipe=preload("res://career/device_swipe.gd").new()
 	add_child(_swipe)
-	_swipe.setup(self,_device,_scroll)
+	_swipe.setup(self,_device,_scroll,null,_efir_chat_scroll)
 	resized.connect(_layout)
 	_layout()
 
@@ -323,13 +323,14 @@ func _go_back() -> void:
 			_sms_id=""
 			_show("messages")
 			_scroll.set_deferred("scroll_vertical",_sms_inbox_scroll)
-		"kadr","iskra","lenta","efir":
+		"kadr","efir":
 			_show("home")
 			_scroll.set_deferred("scroll_vertical",_social_origin)
 		_: _show("home")
 
 func _show(id:String, keep_scroll:=false) -> void:
 	if _closing: return
+	if id in ["iskra","lenta"]:id="home"
 	_swipe.invalidate_taps()
 	var previous_app := app
 	var old_scroll := _scroll.scroll_vertical
@@ -363,7 +364,7 @@ func _show(id:String, keep_scroll:=false) -> void:
 		"messages": _sms_view.inbox(self,_inbox_rows(),_unread_count())
 		"sms_thread": _sms_view.conversation(self,_current_sms())
 		"confirm": _confirmation()
-		"kadr","iskra","lenta","efir": _render_social(id)
+		"kadr","efir": _render_social(id)
 	if app in ["messages","sms_thread"]: _sms_signature=_sms_stamp()
 	_footer.visible=_footer.get_child_count()>0
 	_last_stamp=_stamp()
@@ -390,10 +391,11 @@ func _refresh_live() -> void:
 		return
 	if SOCIAL_NAMES.has(app) and _social_peek.is_valid() and int(_swipe.get("_finger"))<0:
 		var focus:=get_viewport().gui_get_focus_owner()
-		if not (focus is LineEdit and is_ancestor_of(focus)):
+		var editing:=focus is LineEdit and is_ancestor_of(focus)
+		if app=="efir" or not editing:
 			var social_data:Dictionary=_social_peek.call(app)
 			if _social_refresh_key(social_data)!=_social_key:
-				_show(app,true)
+				if not _update_stream_view(social_data) and not editing:_show(app,true)
 				return
 	if app=="home":
 		_refresh_home()
@@ -570,8 +572,25 @@ func _social_action(kind:String,value:Variant,platform:String) -> void:
 	var result:Dictionary=_social_apply.call(platform,kind,value)
 	_social_ok=bool(result.get("ok",false)) and bool(result.get("saved",true))
 	_social_feedback=str(result.get("message",""))
-	if bool(result.get("ok",false)):_show(app,true)
+	if bool(result.get("ok",false)):
+		if app=="efir" and _update_stream_view(_social_peek.call(app)):
+			_feedback(_social_feedback,_social_ok)
+		else:_show(app,true)
 	else:_feedback(_social_feedback,false)
+
+func _update_stream_view(data:Dictionary) -> bool:
+	if app!="efir" or not _social_view.has_method("refresh_live") or not _social_view.refresh_live(app,data):return false
+	_social_key=_social_refresh_key(data)
+	return true
+
+func _efir_chat_scroll() -> ScrollContainer:
+	if app!="efir" or not is_instance_valid(_body):return null
+	return _body.find_child("SocialEfirChatScroll",true,false) as ScrollContainer
+
+func has_visible_webcam() -> bool:
+	if app!="efir" or _closing or not is_visible_in_tree() or not _social_view.has_method("visible_webcam"):return false
+	var image:Control=_social_view.visible_webcam()
+	return is_instance_valid(image) and image.is_visible_in_tree() and _scroll.get_global_rect().intersects(image.get_global_rect())
 
 func _add_vital(host:HBoxContainer,key:String,caption:String,asset:String,tint:Color) -> void:
 	var cluster:=VBoxContainer.new()

@@ -3,6 +3,7 @@ extends Node
 const Life=preload("res://career/life.gd")
 const Channel=preload("res://career/channel.gd")
 const Social=preload("res://career/social_platforms57.gd")
+const StreamWebcam=preload("res://career/stream_webcam57.gd")
 const Phone=preload("res://career/phone.gd")
 const Desktop=preload("res://career/desktop.gd")
 const Closet=preload("res://career/closet.gd")
@@ -21,6 +22,7 @@ var life=Life.new()
 var audio_session:Node
 var channel
 var social
+var stream_webcam:Node
 var stage
 var roam
 var phone
@@ -59,6 +61,9 @@ func setup(owner):
   stage.apply()
  else:
   apply_starter()
+ # Anchor any pre-webcam live chat at the imported checkpoint, before the
+ # first accelerated tick, instead of skipping its first live interval.
+ social.advance(int(life.s.minute))
 
 func boot():
  items=stage.panel.lookbook.items.duplicate(true)
@@ -307,6 +312,7 @@ func _input(event):
   go_back()
 
 func _process(delta):
+ _update_stream_camera(delta)
  if not is_instance_valid(roam) or roam.suspended:return
  if stage.graphics.is_menu_open() or roam.hud.controls_open():return
  if last_pose=="closet_exit" and roam.career_actions.wardrobe_phase_done():
@@ -333,6 +339,12 @@ func _on_career_minute(previous_minute:int,current_minute:int,mode:String):
 func social_snapshot(platform:String)->Dictionary:
  if not is_instance_valid(social):return {}
  var data:Dictionary=social.snapshot(platform)
+ if platform=="efir":
+  var active_view:Dictionary=data.get("active",{})
+  var possible:=is_instance_valid(roam) and is_instance_valid(stage.rig)
+  data["webcam_available"]=possible
+  if possible and not active_view.is_empty() and bool(active_view.get("webcam",true)):
+   if _ensure_stream_webcam():data["webcam_texture"]=stream_webcam.texture()
  if platform=="kadr":
   data["channel_name"]=str(life.s.career.get("name",""))
   data["channel_subscribers"]=int(life.s.career.get("subscribers",0))
@@ -352,6 +364,27 @@ func social_snapshot(platform:String)->Dictionary:
      clip[count_key]=roundi(float(clip[count_key])*int(native.views)/simulated)
     clip.dropoff=int(clip.entered)-int(clip.continued)
  return data
+
+func _ensure_stream_webcam()->bool:
+ if is_instance_valid(stream_webcam):return true
+ if not is_instance_valid(roam):return false
+ var node:=StreamWebcam.new()
+ add_child(node)
+ if not node.setup(stage,roam):
+  node.queue_free()
+  return false
+ stream_webcam=node
+ return true
+
+func _update_stream_camera(delta:float)->void:
+ if not is_instance_valid(stream_webcam):return
+ var on_screen:=false
+ if is_instance_valid(roam) and not roam.suspended and not stage.graphics.is_menu_open() and not roam.hud.controls_open():
+  var live:Dictionary=life.s.get("social",{}).get("efir",{}).get("active",{})
+  if not live.is_empty() and bool(live.get("webcam",true)):
+   on_screen=(is_instance_valid(phone) and phone.has_visible_webcam()) or (is_instance_valid(pc) and pc.has_visible_webcam())
+ stream_webcam.sample(delta,on_screen)
+
 
 func _owned_video(id:int)->Dictionary:
  if id<=0:return {}
@@ -373,7 +406,9 @@ func social_action(platform:String,kind:String,value:Variant=null)->Dictionary:
   return {"ok":false,"message":"Сначала открой свою карьеру."}
  if kind=="name_channel" and platform=="kadr":
   return channel.create_channel(str(value))
- if life.is_busy():
+ var busy:=life.is_busy()
+ var stream_safety:=platform=="efir" and kind in ["webcam","end"]
+ if busy and not stream_safety:
   return {"ok":false,"message":"Сначала закончи текущее действие."}
  var publishing:=platform=="kadr" and kind=="publish"
  var sponsor:=platform=="lenta" and kind=="claim_ad"
@@ -396,7 +431,7 @@ func social_action(platform:String,kind:String,value:Variant=null)->Dictionary:
    life.s.social=previous
    return {"ok":false,"message":"Вознаграждение не зачислено. Предложение сохранено."}
  var elapsed:=clampi(int(result.get("minutes",0)),0,120)
- if elapsed>0:life.advance_minutes(elapsed,"record" if kind=="capture" else "work")
+ if elapsed>0 and not busy:life.advance_minutes(elapsed,"record" if kind=="capture" else "work")
  # Action, time, settlement and any money change go to the same A/B generation.
  if life.autosave and not life.save_game():
   result["saved"]=false
@@ -641,6 +676,8 @@ func close_sheet():
  _sync_input()
 
 func _notification(what):
+ if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_WM_CLOSE_REQUEST] and is_instance_valid(stream_webcam):
+  stream_webcam.sample(0.,false)
  if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_WM_CLOSE_REQUEST] and is_created():
   life.save_game()
 func _exit_tree():

@@ -11,7 +11,6 @@ const MAX_MINUTE := 2_147_483_647
 const SPONSOR_REGULARS := 18
 const SPONSOR_DAYS := 2
 const SPONSOR_REWARD := 260
-const LIVE_MAX := 4
 const BRAND := {
 	"kadr":{"title":"Кадр","subtitle":"Влоги и монтаж"},
 	"iskra":{"title":"Искра","subtitle":"Короткие видео"},
@@ -40,6 +39,37 @@ const POLLS := [{"id":"next","title":"Что снять дальше?"},{"id":"t
 const POLL_ANSWERS := {"next":["Утро блогера","Закулисье съёмки"],"theme":["Уют","Драйв"]}
 const LIVE_TOPICS := [{"id":"chat","title":"Разговор с чатом"},{"id":"setup","title":"Мой рабочий уголок"},{"id":"challenge","title":"Творческое испытание"}]
 const LIVE_CHOICES := [{"id":"answer","title":"Ответить зрителям"},{"id":"demo","title":"Показать процесс"},{"id":"challenge","title":"Принять челлендж"},{"id":"decline","title":"Пропустить челлендж"}]
+
+const LIVE_CHAT_CAP := 24
+const LIVE_ARCHIVE_CAP := 12
+const LIVE_RESPONSE_CAP := 16
+const LIVE_BATCH_MINUTES := 2
+const LIVE_THRESHOLDS := [48,96,180,360,760]
+const LIVE_HANDLES := ["Лис в чате","Мила","Антон","СоваНаКрыше","Лимонка","Звукарь_Мир",
+	"ЧайникНаПроводе","РыжийКадр","Кира_Вечер","Саша_Монтирует","ТихийГость","Дворник Луны",
+	"ТёплыйШум","Оля с блокнотом","PixelMoss","Лампа87","МятныйКот","Рита Ракурс",
+	"НочнойБалкон","КадрыПаруса","ТочкаСвета","Кешью","Марко_Кино"]
+const LIVE_PHRASES := {
+	"chat":["Новеньким привет!", "Можно спросить, как начинался канал?", "Сижу с чаем, отлично слышу.",
+		"Как не откладывать первую съёмку?", "Давно не попадала на прямой эфир.", "А вы часто смотрите эфиры?",
+		"Уютно здесь сегодня.", "Расскажи смешную историю со съёмки.", "Какой ролик у тебя любимый?",
+		"Пусть следующий выпуск будет про обычный день.", "Пока просто слушаю, потом напишу."],
+	"setup":["Что у тебя на рабочем столе?", "Свет мягкий, это лампа или окно?", "Где обычно ставишь камеру?",
+		"Интересно увидеть монтаж по шагам.", "А ты записываешь голос отдельно?", "Покажи, как готовишь рабочее место.",
+		"Не ожидала, что маленький уголок так хорошо выглядит.", "У меня дома тоже узкий стол.",
+		"Можно крупнее показать детали?", "Тёплый свет сегодня прямо в тему.", "А что в кадре было самым трудным?"],
+	"challenge":["Чат, голосуем за испытание!", "Даю тебе минуту на идею!", "Давай без спешки, главное интересно.",
+		"Засекаю по игровым часам.", "Хочется посмотреть, что получится с первого дубля.", "А если попробовать другой ракурс?",
+		"Я за вариант с рабочим столом!", "Досмотрю до результата.", "У кого есть ещё идея для испытания?",
+		"Получается куда уютнее, чем я ожидала.", "Предлагаю потом сделать из этого короткий ролик."],
+}
+const LIVE_CAMERA_OFF := ["Картинки нет, звук остаётся?", "Камера пока выключена, я слушаю.", "У меня остался только чат, это нормально?"]
+const LIVE_DURING_CHALLENGE := ["Ждём обещанный показ!", "А вот теперь интересно увидеть процесс.", "Челлендж принят, не переключаюсь."]
+const LIVE_REPLY_PHRASES := {
+	"chat":["О, увидела ответ. Спасибо!", "Вот это неожиданно, расскажи ещё.", "Хорошо, что ты читаешь чат."],
+	"setup":["Теперь понятнее, как устроен уголок.", "Спасибо за пояснение. Попробую у себя.", "Можно и процесс показать?"],
+	"challenge":["Понял правила, жду, что получится.", "Чат слышит тебя!", "Тогда особенно интересно увидеть результат."],
+}
 
 var life
 
@@ -144,8 +174,13 @@ func snapshot(platform: String) -> Dictionary:
 		"efir":
 			result.choices = {"start":_choices(LIVE_TOPICS),"topic":_choices(LIVE_TOPICS),"respond":_choices(LIVE_CHOICES)}
 			if not result.active.is_empty():
-				result.active["can_end"]=int(result.active.round)>0
-				result.active["can_respond"]=int(result.active.round)<LIVE_MAX
+				_live_defaults(result.active,now)
+				result.active["can_end"]=_can_end_live(result.active,now)
+				result.active["can_respond"]=true
+				result.active["can_reply"]=true
+				result.active["elapsed"]=maxi(0,now-int(result.active.at))
+				result.active["batch_minutes"]=LIVE_BATCH_MINUTES
+				result.active["messages_per_batch"]=_pace(_scene_viewers(result.active,_live_beat(result.active,now)))
 	return result
 
 func action(platform: String, id: String, value: Variant = null) -> Dictionary:
@@ -161,7 +196,7 @@ func action(platform: String, id: String, value: Variant = null) -> Dictionary:
 		"kadr":outcome=_vlog(p,id,value,arg,now)
 		"iskra":outcome=_short(p,id,value,arg,now)
 		"lenta":outcome=_feed(p,id,arg,now)
-		"efir":outcome=_live(p,id,arg,now)
+		"efir":outcome=_live(p,id,value,arg,now)
 		_:return _deny("Этого приложения нет.")
 	if outcome.ok:
 		all.rev=_cap_add(int(all.rev),1)
@@ -413,87 +448,236 @@ static func _challenge_votes(viewers: int, topic: String) -> Array:
 	var yes:=roundi(float(voters)*(.76 if topic=="challenge" else (.64 if topic=="setup" else .55)))
 	return [yes,voters-yes]
 
-static func _line(active: Dictionary, author: String, text: String) -> void:
-	active.chat.append({"author":author,"text":text})
-	if active.chat.size()>8:active.chat.pop_front()
+static func _live_beat(active: Dictionary, now: int) -> int:
+	return maxi(0,now-int(active.at)) / LIVE_BATCH_MINUTES
 
-func _live(p: Dictionary,id: String,arg: String,now: int) -> Dictionary:
+static func _pace(viewers: int) -> int:
+	var pace:=1
+	for threshold: int in LIVE_THRESHOLDS:
+		if viewers>=threshold:pace+=1
+	return pace
+
+static func _discover(base: int) -> int:
+	return mini(180, 5 + base / 5)
+
+static func _arrival_step(base: int) -> int:
+	return maxi(1,base / 108)
+
+static func _scene_viewers(active: Dictionary,beat: int) -> int:
+	var base := int(active.audience_base)
+	return base + mini(_discover(base),_arrival_step(base)*maxi(0,beat-int(active.audience_beat)))
+
+static func _registered_viewers(active: Dictionary, beat: int) -> int:
+	var anchor := _scene_viewers(active,beat)
+	var wave := ((beat*13+int(active.at))%11)-5
+	return maxi(1,anchor+wave*mini(8,maxi(0,anchor/70)))
+
+static func _remember_peak(active: Dictionary, first: int,last: int) -> void:
+	# The discovery curve is monotone between user actions; eleven recent
+	# slots cover the complete flutter period, even after a huge time jump.
+	for beat in range(maxi(first,last-10),last+1):
+		active.peak=maxi(int(active.peak),_registered_viewers(active,beat))
+
+static func _count_batch_range(active: Dictionary,first: int,last: int) -> int:
+	if last<first:return 0
+	var count := last-first+1
+	var base := int(active.audience_base)
+	var anchor := int(active.audience_beat)
+	var step := _arrival_step(base)
+	for threshold: int in LIVE_THRESHOLDS:
+		if base+_discover(base)<threshold:continue
+		var crosses := anchor+ceili(float(maxi(0,threshold-base))/float(step))
+		count+=maxi(0,last-maxi(first,crosses)+1)
+	return count
+
+static func _live_defaults(active: Dictionary,now: int) -> bool:
+	# Version-1 streams originally saved the last eight plain author/text
+	# pairs. Keep the existing interaction, chat, counters and votes. No
+	# invented retroactive messages from before the app upgrade.
+	if active.has("chat_total"):return false
+	var beat:=_live_beat(active,now)
+	active["webcam"]=true
+	active["chat_cursor"]=beat
+	active["audience_beat"]=beat
+	active["audience_base"]=clampi(int(active.viewers),1,20_000)
+	active["chat_total"]=0
+	active["viewer_messages"]=0
+	active["host_replies"]=0
+	var old: Array=active.chat
+	active.chat=[]
+	for row: Dictionary in old:
+		_line(active,String(row.author),String(row.text),int(active.at))
+	return true
+
+static func _line(active: Dictionary,author: String,text: String,at: int,kind: String="viewer") -> void:
+	active.chat_total=_cap_add(int(active.chat_total),1)
+	if kind=="viewer":active.viewer_messages=_cap_add(int(active.viewer_messages),1)
+	var chat: Array=active.chat
+	# Actions may land between batch ticks. Never report a line earlier than
+	# the previous line while preserving the game minute a batch was due.
+	var ordered_at := maxi(int(chat.back().at),at) if not chat.is_empty() else at
+	chat.append({"id":int(active.chat_total),"at":ordered_at,"kind":kind,"author":author,"text":text})
+	if chat.size()>LIVE_CHAT_CAP:chat.pop_front()
+
+static func _viewer_line(active: Dictionary,beat: int,index: int) -> void:
+	var anchor:=int(active.at)
+	var topic:=String(active.topic)
+	var author:=String(LIVE_HANDLES[(anchor*7+beat*11+index*5)%LIVE_HANDLES.size()])
+	var library: Array=LIVE_PHRASES[topic]
+	var phrase:=String(library[(anchor*3+beat*7+index*3)%library.size()])
+	if index==0 and beat%4==0:
+		if not bool(active.webcam):
+			phrase=String(LIVE_CAMERA_OFF[(anchor+beat/4)%LIVE_CAMERA_OFF.size()])
+		elif active.challenge_state=="chosen":
+			phrase=String(LIVE_DURING_CHALLENGE[(anchor+beat/4)%LIVE_DURING_CHALLENGE.size()])
+	var at:=anchor+beat*LIVE_BATCH_MINUTES
+	_line(active,author,phrase,at)
+
+static func _live_progress(active: Dictionary,now: int) -> bool:
+	if active.is_empty():return false
+	var changed := _live_defaults(active,now)
+	var cursor:=int(active.chat_cursor)
+	var latest:=_live_beat(active,now)
+	if latest<=cursor:return changed
+	var first:=cursor+1
+	# Bound work, but account for every skipped message. Even at one line
+	# per slot the newest 24 slots are sufficient to recreate the whole tail.
+	var visible_first:=maxi(first,latest-LIVE_CHAT_CAP+1)
+	var erased:=_count_batch_range(active,first,visible_first-1)
+	if erased>0:
+		active.chat_total=_cap_add(int(active.chat_total),erased)
+		active.viewer_messages=_cap_add(int(active.viewer_messages),erased)
+		active.chat.clear()
+	for beat in range(visible_first,latest+1):
+		for index in _pace(_scene_viewers(active,beat)):
+			_viewer_line(active,beat,index)
+	active.chat_cursor=latest
+	active.viewers=_registered_viewers(active,latest)
+	_remember_peak(active,first,latest)
+	return true
+
+static func _live_choice(active: Dictionary,arg: String,gain: int,now: int) -> void:
+	var recent: Array=active.responses
+	recent.append(arg)
+	if recent.size()>LIVE_RESPONSE_CAP:recent.pop_front()
+	active.round=_cap_add(int(active.round),1)
+	var beat:=_live_beat(active,now)
+	# Continue from the existing discovery curve, then start the next segment
+	# from the new group. The instantaneous wave is visual, never compounded.
+	active.audience_base=mini(20_000,_scene_viewers(active,beat)+gain)
+	active.audience_beat=beat
+	active.viewers=_registered_viewers(active,beat)
+	active.peak=maxi(int(active.peak),int(active.viewers))
+
+static func _can_end_live(active: Dictionary,now: int) -> bool:
+	return int(active.round)>0 or maxi(0,now-int(active.at))>=LIVE_BATCH_MINUTES
+
+static func _live_reply(value: Variant) -> String:
+	if not value is String:return ""
+	var text:=String(value).replace("\n"," ").replace("\r"," ").replace("\t"," ").strip_edges()
+	if text.is_empty() or text.length()>120:return ""
+	for character in text:
+		if character.unicode_at(0)<32:return ""
+	return text
+
+func _live(p: Dictionary,id: String,value: Variant,arg: String,now: int) -> Dictionary:
 	var active: Dictionary=p.active
+	if id=="start":
+		if not active.is_empty():return _deny("Эфир уже идёт.")
+		var option:=_one(LIVE_TOPICS,arg)
+		if option.is_empty():return _deny("Выбери тему прямого эфира.")
+		var viewers:=23+mini(1200,int(p.stats.followers))*2+_gear("mic")*5
+		active={"title":option.title,"topic":arg,"topics":[arg],"at":now,"round":0,
+			"viewers":viewers,"peak":viewers,"chat":[],"responses":[],
+			"challenge":"Покажи за минуту, как устроено твоё рабочее место.",
+			"challenge_state":"offered","challenge_votes":_challenge_votes(viewers,arg),
+			"webcam":true,"chat_cursor":0,"audience_beat":0,"audience_base":viewers,
+			"chat_total":0,"viewer_messages":0,"host_replies":0}
+		_line(active,"Лис в чате","Слышно хорошо. Привет, One!",now)
+		_line(active,"Мила",String(active.challenge),now)
+		p.active=active
+		return _ok("Эфир начался. Виртуальная камера включена.",1)
+	if active.is_empty():return _deny("Сначала начни прямой эфир.")
+	# Reject invalid actions before any opportunistic clock adjustment, so a
+	# stale control cannot mutate a save or produce phantom chat.
 	match id:
-		"start":
-			if not active.is_empty():return _deny("Эфир уже идёт.")
-			var option:=_one(LIVE_TOPICS,arg)
-			if option.is_empty():return _deny("Выбери тему прямого эфира.")
-			var viewers:=23+mini(1200,int(p.stats.followers))*2+_gear("mic")*5
-			active={"title":option.title,"topic":arg,"topics":[arg],"at":now,"round":0,
-				"viewers":viewers,"peak":viewers,"chat":[],"responses":[],
-				"challenge":"Покажи за минуту, как устроено твоё рабочее место.",
-				"challenge_state":"offered","challenge_votes":_challenge_votes(viewers,arg)}
-			_line(active,"Лис в чате","Привет! С чего начнём?")
-			_line(active,"Мила",String(active.challenge))
-			p.active=active
-			return _ok("Эфир начался. Чат ждёт твоего выбора.",1)
+		"webcam":
+			if not value is bool:return _deny("Выбери состояние камеры.")
+			if bool(active.get("webcam",true))==value:return _deny("Камера уже в этом состоянии.")
+			_live_progress(active,now)
+			active.webcam=value
+			var state_text:="Виртуальная камера включена." if value else "Виртуальная камера выключена."
+			_line(active,"Эфир",state_text,now,"system")
+			return _ok(state_text)
+		"reply":
+			var reply:=_live_reply(value)
+			if reply.is_empty():return _deny("Напиши сообщение от 1 до 120 символов.")
+			_live_progress(active,now)
+			active.host_replies=_cap_add(int(active.host_replies),1)
+			var gain:=maxi(1,7-mini(6,int(active.host_replies)/3))
+			_live_choice(active,"reply",gain,now)
+			_line(active,"One",reply,now,"host")
+			var library: Array=LIVE_REPLY_PHRASES[String(active.topic)]
+			var index:=int(active.host_replies)%library.size()
+			_line(active,String(LIVE_HANDLES[(int(active.at)+int(active.round)*5)%LIVE_HANDLES.size()]),String(library[index]),now)
+			return _ok("Сообщение добавлено в чат эфира.",1)
 		"topic":
-			if active.is_empty():return _deny("Сначала начни прямой эфир.")
-			if int(active.round)>=LIVE_MAX:return _deny("Пора завершить эфир и посмотреть итоги.")
 			var option:=_one(LIVE_TOPICS,arg)
 			if option.is_empty() or active.topic==arg:return _deny("Выбери другую тему.")
+			_live_progress(active,now)
 			active.topic=arg
-			if arg not in active.topics:active.topics.append(arg)
-			active.responses.append("topic:"+arg)
-			var topic_gain:=11 if active.topics.size()==2 else 4
-			_live_audience(active,topic_gain)
+			var unseen: bool=arg not in active.topics
+			if unseen:active.topics.append(arg)
+			_live_choice(active,"topic:"+arg,11 if unseen else 2,now)
 			if active.challenge_state=="offered":active.challenge_votes=_challenge_votes(int(active.viewers),arg)
-			_line(active,"Мила","Новая тема: %s. Интересно!" % option.title)
+			_line(active,"Эфир","Новая тема: %s." % option.title,now,"system")
+			_viewer_line(active,_live_beat(active,now),0)
 			return _ok("Тема изменена прямо в эфире.",3)
 		"respond":
-			if active.is_empty():return _deny("Сначала начни прямой эфир.")
-			if int(active.round)>=LIVE_MAX:return _deny("Пора завершить эфир и посмотреть итоги.")
 			if _one(LIVE_CHOICES,arg).is_empty():return _deny("Выбери реакцию на чат.")
 			if arg in ["challenge","decline"] and active.challenge_state!="offered":return _deny("Решение по челленджу уже принято.")
+			_live_progress(active,now)
 			var repeat: bool=arg in active.responses
 			var gain := 0
 			match arg:
 				"answer":
 					gain=16 if active.topic=="chat" else 10
-					_line(active,"Лис в чате","Спасибо, теперь понятно. А какой у тебя план дальше?")
+					var library: Array=LIVE_REPLY_PHRASES[String(active.topic)]
+					_line(active,"Лис в чате",String(library[int(active.round)%library.size()]),now)
 				"demo":
 					gain=18 if active.topic=="setup" else 12
 					if active.challenge_state=="chosen":
 						active.challenge_state="done"
 						gain+=13
-						_line(active,"Мила","Челлендж выполнен! Теперь вижу, как всё устроено.")
-					else:_line(active,"Антон","Классно, что показала процесс, а не только результат.")
+						_line(active,"Мила","Челлендж выполнен! Теперь вижу, как всё устроено.",now)
+					else:_line(active,"Антон","Классно, что показала процесс, а не только результат.",now)
 				"decline":
 					active.challenge_state="declined"
 					gain=5
-					_line(active,"Лис в чате","Хорошо, продолжим обычный эфир.")
+					_line(active,"Лис в чате","Хорошо, продолжим обычный эфир.",now)
 				"challenge":
 					active.challenge_state="chosen"
 					gain=17 if active.topic=="challenge" else 10
-					_line(active,"Мила","Круто! Покажи, как ты это делаешь.")
-			active.responses.append(arg)
-			_live_audience(active, floori(float(gain)*.52) if repeat else gain)
+					_line(active,"Мила","Круто! Покажи, как ты это делаешь.",now)
+			_live_choice(active,arg,floori(float(gain)*.52) if repeat else gain,now)
 			return _ok("Зрители отреагировали в чате.",4)
 		"end":
-			if active.is_empty():return _deny("Сейчас нет прямого эфира.")
-			if int(active.round)<1:return _deny("Ответь чату или смени тему, прежде чем завершать эфир.")
+			if not _can_end_live(active,now):return _deny("Ответь чату или дай зрителям две игровые минуты.")
+			_live_progress(active,now)
 			var duration:=maxi(1,now-int(active.at))
-			var views:=int(active.peak)+int(active.round)*12
+			var views:=_cap_add(int(active.peak),mini(600,int(active.round)*12)+mini(2500,duration*2))
 			var followers:=maxi(1,floori(float(active.viewers)*(.112 if active.challenge_state=="done" else .066)))
 			var result:="Челлендж выполнен" if active.challenge_state=="done" else "Эфир завершён"
+			var chat: Array=active.chat
 			_history(p.history,{"title":active.title,"at":now,"duration":duration,"views":views,
 				"viewers":active.viewers,"peak":active.peak,"responses":active.responses.duplicate(),
-				"topics":active.topics.duplicate(),"followers":followers,"challenge":active.challenge_state,"result":result})
+				"topics":active.topics.duplicate(),"followers":followers,"challenge":active.challenge_state,"result":result,
+				"chat_total":int(active.chat_total),"viewer_messages":int(active.viewer_messages),
+				"host_replies":int(active.host_replies),"chat":chat.slice(maxi(0,chat.size()-LIVE_ARCHIVE_CAP)).duplicate(true)})
 			_tally(p.stats,views,0,followers,1)
 			p.active={}
-			return _ok("Эфир завершён. Итоги сохранены.",1)
+			return _ok("Эфир завершён. Итоги и переписка сохранены.",1)
 	return _deny("В «Эфире» нет такого действия.")
-
-static func _live_audience(active: Dictionary, gain: int) -> void:
-	active.round=int(active.round)+1
-	active.viewers=_cap_add(int(active.viewers),gain)
-	active.peak=maxi(int(active.peak),int(active.viewers))
 
 func advance(now: int) -> bool:
 	if life==null:return false
@@ -504,6 +688,7 @@ func advance(now: int) -> bool:
 	for item: Dictionary in short.history:
 		if _short_progress(short,item,now):changed=true
 	if _feed_progress(all.lenta,now):changed=true
+	if _live_progress(all.efir.active,now):changed=true
 	if changed:all.rev=_cap_add(int(all.rev),1)
 	return changed
 
@@ -568,13 +753,32 @@ static func _valid_short(draft: Variant, minute: int) -> bool:
 	return hook is String and (hook=="" or _pick(hook,HOOKS))
 
 static func _response_ok(value: Variant) -> bool:
-	return value is String and (_pick(value,LIVE_CHOICES) or value in ["topic:chat","topic:setup","topic:challenge"])
+	return value is String and (_pick(value,LIVE_CHOICES) or value in ["reply","topic:chat","topic:setup","topic:challenge"])
+
+static func _valid_chat(chat: Variant, max_rows: int, first_at: int, last_at: int, total: int = -1) -> bool:
+	if not chat is Array or chat.size()>max_rows:return false
+	var previous_id := 0
+	var previous_at := first_at
+	for line in chat:
+		if not line is Dictionary or not _str(line.get("author")) or not _str(line.get("text"),240):return false
+		if total<0:continue
+		if not _str(line.get("kind")) or line.kind not in ["viewer","host","system"]:return false
+		if not _int(line.get("id"),previous_id+1,total) or not _int(line.get("at"),previous_at,last_at):return false
+		previous_id=int(line.id)
+		previous_at=int(line.at)
+	return true
+
+static func _valid_chat_totals(data: Dictionary) -> bool:
+	if not _int(data.get("chat_total")):return false
+	var total := int(data.chat_total)
+	if not _int(data.get("viewer_messages"),0,total) or not _int(data.get("host_replies"),0,total):return false
+	return int(data.viewer_messages)+int(data.host_replies)<=total
 
 static func _valid_live(active: Variant, minute: int) -> bool:
 	if not active is Dictionary:return false
 	if active.is_empty():return true
 	if not _str(active.get("title")) or not _pick(active.get("topic"),LIVE_TOPICS) or not _int(active.get("at"),0,minute):return false
-	if not _int(active.get("round"),0,LIVE_MAX) or not _int(active.get("viewers")) or not _int(active.get("peak"),int(active.viewers)):return false
+	if not _int(active.get("round")) or not _int(active.get("viewers")) or not _int(active.get("peak"),int(active.viewers)):return false
 	if not _str(active.get("challenge"),220) or not _str(active.get("challenge_state")) or active.challenge_state not in ["offered","chosen","done","declined"]:return false
 	var votes: Variant=active.get("challenge_votes")
 	if not votes is Array or votes.size()!=2 or not _int(votes[0]) or not _int(votes[1]):return false
@@ -582,15 +786,18 @@ static func _valid_live(active: Variant, minute: int) -> bool:
 	if not topics is Array or topics.is_empty() or topics.size()>3:return false
 	for topic in topics:
 		if not _pick(topic,LIVE_TOPICS):return false
+	var modern: bool = active.has("chat_total")
 	var responses: Variant=active.get("responses")
-	if not responses is Array or responses.size()!=active.round:return false
+	if not responses is Array or responses.size()!=mini(int(active.round),LIVE_RESPONSE_CAP):return false
 	for response in responses:
 		if not _response_ok(response):return false
-	var chat: Variant=active.get("chat")
-	if not chat is Array or chat.size()>8:return false
-	for line in chat:
-		if not line is Dictionary or not _str(line.get("author")) or not _str(line.get("text"),240):return false
-	return true
+	if not modern:
+		# Old active streams used at most four replies and plain chat lines.
+		return int(active.round)<=4 and _valid_chat(active.get("chat"),8,int(active.at),minute)
+	if not active.get("webcam") is bool or not _valid_chat_totals(active):return false
+	if not _int(active.get("chat_cursor"),0,_live_beat(active,minute)) or not _int(active.get("audience_beat"),0,int(active.chat_cursor)):return false
+	if not _int(active.get("audience_base"),1,20_000) or int(active.host_replies)>int(active.round):return false
+	return _valid_chat(active.get("chat"),LIVE_CHAT_CAP,int(active.at),minute,int(active.chat_total))
 
 static func _valid_poll(poll: Variant, minute: int) -> bool:
 	if not poll is Dictionary:return false
@@ -647,10 +854,13 @@ static func _valid_row(id: String,row: Variant,minute: int) -> bool:
 		"efir":
 			if not _int(row.get("duration"),1,MAX_MINUTE) or not _int(row.get("viewers")) or not _int(row.get("peak"),int(row.viewers)):return false
 			if not _str(row.get("challenge")) or row.challenge not in ["offered","chosen","done","declined"] or not _str(row.get("result")):return false
-			if not row.get("responses") is Array or row.responses.is_empty() or row.responses.size()>LIVE_MAX:return false
+			var modern: bool = row.has("chat_total")
+			if not row.get("responses") is Array or row.responses.size()>(LIVE_RESPONSE_CAP if modern else 4):return false
+			if not modern and row.responses.is_empty():return false
 			if not row.get("topics") is Array or row.topics.is_empty() or row.topics.size()>3:return false
 			for r in row.responses:
 				if not _response_ok(r):return false
 			for topic in row.topics:
 				if not _pick(topic,LIVE_TOPICS):return false
+			if modern and (not _valid_chat_totals(row) or not _valid_chat(row.get("chat"),LIVE_ARCHIVE_CAP,maxi(0,int(row.at)-int(row.duration)),int(row.at),int(row.chat_total))):return false
 	return true

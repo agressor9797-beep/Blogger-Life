@@ -13,6 +13,7 @@ var _panel:Control
 var _main:ScrollContainer
 var _side:ScrollContainer
 var _target:ScrollContainer
+var _nested:=Callable()
 var _finger:=IDLE
 var _axis:=PENDING
 var _origin:=Vector2.ZERO
@@ -21,11 +22,12 @@ var _generation:=0
 var _press_generation:=0
 var _double_click:=false
 
-func setup(modal:Control,panel:Control,main:ScrollContainer,side:ScrollContainer=null) -> void:
+func setup(modal:Control,panel:Control,main:ScrollContainer,side:ScrollContainer=null,nested:=Callable()) -> void:
  _modal=modal
  _panel=panel
  _main=main
  _side=side
+ _nested=nested
  _modal.visibility_changed.connect(cancel)
 
 func invalidate_taps() -> void:
@@ -95,11 +97,18 @@ func _contains(control:Control,at:Vector2) -> bool:
 
 func _pick_scroller(at:Vector2) -> ScrollContainer:
  if not _contains(_panel,at):return null
- if _contains(_side,at):
-  var bar:=_side.get_v_scroll_bar()
-  if bar.max_value-bar.page>bar.min_value:return _side
+ if _contains(_side,at) and _overflow(_side):return _side
+ # The nested chat is only interactive within the parent clip. A chat row
+ # scrolled behind headers/footers must not take over a drag in that region.
+ if _nested.is_valid() and _contains(_main,at):
+  var inner:=_nested.call() as ScrollContainer
+  if _contains(inner,at) and _overflow(inner):return inner
  # Headers, cards and footer can start a scroll, not just empty content.
  return _main
+
+func _overflow(scroller:ScrollContainer) -> bool:
+ var bar:=scroller.get_v_scroll_bar()
+ return bar.max_value-bar.page>bar.min_value+.5
 
 func _send_tap(from:Vector2,to:Vector2,double_click:bool,generation:int) -> void:
  if generation!=_generation or not is_instance_valid(_modal) or not _modal.is_visible_in_tree():

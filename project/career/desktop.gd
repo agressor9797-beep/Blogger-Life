@@ -17,7 +17,7 @@ const INK := Color("#191934")
 const GOLD := Color("#ffdbab")
 const ERROR := Color("#ffb0ac")
 const SOCIAL_VIEW := preload("res://career/social_platforms_view57.gd")
-const SOCIAL_NAMES := {"kadr":"Кадр","iskra":"Искра","lenta":"Лента","efir":"Эфир"}
+const SOCIAL_NAMES := {"kadr":"Кадр","efir":"Эфир"}
 const NAMES := {"home":"Обзор","create":"Видеостудия","jobs":"Биржа монтажа","stats":"Аналитика","gear":"Мой компьютер"}
 const ART := {
  "home":preload("res://data/ui57/desktop/home.svg"),
@@ -338,7 +338,7 @@ func _build_shell() -> void:
 	_main=_col(_scroll,11);_main.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_swipe=preload("res://career/device_swipe.gd").new()
 	_frame.add_child(_swipe)
-	_swipe.setup(self,_frame,_scroll,left_scroller)
+	_swipe.setup(self,_frame,_scroll,left_scroller,_efir_chat_scroll)
 	_msg=_bold(_txt(column,"",16,MINT))
 	_msg.add_theme_stylebox_override("normal",_box(Color("#3a2f58"),14,LINE,1,8))
 	_top_values()
@@ -351,6 +351,7 @@ func _style_scroll(scroll:ScrollContainer) -> void:
 	bar.add_theme_stylebox_override("grabber_pressed",_box(MINT,5))
 
 func _navigate(id:String) -> void:
+	if id in ["iskra","lenta"]:id="home"
 	_flush_form();_mode="";_job_id="";_notice="";_bad=false;_page=id;_content()
 
 func _leftnav() -> void:
@@ -429,9 +430,11 @@ func _process(delta:float) -> void:
 	_top_values()
 	if SOCIAL_NAMES.has(_page) and _social_peek.is_valid():
 		var focus:=get_viewport().gui_get_focus_owner()
-		if int(_swipe.get("_finger"))<0 and not (focus is LineEdit and is_ancestor_of(focus)):
+		var editing:=focus is LineEdit and is_ancestor_of(focus)
+		if int(_swipe.get("_finger"))<0 and (_page=="efir" or not editing):
 			var social_data:Dictionary=_social_peek.call(_page)
-			if _social_refresh_key(social_data)!=_social_key:_content(false)
+			if _social_refresh_key(social_data)!=_social_key:
+				if not _update_stream_view(social_data) and not editing:_content(false)
 		return
 	if _key!=_summary_key(s):
 		_notice=""; _bad=false
@@ -461,7 +464,7 @@ func _content(reset_scroll:bool=true) -> void:
 		"jobs": _jobs(s)
 		"stats": _analytics(s)
 		"gear": _equipment()
-		"kadr","iskra","lenta","efir": _render_social(_page)
+		"kadr","efir": _render_social(_page)
 		_: _home(s)
 	_scroll.set_deferred("scroll_vertical",0 if reset_scroll else old_scroll)
 
@@ -485,11 +488,27 @@ func _render_social(platform:String) -> void:
 func _social_action(kind:String,value:Variant,platform:String) -> void:
 	if _page!=platform or not visible or not _social_apply.is_valid():return
 	var r:Dictionary=_social_apply.call(platform,kind,value)
-	_result(r,bool(r.get("ok",false)))
+	var updated:=false
+	if bool(r.get("ok",false)) and _page=="efir":
+		updated=_update_stream_view(_social_peek.call(_page))
+	_result(r,bool(r.get("ok",false)) and not updated)
 	if bool(r.get("ok",false)) and not bool(r.get("saved",true)):
 		_bad=true
 		_msg.modulate=ERROR
 
+func _update_stream_view(data:Dictionary) -> bool:
+	if _page!="efir" or not _social_view.has_method("refresh_live") or not _social_view.refresh_live(_page,data):return false
+	_social_key=_social_refresh_key(data)
+	return true
+
+func _efir_chat_scroll() -> ScrollContainer:
+	if _page!="efir" or not is_instance_valid(_main):return null
+	return _main.find_child("SocialEfirChatScroll",true,false) as ScrollContainer
+
+func has_visible_webcam() -> bool:
+	if _page!="efir" or not is_visible_in_tree() or not _social_view.has_method("visible_webcam"):return false
+	var image:Control=_social_view.visible_webcam()
+	return is_instance_valid(image) and image.is_visible_in_tree() and _scroll.get_global_rect().intersects(image.get_global_rect())
 
 func _home(s:Dictionary) -> void:
 	var account:=String(s.get("name",""))
