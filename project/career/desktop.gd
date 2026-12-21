@@ -16,6 +16,8 @@ const MINT := Color("#8df4dc")
 const INK := Color("#191934")
 const GOLD := Color("#ffdbab")
 const ERROR := Color("#ffb0ac")
+const SOCIAL_VIEW := preload("res://career/social_platforms_view57.gd")
+const SOCIAL_NAMES := {"kadr":"Кадр","iskra":"Искра","lenta":"Лента","efir":"Эфир"}
 const NAMES := {"home":"Обзор","create":"Видеостудия","jobs":"Биржа монтажа","stats":"Аналитика","gear":"Мой компьютер"}
 const ART := {
  "home":preload("res://data/ui57/desktop/home.svg"),
@@ -68,8 +70,24 @@ var _work_label: Label
 var _capture_conditions: Label
 var _capture_bonuses: Label
 var _scroll: ScrollContainer
+var _rail_scroll: ScrollContainer
 var _swipe: Node
 var _tween: Tween
+var _social_view := SOCIAL_VIEW.new()
+var _social_peek := Callable()
+var _social_apply := Callable()
+var _social_key := ""
+var _social_icons := {}
+
+func setup_social(peek:Callable,apply:Callable) -> void:
+	_social_peek=peek
+	_social_apply=apply
+
+func _social_icon(id:String) -> Texture2D:
+	if not _social_icons.has(id):
+		var path:="res://data/ui57/social/"+id+".svg"
+		_social_icons[id]=load(path) if ResourceLoader.exists(path) else null
+	return _social_icons[id]
 
 class CoverArt extends Control:
 	var tint := Color("#4c8280")
@@ -134,7 +152,7 @@ func setup(p_life,p_channel) -> void:
 
 func open_page(which: String="home", room_entry: bool=false) -> void:
 	if life==null or channel==null: return
-	_page=which if NAMES.has(which) else "home"
+	_page=which if NAMES.has(which) or (_social_peek.is_valid() and SOCIAL_NAMES.has(which)) else "home"
 	_notice=""; _bad=false; _mode=""; _job_id=""
 	show(); set_process(true)
 	_build_shell()
@@ -302,6 +320,7 @@ func _build_shell() -> void:
 	rail_panel.add_theme_stylebox_override("panel",_box(Color("#231b39"),19,Color("#3a3057"),1,8))
 	h.add_child(rail_panel)
 	var left_scroller:=ScrollContainer.new()
+	_rail_scroll=left_scroller
 	left_scroller.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	left_scroller.follow_focus=true;rail_panel.add_child(left_scroller)
 	_style_scroll(left_scroller)
@@ -335,6 +354,7 @@ func _navigate(id:String) -> void:
 	_flush_form();_mode="";_job_id="";_notice="";_bad=false;_page=id;_content()
 
 func _leftnav() -> void:
+	var position:=_rail_scroll.scroll_vertical
 	_free_children(_rail)
 	_caption(_rail,"РАБОЧИЙ СТОЛ",MUTED)
 	for id in NAMES:
@@ -355,6 +375,19 @@ func _leftnav() -> void:
 	fd.add_theme_constant_override("icon_max_width",26)
 	fd.add_theme_constant_override("h_separation",5)
 	fd.add_theme_font_size_override("font_size",16 if get_viewport_rect().size.x>=1000 else 13)
+
+	if _social_peek.is_valid():
+		_caption(_rail,"СОЦСЕТИ",MUTED)
+		for id in SOCIAL_NAMES:
+			var nav:=_button(_rail,String(SOCIAL_NAMES[id]),_navigate.bind(id),_page==id,true)
+			nav.name="SocialDesktop_"+id
+			nav.custom_minimum_size=Vector2(80,48)
+			nav.icon=_social_icon(id)
+			nav.expand_icon=true
+			nav.alignment=HORIZONTAL_ALIGNMENT_LEFT
+			nav.add_theme_constant_override("icon_max_width",27)
+	_rail_scroll.set_deferred("scroll_vertical",position)
+
 
 func _open_food() -> void:
 	_flush_form()
@@ -394,6 +427,12 @@ func _process(delta:float) -> void:
 	if not visible or channel==null: return
 	var s:Dictionary=life.s.get("career",{})
 	_top_values()
+	if SOCIAL_NAMES.has(_page) and _social_peek.is_valid():
+		var focus:=get_viewport().gui_get_focus_owner()
+		if int(_swipe.get("_finger"))<0 and not (focus is LineEdit and is_ancestor_of(focus)):
+			var social_data:Dictionary=_social_peek.call(_page)
+			if _social_refresh_key(social_data)!=_social_key:_content(false)
+		return
 	if _key!=_summary_key(s):
 		_notice=""; _bad=false
 		_content();return
@@ -412,7 +451,7 @@ func _content(reset_scroll:bool=true) -> void:
 	_free_children(_main); _leftnav()
 	_progress=null;_work_label=null
 	_capture_conditions=null;_capture_bonuses=null
-	var s:Dictionary=channel.summary()
+	var s:Dictionary=life.s.career if SOCIAL_NAMES.has(_page) else channel.summary()
 	_key=_summary_key(s);_top_values()
 	_msg.text=_notice
 	_msg.modulate=ERROR if _bad else Color.WHITE
@@ -422,8 +461,35 @@ func _content(reset_scroll:bool=true) -> void:
 		"jobs": _jobs(s)
 		"stats": _analytics(s)
 		"gear": _equipment()
+		"kadr","iskra","lenta","efir": _render_social(_page)
 		_: _home(s)
 	_scroll.set_deferred("scroll_vertical",0 if reset_scroll else old_scroll)
+
+func _social_refresh_key(data:Dictionary) -> String:
+	return "%s/%s" % [data.get("refresh_key",""),data.get("channel_subscribers","")]
+
+func _render_social(platform:String) -> void:
+	if not _social_peek.is_valid():return
+	var data:Dictionary=_social_peek.call(platform)
+	_social_key=_social_refresh_key(data)
+	if platform=="kadr" and str(data.get("channel_name","")).is_empty():
+		var account:=_card(_main,Color("#3a2e57"),10)
+		_bold(_txt(account,"Назови канал в Кадре",21))
+		_txt(account,"Имя увидят зрители влогов и выпусков из Видеостудии.",15,MUTED)
+		var input:=_entry(account,"Название канала",_channel_text,36,func(value:String):_channel_text=value)
+		input.name="SocialChannelName"
+		input.text_submitted.connect(func(value:String):_social_action("name_channel",value,platform))
+		_button(account,"Создать канал",func():_social_action("name_channel",input.text,platform),true)
+	_social_view.build(_main,platform,data,_social_action.bind(platform),false)
+
+func _social_action(kind:String,value:Variant,platform:String) -> void:
+	if _page!=platform or not visible or not _social_apply.is_valid():return
+	var r:Dictionary=_social_apply.call(platform,kind,value)
+	_result(r,bool(r.get("ok",false)))
+	if bool(r.get("ok",false)) and not bool(r.get("saved",true)):
+		_bad=true
+		_msg.modulate=ERROR
+
 
 func _home(s:Dictionary) -> void:
 	var account:=String(s.get("name",""))
@@ -442,7 +508,8 @@ func _home(s:Dictionary) -> void:
 	name_label.add_theme_font_override("font",_display)
 	var d:Dictionary=s.get("draft",{})
 	_txt(words,"Придумай название и начни снимать." if account.is_empty() else ("Следом: %s." % STEPS.get(d.get("stage",""),"работа") if not d.is_empty() else "Сними то, что хочется показать."),17,SOFT)
-	var cta:=_button(words,"Создать канал" if account.is_empty() else "Открыть видеостудию",_navigate.bind("create"),true)
+	var new_vlog:bool=not account.is_empty() and d.is_empty() and _social_peek.is_valid() and not life.is_busy()
+	var cta:=_button(words,"Создать канал" if account.is_empty() else ("Снять влог в Кадре" if new_vlog else "Открыть видеостудию"),_navigate.bind("kadr" if new_vlog else "create"),true)
 	cta.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
 	cta.custom_minimum_size.x=182 if account.is_empty() else 220
 	var visual:=TextureRect.new()

@@ -18,6 +18,9 @@ const NAMES := {"food":"Доставка еды","gear":"Электроника"
 const HOME_NAMES := {"food":"Еда","gear":"Техника","clothes":"Одежда","bank":"Банк","stats":"Мой канал","notifications":"События","messages":"Сообщения"}
 const CAPTIONS := {"food":"Блюда и заказы","gear":"Техника для студии","clothes":"Вещи для One","bank":"Счёт и операции","stats":"Аудитория и ролики","notifications":"События дня","messages":"Письма, счета и приглашения"}
 const SMS_VIEW := preload("res://career/phone_messages57.gd")
+const SOCIAL_VIEW := preload("res://career/social_platforms_view57.gd")
+const SOCIAL_NAMES := {"kadr":"Кадр","iskra":"Искра","lenta":"Лента","efir":"Эфир"}
+const SOCIAL_CAPTIONS := {"kadr":"Съёмка и монтаж влогов","iskra":"Короткие ролики и тренды","lenta":"Фото, истории и опросы","efir":"Эфиры и чат"}
 const PATH := "res://career/phone_assets/"
 const ART_PATH := "res://data/ui57/phone/"
 const HUD_PATH := "res://data/ui57/"
@@ -68,6 +71,18 @@ var _sms_inbox_scroll := 0
 var _sms_save_warnings: Dictionary = {}
 var _sms_badge: PanelContainer
 var _sms_badge_number: Label
+var _social_view := SOCIAL_VIEW.new()
+var _social_peek := Callable()
+var _social_apply := Callable()
+var _social_key := ""
+var _social_feedback := ""
+var _social_ok := false
+var _social_channel_text := ""
+var _social_origin := 0
+
+func setup_social(peek:Callable,apply:Callable) -> void:
+	_social_peek=peek
+	_social_apply=apply
 
 func setup(life_object, channel_object, catalog := Callable(), purchase := Callable()) -> void:
 	life = life_object
@@ -264,7 +279,7 @@ func open_app(id: String="home") -> void:
 		call_deferred("open_app",id)
 		return
 	if life == null: return
-	if not NAMES.has(id) and id!="home": id="home"
+	if not NAMES.has(id) and not (_social_peek.is_valid() and SOCIAL_NAMES.has(id)) and id!="home": id="home"
 	var opening := not visible or _closing
 	_closing=false
 	visible=true
@@ -308,6 +323,9 @@ func _go_back() -> void:
 			_sms_id=""
 			_show("messages")
 			_scroll.set_deferred("scroll_vertical",_sms_inbox_scroll)
+		"kadr","iskra","lenta","efir":
+			_show("home")
+			_scroll.set_deferred("scroll_vertical",_social_origin)
 		_: _show("home")
 
 func _show(id:String, keep_scroll:=false) -> void:
@@ -315,7 +333,9 @@ func _show(id:String, keep_scroll:=false) -> void:
 	_swipe.invalidate_taps()
 	var previous_app := app
 	var old_scroll := _scroll.scroll_vertical
+	if previous_app=="home" and SOCIAL_NAMES.has(id):_social_origin=old_scroll
 	app=id
+	if previous_app!=id: _social_feedback=""
 	if not keep_scroll and previous_app!=id: _row_window=16
 	_clear(_body)
 	_clear(_footer)
@@ -327,7 +347,7 @@ func _show(id:String, keep_scroll:=false) -> void:
 	_vital_bars.clear()
 	_header.visible=id!="home"
 	_home_key.disabled=id=="home"
-	_title.text=str(NAMES.get(id,{"home":"Смартфон","cart":"Корзина","confirm":"Проверка покупки","sms_thread":"Сообщения"}.get(id,"Смартфон")))
+	_title.text=str(SOCIAL_NAMES[id]) if SOCIAL_NAMES.has(id) else str(NAMES.get(id,{"home":"Смартфон","cart":"Корзина","confirm":"Проверка покупки","sms_thread":"Сообщения"}.get(id,"Смартфон")))
 	_need_layout=false
 	_clock.text=life.clock_text()
 	_balance.text=_money(int(life.s.get("cash",0)))
@@ -343,6 +363,7 @@ func _show(id:String, keep_scroll:=false) -> void:
 		"messages": _sms_view.inbox(self,_inbox_rows(),_unread_count())
 		"sms_thread": _sms_view.conversation(self,_current_sms())
 		"confirm": _confirmation()
+		"kadr","iskra","lenta","efir": _render_social(id)
 	if app in ["messages","sms_thread"]: _sms_signature=_sms_stamp()
 	_footer.visible=_footer.get_child_count()>0
 	_last_stamp=_stamp()
@@ -367,6 +388,13 @@ func _refresh_live() -> void:
 	if app=="stats" and int(life.s.get("career",{}).get("views",0))!=_last_views:
 		_show(app,true)
 		return
+	if SOCIAL_NAMES.has(app) and _social_peek.is_valid() and int(_swipe.get("_finger"))<0:
+		var focus:=get_viewport().gui_get_focus_owner()
+		if not (focus is LineEdit and is_ancestor_of(focus)):
+			var social_data:Dictionary=_social_peek.call(app)
+			if _social_refresh_key(social_data)!=_social_key:
+				_show(app,true)
+				return
 	if app=="home":
 		_refresh_home()
 	elif app in ["messages","sms_thread"]:
@@ -437,39 +465,32 @@ func _home() -> void:
 		amount.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 		tx.add_child(amount)
 
+	if _social_peek.is_valid():
+		var jump:=_button("Соцсети  ↓",_jump_to_social)
+		jump.name="PhoneSocialShortcut"
+		jump.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		jump.custom_minimum_size.y=34
+		_body.add_child(jump)
+
 	var grid:=GridContainer.new()
 	grid.columns=3 if _device.size.x>=290 else 2
 	grid.add_theme_constant_override("h_separation",5)
 	grid.add_theme_constant_override("v_separation",4)
 	_body.add_child(grid)
-	for app_id in ["messages","food","gear","clothes","bank","stats","notifications"]:
-		var id:=str(app_id)
-		var btn:=_button(str(NAMES[id]),func(): _show(id))
-		# Keep the real Button caption for accessibility, keyboard focus and
-		# automation; the visible launcher caption is independently placed.
-		btn.add_theme_font_size_override("font_size",1)
-		for state_ in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color","font_disabled_color","font_outline_color"]:
-			btn.add_theme_color_override(state_,Color.TRANSPARENT)
-		btn.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		btn.custom_minimum_size=Vector2(0,78 if _compact else 101)
-		btn.tooltip_text="%s · %s"%[NAMES[id],CAPTIONS[id]]
-		btn.add_theme_stylebox_override("normal",_box(Color.TRANSPARENT,16,Color.TRANSPARENT,0,3,3))
-		btn.add_theme_stylebox_override("hover",_box(Color("#44345b"),16,Color("#715a91"),1,3,3))
-		btn.add_theme_stylebox_override("pressed",_box(Color("#35284c"),16,ACCENT,1,3,3))
-		grid.add_child(btn)
-		var tile:=VBoxContainer.new()
-		tile.alignment=BoxContainer.ALIGNMENT_CENTER
-		tile.add_theme_constant_override("separation",0)
-		tile.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		btn.add_child(tile)
-		tile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		tile.add_child(_graphic(_texture_from(ART_PATH,id),Vector2(0,58 if _compact else 74)))
-		var caption:=_label(str(HOME_NAMES[id]),14 if _compact else 15,INK,false,true)
-		caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-		tile.add_child(caption)
-		if id=="messages":
-			btn.name="PhoneMessages"
-			_add_sms_badge(btn)
+	for id in ["messages","food","gear","clothes","bank","stats","notifications"]:
+		_launcher_tile(grid,id,str(NAMES[id]),str(HOME_NAMES[id]),str(CAPTIONS[id]),ART_PATH)
+	if _social_peek.is_valid():
+		var title:=_label("СОЦСЕТИ",12,SUB,false,true)
+		title.name="PhoneSocialSection"
+		_body.add_child(title)
+		var socials:=GridContainer.new()
+		socials.columns=2
+		socials.add_theme_constant_override("h_separation",5)
+		socials.add_theme_constant_override("v_separation",4)
+		_body.add_child(socials)
+		for id in SOCIAL_NAMES:
+			var label:=str(SOCIAL_NAMES[id])
+			_launcher_tile(socials,id,label,label,str(SOCIAL_CAPTIONS[id]),"res://data/ui57/social/")
 
 	var vitals:=_card(_body,Color("#31274b"),Color("#685386"))
 	var duo:=HBoxContainer.new()
@@ -484,6 +505,73 @@ func _home() -> void:
 		var eta:=_label(_eta(int(life.s.deliveries[0].due)),15,AMBER,false,true)
 		eta.set_meta("due_minute",int(life.s.deliveries[0].due))
 		pending.add_child(eta)
+
+func _jump_to_social() -> void:
+	if app!="home":return
+	var header:=_body.get_node_or_null("PhoneSocialSection") as Control
+	if is_instance_valid(header):_scroll.scroll_vertical=roundi(header.position.y)
+
+func _launcher_tile(grid:GridContainer,id:String,label:String,short_name:String,description:String,path:String) -> void:
+	var btn:=_button(label,func(): _show(id))
+	# Keep the real Button caption for accessibility, keyboard focus and
+	# automation; the visible launcher caption is independently placed.
+	btn.add_theme_font_size_override("font_size",1)
+	for state_ in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color","font_disabled_color","font_outline_color"]:
+		btn.add_theme_color_override(state_,Color.TRANSPARENT)
+	btn.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	btn.custom_minimum_size=Vector2(0,78 if _compact else 101)
+	btn.tooltip_text="%s · %s"%[label,description]
+	btn.add_theme_stylebox_override("normal",_box(Color.TRANSPARENT,16,Color.TRANSPARENT,0,3,3))
+	btn.add_theme_stylebox_override("hover",_box(Color("#44345b"),16,Color("#715a91"),1,3,3))
+	btn.add_theme_stylebox_override("pressed",_box(Color("#35284c"),16,ACCENT,1,3,3))
+	grid.add_child(btn)
+	var tile:=VBoxContainer.new()
+	tile.alignment=BoxContainer.ALIGNMENT_CENTER
+	tile.add_theme_constant_override("separation",0)
+	tile.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	btn.add_child(tile)
+	tile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tile.add_child(_graphic(_texture_from(path,id),Vector2(0,58 if _compact else 74)))
+	var caption:=_label(short_name,14 if _compact else 15,INK,false,true)
+	caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	tile.add_child(caption)
+	if SOCIAL_NAMES.has(id): btn.name="SocialPhone_"+id
+	if id=="messages":
+		btn.name="PhoneMessages"
+		_add_sms_badge(btn)
+
+
+func _social_refresh_key(data:Dictionary) -> String:
+	return "%s/%s" % [data.get("refresh_key",""),data.get("channel_subscribers","")]
+
+func _render_social(platform:String) -> void:
+	if not _social_peek.is_valid():return
+	var data:Dictionary=_social_peek.call(platform)
+	_social_key=_social_refresh_key(data)
+	if platform=="kadr" and str(data.get("channel_name","")).is_empty():
+		var card:=_card(_body,Color("#372f58"))
+		card.add_child(_label("Твой канал в Кадре",20,INK,true,true))
+		card.add_child(_label("Дай каналу имя перед первой публикацией. Если канал уже создан на компьютере, он появится здесь автоматически.",14,SUB,true))
+		var field:=LineEdit.new()
+		field.name="SocialChannelName"
+		field.text=_social_channel_text
+		field.max_length=36
+		field.placeholder_text="Название канала"
+		field.custom_minimum_size.y=44
+		field.text_changed.connect(func(value:String):_social_channel_text=value)
+		field.text_submitted.connect(func(value:String):_social_action("name_channel",value,platform))
+		card.add_child(field)
+		card.add_child(_button("Создать канал",func():_social_action("name_channel",field.text,platform)))
+	_social_view.build(_body,platform,data,_social_action.bind(platform),true)
+	if not _social_feedback.is_empty():_feedback(_social_feedback,_social_ok)
+
+func _social_action(kind:String,value:Variant,platform:String) -> void:
+	if platform!=app or not visible or _closing or not _social_apply.is_valid():return
+	var result:Dictionary=_social_apply.call(platform,kind,value)
+	_social_ok=bool(result.get("ok",false)) and bool(result.get("saved",true))
+	_social_feedback=str(result.get("message",""))
+	if bool(result.get("ok",false)):_show(app,true)
+	else:_feedback(_social_feedback,false)
 
 func _add_vital(host:HBoxContainer,key:String,caption:String,asset:String,tint:Color) -> void:
 	var cluster:=VBoxContainer.new()

@@ -390,8 +390,35 @@ func publish(raw_title:String,cover_id:String) -> Dictionary:
 	if cover_index<0:
 		return _no("Выберите обложку ролика.")
 	var d:Dictionary = c.draft
+	var q := clampf(0.19*float(d.prep_score)+0.49*float(d.record_score)+0.32*float(d.edit_score),1,100)
+	_append_publication(c,d,title,cover_id,cover_index,q)
+	c.draft={}
+	return _commit("Ролик опубликован.")
+
+# Кадр publishes into the same owned channel and the same settlement queue as
+# older releases. A separate social draft can never replace an existing edit.
+# The caller owns a single checkpoint for the social release and this cohort.
+func register_social_vlog(info: Dictionary) -> int:
+	var c := _ensure()
+	var title := _typed_words(str(info.get("title","")),64)
+	var scenes: Array = info.get("scenes",[])
+	if title.length()<2 or str(c.name).is_empty() or _occupied() or scenes.size()!=3:
+		return -1
+	var opener := str(scenes[0].get("id","")).substr(0,24)
+	var cover_index := -1
+	for i in COVER_STYLES.size():
+		if COVER_STYLES[i].id==info.get("cover",""):
+			cover_index=i
+			break
+	if cover_index<0:return -1
+	var q := clampf(float(info.get("quality",50)),1.,100.)
+	c.seq=int(c.seq)+1
+	var d := {"id":int(c.seq),"topic":"vlog","topic_name":TOPIC_NAMES.vlog,
+		"idea":"social_"+opener,"idea_name":title}
+	return _append_publication(c,d,title,str(COVER_STYLES[cover_index].id),cover_index,q)
+
+func _append_publication(c: Dictionary,d: Dictionary,title: String,cover_id: String,cover_index: int,q: float) -> int:
 	var minute:int = _now()
-	var q:float = clampf(0.19*float(d.prep_score)+0.49*float(d.record_score)+0.32*float(d.edit_score),1,100)
 	var archives:Array = c.publications
 	var interest_score := _interest(d.topic)
 	var cohort := AUDIENCE.plan(AUDIENCE.recent(archives),d.topic,d.idea,interest_score)
@@ -423,10 +450,9 @@ func publish(raw_title:String,cover_id:String) -> Dictionary:
 		"views":0,"likes":0,"comments":0,"subscribers":0,"income":0,"comment_samples":[],
 		"live_audience":live,"audience":{"return_share":cohort.return_share,"return_boost":cohort.return_boost,
 			"discovery_boost":cohort.discovery_boost,"reason":cohort.reason}})
-	c.draft={}
 	var cue := String(cohort.cue)
 	life.notify("«%s» опубликован. %s"%[title,cue if not cue.is_empty() else "Первые зрители появятся со временем."],"publish")
-	return _commit("Ролик опубликован.")
+	return int(d.id)
 
 func _advance_publications(c:Dictionary, now:int) -> void:
 	# Bounded per-tick cost: the list is ordered. Fully settled older cohorts never

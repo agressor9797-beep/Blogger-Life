@@ -2,6 +2,7 @@ extends Node
 ## Composes life, career and apartment. Gameplay state lives in life.gd, not in panels.
 const Life=preload("res://career/life.gd")
 const Channel=preload("res://career/channel.gd")
+const Social=preload("res://career/social_platforms57.gd")
 const Phone=preload("res://career/phone.gd")
 const Desktop=preload("res://career/desktop.gd")
 const Closet=preload("res://career/closet.gd")
@@ -19,6 +20,7 @@ const KIND={"top":"Верх","bottom":"Низ","shoe":"Обувь","outer":"Ве
 var life=Life.new()
 var audio_session:Node
 var channel
+var social
 var stage
 var roam
 var phone
@@ -41,10 +43,13 @@ var last_notice:Dictionary={}
 var toast_seconds:=0.0
 var wardrobe_preview:=false
 var _sms_due:=true
+var _indexed_publications:Array=[]
+var _linked_videos:Dictionary={}
 
 func setup(owner):
  stage=owner
  channel=Channel.new(life)
+ social=Social.new(life)
  life.minute_hook=_on_career_minute
  if life.load_game() and is_created():
   var appearance:Variant=life.s.profile.get("appearance",{})
@@ -134,9 +139,11 @@ func open_world():
  add_child(overlay_layer)
  phone=Phone.new();overlay_layer.add_child(phone)
  phone.setup(life,channel,shop_clothes,buy_clothes)
+ phone.setup_social(social_snapshot,social_action)
  phone.dismissed.connect(_sync_input)
  life.sms_changed.connect(_refresh_sms_badge)
  pc=Desktop.new();overlay_layer.add_child(pc);pc.setup(life,channel)
+ pc.setup_social(social_snapshot,social_action)
  pc.closed.connect(_sync_input)
  pc.food_requested.connect(open_phone.bind("food"))
  closet=Closet.new();overlay_layer.add_child(closet);closet.setup(self)
@@ -316,10 +323,86 @@ func _process(delta):
  _apply_activity()
 
 func _on_career_minute(previous_minute:int,current_minute:int,mode:String):
+ if life._portable_import_pending:return
  # Settle the player's channel first, including its five-minute view report.
  # Defer the inbox update until the simulation has finished its current tick.
  channel.on_time_advanced(previous_minute,current_minute,mode)
+ if is_instance_valid(social):social.advance(current_minute)
  _sms_due=true
+
+func social_snapshot(platform:String)->Dictionary:
+ if not is_instance_valid(social):return {}
+ var data:Dictionary=social.snapshot(platform)
+ if platform=="kadr":
+  data["channel_name"]=str(life.s.career.get("name",""))
+  data["channel_subscribers"]=int(life.s.career.get("subscribers",0))
+  data["channel_views"]=int(life.s.career.get("views",0))
+  data["refresh_key"]="%s:%d" % [str(data.get("refresh_key","")),int(data.channel_views)]
+  for release:Dictionary in data.get("history",[]):
+   var native:=_owned_video(int(release.get("channel_id",0)))
+   if native.is_empty():continue
+   var simulated:=maxi(1,int(release.views))
+   release.views=int(native.views)
+   release.likes=int(native.likes)
+   release.followers=int(native.subscribers)
+   release["audience_pending"]=release.views<=0
+   for clip:Dictionary in release.scenes:
+    clip["cumulative"]=roundi(100.0*float(clip.continued)/simulated)
+    for count_key in ["entered","continued","rewatches"]:
+     clip[count_key]=roundi(float(clip[count_key])*int(native.views)/simulated)
+    clip.dropoff=int(clip.entered)-int(clip.continued)
+ return data
+
+func _owned_video(id:int)->Dictionary:
+ if id<=0:return {}
+ var rows:Array=life.s.career.get("publications",[])
+ # Older studio drafts can reserve their ID before a separate Kadr project
+ # finishes, so publication order is chronological, not sorted by ID.
+ if not is_same(rows,_indexed_publications) or _linked_videos.size()>=128:
+  _indexed_publications=rows
+  _linked_videos.clear()
+ if _linked_videos.has(id):return _linked_videos[id]
+ for i in range(rows.size()-1,-1,-1):
+  if int(rows[i].id)==id:
+   _linked_videos[id]=rows[i]
+   return rows[i]
+ return {}
+
+func social_action(platform:String,kind:String,value:Variant=null)->Dictionary:
+ if not is_instance_valid(social) or not is_created() or life._portable_import_pending:
+  return {"ok":false,"message":"Сначала открой свою карьеру."}
+ if kind=="name_channel" and platform=="kadr":
+  return channel.create_channel(str(value))
+ if life.is_busy():
+  return {"ok":false,"message":"Сначала закончи текущее действие."}
+ var publishing:=platform=="kadr" and kind=="publish"
+ var sponsor:=platform=="lenta" and kind=="claim_ad"
+ if publishing and str(life.s.career.get("name","")).is_empty():
+  return {"ok":false,"message":"Сначала назови свой канал в Кадре."}
+ if sponsor and int(life.s.cash)>9000000000000-260:
+  return {"ok":false,"message":"На счёте уже максимальная сумма."}
+ var previous:Dictionary=life.s.social.duplicate(true) if publishing or sponsor else {}
+ var result:Dictionary=social.action(platform,kind,value)
+ if not bool(result.get("ok",false)):return result
+ if publishing:
+  var main_id:int=channel.register_social_vlog(result.get("main_video",{}))
+  if main_id<0:
+   life.s.social=previous
+   return {"ok":false,"message":"Влог остался в черновике. Проверь название и три сцены."}
+  life.s.social.kadr.history.back()["channel_id"]=main_id
+ if sponsor:
+  var reward:=int(result.get("rub",0))
+  if reward!=260 or not life.credit(reward,"Лента · партнёрская публикация"):
+   life.s.social=previous
+   return {"ok":false,"message":"Вознаграждение не зачислено. Предложение сохранено."}
+ var elapsed:=clampi(int(result.get("minutes",0)),0,120)
+ if elapsed>0:life.advance_minutes(elapsed,"record" if kind=="capture" else "work")
+ # Action, time, settlement and any money change go to the same A/B generation.
+ if life.autosave and not life.save_game():
+  result["saved"]=false
+  result["message"]=str(result.get("message",""))+" Только в этой сессии: "+life.last_error
+ if is_instance_valid(roam):_refresh_hud()
+ return result
 
 func _sync_phone_messages(force:bool=false):
  if not force and not _sms_due:return
