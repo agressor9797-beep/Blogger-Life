@@ -2,6 +2,7 @@ extends Node3D
 # Main apartment. The physics body alone controls One's world trajectory;
 # the #48 capture bank controls the skeleton, then limited contact IK.
 var stage
+const ROOM_BRIGHT_CURVE := preload("res://data/atelier_room/bright57_curve.tres")
 var career_game
 var career_actions
 var _career_near: String="__new"
@@ -124,6 +125,12 @@ func _ready():
  cam.environment=stage.camera.environment.duplicate()
  cam.environment.background_color=Color("4a5b66")
  cam.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+ # Career apartment only. Grade the already-lit 3D frame with the built-in
+ # Environment pass; the studio, lighting schedule, HUD and saves stay intact.
+ if career_actions!=null:
+  cam.environment.adjustment_color_correction=ROOM_BRIGHT_CURVE
+  cam.environment.adjustment_saturation=1.035
+  cam.environment.adjustment_enabled=true
  add_child(cam);cam.make_current()
  var ball=SphereShape3D.new();ball.radius=.145
  query.shape=ball;query.collision_mask=1;query.exclude=[body.get_rid()];query.collide_with_areas=false
