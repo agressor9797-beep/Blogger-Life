@@ -23,9 +23,10 @@ const GEAR := {
 	"ram": {"name":"Оперативная память","tiers":["4 ГБ","8 ГБ","16 ГБ","64 ГБ"],"prices":[0,2200,6200,22000],"effect":"Ускоряет монтаж многослойных проектов."},
 	"disk": {"name":"Накопитель","tiers":["Старый HDD","SSD 256 ГБ","SSD 1 ТБ","Быстрый SSD 4 ТБ"],"prices":[0,2450,8200,27300],"effect":"Сокращает время обработки и записи файлов."},
 	"monitor": {"name":"Монитор","tiers":["Блеклый ЖК","Чёткий HD","IPS 2K","Калиброванный 4K"],"prices":[0,3100,14300,47600],"effect":"Помогает точнее монтировать и оформлять ролик."},
-	"mic": {"name":"Микрофон","tiers":["Гарнитура","Петличка","Студийный USB","Дикторский XLR"],"prices":[0,2150,7600,32800],"effect":"Более чистый голос повышает качество звучания."},
+	"mic": {"name":"Микрофон","tiers":["Гарнитура","Петличка","Студийный USB","Дикторский XLR"],"prices":[0,2150,7600,32800],"effect":"Улучшает звук любой записи; даёт дополнительный бонус в разговорных видео, реакциях и обзорах."},
 	"camera": {"name":"Камера","tiers":["Веб-камера 480p","Веб-камера HD","Камера с автофокусом","Беззеркальная 4K"],"prices":[0,3700,18700,79600],"effect":"Улучшает чёткость и качество изображения."},
-	"light": {"name":"Свет","tiers":["Настольная лампа","Мягкая панель","Два софтбокса","Студийный комплект"],"prices":[0,2400,8100,34800],"effect":"Улучшает освещение кадра при съёмке."}
+	"light": {"name":"Свет","tiers":["Настольная лампа","Мягкая панель","Два софтбокса","Студийный комплект"],"prices":[0,2400,8100,34800],"effect":"Улучшает запись, особенно ночью и при слабом естественном свете."},
+	"tripod": {"name":"Штатив","tiers":["Нет штатива","Штатив для камеры"],"prices":[0,890],"effect":"Открывает кадр в полный рост. Хорош для влогов, но съёмка длится дольше."}
 }
 var s: Dictionary
 var minute_hook: Callable
@@ -316,7 +317,7 @@ func buy_gear(id: String) -> bool:
 	var price := gear_price(id)
 	if price <= 0:
 		return _no("Дальнейших улучшений нет.")
-	var tier := int(s.gear[id]) + 1
+	var tier := int(s.gear.get(id, 0)) + 1
 	var title := str(GEAR[id].tiers[tier])
 	if not spend(price, "%s: %s" % [GEAR[id].name, title]):
 		return false
@@ -388,7 +389,10 @@ func _valid_state(v: Variant) -> bool:
 		if not v[key] is Array:
 			return false
 	for id in GEAR:
-		if typeof(v.gear.get(id)) != TYPE_INT or int(v.gear[id]) < 0 or int(v.gear[id]) > 3:
+		# This item did not exist in pre-upgrade version-1 snapshots.
+		if id == "tripod" and not v.gear.has(id):
+			continue
+		if typeof(v.gear.get(id)) != TYPE_INT or int(v.gear[id]) < 0 or int(v.gear[id]) >= GEAR[id].tiers.size():
 			return false
 	for id in v.fridge:
 		if not FOOD.has(id) or typeof(v.fridge[id]) != TYPE_INT or int(v.fridge[id]) < 0:
@@ -486,6 +490,8 @@ func load_game() -> bool:
 	_revision = int(newest.revision)
 	s = newest.state
 	var defaults := _fresh_state()
+	if not s.gear.has("tripod"):
+		s.gear["tripod"] = 0
 	for key in defaults:
 		if not s.has(key):
 			s[key] = defaults[key]

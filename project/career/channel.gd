@@ -1,6 +1,7 @@
 extends RefCounted
 ## Offline editorial desk. All mutable data belongs to a single life snapshot; no system clock,
 ## asynchronous callbacks, or RNG state can duplicate a payout after an interrupted session.
+const AUDIENCE := preload("res://career/audience.gd")
 const TOPIC_NAMES = {
 	"games":"Игры", "talk":"Разговорные видео", "reviews":"Обзоры",
 	"react":"Реакции", "vlog":"Повседневные влоги"
@@ -25,6 +26,8 @@ const TASKS = [
 	["campaign",["Проморолик с графикой","Короткий фильм о мастерской","Пробный эпизод веб-сериала"],7,300,1040]
 ]
 const SKILLS = {"editing":"Монтаж","charisma":"Харизма","camera":"Операторское мастерство"}
+const CAPTURE_GEAR := preload("res://career/capture_gear.gd")
+const RushBoard = preload("res://career/rush_jobs.gd")
 const STAGES = ["prepare","record","edit"]
 const STAGE_NAMES = {"prepare":"Подготовка","record":"Запись","edit":"Монтаж"}
 const COMMENT_TEXTS = {
@@ -96,14 +99,24 @@ func _interest(topic_id:String) -> int:
 
 func topics() -> Array:
 	var result:Array = []
+	var sample := AUDIENCE.recent(_ensure().publications)
 	for id in TOPIC_NAMES:
-		result.append({"id":id,"name":TOPIC_NAMES[id],"interest":_interest(id)})
+		var interest := _interest(id)
+		var forecast := AUDIENCE.plan(sample,String(id),"",interest)
+		result.append({"id":id,"name":TOPIC_NAMES[id],"interest":interest,"audience_hint":forecast.hint})
 	return result
 
 func ideas(topic_id:String) -> Array:
 	var result:Array = []
 	for pair in IDEAS.get(topic_id,[]):
-		result.append({"id":pair[0],"name":pair[1]})
+		var description := ""
+		if life != null:
+			var c := _ensure()
+			var forecast := AUDIENCE.plan(AUDIENCE.recent(c.publications),topic_id,String(pair[0]),_interest(topic_id))
+			description=String(forecast.hint)
+			if _repeat_idea(c.publications,topic_id,String(pair[0]),_now()) < 1.:
+				description += " Этот сюжет недавно выходил: возможно меньше показов." if not description.is_empty() else "Этот сюжет недавно выходил: возможно меньше показов."
+		result.append({"id":pair[0],"name":pair[1],"description":description})
 	return result
 
 func covers() -> Array:
@@ -163,6 +176,27 @@ func start_video(topic_id:String, idea_id:String) -> Dictionary:
 			return _commit("Идея записана в черновик.")
 	return _no("Неверная тема или идея.")
 
+func set_record_framing(id:String) -> Dictionary:
+	var d:Dictionary=_ensure().draft
+	if d.get("stage","")!="record" or _occupied():
+		return _no("План кадра можно изменить только перед съёмкой.")
+	if not CAPTURE_GEAR.FRAME_NAMES.has(id):
+		return _no("Неизвестный план кадра.")
+	if not CAPTURE_GEAR.unlocked(id,life.s.gear):
+		return _no("Для съёмки в полный рост нужен штатив.")
+	if CAPTURE_GEAR.current(d,life.s.gear)==id:
+		return _ok("План кадра выбран.")
+	d["framing"]=id
+	return _commit("План кадра выбран: %s."%CAPTURE_GEAR.FRAME_NAMES[id])
+
+func record_setup() -> Dictionary:
+	var d:Dictionary=_ensure().draft
+	if d.get("stage","")!="record":
+		return {}
+	var gear:Dictionary=life.s.gear
+	var frame:=CAPTURE_GEAR.current(d,gear)
+	return CAPTURE_GEAR.evaluate(str(d.get("topic","")),frame,_now(),gear)
+
 func stage_minutes(stage_id:String, effort:int=1) -> int:
 	if not stage_id in STAGES or effort<0 or effort>2:
 		return 0
@@ -173,6 +207,8 @@ func stage_minutes(stage_id:String, effort:int=1) -> int:
 		competence = _computer_power()*(1.0+0.07*mini(int(_skill("editing").level)-1,10))
 	elif stage_id=="record":
 		competence += 0.045*mini(int(_skill("camera").level)-1,12)
+		var frame:=CAPTURE_GEAR.current(_ensure().draft,life.s.gear)
+		pace *= CAPTURE_GEAR.duration_multiplier(frame)
 	var duration:float = base*pace/(_condition()*0.72+0.28)/competence
 	return maxi(12,ceili(duration))
 
@@ -187,14 +223,20 @@ func start_stage(stage_id:String, effort:int=1) -> Dictionary:
 	var minutes:int = stage_minutes(stage_id,effort)
 	var condition:float = _condition()
 	var craft:float = float([0.39,0.65,0.91][effort])
-	var capture:float = (_gear("camera")*0.41+_gear("mic")*0.34+_gear("light")*0.25)/3.0
+	var capture:Dictionary={}
 	var quality:float = 0.0
 	match stage_id:
 		"prepare": quality = 20+32*craft+24*condition+mini(int(_skill("camera").level)-1,12)*1.3
-		"record": quality = 15+19*craft+19*condition+24*capture+mini(int(_skill("camera").level)-1,12)*1.45+0.12*float(c.draft.prep_score)
+		"record":
+			capture=record_setup()
+			quality=15+19*craft+19*condition+float(capture.quality_delta)+mini(int(_skill("camera").level)-1,12)*1.45+0.12*float(c.draft.prep_score)
 		"edit": quality = 17+25*craft+20*condition+_gear("monitor")*3.3+mini(int(_skill("editing").level)-1,12)*1.7+0.12*float(c.draft.prep_score)
 	c.work = {"kind":stage_id,"label":STAGE_NAMES[stage_id],"start":_now(),"end":_now()+minutes,
 		"draft_id":c.draft.id,"quality":clampf(quality,1,100),"effort":effort}
+	if stage_id=="record":
+		# Starting fixes the conditions; gear purchases or sunset mid-recording
+		# do not change a job that is already active or was loaded from disk.
+		c.work["capture"]=capture
 	var result:=_commit("%s: %d мин."%[STAGE_NAMES[stage_id],minutes])
 	if result.ok and stage_id=="record":life.sound_event.emit("record_start")
 	return result
@@ -214,6 +256,10 @@ func jobs() -> Array:
 		var pay:int = int(job[4])+version*10
 		result.append({"id":id,"name":job[1][version],"level":int(job[2]),"minutes":minutes,"pay":pay,
 			"description":"Монтаж для клиента · нужен уровень %d"%job[2],"energy_cost":ceili(float(minutes)*5.70/60.0),"available":qualified and not claimed and not _occupied(),"done":claimed})
+	var pace:float = (0.76+0.24*_condition())*_computer_power()*(1.0+0.035*mini(level-1,12))
+	var rush:Array = RushBoard.offers(_now(),level,pace,c.job_claims,str(c.work.get("job_id","")),_occupied())
+	# Keep the five original offers in relative order and the starter first.
+	for i in rush.size():result.insert(1+i,rush[i])
 	return result
 
 func start_job(id:String) -> Dictionary:
@@ -224,8 +270,14 @@ func start_job(id:String) -> Dictionary:
 		if job.id!=id:
 			continue
 		if not job.available:
+			if job.get("rush",false):
+				match str(job.status):
+					"upcoming": return _no("Заказ откроется в %s." % life.format_clock(int(job.opens_at)))
+					"expired": return _no("Срок заказа прошёл. Штрафа нет.")
+					"late": return _no("К сроку уже не успеть. Заказ не принят.")
 			return _no("Заказ выполнен или нужен более высокий уровень монтажа.")
 		c.work = {"kind":"job","label":job.name,"job_id":id,"pay":job.pay,"level":job.level,"start":_now(),"end":_now()+int(job.minutes)}
+		if job.get("rush",false):c.work["deadline"]=job.deadline
 		return _commit("Заказ принят: %s."%job.name)
 	return _no("Заказ устарел. Обновите список.")
 
@@ -251,6 +303,8 @@ func _complete_work(c:Dictionary) -> void:
 			_experience("camera",gain/2)
 		"record":
 			c.draft.record_score = w.quality
+			if w.has("capture"):
+				c.draft["capture"]=w.capture.duplicate(true)
 			c.draft.stage = "edit"
 			_experience("camera",gain)
 			_experience("charisma",gain)
@@ -259,6 +313,22 @@ func _complete_work(c:Dictionary) -> void:
 			c.draft.stage = "publish"
 			_experience("editing",gain+4)
 	life.notify("Ролик «%s»: этап «%s» завершён."%[c.draft.idea_name,w.label],{"record":"record_end","edit":"edit_done"}.get(w.kind,"notify"))
+
+func _repeat_idea(archives: Array, topic: String, idea: String, minute: int) -> float:
+	# Keep the original identical-idea fatigue relative to the old topic
+	# baseline. Choosing any different theme or idea never incurs this.
+	var same_idea_recent := 0
+	var same_topic_recent := 0
+	for i in range(archives.size()-1,maxi(-1,archives.size()-9),-1):
+		var release: Dictionary = archives[i]
+		if minute-int(release.published_at)>7*1440:
+			break
+		if release.topic==topic:
+			same_topic_recent+=1
+			if release.idea==idea:
+				same_idea_recent+=1
+	var old_baseline := 1.+.07*mini(same_topic_recent,3)
+	return clampf(old_baseline-.25*same_idea_recent,.42,1.20)/minf(old_baseline,1.20)
 
 func publish(raw_title:String,cover_id:String) -> Dictionary:
 	var c := _ensure()
@@ -277,17 +347,12 @@ func publish(raw_title:String,cover_id:String) -> Dictionary:
 	var minute:int = _now()
 	var q:float = clampf(0.19*float(d.prep_score)+0.49*float(d.record_score)+0.32*float(d.edit_score),1,100)
 	var archives:Array = c.publications
-	var same_idea_recent:int = 0
-	var same_topic_recent:int = 0
-	for i in range(archives.size()-1,maxi(-1,archives.size()-9),-1):
-		var recent:Dictionary = archives[i]
-		if minute-int(recent.published_at)>7*1440:
-			break
-		if recent.topic==d.topic:
-			same_topic_recent+=1
-			if recent.idea==d.idea:
-				same_idea_recent+=1
-	var affinity:float=clampf(1.0+0.07*mini(same_topic_recent,3)-0.25*same_idea_recent,0.42,1.20)
+	var interest_score := _interest(d.topic)
+	var cohort := AUDIENCE.plan(AUDIENCE.recent(archives),d.topic,d.idea,interest_score)
+	var repeat := _repeat_idea(archives,d.topic,d.idea,minute)
+	var affinity: float=cohort.factor*repeat
+	if repeat<1.:
+		cohort.reason += " Недавний повтор того же сюжета ограничил охват."
 	var regularity:float=1.0
 	if not archives.is_empty():
 		var gap:int=minute-int(archives.back().published_at)
@@ -296,7 +361,7 @@ func publish(raw_title:String,cover_id:String) -> Dictionary:
 		elif gap>=7200: regularity=0.88
 	var hit:float=0.88+float(_seed("%s/%s/%d/%d"%[d.topic,d.idea,d.id,_day()])%26)*0.01
 	var visual_fit:float=1.035 if cover_index==(int(_seed(d.topic))%3) else 1.0
-	var interest:float=float(_interest(d.topic))/100.0
+	var interest:float=float(interest_score)/100.0
 	var audience:float=130.0+9.2*sqrt(float(c.subscribers)+1.0)
 	var potential:int=maxi(20,roundi(audience*pow(0.52+q/72.0,2.4)*(0.58+interest*0.9)*affinity*regularity*hit*visual_fit))
 	var charisma:int=int(_skill("charisma").level)
@@ -308,9 +373,12 @@ func publish(raw_title:String,cover_id:String) -> Dictionary:
 		"cover":cover_id,"published_at":minute,"quality":roundi(q),"interest":roundi(interest*100),
 		"audience_fit":snappedf(affinity,0.01),"potential":potential,"likes_rate":likes_rate,"sub_rate":sub_rate,
 		"comment_rate":0.003+q*0.00008,"cents_per_view":cents_per_view,
-		"views":0,"likes":0,"comments":0,"subscribers":0,"income":0,"comment_samples":[]})
+		"views":0,"likes":0,"comments":0,"subscribers":0,"income":0,"comment_samples":[],
+		"audience":{"return_share":cohort.return_share,"return_boost":cohort.return_boost,
+			"discovery_boost":cohort.discovery_boost,"reason":cohort.reason}})
 	c.draft={}
-	life.notify("«%s» опубликован. Первые зрители появятся со временем."%title,"publish")
+	var cue := String(cohort.cue)
+	life.notify("«%s» опубликован. %s"%[title,cue if not cue.is_empty() else "Первые зрители появятся со временем."],"publish")
 	return _commit("Ролик опубликован.")
 
 func _advance_publications(c:Dictionary, now:int) -> void:
@@ -379,6 +447,8 @@ func summary() -> Dictionary:
 	# Always return copies so cosmetics/UI cannot mutate authoritative stats.
 	var recent:Array=c.publications.duplicate(true)
 	recent.reverse()
+	var reputation := AUDIENCE.reputation(AUDIENCE.recent(c.publications),TOPIC_NAMES)
+	reputation["latest"] = AUDIENCE.views_by_cohort(recent[0]) if not recent.is_empty() else {"tracked":false}
 	return {"name":String(c.name),"views":int(c.views),"likes":int(c.likes),"comments":int(c.comments),
 		"income":int(c.income),"subscribers":int(c.subscribers),"work":c.work.duplicate(true),
-		"draft":c.draft.duplicate(true),"publications":recent}
+		"draft":c.draft.duplicate(true),"publications":recent,"audience":reputation}

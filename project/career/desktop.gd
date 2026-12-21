@@ -35,6 +35,7 @@ const HERO := preload("res://data/ui57/desktop/studio-banner.svg")
 const HERO_PLATE := preload("res://data/ui57/desktop/hero-plate.svg")
 const MINT_PLATE := preload("res://data/ui57/desktop/mint-button.svg")
 const STEP_ORDER := ["prepare","record","edit","publish"]
+const CAPTURE_GEAR := preload("res://career/capture_gear.gd")
 const STEPS := {"prepare":"Подготовка","record":"Съёмка","edit":"Монтаж","publish":"Публикация"}
 var life
 var channel
@@ -62,6 +63,8 @@ var _display: FontVariation
 var _msg: Label
 var _progress: ProgressBar
 var _work_label: Label
+var _capture_conditions: Label
+var _capture_bonuses: Label
 var _scroll: ScrollContainer
 var _tween: Tween
 
@@ -380,6 +383,7 @@ func _process(delta:float) -> void:
 		_notice=""; _bad=false
 		_content();return
 	_work_progress(s.get("work",{}))
+	_refresh_capture()
 	# Keep live analytics fresh without ever replacing an active text field.
 	if _page=="stats":
 		var v:=int(s.get("views",0))
@@ -391,6 +395,7 @@ func _content(reset_scroll:bool=true) -> void:
 	var old_scroll:=_scroll.scroll_vertical
 	_free_children(_main); _leftnav()
 	_progress=null;_work_label=null
+	_capture_conditions=null;_capture_bonuses=null
 	var s:Dictionary=channel.summary()
 	_key=_summary_key(s);_top_values()
 	_msg.text=_notice
@@ -488,6 +493,8 @@ func _work_progress(w:Dictionary) -> void:
 	var at:=int(life.s.get("minute",0));var start:=int(w.get("start",at));var end:=int(w.get("end",at))
 	_progress.value=clampf(100.0*(at-start)/maxi(1,end-start),0.0,100.0)
 	_work_label.text="Осталось: %d игр. мин.  ·  До %02d:%02d" % [maxi(0,end-at),(end%1440)/60,end%60]
+	if w.get("kind","")=="job" and w.has("deadline"):
+		_work_label.text+="  ·  Сдать до "+life.format_clock(int(w.deadline))
 
 func _studio(s:Dictionary) -> void:
 	var d:Dictionary=s.get("draft",{})
@@ -517,6 +524,9 @@ func _new_draft() -> void:
 			var c:=_card(_main)
 			var r:=_row(c);var a:=_bold(_txt(r,String(d.get("name","")),21));a.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 			_txt(r,"Интерес %d / 100" % int(d.get("interest",0)),16,MINT,false)
+			var audience_hint := String(d.get("audience_hint",""))
+			if not audience_hint.is_empty():
+				_txt(c,audience_hint,16,MUTED)
 			_button(c,"Посмотреть идеи",_choose_topic.bind(String(d.get("id",""))))
 	else:
 		var topic_name:=_topic
@@ -564,6 +574,52 @@ func _timing_bar(p:Control,title:String,value:float,selected:bool) -> void:
 	meter.add_theme_stylebox_override("fill",_box(MINT if selected else Color("#a080d3"),5))
 	r.add_child(meter)
 
+func _capture_card(p:Control) -> void:
+	var model:Dictionary=channel.record_setup()
+	if model.is_empty(): return
+	var box:=_card(p,Color("#302647"),10)
+	box.get_parent().name="RecordFraming"
+	_caption(box,"ПЛАН КАДРА")
+	var choices:=_row(box,6)
+	for id in CAPTURE_GEAR.FRAME_NAMES:
+		var b:=_button(choices,str(CAPTURE_GEAR.FRAME_NAMES[id]),_choose_framing.bind(str(id)),id==model.framing,true)
+		b.name="Frame_"+id
+		b.disabled=not CAPTURE_GEAR.unlocked(id,life.s.gear)
+		b.tooltip_text="Нужен штатив из «Техники»" if b.disabled else str(CAPTURE_GEAR.FRAME_HELP[id])
+		b.add_theme_stylebox_override("disabled",_box(BG,15,LINE.darkened(.21),1,8))
+		b.add_theme_color_override("font_disabled_color",Color("#cec0df"))
+	_txt(box,str(CAPTURE_GEAR.FRAME_HELP[model.framing]),15,SOFT)
+	if not CAPTURE_GEAR.unlocked("full",life.s.gear):
+		_txt(box,"В полный рост — после покупки штатива в «Технике».",15,GOLD)
+	_capture_conditions=_txt(box,"",15,MUTED)
+	_capture_conditions.name="CaptureLightReadout"
+	_capture_bonuses=_txt(box,"",15,MINT)
+	_capture_bonuses.name="CaptureGearReadout"
+	_refresh_capture()
+
+func _quality_delta(n:float) -> String:
+	return ("%s%.1f"%["+" if n>=0 else "−",absf(n)]).replace(".",",")
+
+func _refresh_capture() -> void:
+	if not is_instance_valid(_capture_conditions) or not is_instance_valid(_capture_bonuses):
+		return
+	var model:Dictionary=channel.record_setup()
+	if model.is_empty(): return
+	var darkness:float=float(model.darkness)
+	_capture_conditions.text=("Естественный свет: слабый" if model.low_light>=.5 else "Естественный свет: сумерки" if model.low_light>=.12 else "Естественный свет: хороший")
+	if darkness>=.05:
+		_capture_conditions.text+=" · влияние на качество %s"%_quality_delta(-darkness)
+	_capture_bonuses.text="К качеству: техника %s · голос %s · подсветка %s · кадр %s"%[
+		_quality_delta(float(model.equipment_bonus)),_quality_delta(float(model.microphone_bonus)),
+		_quality_delta(float(model.lamp_bonus)),_quality_delta(float(model.framing_bonus))]
+
+func _choose_framing(id:String) -> void:
+	var r:Dictionary=channel.set_record_framing(id)
+	if not bool(r.get("ok",false)):
+		_result(r,false);return
+	_notice=""; _bad=false
+	_content(false)
+
 func _production(d:Dictionary) -> void:
 	var stage:=String(d.get("stage","prepare"))
 	var c:=_card(_main,Color("#41315d"),11)
@@ -572,6 +628,7 @@ func _production(d:Dictionary) -> void:
 	_stage_strip(c,stage)
 	var description:={ "prepare":"Соберите материал, продумайте план и найдите удачную подачу.", "record":"Камера, микрофон и свет влияют на исходную запись.", "edit":"Соберите сюжет и обработайте звук. Скорость зависит от комплектующих и навыка монтажа."}
 	_txt(c,String(description.get(stage,"")),16,MUTED)
+	if stage=="record":_capture_card(_main)
 	var workbench:=_card(_main,Color("#302647"),9)
 	_caption(workbench,"МОНТАЖНЫЙ СТОЛ" if stage=="edit" else "ПЛАН РАБОТЫ")
 	var panel:=_row(workbench,9)
@@ -659,26 +716,48 @@ func _publish() -> void:
 	_result(r,false);_content()
 
 func _jobs(s:Dictionary) -> void:
-	_heading("Монтаж на заказ","Биржа монтажа","Заказ приносит деньги и опыт монтажа. Награда начисляется после сдачи готовой работы.")
+	_heading("Монтаж на заказ","Биржа монтажа","Обычные заказы можно брать в течение дня. Срочные платят больше, но занимают время до сдачи. Пропускать их можно без штрафа.")
 	if _active_work(s): _work(s);return
 	var jobs:Array=channel.jobs()
+	var live:Dictionary={}
 	if not _job_id.is_empty():
 		for e in jobs:
-			if str(e.get("id",""))==_job_id and bool(e.get("available",false)) and not bool(e.get("done",false)):
-				_job_offer(e,true);return
+			if str(e.get("id",""))==_job_id and (e.get("rush",false) or (e.get("available",false) and not e.get("done",false))):
+				var widget:=_job_offer(e,true)
+				if not widget.is_empty():_track_rush({e.id:widget})
+				return
 		_job_id=""
-	for e in jobs: _job_offer(e,false)
+	for e in jobs:
+		var widget:=_job_offer(e,false)
+		if not widget.is_empty():live[e.id]=widget
+	if not live.is_empty():_track_rush(live)
 	if jobs.is_empty(): _txt(_main,"На сегодня заказов нет. Проверьте предложения на следующий игровой день.",17,MUTED)
 
-func _job_offer(d:Dictionary,review:bool) -> void:
-	var c:=_card(_main,Color("#433360") if review else TILE)
+func _job_offer(d:Dictionary,review:bool) -> Dictionary:
+	var urgent:bool=d.get("rush",false)
+	var c:=_card(_main,Color("#433360") if review or urgent else TILE)
 	var row:=_row(c,9)
 	_art(row,"jobs",Vector2(52,52))
 	var copy:=_col(row,3);copy.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	_caption(copy,"ПОДТВЕРЖДЕНИЕ ЗАКАЗА" if review else "КОНТРАКТ НА МОНТАЖ",GOLD if review else MINT)
+	var badge:="ПОДТВЕРЖДЕНИЕ ЗАКАЗА" if review else "КОНТРАКТ НА МОНТАЖ"
+	if urgent:badge="СРОЧНЫЙ ЗАКАЗ · ПОВЫШЕННАЯ ОПЛАТА"
+	_caption(copy,badge,GOLD if review or urgent else MINT)
 	_bold(_txt(copy,str(d.get("name","Заказ")),22))
 	_txt(c,str(d.get("description","")),17,MUTED)
-	_txt(c,"%s ₽   ·   %d игр. мин.   ·   Монтаж: ур. %d" % [_num(int(d.get("pay",0))),int(d.get("minutes",0)),int(d.get("level",1))],18,MINT)
+	var price:=_txt(c,_job_price(d),18,MINT)
+	if urgent:
+		var timing:=_txt(c,"",16,GOLD)
+		var status:=_txt(c,"",16,MUTED)
+		var h:=_row(c,8)
+		var button:Button
+		if review:
+			_button(h,"Назад",_choose_job.bind(""))
+			button=_button(h,"Начать заказ",_start_job.bind(str(d.id)),true)
+		else:
+			button=_button(h,"Условия срочного заказа",_choose_job.bind(str(d.id)))
+		var widget:={"price":price,"timing":timing,"status":status,"button":button,"review":review}
+		_update_rush_widget(d,widget)
+		return widget
 	if d.has("energy_cost"): _txt(c,"Расход энергии: %d" % int(d.energy_cost),16,MUTED)
 	if review:
 		_txt(c,"Начав заказ, вы займёте рабочий стол. Игровое время будет идти быстрее.",17,MUTED)
@@ -688,6 +767,41 @@ func _job_offer(d:Dictionary,review:bool) -> void:
 	elif d.get("done",false): _txt(c,"Заказ уже сдан",17,MUTED)
 	elif not d.get("available",false): _txt(c,"Пока недоступно: проверьте требуемый уровень монтажа.",17,MUTED)
 	else: _button(c,"Условия заказа",_choose_job.bind(str(d.get("id",""))))
+	return {}
+
+func _job_price(d:Dictionary) -> String:
+	return "%s ₽   ·   %d игр. мин.   ·   Монтаж: ур. %d" % [_num(int(d.get("pay",0))),int(d.get("minutes",0)),int(d.get("level",1))]
+
+func _update_rush_widget(d:Dictionary,w:Dictionary) -> void:
+	w.price.text=_job_price(d)
+	var due:String=life.format_clock(int(d.deadline))
+	var finish:String=life.format_clock(int(d.finish_at))
+	w.timing.text="Сдать до %s   ·   Расход энергии: ≈ %d" % [due,int(d.energy_cost)]
+	match str(d.status):
+		"open":
+			w.status.text="Свой ролик подождёт до %s: это время займёт заказ." % finish if w.review else "Если начать сейчас, монтаж закончится к %s." % finish
+		"upcoming":w.status.text="Можно взять с %s." % life.format_clock(int(d.opens_at))
+		"expired":w.status.text="Срок прошёл. Штрафа нет."
+		"late":w.status.text="До срока уже не успеть. Штрафа за пропуск нет."
+		"level":w.status.text="Нужен уровень монтажа %d." % int(d.level)
+		"busy":w.status.text="Сначала закончи текущее действие."
+		"done":w.status.text="Заказ уже сдан."
+	w.button.disabled=not d.available
+
+func _track_rush(live:Dictionary) -> void:
+	# The timer is owned by this page. Keep visible quotes live without
+	# rebuilding controls/scroll position on every minute or affecting other tabs.
+	var timer:=Timer.new()
+	_main.add_child(timer)
+	var day:int=life.day()
+	timer.timeout.connect(func():
+		if not visible or _page!="jobs":return
+		if life.day()!=day:
+			_content(false)
+			return
+		for d in channel.jobs():
+			if live.has(d.id):_update_rush_widget(d,live[d.id]))
+	timer.start(.50)
 
 func _choose_job(id:String) -> void:
 	_job_id=id;_notice="";_content()
@@ -700,6 +814,37 @@ func _start_job(id:String) -> void:
 		action_played.emit("job",maxi(0,int(w.get("end",0))-int(w.get("start",0))))
 	_result(r,false);_content()
 
+func _channel_identity(info: Dictionary) -> void:
+	var card := _card(_main,Color("#3b2d57"),12)
+	card.name="ChannelIdentity"
+	var lead := _row(card,8)
+	_art(lead,"audience",Vector2(42,44))
+	var words := _col(lead,2)
+	words.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_caption(words,"ХАРАКТЕР КАНАЛА")
+	var label := String(info.get("name",""))
+	var used := int(info.get("sample",0))
+	if label.is_empty():
+		label="Тематика ещё складывается" if used<2 else "Разные темы"
+	_bold(_txt(words,label,23))
+	if used==0:
+		_txt(card,"Серии возвращают зрителей, а новые и трендовые темы приводят других. Начните с любой темы.",17,MUTED)
+		return
+	var history: Array = info.get("topics",[])
+	var title := "Последние выпуски: " + " · ".join(history)
+	if int(info.get("count",0))>0:
+		title="Ведущая тема: %d из %d недавних выпусков. " % [int(info.count),used] + title
+	_txt(card,title,16,MUTED)
+	var latest: Dictionary = info.get("latest",{})
+	if not bool(latest.get("tracked",false)):
+		_txt(card,"Разделение аудитории появится со следующего выпуска.",16,MUTED)
+		return
+	_caption(card,"ЗРИТЕЛИ ПОСЛЕДНЕГО ВЫПУСКА",MUTED)
+	var cohorts := _row(card,7)
+	_metric(cohorts,"Новые зрители",_num(int(latest.get("new",0))),"views")
+	_metric(cohorts,"Вернулись",_num(int(latest.get("returning",0))),"audience")
+	_txt(card,String(latest.get("reason","")),17,MINT)
+
 func _analytics(s:Dictionary) -> void:
 	set_meta("shown_views",int(s.get("views",0)))
 	_heading("Канал / статистика",str(s.get("name","")) if str(s.get("name",""))!="" else "Аналитика", "Опубликованные ролики продолжают собирать просмотры с течением игрового времени.")
@@ -710,6 +855,7 @@ func _analytics(s:Dictionary) -> void:
 	var res:=_row(_main,7)
 	_metric(res,"Отметки «Нравится»",_num(int(s.get("likes",0))))
 	_metric(res,"Комментарии",_num(int(s.get("comments",0))))
+	_channel_identity(s.get("audience",{}))
 	var vids:Array=s.get("publications",[])
 	var analytics:=_card(_main,Color("#3b2d57"),12)
 	_caption(analytics,"ОХВАТ КАНАЛА")
@@ -778,6 +924,7 @@ func _equipment() -> void:
 		_art(r,"gear" if key in ["cpu","gpu","ram"] else "settings",Vector2(38,38))
 		var a:=_bold(_txt(r,str(spec.get("name",key)),20));a.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		a.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
-		_chip(r,"Ур. %d" % (tier+1),MINT)
+		var tag:="Не установлен" if tier==0 else "Установлен"
+		_chip(r,tag if key=="tripod" else "Ур. %d" % (tier+1),GOLD if key=="tripod" and tier==0 else MINT)
 		if tier_txt!="": _txt(c,tier_txt,17,MUTED)
 		_txt(c,str(spec.get("effect","")),16,MUTED)
