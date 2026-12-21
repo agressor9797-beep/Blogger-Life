@@ -2,8 +2,8 @@ extends RefCounted
 ## Contact-led bed action. Entry and waking have separate timing; all targets
 ## below are world contacts on the existing bed, not a tilted root at the toes.
 const PHASES := ["bed_enter","bed","bed_exit"]
-const ENTER_SECONDS := 3.95
-const EXIT_SECONDS := 3.8
+const ENTER_SECONDS := 3.84
+const EXIT_SECONDS := 3.69
 const AISLE_X := -2.44
 const SEAT_X := -2.87
 const REST_X := -3.32
@@ -43,7 +43,7 @@ func _point(rig: Skeleton3D,id: int) -> Vector3:
 func _capture(roam,guide,rig: Skeleton3D) -> void:
  _stand_yaw=roam.facing
  _stand_hips=_point(rig,guide.ids.Hips)
- _seat_z=clampf(_stand_hips.z-.068,-.75,-.38)
+ _seat_z=clampf(_stand_hips.z-.17,-.84,-.61)
  _height=clampf(roam.stage.pivot.scale.y,.74,1.30)
  var head_reach:=_point(rig,guide.ids.Head).distance_to(_stand_hips)
  _rest_z=clampf(PILLOW_Z+head_reach*.982,-1.075,-.73)
@@ -114,122 +114,166 @@ func step(roam,guide,next_phase: String,dt: float) -> void:
    progress=1.-wake
    _apply(stage,guide,rig,wake,true)
 
+# A planted foot has constant world translation AND world rotation. These
+# independent steps are not driven by the yaw of the pelvis.
+func _floor_step(i: int,t: float,wake: bool) -> float:
+ if wake:return _ease(.819,.914,t) if i==1 else _ease(.915,1.,t)
+ return _ease(.051,.169,t) if i==0 else _ease(.172,.306,t)
+
+func _floor_point(i: int) -> Vector3:
+ return Vector3(-2.479 if i==0 else -2.449,_floor_ankle[i],_seat_z+(-.084 if i==0 else .094))
+
+func _quilt_point(i: int) -> Vector3:
+ return Vector3(-3.289 if i==0 else -3.096,_bed_ankle[i],_rest_z+_leg_reach[i]*(.915 if i==0 else .797))
+
+func _flight(i: int,t: float,wake: bool) -> Vector3:
+ # Bend/take weight off one foot, travel sideways just clear of the seam,
+ # then lower the heel. The delays and the path are not reversed on wake.
+ var start:=0.
+ var finish:=0.
+ if wake:
+  start=.365 if i==0 else .201
+  finish=.670 if i==0 else .550
+ else:
+  start=.478 if i==0 else .536
+  finish=.773 if i==0 else .902
+ var a:=clampf((t-start)/(finish-start),0.,1.)
+ var air:=_ease(0.,.755,a) if wake else _ease(.232,.923,a)
+ var from:=_quilt_point(i) if wake else _floor_point(i)
+ var to:=_floor_point(i) if wake else _quilt_point(i)
+ var position:=from.lerp(to,air)
+ var above:=maxf(from.y,to.y)+(.074 if i==0 else .073)*_height
+ # The outer edge is not a horizontal tween of the end contacts. Move the
+ # boot in X only once fully lifted; when waking, clear the edge in X before
+ # feeding the weight down to the floor. Keep the turn during flight only.
+ if wake:
+  position.y=lerpf(lerpf(from.y,above,_ease(0.,.29,a)),to.y,_ease(.652,1.,a))
+  position.z-=.077*sin(PI*air)
+ else:
+  position.y=lerpf(lerpf(from.y,above,_ease(0.,.394,a)),to.y,_ease(.664,1.,a))
+  position.z-=(.181 if i==0 else .038)*sin(PI*air)
+ return position
+
 func _apply(stage,guide,rig: Skeleton3D,t: float,wake: bool) -> void:
  if (not wake and t<=.00001) or (wake and t>=.99999):return
  var pivot: Node3D=stage.pivot
- var influence:=1.-_ease(.882,1.,t) if wake else _ease(0.,.132,t)
- var align:=1.-_ease(.862,1.,t) if wake else _ease(.018,.285,t)
- var sit:=1.-_ease(.742,.895,t) if wake else _ease(.218,.442,t)
- var scoot:=1.-_ease(.272,.626,t) if wake else _ease(.523,.789,t)
- var down:=1.-_ease(.095,.492,t) if wake else _ease(.567,.977,t)
- var side:=1.-_ease(.141,.49,t) if wake else _ease(.593,.961,t)
- var chest_down:=1.-_ease(.078,.445,t) if wake else _ease(.558,.896,t)
- var head_down:=1.-_ease(.026,.287,t) if wake else _ease(.715,.982,t)
- var bias:=_pulse(.67,.756,.779,.893,t) if wake else _pulse(.215,.32,.384,.509,t)
- var side_weight:=sin(PI*scoot)
- var wake_reach:=_pulse(.119,.229,.39,.538,t) if wake else 0.
- var quiet:=sin(elapsed*1.36) if phase=="bed" else 0.
+ var influence:=1.-_ease(.974,1.,t) if wake else _ease(.004,.107,t)
+ var align:=1.-_ease(.811,.997,t) if wake else _ease(.06,.308,t)
+ var sit:=1.-_ease(.746,.895,t) if wake else _ease(.217,.433,t)
+ # Seated hip and chest transfer into the mattress in one arc. On waking
+ # head and loaded forearm move first; knees and waist join before vertical.
+ var shift:=1.-_ease(.151,.603,t) if wake else _ease(.534,.916,t)
+ var down:=1.-_ease(.099,.68,t) if wake else _ease(.44,.957,t)
+ var side:=1.-_ease(.178,.623,t) if wake else _ease(.521,.947,t)
+ var shoulders:=1.-_ease(.037,.591,t) if wake else _ease(.435,.899,t)
+ var nod:=1.-_ease(.013,.372,t) if wake else _ease(.597,.983,t)
+ var forward:=_pulse(.602,.749,.791,.904,t) if wake else _pulse(.200,.328,.405,.508,t)
+ var push:=_pulse(.700,.803,.855,.929,t) if wake else 0.
+ var glance:=_pulse(.015,.118,.218,.441,t) if not wake else 0.
+ var breath:=sin(elapsed*1.36) if phase=="bed" else 0.
  var start: Vector3=_stand_hips
- var approach:=Vector3(AISLE_X,start.y,_seat_z+.021)
- var seat:=Vector3(SEAT_X,EDGE_TOP+.093*_height,_seat_z)
- var rest:=Vector3(REST_X,PAD_TOP+.136*_height,_rest_z)
- var hip:=start.lerp(approach,align).lerp(seat,sit).lerp(rest,scoot)
- # Lean over the feet before touching/leaving the edge; during lateral shift
- # the seated hip stays low rather than rising as an unweighted block.
- hip.x+=.12*bias
- hip.y-=.016*side_weight+.033*bias
- hip.z+=.078*side_weight
- var yaw:=lerp_angle(lerp_angle(_stand_yaw,AISLE_YAW,align),.041,scoot)
- var pitch:=REST_PITCH*down+.209*bias
- var roll:=SIDE_ROLL*side-.17*side_weight
+ var seat:=Vector3(-2.890,EDGE_TOP+.101*_height,_seat_z)
+ var rest:=Vector3(REST_X,PAD_TOP+.122*_height,_rest_z)
+ var approach:=Vector3(-2.438,start.y,_seat_z+.034)
+ var step_beat:=_pulse(.063,.141,.184,.307,t) if not wake else _pulse(.819,.879,.928,.995,t)
+ var hip:=start.lerp(approach,align).lerp(seat,sit).lerp(rest,shift)
+ hip.x+=.125*forward+.071*push-.035*step_beat
+ hip.y-=.036*sin(PI*shift)+.021*forward+.023*step_beat
+ hip.z+=.044*sin(PI*shift)+.026*step_beat
+ var yaw:=lerp_angle(lerp_angle(_stand_yaw,AISLE_YAW,align),.041,shift)
+ var pitch:=REST_PITCH*down+.278*forward
+ var roll:=SIDE_ROLL*side-.12*sin(PI*shift)
  var basis:=Basis(Vector3.UP,yaw)*Basis(Vector3.RIGHT,pitch)*Basis(Vector3.UP,roll)
  var gait_hips:=_point(rig,guide.ids.Hips)
  pivot.quaternion=basis.get_rotation_quaternion()
  pivot.global_position+=hip.lerp(gait_hips,1.-influence)-_point(rig,guide.ids.Hips)
- # Upper body follows intentionally late during entry; the face and shoulder
- # leave the pillow first on wake. Small relative offsets keep a soft S line.
- var upper_curve:=chest_down-down
- var head_curve:=head_down-down
- guide.set_from_rest(rig,"Spine",Basis.from_euler(Vector3(-.25*upper_curve+.225*bias+.025*side,-.077*side,.087*side)),influence)
- guide.set_from_rest(rig,"Chest",Basis.from_euler(Vector3(-.38*upper_curve+.29*bias+.018*side+.009*quiet,-.20*side+.16*wake_reach,.132*side)),influence)
- guide.set_from_rest(rig,"Head",Basis.from_euler(Vector3(-.45*head_curve-.067*side-.044*bias,.079*side+.17*wake_reach,.147*side)),influence)
+ var shoulder_lead:=shoulders-down
+ var head_lead:=nod-down
+ var look_yaw:=angle_difference(yaw,atan2(REST_X-hip.x,PILLOW_Z-hip.z))
+ look_yaw=clampf(look_yaw,-1.05,1.05)*glance
+ guide.set_from_rest(rig,"Spine",Basis.from_euler(Vector3(-.36*shoulder_lead+.206*forward+.025*side,-.077*side+.25*look_yaw,.091*side)),influence)
+ guide.set_from_rest(rig,"Chest",Basis.from_euler(Vector3(-.52*shoulder_lead+.307*forward+.018*side+.009*breath,-.20*side+.43*look_yaw,.139*side)),influence)
+ guide.set_from_rest(rig,"Head",Basis.from_euler(Vector3(-.43*head_lead-.067*side-.07*forward-.10*glance,.079*side+.92*look_yaw,.15*side-.095*glance)),influence)
  var inv:=rig.global_transform.affine_inverse()
  var facing:=Basis(Vector3.UP,yaw)
- var floor_basis:=Basis(Vector3.UP,lerp_angle(_stand_yaw,AISLE_YAW,align))
- var post:=Vector3(-2.971,EDGE_TOP+.057,_seat_z-.201)
- var forearm:=Vector3(-3.083,.785,-1.282)
- var near_push:=Vector3(-3.03,.754,-.974)
+ var left_post:=Vector3(-3.020,EDGE_TOP+.056,_seat_z-.169)
+ var right_post:=Vector3(-2.944,EDGE_TOP+.064,_seat_z+.186)
+ var forearm:=Vector3(-3.101,.766,-1.274)
+ var wake_post:=Vector3(-3.085,.737,-.927)
  for i in 2:
   var left:=i==0
   var suffix: String=".L" if left else ".R"
   var sign_f:=1. if left else -1.
-  var step_w:=_ease(.918,.997,t) if left else _ease(.865,.964,t)
-  if not wake:step_w=_ease(.038,.164,t) if left else _ease(.142,.279,t)
-  var floor_goal:=Vector3(AISLE_X-.043,_floor_ankle[i],_seat_z-sign_f*.099+.025*sign_f)
+  var step_w:=_floor_step(i,t,wake)
+  var floor_goal:=_floor_point(i)
   var ground_foot:=floor_goal.lerp(_ankles[i],step_w) if wake else _ankles[i].lerp(floor_goal,step_w)
-  ground_foot.y+=.057*_height*sin(PI*step_w)
-  var bed_foot:=Vector3(-3.289 if left else -3.096,_bed_ankle[i],_rest_z+_leg_reach[i]*(.915 if left else .797))
-  var tuck: float
-  var swing: float
-  var land: float
-  if wake:
-   # Farther (top) leg leads toward the aisle while the bottom heel still
-   # bears weight. Both finish before the real seated preparation for stance.
-   tuck=_ease(.39,.515,t) if left else _ease(.285,.405,t)
-   swing=_ease(.435,.621,t) if left else _ease(.337,.546,t)
-   land=_ease(.527,.682,t) if left else _ease(.473,.644,t)
-  else:
-   tuck=_ease(.594,.736,t) if left else _ease(.515,.648,t)
-   swing=_ease(.653,.838,t) if left else _ease(.563,.767,t)
-   land=_ease(.799,.943,t) if left else _ease(.723,.884,t)
-  var foot:=bed_foot.lerp(ground_foot,swing) if wake else ground_foot.lerp(bed_foot,swing)
-  var clearance:=bed_foot.y+.115*_height
-  if wake:foot.y=lerpf(lerpf(bed_foot.y,clearance,tuck),ground_foot.y,land)
-  else:foot.y=lerpf(lerpf(ground_foot.y,clearance,tuck),bed_foot.y,land)
-  var knee_world: Vector3=facing*Vector3(sign_f*.05,0.,1.)
+  ground_foot.y+=.059*_height*sin(PI*step_w)
+  var foot:=ground_foot
+  if (wake and t<.725) or (not wake and t>.444):foot=_flight(i,t,wake)
+  var mattress_blend:=1.-_ease(.22,.662,t) if wake else _ease(.476,.837,t)
   var mattress_knee:=Vector3(.92,.10 if left else -.025,.24)
-  knee_world=knee_world.lerp(mattress_knee,(1.-land) if wake else tuck)
-  # During the lateral swing the ankle passes nearly along the ordinary
-  # outward hint. Lift the knee plane through that interval so it cannot
-  # switch sides when projected onto the femur-to-ankle axis.
-  var knee_arc:=_pulse(.35,.465,.625,.698,t) if wake else _pulse(.469,.585,.719,.84,t)
-  # Shorter legs sweep a steeper angle without moving the quilt or aisle.
-  var short_leg_lift:=.42*(1.-smoothstep(.91,.99,_height)) if wake else 0.
-  knee_world.y+=(.87+short_leg_lift)*knee_arc
+  var knee_world: Vector3=(facing*Vector3(sign_f*.07,0.,1.)).lerp(mattress_knee,mattress_blend)
+  # Anticipate opening the lead knee while the heel still has support,
+  # especially on tall rigs. Both poles stay clear of the straight-leg axis.
+  var knee_arc:=_pulse(.288,.379,.583,.687,t) if wake else _pulse(.485,.565,.748,.841,t)
+  if wake and not left:knee_arc=_pulse(.144,.319,.583,.687,t)
+  var short_lift:=.42*(1.-smoothstep(.91,.99,_height)) if wake else 0.
+  knee_world.y+=(.64+short_lift)*knee_arc
+  knee_world.z+=((-.54 if left else .24) if wake else (-.63 if left else .32))*knee_arc
+  # The trailing knee must stay outside the bed apron until the foot
+  # bears no weight. When the lead foot lands on wake, keep that knee
+  # in the aisle until the torso has followed it.
+  if not left:
+   var apron:=_pulse(.505,.549,.583,.656,t) if not wake else _pulse(.445,.531,.602,.682,t)
+   knee_world+=Vector3(.32,.08,0.)*apron
+  # Leave the lower leg on its own pillow-side plane while the lead leg
+  # opens to the aisle. Turn the knee pole about the actual thigh/ankle line:
+  # ankle, floor and quilt contacts stay exactly where the motion put them.
+  if wake and left:
+   var thigh_id: int=guide.ids["Thigh.L"]
+   var leg_axis:=foot-_point(rig,thigh_id)
+   if leg_axis.length_squared()>.0001:
+    knee_world=knee_world.rotated(leg_axis.normalized(),deg_to_rad(60.)*_pulse(.245,.351,.444,.548,t))
   guide.bend(rig,"Thigh"+suffix,"Shin"+suffix,"Foot"+suffix,inv*foot,inv.basis*knee_world,influence)
-  var flat_q: Quaternion=floor_basis.get_rotation_quaternion()*_ankle_rot[i]
+  var start_q: Quaternion=Basis(Vector3.UP,_stand_yaw).get_rotation_quaternion()*_ankle_rot[i]
+  var planted_q: Quaternion=Basis(Vector3.UP,AISLE_YAW).get_rotation_quaternion()*_ankle_rot[i]
+  var floor_q:=planted_q.slerp(start_q,step_w) if wake else start_q.slerp(planted_q,step_w)
   var bed_q: Quaternion=_bed_foot_basis(i).get_rotation_quaternion()*_ankle_rot[i]
-  _set_world(rig,guide.ids["Foot"+suffix],flat_q.slerp(bed_q,1.-land if wake else tuck),influence)
+  var roll_sole:=1.-_ease(.371 if left else .208,.620 if left else .520,t) if wake else _ease(.487 if left else .552,.757 if left else .873,t)
+  _set_world(rig,guide.ids["Foot"+suffix],floor_q.slerp(bed_q,roll_sole),influence)
 
-  var lap:=hip+facing*Vector3(.125*sign_f,-.09,.22)
+  var lap:=hip+facing*Vector3(.119*sign_f,-.085,.216)
+  var relaxed:=HAND_PILLOW if left else HAND_REST
   var hand: Vector3
   var rested: float
   if wake:
    if left:
-    hand=HAND_PILLOW.lerp(forearm,_ease(.075,.249,t)).lerp(post,_ease(.25,.49,t)).lerp(lap,_ease(.731,.865,t))
+    hand=relaxed.lerp(forearm,_ease(.048,.172,t)).lerp(wake_post,_ease(.158,.33,t)).lerp(lap,_ease(.694,.863,t))
    else:
-    hand=HAND_REST.lerp(near_push,_ease(.13,.272,t)).lerp(lap,_ease(.456,.649,t))
-   rested=1.-_ease(.09,.405,t)
+    hand=relaxed.lerp(right_post,_ease(.132,.384,t)).lerp(lap,_ease(.63,.764,t))
+   rested=1.-_ease(.061,.368,t)
   else:
    if left:
-    hand=lap.lerp(post,_ease(.265,.438,t)).lerp(forearm,_ease(.657,.815,t)).lerp(HAND_PILLOW,_ease(.809,.978,t))
+    hand=lap.lerp(left_post,_ease(.213,.361,t)).lerp(forearm,_ease(.656,.823,t)).lerp(relaxed,_ease(.812,.977,t))
    else:
-    hand=lap.lerp(HAND_REST,_ease(.604,.937,t))
+    hand=lap.lerp(right_post,_ease(.393,.546,t)).lerp(relaxed,_ease(.706,.941,t))
    rested=_ease(.657,.975,t)
   var resting_elbow:=Vector3(-.42,-.95,.36) if left else Vector3(-.32,-.17,.92)
   var elbow_out: Vector3=(facing*Vector3(.78*sign_f,-.28,-.43)).lerp(resting_elbow,rested)
-  guide.bend(rig,"UpperArm"+suffix,"LowerArm"+suffix,"Hand"+suffix,inv*hand,inv.basis*elbow_out,influence)
-  var wrist_out:=Basis(Vector3.UP,lerp_angle(yaw,1.18,.4))*Basis(Vector3.RIGHT,-.77 if left else -.48)
+  var arm_release:=1.-_ease(.814,.970,t) if wake else 1.
+  var hand_weight:=influence*arm_release
+  guide.bend(rig,"UpperArm"+suffix,"LowerArm"+suffix,"Hand"+suffix,inv*hand,inv.basis*elbow_out,hand_weight)
+  var planted_yaw:=1.26 if left else -1.02
+  var press_mix:=_pulse(.192,.379,.663,.858,t) if not wake else _pulse(.091,.285,.658,.862,t)
+  var wrist_out:=Basis(Vector3.UP,lerp_angle(yaw,planted_yaw,press_mix))*Basis(Vector3.RIGHT,-.58 if left else -.44)
   var pressing: Quaternion=wrist_out.get_rotation_quaternion()*_neutral_wrists[i]
-  _set_world(rig,guide.ids["Hand"+suffix],pressing.slerp(_pillow_wrists[i],rested),influence)
- # The outfit, material, and expression objects are unchanged. Only the
- # already-used blink parameter closes the eyes at pillow contact.
+  _set_world(rig,guide.ids["Hand"+suffix],pressing.slerp(_pillow_wrists[i],rested),hand_weight)
+ # Blend into the existing lid closure at pillow contact. Stage restores
+ # normal expressions automatically once the return steps have finished.
  var face=stage.expression
- var close:=1.-_ease(.038,.197,t) if wake else _ease(.835,.989,t)
+ var close:=1.-_ease(.052,.230,t) if wake else _ease(.824,.981,t)
  if face.material!=null and close>0.:
   face.material.set_shader_parameter("look",Vector4(face.gaze.x*(1.-close),face.gaze.y*(1.-close),maxf(face.closure,close*.98),face.weights.z*(1.-close)))
- # Keep the scalp attached to the final articulated rig, not the preceding
- # locomotion sample. Interior guide simulation remains a single update.
  stage.hair_motion.refresh_attachment(rig)
  stage.living.device.visible=false
 
