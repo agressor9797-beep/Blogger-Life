@@ -6,8 +6,6 @@ render_mode cull_disabled;
 uniform sampler2D tex: source_color,filter_linear_mipmap;
 uniform sampler2D norm: hint_normal,filter_linear_mipmap;
 uniform sampler2D roughmap:filter_linear_mipmap;
-uniform bool ash_cargo = false;
-uniform bool iris_trainers = false;
 uniform sampler2D skin_visibility:hint_default_white,repeat_disable,filter_linear_mipmap;
 uniform sampler2D dermis:repeat_enable,filter_linear_mipmap;
 uniform int kind;
@@ -148,10 +146,6 @@ vec3 expression_color(vec3 base,vec2 p,vec2 original,vec2 ddx,vec2 ddy){
 void fragment(){
  // Body rest-space clipping is limited to the part under the opaque wrap.
  // Head, shoulder caps, arms and lower legs are not affected.
- if(kind==0 && !portrait){
-  if(ash_cargo && UV2.y>.148 && UV2.y<.923)discard;
-  if(iris_trainers && UV2.y<.152)discard;
- }
  if(bath_towel_cover && kind==0 && !portrait && UV2.x<.201 && UV2.y>.705 && UV2.y<1.292)discard;
  if(kind==0 && !portrait && chunky && UV2.y<.103)discard;
  if(kind==0 && long_jeans && !portrait && UV2.y>.158 && UV2.y<1.028)discard;

@@ -12,13 +12,15 @@ const Closet=preload("res://career/closet.gd")
 const HomeSkin=preload("res://career/home_skin.gd")
 const HOME_BED=preload("res://data/ui57/home/rest.svg")
 const HOME_FRIDGE=preload("res://data/ui57/home/fridge.svg")
-const FREE=["ash_v2","shirt","Noir","shorts","sneakers"]
+const STREET_SIGNAL := "street_signal"
+const STREET_SIGNAL_PRICE := 10_000
+const FREE=["shirt","Noir","shorts","sneakers"]
 const TITLES={"desk":"Компьютер","fridge":"Холодильник","bed":"Кровать","closet":"Гардероб","toilet":"Туалет","shower":"Душ"}
 const BATHROOM_ICONS={
  "toilet":preload("res://data/ui57/home/toilet.svg"),
  "shower":preload("res://data/ui57/home/shower.svg"),
 }
-const COST={"Haze":950,"Cloud":670,"Rider":1490,"Contour":790,"Muse":970,"Jeans":890,"Riviera":620,"Stride":1450,"Court":1190,"Ivory":840,"Jade":490,"chain":750,"cuff":540,"sportbra":700,"sunvisor":440,"tennisdress":1470,"tights":420,"stockings":470,"linen_top":570,"linen_bottom":440}
+const COST={STREET_SIGNAL:STREET_SIGNAL_PRICE,"Haze":950,"Cloud":670,"Rider":1490,"Contour":790,"Muse":970,"Jeans":890,"Riviera":620,"Stride":1450,"Court":1190,"Ivory":840,"Jade":490,"chain":750,"cuff":540,"sportbra":700,"sunvisor":440,"tennisdress":1470,"tights":420,"stockings":470,"linen_top":570,"linen_bottom":440}
 const KIND={"outfit":"Комплекты","top":"Верх","bottom":"Низ","shoe":"Обувь","outer":"Верхняя одежда","extra":"Аксессуары","dress":"Платья","layers":"Бельё и слои"}
 var life=Life.new()
 var audio_session:Node
@@ -61,7 +63,8 @@ func setup(owner):
   var appearance:Variant=life.s.profile.get("appearance",{})
   if appearance is Dictionary:
    for key in stage.state:
-    if appearance.has(key):stage.state[key]=type_convert(appearance[key],typeof(stage.state[key]))
+    if key!=STREET_SIGNAL and appearance.has(key):stage.state[key]=type_convert(appearance[key],typeof(stage.state[key]))
+  _restore_street_signal(life.s.wardrobe.get("wear",{}))
   stage.apply()
  else:
   apply_starter()
@@ -71,6 +74,8 @@ func setup(owner):
 
 func boot():
  items=stage.panel.lookbook.items.duplicate(true)
+ # Older saves can still contain this ID, but it is never a catalog item.
+ items.erase("ash_v2")
  for row in [["tights","Колготки","hosiery",1,"res://data/hosiery/tights.svg"],["stockings","Чулки","hosiery",2,"res://data/hosiery/stockings.svg"],["linen_top","Мягкий бра","satin_top",true,""],["linen_bottom","Комплект Iris · низ","satin_bottom",true,""]]:
   items[row[0]]={"id":row[0],"name":row[1],"slot":row[2],"value":row[3],"thumb":row[4],"type":"layers","styles":["home"]}
  if is_created():apply_saved_wear()
@@ -84,8 +89,30 @@ func boot():
 func is_created()->bool:
  return bool(life.s.profile.get("created",false))
 
+func owns_clothes(id:String)->bool:
+ if id=="ash_v2":return false
+ var owned:Variant=life.s.wardrobe.get("owned",[])
+ return id in FREE or (owned is Array and id in owned)
+
+func can_equip_street_signal()->bool:
+ return is_created() and owns_clothes(STREET_SIGNAL)
+
+func _sanitize_street_signal()->bool:
+ # Ignore retired Ash wear without changing the saved underlying outfit or
+ # mapping the free legacy entry onto the new paid SKU.
+ stage.state.erase("ash_v2")
+ var old:Variant=stage.state.get(STREET_SIGNAL,false)
+ var equipped:bool=old is bool and old and can_equip_street_signal()
+ stage.state[STREET_SIGNAL]=equipped
+ return not old is bool or old!=equipped
+
+func _restore_street_signal(wear:Variant)->void:
+ stage.state[STREET_SIGNAL]=wear.get(STREET_SIGNAL,false) if wear is Dictionary else false
+ _sanitize_street_signal()
+
 func apply_starter():
- stage.state.merge({"ash_v2":false,"vest":2,"denims":2,"foot":2,"satin_top":false,"satin_bottom":false,"rider":false,"belt":false,"chain":false,"watch":false,"hosiery":0,"batch_top":"","batch_bottom":"","batch_outer":"","batch_extra":""},true)
+ stage.state.merge({STREET_SIGNAL:false,"vest":2,"denims":2,"foot":2,"satin_top":false,"satin_bottom":false,"rider":false,"belt":false,"chain":false,"watch":false,"hosiery":0,"batch_top":"","batch_bottom":"","batch_outer":"","batch_extra":""},true)
+ _sanitize_street_signal()
  stage.apply()
 
 func persist_appearance()->bool:
@@ -99,17 +126,10 @@ func draw_starter(editor):
  editor.label(editor.pane,"Остальное можно купить в игре и надеть через шкаф",26,178,540,35,17,editor.muted)
  var opts=[["Футболка","shirt",2],["Топ","Noir",1]]
  for i in opts.size():
-  var b=editor.button(editor.pane,opts[i][0],26+i*270,228,255,112,not stage.state.ash_v2 and int(stage.state.vest)==opts[i][2],19)
+  var b=editor.button(editor.pane,opts[i][0],26+i*270,228,255,112,int(stage.state.vest)==opts[i][2],19)
   b.icon=editor.wardrobe_icon(opts[i][1]);b.expand_icon=true
   b.pressed.connect(editor.choose.bind("vest",opts[i][2]))
- var ash=editor.button(editor.pane,"Комплект Ash · карго и топ",26,352,525,88,stage.state.ash_v2,19)
- ash.icon=load(stage.panel.lookbook.ASH_THUMB)
- ash.expand_icon=true
- ash.pressed.connect(editor.choose.bind("ash_v2",true))
- if stage.state.ash_v2:
-  editor.label(editor.pane,"Noir · Ash · Vesper · Iris  /  Цвета комплекта фиксированы",26,460,540,35,16,editor.muted)
- else:
-  editor.palette("color",stage.colors,"Цвет верха",456)
+ editor.palette("color",stage.colors,"Цвет верха",370)
 
 func confirm_creation():
  if is_created() or is_instance_valid(start_dialog):return
@@ -135,10 +155,14 @@ func _finish_creation():
  _retire_dialog()
  if start_warn.is_empty() or is_created():return
  stage.state.name=start_warn
+ _sanitize_street_signal()
+ var before_profile:Dictionary=life.s.profile
+ var before_wardrobe:Dictionary=life.s.wardrobe
  life.s.profile={"created":true,"appearance":stage.state.duplicate(true)}
  life.s.wardrobe={"owned":FREE.duplicate(),"wear":stage.panel.lookbook.snapshot()}
  if not life.save_game():
-  life.s.profile={}
+  life.s.profile=before_profile
+  life.s.wardrobe=before_wardrobe
   OS.alert("Не удалось записать сохранение. Освободи место и попробуй снова.","Сохранение")
   return
  open_world()
@@ -189,6 +213,7 @@ func view():
 
 func preview_appearance(candidate:Dictionary):
  stage.state.merge(candidate,true)
+ _sanitize_street_signal()
  stage.apply()
 
 func sound(id:String,positioned:bool=false):
@@ -207,6 +232,7 @@ func _closet_pose_active()->bool:
 func save_wear(dress_after_shower: bool=false)->bool:
  # Towel and outfit commit in one transaction. Other save paths do not
  # clear shower clothes and can never silently dress the character.
+ if _sanitize_street_signal():stage.apply()
  var old:Variant=life.s.wardrobe.get("wear",{})
  var changing: bool=dress_after_shower and towel_mode() and is_instance_valid(closet) and closet.visible
  life.s.wardrobe.wear=stage.panel.lookbook.snapshot()
@@ -226,39 +252,45 @@ func apply_saved_wear():
  var wear:Variant=life.s.wardrobe.get("wear",{})
  if wear is Dictionary:
   for k in stage.panel.lookbook.snapshot():
-   if wear.has(k):stage.state[k]=type_convert(wear[k],typeof(stage.state[k]))
+   if k!=STREET_SIGNAL and wear.has(k):stage.state[k]=type_convert(wear[k],typeof(stage.state[k]))
+ _restore_street_signal(wear)
  stage.apply()
  apply_towel_mode()
 
 func shop_clothes()->Array:
  return _clothes(false)
 
+func _clothing_price(id:String)->int:
+ return 0 if id in FREE else COST.get(id,730)
+
 func _clothes(owned_only:bool)->Array:
- var owned:Array=life.s.wardrobe.get("owned",FREE)
  var list:Array=[]
  for id in items:
-  var have:bool=id in owned or id in FREE
+  var have:bool=owns_clothes(id)
   if owned_only and not have:continue
   var q:Dictionary=items[id]
   var texture:Texture2D
   if not str(q.thumb).is_empty() and ResourceLoader.exists(q.thumb):texture=load(q.thumb)
-  list.append({"id":id,"name":q.name,"category":KIND.get(q.type,q.type),"price":0 if id in FREE else COST.get(id,730),"owned":have,"texture":texture,"slot":q.slot,"value":q.value,"type":q.type})
+  list.append({"id":id,"name":q.name,"category":KIND.get(q.type,q.type),"price":_clothing_price(id),"owned":have,"texture":texture,"slot":q.slot,"value":q.value,"type":q.type})
  return list
 
 func buy_clothes(id:String)->Dictionary:
- var price:int=COST.get(id,730)
  if not is_created() or not items.has(id):return {"ok":false,"message":"Вещь не найдена"}
- var owned:Array=life.s.wardrobe.get("owned",FREE.duplicate())
- if id in owned or id in FREE:return {"ok":false,"message":"Уже в шкафу"}
+ if owns_clothes(id):return {"ok":false,"message":"Уже в шкафу"}
  var before:Dictionary=life.s.duplicate(true)
- if not life.spend(price,"Одежда · "+items[id].name):return {"ok":false,"message":"Не хватает денег"}
+ if not life.spend(_clothing_price(id),"Одежда · "+items[id].name):return {"ok":false,"message":"Не хватает денег"}
+ var previous:Variant=life.s.wardrobe.get("owned",FREE)
+ var owned:Array=previous.duplicate() if previous is Array else FREE.duplicate()
  owned.append(id)
  life.s.wardrobe.owned=owned
  life.notify("Покупка в шкафу: "+items[id].name,"")
+ # Save money, ledger, item ownership and notice in one A/B snapshot.
+ # A second tap cannot debit again, even if the purchase row is still visible.
  if not life.save_game():
   life.s=before
   return {"ok":false,"message":"Не удалось сохранить покупку"}
  sound("purchase")
+ if is_instance_valid(roam):_refresh_hud()
  return {"ok":true,"message":items[id].name+" в шкафу"}
 
 func update_nearby(id:String):

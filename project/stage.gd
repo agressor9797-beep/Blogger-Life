@@ -39,10 +39,11 @@ var garment_clearance=preload("res://garment_clearance.gd").new()
 var batch=preload("res://batch_assets.gd").new()
 var _bath_towel=preload("res://career/bath_towel.gd").new()
 var towel_visible:=false
-var ash=preload("res://atelier_fit.gd").new()
+var street_signal=preload("res://atelier_fit.gd").new()
+var _street_signal_active:=false
 func _ready():
  batch.defaults(state)
- state.merge({"ash_v2":false,"vest":0,"denims":0,"foot":0,"rider":false,"belt":false,"satin_top":false,"satin_bottom":false,"linen":1,"leather":0,"strap":0,"hosiery":0,"hosiery_color":0})
+ state.merge({"street_signal":false,"vest":0,"denims":0,"foot":0,"rider":false,"belt":false,"satin_top":false,"satin_bottom":false,"linen":1,"leather":0,"strap":0,"hosiery":0,"hosiery_color":0})
  morphs.setup(state)
  for arg in OS.get_cmdline_user_args():
   if arg.begins_with("capture="):shot=arg.trim_prefix("capture=")
@@ -50,7 +51,7 @@ func _ready():
   var data=JSON.parse_string(FileAccess.get_file_as_string("user://one-look.json"))
   if data is Dictionary:
    for k in state:
-    if data.has(k):state[k]=type_convert(data[k],typeof(state[k]))
+    if k!="street_signal" and data.has(k):state[k]=type_convert(data[k],typeof(state[k]))
  add_child(pivot)
  # One's authored materials/parts keep their own references; the source
  # PackedScene need not stay resident after its meshes are fitted.
@@ -137,7 +138,10 @@ func lighting():
   l.shadow_normal_bias=.48
 func visible_footwear() -> int:
  if towel_visible:return 0
- return 4 if state.ash_v2 else int(state.foot)
+ return 4 if _street_signal_active else int(state.foot)
+
+func street_signal_is_worn() -> bool:
+ return _street_signal_active and not towel_visible
 
 func set_towel_mode(covered: bool) -> void:
  if towel_visible==covered:return
@@ -145,7 +149,11 @@ func set_towel_mode(covered: bool) -> void:
  apply()
 
 func apply():
- if state.ash_v2 and not towel_visible and not ash.ensure_loaded(self):state.ash_v2=false
+ _street_signal_active=false
+ if bool(state.get("street_signal",false)) and not towel_visible and is_instance_valid(career_game):
+  if career_game.has_method("can_equip_street_signal") and career_game.can_equip_street_signal():
+   _street_signal_active=street_signal.ensure_loaded(self)
+   if not _street_signal_active:state.street_signal=false
  morphs.apply(state,rig)
  dress()
  batch.dress(self)
@@ -178,7 +186,7 @@ func apply():
    mat.set_shader_parameter("locks",Vector4((state.volume-40)*.0012,(65-state.length)*.002,state.roots*.007,state.ombre*.01))
    mat.set_shader_parameter("density",(state.density-48)*.002)
  mats.body[0].set_shader_parameter("bath_towel_cover",towel_visible)
- ash.dress(self,state.ash_v2 and not towel_visible)
+ street_signal.dress(self,_street_signal_active)
  _bath_towel.apply(self,towel_visible)
 const SOLE_GEOMETRY=preload("res://sole_profiles.gd")
 var mocap=preload("res://captured_gait.gd").new()
