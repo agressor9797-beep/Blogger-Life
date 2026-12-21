@@ -1,0 +1,55 @@
+name: Android live broadcast 57 preview
+
+on:
+  push:
+    branches:
+      - delivery/live-broadcast57-apk
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-atelier-live-broadcast57-preview-1
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: github.repository == 'agressor9797-beep/Blogger-Life' && github.ref == 'refs/heads/delivery/live-broadcast57-apk' && github.event.deleted == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      RELEASE_TAG: atelier-v0.9.23-live-broadcast-preview.1
+    steps:
+      - name: Fetch exact release source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite." >&2
+            exit 1
+          fi
+          git init "$RUNNER_TEMP/atelier"
+          git -C "$RUNNER_TEMP/atelier" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          existing=$(git -C "$RUNNER_TEMP/atelier" ls-remote --refs --tags origin "refs/tags/$RELEASE_TAG")
+          test -z "$existing"
+          git -C "$RUNNER_TEMP/atelier" fetch --no-tags --depth=12 origin "$GITHUB_SHA"
+          git -C "$RUNNER_TEMP/atelier" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/atelier" rev-parse HEAD)" = "$GITHUB_SHA"
+          git -C "$RUNNER_TEMP/atelier" merge-base --is-ancestor 291134542ca1937d1e34295f420c9288fcf34f96 "$GITHUB_SHA"
+      - name: Build, sign and verify
+        run: |
+          set -euo pipefail
+          bash "$RUNNER_TEMP/atelier/tools/build-live-broadcast57-preview.sh" "$RUNNER_TEMP/atelier" "$RUNNER_TEMP/release"
+      - name: Publish new prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          existing=$(git -C "$RUNNER_TEMP/atelier" ls-remote --refs --tags origin "refs/tags/$RELEASE_TAG")
+          test -z "$existing"
+          cd "$RUNNER_TEMP/release"
+          gh release create "$RELEASE_TAG" Atelier-57-Live-Broadcast-OpenGLES.apk SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "Blogger Life Atelier №57 · Камера и чат" \
+            --notes "Тестовая сборка: камера показывает героиню в «Кадре» и «Эфире», а чат эфира оживает по ходу трансляции. Всё происходит внутри игры, без доступа к настоящей камере, микрофону или интернету. APK устанавливается отдельно и не заменяет прошлые версии. Для переноса карьеры экспортируйте код в настройках старой версии с экспортом и импортируйте в новой. Android 8.0+, ARM64/ARMv7, OpenGL ES 3. Полные исходники и тесты доступны по тегу."
