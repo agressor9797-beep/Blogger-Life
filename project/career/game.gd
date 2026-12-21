@@ -4,6 +4,7 @@ const Life=preload("res://career/life.gd")
 const Channel=preload("res://career/channel.gd")
 const Social=preload("res://career/social_platforms57.gd")
 const Donations=preload("res://career/donations57.gd")
+const Moderation=preload("res://career/live_moderation57.gd")
 const StreamWebcam=preload("res://career/stream_webcam57.gd")
 const Phone=preload("res://career/phone.gd")
 const Desktop=preload("res://career/desktop.gd")
@@ -47,6 +48,7 @@ var toast_seconds:=0.0
 var wardrobe_preview:=false
 var _sms_due:=true
 var _donations_dirty:=false
+var _moderation_dirty:=false
 var _indexed_publications:Array=[]
 var _linked_videos:Dictionary={}
 
@@ -146,7 +148,7 @@ func open_world():
  add_child(overlay_layer)
  phone=Phone.new();overlay_layer.add_child(phone)
  phone.setup(life,channel,shop_clothes,buy_clothes)
- phone.setup_social(social_snapshot,social_action)
+ phone.setup_social(social_snapshot,social_action_from_phone)
  phone.setup_donations(donation_snapshot,donation_action)
  phone.dismissed.connect(_sync_input)
  life.sms_changed.connect(_refresh_sms_badge)
@@ -323,7 +325,7 @@ func _process(delta):
   _sync_input()
   roam.hud.career_context(_context())
  _step_life(maxf(delta,0.0))
- _checkpoint_donations()
+ _checkpoint_stream_state()
  _sync_phone_messages()
  apply_towel_mode()
  if int(life.s.minute)!=minute_seen:_refresh_hud()
@@ -339,6 +341,7 @@ func _on_career_minute(previous_minute:int,current_minute:int,mode:String):
  channel.on_time_advanced(previous_minute,current_minute,mode)
  if is_instance_valid(social):social.advance(current_minute)
  _stream_donations_tick(previous_minute,current_minute,mode)
+ _stream_moderation_tick(previous_minute,current_minute,mode)
  _sms_due=true
 
 func social_snapshot(platform:String)->Dictionary:
@@ -347,7 +350,11 @@ func social_snapshot(platform:String)->Dictionary:
  if platform=="efir":
   var active_view:Dictionary=data.get("active",{})
   data["donations"]=donation_snapshot()
-  data["refresh_key"]="%s:%s:%s" % [data.get("refresh_key",""),data.donations.get("wallet_revision",0),data.donations.get("today",0)]
+  var moderation:=moderation_snapshot()
+  data["moderation"]=moderation
+  data["refresh_key"]="%s:%s:%s:%s:%s:%s" % [data.get("refresh_key",""),data.donations.get("wallet_revision",0),data.donations.get("today",0),moderation.get("revision",0),moderation.get("active",false),moderation.get("can_afford",false)]
+  if not active_view.is_empty():
+   active_view["chat"]=_project_stream_chat(active_view.get("chat",[]),int(active_view.at))
   var possible:=is_instance_valid(roam) and is_instance_valid(stage.rig)
   data["webcam_available"]=possible
   if possible and not active_view.is_empty() and bool(active_view.get("webcam",true)):
@@ -408,10 +415,17 @@ func _owned_video(id:int)->Dictionary:
    return rows[i]
  return {}
 
+func social_action_from_phone(platform:String,kind:String,value:Variant=null)->Dictionary:
+ if platform=="efir" and kind=="moderation_hire":
+  return moderation_action("hire",value,true)
+ return social_action(platform,kind,value)
+
 func social_action(platform:String,kind:String,value:Variant=null)->Dictionary:
  if not is_instance_valid(social) or not is_created() or life._portable_import_pending:
   return {"ok":false,"message":"Сначала открой свою карьеру."}
  if kind=="donation_answer" and platform=="efir":return donation_action("answer",value)
+ if platform=="efir" and kind in ["moderation_block","moderation_unblock","moderation_hire"]:
+  return moderation_action(kind.trim_prefix("moderation_"),value)
  if kind=="name_channel" and platform=="kadr":
   return channel.create_channel(str(value))
  var busy:=life.is_busy()
@@ -443,7 +457,9 @@ func social_action(platform:String,kind:String,value:Variant=null)->Dictionary:
  if elapsed>0 and not busy:life.advance_minutes(elapsed,"stream" if platform=="efir" else ("record" if kind=="capture" else "work"))
  # Action, time, settlement and any money change go to the same A/B generation.
  if life.autosave:
-  if life.save_game():_donations_dirty=false
+  if life.save_game():
+   _donations_dirty=false
+   _moderation_dirty=false
   else:
    result["saved"]=false
    result["message"]=str(result.get("message",""))+" Только в этой сессии: "+life.last_error
@@ -452,6 +468,92 @@ func social_action(platform:String,kind:String,value:Variant=null)->Dictionary:
 
 func _stream_state()->Dictionary:
  return life.s.get("social",{}).get("efir",{})
+
+func _moderation_box()->Dictionary:
+ if not life.s.get("moderation") is Dictionary or (life.s.moderation as Dictionary).is_empty():
+  life.s["moderation"]=Moderation.fresh()
+ return life.s.moderation
+
+func moderation_snapshot()->Dictionary:
+ var info:=Moderation.snapshot(_moderation_box(),int(life.s.minute))
+ info["can_afford"]=int(life.s.cash)>=int(info.fee)
+ return info
+
+func _stream_moderation_tick(previous:int,now:int,mode:String)->void:
+ if not is_created():return
+ var stream:=_stream_state()
+ var active:Dictionary=stream.get("active",{})
+ var box:=_moderation_box()
+ var state_rev:=int(box.get("rev",0))
+ var context:={"session":int(active.get("at",-1)),"followers":int(stream.get("stats",{}).get("followers",0)),
+  "eligible":mode in ["idle","stream"] and not life.is_busy(),"previous_minute":previous}
+ var occurred:=Moderation.advance(box,now,context)
+ if not occurred.is_empty() or int(box.get("rev",0))!=state_rev:_moderation_dirty=true
+
+func _project_stream_chat(ordinary:Array,session:int)->Array:
+ var additions:=Moderation.view_events(_moderation_box(),session,int(life.s.minute))
+ if additions.is_empty():return ordinary
+ var merged:=ordinary.duplicate()
+ # One independent event lane. Changes in moderation never mutate legacy
+ # Efir message IDs, viewer totals, donation messages or portable archives.
+ for event:Dictionary in additions:
+  merged.append({"id":-int(event.id),"moderation_id":int(event.id),"session":int(event.session),
+   "at":int(event.at),"kind":"offensive","author":str(event.author),"text":str(event.text),"nick_id":str(event.nick_id)})
+ merged.sort_custom(func(a:Dictionary,b:Dictionary)->bool:
+  if int(a.at)!=int(b.at):return int(a.at)<int(b.at)
+  if (int(a.id)<0)!=(int(b.id)<0):return int(a.id)>=0
+  return absi(int(a.id))<absi(int(b.id)))
+ return merged.slice(maxi(0,merged.size()-24))
+
+func moderation_action(kind:String,value:Variant=null,from_phone:bool=false)->Dictionary:
+ if not is_created() or life._portable_import_pending:
+  return {"ok":false,"message":"Сначала открой свою карьеру."}
+ if not value is Dictionary:return {"ok":false,"message":"Открой действие ещё раз."}
+ var box:=_moderation_box()
+ var previous_box:=box.duplicate(true)
+ var now:=int(life.s.minute)
+ var previous_cash:=int(life.s.cash)
+ var previous_ledger:Array=[]
+ var result:Dictionary
+ match kind:
+  "hire":
+   if not from_phone or not is_instance_valid(phone) or phone.app!="efir" or not phone.is_visible_in_tree() or phone._closing:
+    return {"ok":false,"message":"Нанимай модератора в «Эфире» на игровом телефоне."}
+   var info:=Moderation.snapshot(box,now)
+   if not value.get("price") is int or not value.get("revision") is int or value.price!=info.fee or value.revision!=info.revision:
+    return {"ok":false,"message":"Условия изменились. Проверь цену и нажми снова."}
+   previous_ledger=life.s.ledger.duplicate(true)
+   result=Moderation.hire(box,now,int(info.until))
+   if not bool(result.get("ok",false)):return result
+   if int(result.get("cost",0))!=int(info.fee) or not life.spend(int(info.fee),"Эфир · модератор на неделю"):
+    life.s.moderation=previous_box
+    return {"ok":false,"message":"Недостаточно денег на игровом счёте."}
+  "block":
+   if not value.get("id") is int or not value.get("session") is int:
+    return {"ok":false,"message":"Открой сообщение ещё раз."}
+   var active:Dictionary=_stream_state().get("active",{})
+   if active.is_empty() or int(value.session)!=int(active.at):
+    return {"ok":false,"message":"Это сообщение из другого эфира."}
+   result=Moderation.block(box,int(value.id),int(active.at),now)
+  "unblock":
+   if not value.get("author") is String:
+    return {"ok":false,"message":"Выбери зрителя из списка блокировок."}
+   result=Moderation.unblock(box,str(value.author),now)
+  _:
+   return {"ok":false,"message":"Неизвестное действие модерации."}
+ if not bool(result.get("ok",false)):return result
+ if life.autosave and not life.save_game():
+  life.s.moderation=previous_box
+  if kind=="hire":
+   life.s.cash=previous_cash
+   life.s.ledger=previous_ledger
+  return {"ok":false,"message":"Действие не сохранилось. Можно попробовать снова."}
+ _moderation_dirty=false
+ if kind=="hire":
+  life.sound_event.emit("purchase")
+  if is_instance_valid(roam):_refresh_hud()
+ return result
+
 
 func _donation_box()->Dictionary:
  if not life.s.get("donations") is Dictionary or (life.s.donations as Dictionary).is_empty():
@@ -487,12 +589,13 @@ func _stream_donations_tick(previous:int,now:int,mode:String)->void:
  life.notify("Донат %d ₽ от %s. Деньги в кошельке «Донаты»." % [int(receipt.amount),str(receipt.donor)],"notify")
  _donations_dirty=true
 
-func _checkpoint_donations()->void:
+func _checkpoint_stream_state()->void:
  # Outside Life's current clock callback. Ordinary Life autosave may have
  # already written this very minute; don't rewrite the same state twice.
- if not _donations_dirty or not life.autosave:return
+ if (not _donations_dirty and not _moderation_dirty) or not life.autosave:return
  if life._last_save_minute==int(life.s.minute) or (life._retry_after_seconds<=0. and life.save_game()):
   _donations_dirty=false
+  _moderation_dirty=false
 
 func donation_action(kind:String,value:Variant=null)->Dictionary:
  if not is_created() or life._portable_import_pending:

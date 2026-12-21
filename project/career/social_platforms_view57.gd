@@ -7,6 +7,7 @@ const DONATION_VIEW := preload("res://career/phone_donations57.gd")
 const INK := Color("#fff4e8")
 const SUB := Color("#c9bddc")
 const DARK := Color("#20192f")
+const WARN := Color("#ffb5c3")
 const TINT := {
 	"kadr":{"title":"Кадр","mark":"СТУДИЯ ВЛОГОВ","tag":"Три сцены. Один влог.","work":"Монтаж","accent":"#aeb9ff","panel":"#292847","head":"#34335c","light":"#655ca0"},
 	"iskra":{"title":"Искра","mark":"КОРОТКИЕ ВИДЕО","tag":"Первый кадр решает.","work":"Тренды","accent":"#ffb587","panel":"#392840","head":"#4b3147","light":"#8c5666"},
@@ -25,7 +26,11 @@ var _efir_latest: Dictionary = {}
 var _efir_action := Callable()
 var _efir_compact := false
 var _efir_session_at := -1
-var _efir_history_anchor := -1
+var _efir_history_anchor: Variant=null
+var _efir_history_stamp := -1
+var _efir_report: Dictionary = {}
+var _efir_mod_open := false
+var _efir_mod_list_signature := 0
 var _efir_chat_signature := 0
 var _efir_host_replies := 0
 var _efir_reply_text := ""
@@ -239,21 +244,32 @@ func _ad_progress(ad: VBoxContainer,stats: Dictionary,sponsor: Dictionary,accent
 ## focus survive. Returning false lets the host rebuild actual route changes.
 func refresh_live(platform: String, data: Dictionary) -> bool:
 	if platform!="efir" or _efir_nodes.is_empty() or _tab.get("efir","create")!="create":return false
-	var root:Control=_efir_nodes.get("root") as Control
+	var root:Control=_efir_control("root") as Control
 	if not is_instance_valid(root) or not root.is_inside_tree() or not root.is_visible_in_tree():return false
 	var active:Dictionary=data.get("active",{})
-	if active.is_empty() or int(active.get("at",0))!=_efir_session_at:return false
+	if active.is_empty():
+		if _efir_session_at>=0:return false
+		_efir_latest=data
+		_efir_update_moderator()
+		return true
+	if int(active.get("at",0))!=_efir_session_at:return false
 	_efir_latest=data
 	_update_efir(data)
 	return true
 
+# Resize, clip and submit callbacks can outlive a just-removed pane. An
+# explicit cast of an already freed GDScript object raises before a guard.
+func _efir_control(key: String) -> Control:
+	var node:Variant=_efir_nodes.get(key)
+	return node as Control if is_instance_valid(node) else null
+
 func visible_webcam() -> Control:
-	var feed:TextureRect=_efir_nodes.get("feed") as TextureRect
+	var feed:TextureRect=_efir_control("feed") as TextureRect
 	return feed if is_instance_valid(feed) and feed.is_inside_tree() else null
 
 ## Lets the host's raw touch arbiter choose chat before its outer app scroll.
 func visible_chat_scroll() -> ScrollContainer:
-	var scroll:ScrollContainer=_efir_nodes.get("scroll") as ScrollContainer
+	var scroll:ScrollContainer=_efir_control("scroll") as ScrollContainer
 	return scroll if is_instance_valid(scroll) and scroll.is_inside_tree() else null
 
 func _efir(root: VBoxContainer,data: Dictionary,action: Callable,accent: Color,compact: bool) -> void:
@@ -262,12 +278,15 @@ func _efir(root: VBoxContainer,data: Dictionary,action: Callable,accent: Color,c
 	_efir_action=action
 	_efir_compact=compact
 	_efir_chat_signature=0
+	_efir_nodes["root"]=root
 	var live:Dictionary=data.get("active",{})
 	if live.is_empty():
 		_efir_session_at=-1
 		_efir_reply_text=""
 		_efir_reply_pending=""
-		_efir_history_anchor=-1
+		_efir_history_anchor=null
+		_efir_report={}
+		_efir_moderator(root)
 		var start:=_card(root,_panel("efir"))
 		var top:=_row(start,8)
 		top.add_child(_art("efir_cam_header",Vector2(53,53)))
@@ -289,9 +308,9 @@ func _efir(root: VBoxContainer,data: Dictionary,action: Callable,accent: Color,c
 		_efir_session_at=session_at
 		_efir_reply_text=""
 		_efir_reply_pending=""
-		_efir_history_anchor=-1
+		_efir_history_anchor=null
+		_efir_report={}
 		_efir_host_replies=int(live.get("host_replies",0))
-	_efir_nodes["root"]=root
 	var banner:=_card(root,Color("#4d3159"),Color("#a26db3"),10)
 	var heading:=_row(banner,8)
 	heading.add_child(_art("efir_cam_header",Vector2(36,36)))
@@ -355,6 +374,10 @@ func _efir(root: VBoxContainer,data: Dictionary,action: Callable,accent: Color,c
 	scrollbar.add_theme_stylebox_override("grabber",_skin(Color("#89639d"),Color.TRANSPARENT,3,1))
 	var entries:=_column(scroll,4)
 	entries.name="SocialEfirChatEntries"
+	var report_confirm:=_column(talk,0)
+	report_confirm.visible=false
+	report_confirm.name="SocialEfirModerationConfirm"
+	_efir_nodes["report_confirmation"]=report_confirm
 	var pager:=_row(talk,5)
 	var earlier:=_button("Ранее","SocialEfirChatEarlier",accent,false)
 	var recent:=_button("К последним","SocialEfirChatLatest",accent,false)
@@ -386,6 +409,7 @@ func _efir(root: VBoxContainer,data: Dictionary,action: Callable,accent: Color,c
 	columns.resized.connect(_layout_efir)
 	video_panel.resized.connect(_layout_efir)
 	_layout_efir.call_deferred()
+	_efir_moderator(talk)
 
 	var tools:=_card(root,_panel("efir"))
 	var challenge:=_label("",15,accent,true,true)
@@ -466,11 +490,12 @@ func _efir_metric(parent: Control,name_: String) -> Label:
 	return text
 
 func _layout_efir() -> void:
-	var columns:BoxContainer=_efir_nodes.get("columns") as BoxContainer
-	var video:Control=_efir_nodes.get("video_panel") as Control
-	var chat:Control=_efir_nodes.get("chat_panel") as Control
-	var aspect:AspectRatioContainer=_efir_nodes.get("aspect") as AspectRatioContainer
+	var columns:BoxContainer=_efir_control("columns") as BoxContainer
+	var video:Control=_efir_control("video_panel") as Control
+	var chat:Control=_efir_control("chat_panel") as Control
+	var aspect:AspectRatioContainer=_efir_control("aspect") as AspectRatioContainer
 	if not is_instance_valid(columns) or not is_instance_valid(video) or not is_instance_valid(chat) or not is_instance_valid(aspect):return
+	if not columns.is_inside_tree() or columns.is_queued_for_deletion():return
 	var split:=not _efir_compact and columns.size.x>=650.
 	if columns.vertical==split:columns.set_deferred("vertical",not split)
 	chat.custom_minimum_size.x=238. if split else 0.
@@ -552,10 +577,207 @@ func _update_efir(data: Dictionary) -> void:
 	_efir_nodes.end_hint.visible=not can_end
 	var gifts:Dictionary=data.get("donations",{})
 	_efir_donations.refresh_spotlight(_efir_nodes.donations,gifts,_efir_session_at,_efir_donation_action)
+	_efir_update_moderator()
+	_efir_render_moderation_confirm()
 	_render_efir_chat()
 
 func _efir_donation_action(kind: String,value: Variant) -> void:
 	if kind=="answer" and _efir_action.is_valid():_efir_action.call("donation_answer",value)
+
+func _efir_moderator(parent: VBoxContainer) -> void:
+	var panel:=_card(parent,Color("#332944"),Color("#74618c"),9)
+	var plate:Control=panel.get_parent() as Control
+	plate.name="SocialEfirModeratorPanel"
+	var line:=_row(panel,7)
+	line.add_child(_art("efir_moderator",Vector2(35,35)))
+	var titles:=_column(line,1)
+	titles.add_child(_label("Модерация",16,INK,true,true))
+	var status:=_label("",13,Color("#b9f1dc"),true,true)
+	status.name="SocialEfirModeratorStatus"
+	titles.add_child(status)
+	var details:=_label("",13,SUB,false,true)
+	details.name="SocialEfirModeratorDetails"
+	# Keep the action's hit target still while the status text is replaced.
+	if _efir_compact:details.custom_minimum_size.y=42
+	panel.add_child(details)
+	var hire:=_button("","SocialEfirModeratorHire",Color("#a8efd8"),true)
+	hire.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	hire.custom_minimum_size.y=56
+	if _efir_compact:
+		panel.add_child(hire)
+		_bind(hire,_efir_hire_moderator)
+	else:
+		hire.free()
+		hire=null
+	var manage:=_button("Заблокированные авторы","SocialEfirModerationManage",Color("#bca4eb"),false)
+	manage.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	panel.add_child(manage)
+	_bind(manage,_efir_manage_moderation)
+	var blocked:=_column(panel,5)
+	blocked.name="SocialEfirModerationList"
+	_efir_nodes.merge({"moderator_panel":plate,"moderator_status":status,"moderator_details":details,
+		"moderator_hire":hire,"moderator_manage":manage,"moderator_list":blocked})
+	_efir_mod_list_signature=0
+	_efir_update_moderator()
+
+func _efir_update_moderator() -> void:
+	var panel:Control=_efir_control("moderator_panel") as Control
+	if not is_instance_valid(panel):return
+	var data:Dictionary=_efir_latest.get("moderation",{})
+	panel.visible=not data.is_empty()
+	if data.is_empty():return
+	var hired:=bool(data.get("active",false))
+	var count:=int(data.get("auto_count",0))
+	var term_count:=int(data.get("term_count",count))
+	var fee:=int(data.get("fee",0))
+	var status:Label=_efir_nodes.moderator_status
+	var details:Label=_efir_nodes.moderator_details
+	status.text="Модератор работает" if hired else "Модератор не нанят"
+	if hired:
+		details.text="Конец найма: %s · Скрыто за срок: %s"%[_at(int(data.get("until",0))),_number(term_count)]
+	else:
+		var channel_hint:="Можно нанять на 7 игровых дней. Оплата с игрового счёта." if _efir_compact else "Нанять на 7 дней можно в Эфире на смартфоне."
+		details.text=channel_hint if count<=0 else "%s Ранее скрыто: %s."%[channel_hint,_number(count)]
+	var hire:Button=_efir_control("moderator_hire") as Button
+	if is_instance_valid(hire):
+		hire.visible=fee>0
+		hire.disabled=hired or not bool(data.get("can_afford",true))
+		hire.text="Модератор уже нанят" if hired else "Нанять на 7 дней · "+_money(fee)
+		hire.tooltip_text="Новый срок доступен после завершения текущего" if hired else "Оплата с игрового счёта"
+	var manual:Array=data.get("blocked",[])
+	var automatic:Array=data.get("auto_blocked",[])
+	var manage:Button=_efir_nodes.moderator_manage
+	manage.text="Скрыть список" if _efir_mod_open else "Заблокированные · %s"%_number(manual.size()+automatic.size())
+	var list:VBoxContainer=_efir_nodes.moderator_list
+	list.visible=_efir_mod_open
+	if not _efir_mod_open:return
+	var sig:=hash([manual,automatic])
+	if sig==_efir_mod_list_signature and list.get_child_count()>0:return
+	_efir_mod_list_signature=sig
+	for item in list.get_children():list.remove_child(item);item.queue_free()
+	if manual.is_empty() and automatic.is_empty():
+		list.add_child(_label("Заблокированных авторов пока нет.",13,SUB,false,true))
+		return
+	var index:=0
+	var seen:Dictionary={}
+	for group in [[manual,false],[automatic,true]]:
+		var source:Array=group[0]
+		var auto:=bool(group[1])
+		for item in source:
+			if not item is Dictionary:continue
+			var nick:=str(item.get("nick_id",item.get("id","")))
+			if nick.is_empty() or seen.has(nick):continue
+			seen[nick]=true
+			var entry:=_card(list,Color("#2a2139"),Color("#6b567a"),6)
+			var author:=str(item.get("author","Зритель"))
+			entry.add_child(_label(author,14,INK,true,true))
+			entry.add_child(_label("Скрыт модератором до конца найма" if auto else "Заблокирован тобой",12,SUB,false,true))
+			if auto:continue
+			var unblock:=_button("Разблокировать","SocialEfirModerationUnblock_"+str(index),Color("#c5b2ed"),false)
+			unblock.tooltip_text="Разблокировать: "+author
+			entry.add_child(unblock)
+			_bind(unblock,_efir_unblock_moderator.bind(nick))
+			index+=1
+
+func _efir_manage_moderation() -> void:
+	_efir_mod_open=not _efir_mod_open
+	_efir_update_moderator()
+
+func _efir_hire_moderator() -> void:
+	var data:Dictionary=_efir_latest.get("moderation",{})
+	if not _efir_compact or data.is_empty() or bool(data.get("active",false)) or not _efir_action.is_valid():return
+	# A second physical tap must never land in a newly shifted unblock
+	# control after the hire panel changes from quoted to active.
+	_efir_mod_open=false
+	_efir_update_moderator()
+	_efir_action.call("moderation_hire",{"price":int(data.get("fee",0)),"revision":int(data.get("revision",-1))})
+
+func _efir_unblock_moderator(nick: String) -> void:
+	if not nick.is_empty() and _efir_action.is_valid():_efir_action.call("moderation_unblock",{"author":nick})
+
+func _efir_moderation_id(line: Dictionary) -> int:
+	return int(line.get("moderation_id",line.get("offense_id",-1)))
+
+func _efir_offensive_row(parent: Control,line: Dictionary) -> void:
+	var id:=_efir_moderation_id(line)
+	var session:=int(line.get("session",-1))
+	var author:=str(line.get("author","Зритель"))
+	var body:=str(line.get("text",""))
+	var row:=_button("Оскорбление · %s\n%s"%[author,body],"SocialEfirOffensive_"+str(id),WARN,false)
+	row.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	row.alignment=HORIZONTAL_ALIGNMENT_LEFT
+	row.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	row.custom_minimum_size.y=48
+	row.tooltip_text="Оскорбление. Нажми, чтобы открыть блокировку автора "+author
+	row.add_theme_font_size_override("font_size",13)
+	for key in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:
+		row.add_theme_color_override(key,WARN)
+	row.add_theme_stylebox_override("normal",_skin(Color("#512b3b"),Color("#d77487"),9,6))
+	row.add_theme_stylebox_override("hover",_skin(Color("#613343"),WARN,9,6))
+	row.add_theme_stylebox_override("pressed",_skin(Color("#452437"),WARN,9,6))
+	row.set_meta("chat_row",true)
+	parent.add_child(row)
+	if id>0 and session==_efir_session_at:
+		_bind(row,_efir_preview_report.bind(id,session,author))
+
+func _efir_preview_report(id: int,session: int,author: String) -> void:
+	if session!=_efir_session_at:return
+	_efir_report={"id":id,"session":session,"author":author}
+	_efir_render_moderation_confirm()
+	var confirm:VBoxContainer=_efir_control("report_confirmation") as VBoxContainer
+	if not is_instance_valid(confirm) or not confirm.visible:return
+	var ancestor:=confirm.get_parent()
+	while is_instance_valid(ancestor):
+		if ancestor is ScrollContainer:
+			_efir_scroll_confirm.call_deferred(weakref(ancestor),weakref(confirm))
+			break
+		ancestor=ancestor.get_parent()
+
+func _efir_scroll_confirm(scroll_ref: WeakRef,confirm_ref: WeakRef) -> void:
+	var scroll:ScrollContainer=scroll_ref.get_ref()
+	var confirm:Control=confirm_ref.get_ref()
+	if is_instance_valid(scroll) and is_instance_valid(confirm) and confirm.is_visible_in_tree() and scroll.is_ancestor_of(confirm):
+		scroll.ensure_control_visible(confirm)
+
+func _efir_cancel_report() -> void:
+	_efir_report={}
+	_efir_render_moderation_confirm()
+
+func _efir_accept_report() -> void:
+	if _efir_report.is_empty() or not _efir_action.is_valid():return
+	var value:={"id":int(_efir_report.id),"session":int(_efir_report.session)}
+	_efir_cancel_report()
+	_efir_action.call("moderation_block",value)
+
+func _efir_render_moderation_confirm() -> void:
+	var confirm:VBoxContainer=_efir_control("report_confirmation") as VBoxContainer
+	if not is_instance_valid(confirm):return
+	if not _efir_report.is_empty():
+		var live:Dictionary=_efir_latest.get("active",{})
+		var chat:Array=live.get("chat",[])
+		var target:=int(_efir_report.id)
+		var session:=int(_efir_report.session)
+		var present:=chat.any(func(row:Variant)->bool:
+			return row is Dictionary and str(row.get("kind",""))=="offensive" and _efir_moderation_id(row)==target and int(row.get("session",-1))==session
+		)
+		if not present:_efir_report={}
+	confirm.visible=not _efir_report.is_empty()
+	if _efir_report.is_empty():
+		for old in confirm.get_children():confirm.remove_child(old);old.queue_free()
+		return
+	var author:=str(_efir_report.author)
+	var id:=int(_efir_report.id)
+	var name_:="SocialEfirModerationBlock_"+str(id)
+	if confirm.find_child(name_,true,false)!=null:return
+	for old in confirm.get_children():confirm.remove_child(old);old.queue_free()
+	var review:=_card(confirm,Color("#482936"),Color("#c87487"),7)
+	review.add_child(_label("Заблокировать %s?"%author,15,WARN,true,true))
+	review.add_child(_label("Снять блокировку можно в списке модерации.",12,SUB,false,true))
+	var tools:=_choices_flow(review)
+	var block:=_button("Заблокировать",name_,WARN,true)
+	var cancel:=_button("Отмена","SocialEfirModerationCancel",Color("#baa8d5"),false)
+	tools.add_child(block);tools.add_child(cancel)
+	_bind(block,_efir_accept_report);_bind(cancel,_efir_cancel_report)
 
 func _efir_toggle() -> void:
 	var active:Dictionary=_efir_latest.get("active",{})
@@ -566,14 +788,14 @@ func _efir_edit(text: String) -> void:
 	_efir_update_send()
 
 func _efir_update_send() -> void:
-	var send:Button=_efir_nodes.get("send") as Button
-	var editor:LineEdit=_efir_nodes.get("input") as LineEdit
+	var send:Button=_efir_control("send") as Button
+	var editor:LineEdit=_efir_control("input") as LineEdit
 	var current:Dictionary=_efir_latest.get("active",{})
 	if is_instance_valid(send) and is_instance_valid(editor):send.disabled=editor.text.strip_edges().is_empty() or not bool(current.get("can_reply",true))
 
 func _efir_send_reply() -> void:
-	var editor:LineEdit=_efir_nodes.get("input") as LineEdit
-	var send:Button=_efir_nodes.get("send") as Button
+	var editor:LineEdit=_efir_control("input") as LineEdit
+	var send:Button=_efir_control("send") as Button
 	if not is_instance_valid(editor) or not editor.is_visible_in_tree() or not is_instance_valid(send) or send.disabled or not _efir_action.is_valid():return
 	var msg:=editor.text.strip_edges()
 	if msg.is_empty():return
@@ -581,9 +803,13 @@ func _efir_send_reply() -> void:
 	_efir_action.call("reply",msg)
 
 func _efir_tail(chat: Array) -> int:
-	if _efir_history_anchor<0:return chat.size()
+	if _efir_history_anchor==null:return chat.size()
 	for i in range(chat.size()-1,-1,-1):
-		if int((chat[i] as Dictionary).get("id",i+1))<=_efir_history_anchor:return i+1
+		if int((chat[i] as Dictionary).get("id",i+1))==_efir_history_anchor:return i+1
+	# Moderation may remove a selected signed ID; stay around the same game
+	# minute rather than treating a negative merged ID as "latest."
+	for i in range(chat.size()-1,-1,-1):
+		if int((chat[i] as Dictionary).get("at",-1))<_efir_history_stamp:return i+1
 	return 0
 
 func _efir_page_chat(earlier: bool) -> void:
@@ -593,31 +819,33 @@ func _efir_page_chat(earlier: bool) -> void:
 	var tail:=_efir_tail(all)
 	if earlier and tail>limit:
 		var previous:=tail-limit-1
-		_efir_history_anchor=int((all[previous] as Dictionary).get("id",previous+1))
+		var anchored:Dictionary=all[previous]
+		_efir_history_anchor=int(anchored.get("id",previous+1))
+		_efir_history_stamp=int(anchored.get("at",-1))
 	else:
-		_efir_history_anchor=-1
+		_efir_history_anchor=null
 	_render_efir_chat()
 
 func _render_efir_chat() -> void:
 	var live:Dictionary=_efir_latest.get("active",{})
 	var all:Array=live.get("chat",[])
-	var entries:VBoxContainer=_efir_nodes.get("entries") as VBoxContainer
-	var scroll:ScrollContainer=_efir_nodes.get("scroll") as ScrollContainer
+	var entries:VBoxContainer=_efir_control("entries") as VBoxContainer
+	var scroll:ScrollContainer=_efir_control("scroll") as ScrollContainer
 	if not is_instance_valid(entries) or not is_instance_valid(scroll):return
 	var limit:=4 if _efir_compact else 7
 	var tail:=_efir_tail(all)
 	if tail==0 and not all.is_empty():
-		_efir_history_anchor=-1
+		_efir_history_anchor=null
 		tail=all.size()
 	var first:=maxi(0,tail-limit)
 	var messages:=all.slice(first,tail)
 	_efir_nodes.earlier.visible=first>0
-	_efir_nodes.recent.visible=_efir_history_anchor>=0
+	_efir_nodes.recent.visible=_efir_history_anchor!=null
 	var signature:=hash(messages)
 	if _efir_chat_signature==signature and entries.get_child_count()>0:return
 	var bar:=scroll.get_v_scroll_bar()
 	var previous:=scroll.scroll_vertical
-	var follow:=_efir_history_anchor<0 and previous>=bar.max_value-bar.page-10.
+	var follow:=_efir_history_anchor==null and previous>=bar.max_value-bar.page-10.
 	_efir_chat_signature=signature
 	for item in entries.get_children():entries.remove_child(item);item.queue_free()
 	var accent:=Color(TINT["efir"].accent)
@@ -626,6 +854,9 @@ func _render_efir_chat() -> void:
 		if not raw is Dictionary:continue
 		var line:Dictionary=raw
 		var kind:=str(line.get("kind","viewer"))
+		if kind=="offensive":
+			_efir_offensive_row(entries,line)
+			continue
 		var chip:=_card(entries,Color("#49335a") if kind=="host" else Color("#35283f"),Color.TRANSPARENT,5)
 		chip.get_parent().set_meta("chat_row",true)
 		chip.get_parent().name="SocialEfirChatRow_%d"%int(line.get("id",chip.get_index()+1))
@@ -640,7 +871,7 @@ func _render_efir_chat() -> void:
 			byline.add_child(_label(hhmm,11,SUB,false))
 		chip.add_child(_label(str(line.get("text","")),14,INK,false,true))
 	if follow:_efir_chat_bottom.call_deferred(weakref(scroll))
-	elif _efir_history_anchor>=0:scroll.set_deferred("scroll_vertical",0)
+	elif _efir_history_anchor!=null:scroll.set_deferred("scroll_vertical",0)
 	else:scroll.set_deferred("scroll_vertical",previous)
 
 func _efir_chat_bottom(ref: WeakRef) -> void:
