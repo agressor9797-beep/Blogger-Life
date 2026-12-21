@@ -1,0 +1,23 @@
+name: Publish verified Skin 60 APK
+on:
+  push:
+    branches: [publish/skin60]
+    paths: ['release-data/apk.00']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: release-data
+      - run: |
+          cat release-data/apk.* > Atelier-60-Skin-Test.apk
+          cat release-data/zip.* > Blogger-Life-60-Skin-Godot.zip
+          sha256sum --check release-data/sums
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create atelier-v0.9.26-skin-preview.1 Atelier-60-Skin-Test.apk Blogger-Life-60-Skin-Godot.zip --repo "$GITHUB_REPOSITORY" --target 66e164f595548f2fdc9a43824cd0a60399d15120 --prerelease --title 'Blogger Life Atelier №60 · Модель тела и посадка белья' --notes-file release-data/notes.md
