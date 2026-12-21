@@ -11,6 +11,8 @@ const SITES = {
  "toilet":[Vector3(3.013,0,2.88),Vector3(3.013,1.08,3.18),.73],
  "shower":[Vector3(3.46,0,1.81),Vector3(3.91,1.15,1.81),.75]}
 const PRIVATE_ACTIONS := ["toilet","shower"]
+const BED_MOTION := preload("res://career/bed_motion.gd")
+var bed_motion:=BED_MOTION.new()
 func restore(roam):
  # A restored, unfinished job is already underway at a known, reachable station.
  # Do not translate the physical capsule through rooms or write every-frame saves.
@@ -58,9 +60,16 @@ func site(roam)->String:
  selected=candidate
  return candidate
 func pose(id:String):
- wanted = id if id in ["desk","bed","rest","fridge"] or id in PRIVATE_ACTIONS else ""
+ wanted = id if id in ["desk","rest","fridge"] or id in PRIVATE_ACTIONS or id in BED_MOTION.PHASES else ""
 func posing()->bool:return wanted!="" or blend>0.
+func bed_phase_done()->bool:return bed_motion.phase==wanted and bed_motion.done
 func step(roam,dt:float):
+ if wanted in BED_MOTION.PHASES:
+  mode="";blend=0.;age=0.
+  bed_motion.step(roam,self,wanted,dt)
+  if is_instance_valid(bowl):bowl.hide();spoon.hide()
+  return
+ if not bed_motion.phase.is_empty():bed_motion.reset()
  # Keep movement locked via posing(), without depicting bathroom use.
  # The fully covered avatar remains standing in the aisle until completion.
  if wanted in PRIVATE_ACTIONS:
@@ -71,14 +80,14 @@ func step(roam,dt:float):
  if mode=="":return
  age+=dt
  var entering:=mode==wanted
- blend=move_toward(blend,1. if entering else 0.,dt/(.94 if mode=="bed" else .62))
+ blend=move_toward(blend,1. if entering else 0.,dt/.62)
  var w:=smoothstep(0.,1.,blend)
  var stage=roam.stage
  var pivot:Node3D=stage.pivot
  var rig:Skeleton3D=stage.rig
  var hips:=int(ids.Hips);var h:float=rig.get_bone_global_pose(hips).origin.y
  var ground:=pivot.position
- var face:float=roam.facing;var lay:=0.
+ var face:float=roam.facing
  var k:=float(pivot.scale.y)
  var seat:bool=mode in ["rest","desk"]
  var site_pos:=ground
@@ -87,13 +96,10 @@ func step(roam,dt:float):
   var xz:=Vector2(-.242,-1.155) if mode=="desk" else Vector2(-2.87,-.47)
   site_pos=Vector3(xz.x,cushion+.095*k-h*k,xz.y)
   face=PI if mode=="desk" else PI*.5
- elif mode=="bed":
-  # Pillow is at the north end; horizontal body faces the ceiling (never the mattress).
-  site_pos=Vector3(-3.34,.796,.15);face=0.;lay=-PI*.486
  elif mode=="fridge":
   face=atan2(2.925-ground.x,-1.76-ground.z)
  pivot.position=ground.lerp(site_pos,w)
- pivot.rotation=Vector3(lay*w,lerp_angle(roam.facing,face,w),0.)
+ pivot.rotation=Vector3(0.,lerp_angle(roam.facing,face,w),0.)
  if seat:
   # Transfer the pelvis horizontally before lowering onto the upholstered cushion.
   var lift:float=sin(PI*w)*.085
@@ -114,22 +120,6 @@ func step(roam,dt:float):
    if mode=="rest":target=Vector3(.13*sign_k,h-.07+.006*tap,.235)
    bend(rig,"UpperArm"+side,"LowerArm"+side,"Hand"+side,target,Vector3(.8*sign_k,-1.,-.18),w)
    set_from_rest(rig,"Hand"+side,Basis(Vector3.UP,-sign_k*1.19)*Basis(Vector3.BACK,-sign_k*.11),w)
- elif mode=="bed":
-  # Hands fold loosely over the blanket. Keeping both legs long (not feet IK to the floor)
-  # and offsetting one knee slightly gives the resting silhouette natural asymmetry.
-  set_from_rest(rig,"Hips",Basis.from_euler(Vector3(.018,.014,0.)),w)
-  set_from_rest(rig,"Spine",Basis.from_euler(Vector3(-.026,0.,0.)),w)
-  set_from_rest(rig,"Chest",Basis.from_euler(Vector3(.014*sin(age*.96),0.,0.)),w)
-  set_from_rest(rig,"Head",Basis.from_euler(Vector3(.085,-.105,.02)),w)
-  for sign_k in [1,-1]:
-   var side: String=".L" if sign_k==1 else ".R"
-   var sign_f:=float(sign_k)
-   set_from_rest(rig,"Thigh"+side,Basis(Vector3.BACK,sign_f*.054)*Basis(Vector3.RIGHT,-(.09 if sign_k==1 else .018)),w)
-   set_from_rest(rig,"Shin"+side,Basis(Vector3.RIGHT,.12 if sign_k==1 else .038),w)
-   set_from_rest(rig,"Foot"+side,Basis(Vector3.RIGHT,-.23),w)
-   var target:=Vector3(sign_f*.125,h+.085,.182 if sign_k==1 else .14)
-   bend(rig,"UpperArm"+side,"LowerArm"+side,"Hand"+side,target,Vector3(sign_f,-.8,-.25),w)
-   set_from_rest(rig,"Hand"+side,Basis(Vector3.BACK,-sign_f*.92)*Basis(Vector3.UP,-sign_f*.46),w)
  elif mode=="fridge":
   var cycle:=fposmod(maxf(0.,age-.48),2.6)/2.6
   var scoop:=smoothstep(.09,.38,cycle)*(1.-smoothstep(.53,.87,cycle))

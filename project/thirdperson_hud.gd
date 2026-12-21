@@ -38,6 +38,7 @@ var desk_initialized=false
 var graphics_button=Button.new()
 var diagnostics_button=Button.new()
 var modal_input=false
+var bed_pause_only:=false
 var evening=false
 var _period54:=0
 var profile = preload("res://touch_profile53.gd").new()
@@ -263,6 +264,27 @@ func _button_action(which:String):
   "phone":open_phone.emit()
   "menu":open_game_menu.emit()
 
+# Bedding locks normal touch/camera/context input, but the same real menu
+# hitbox must remain accessible while the animation or sleep is running.
+func _bed_pause_input(e:InputEvent):
+ if not is_instance_valid(game_menu_button) or not game_menu_button.is_visible_in_tree():return
+ var vp:=get_viewport()
+ if e is InputEventScreenTouch:
+  var over_menu:=game_menu_button.get_global_rect().has_point(e.position)
+  if e.pressed and not e.canceled:
+   if over_menu:buttons_held[e.index]="menu"
+  elif buttons_held.erase(e.index) and not e.canceled and over_menu:
+   open_game_menu.emit()
+  vp.set_input_as_handled()
+ elif e is InputEventScreenDrag:
+  if not game_menu_button.get_global_rect().has_point(e.position):buttons_held.erase(e.index)
+  vp.set_input_as_handled()
+ elif e is InputEventMouse and e.device==InputEvent.DEVICE_ID_EMULATION:
+  vp.set_input_as_handled()
+ elif e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_ESCAPE:
+  vp.set_input_as_handled()
+  open_game_menu.emit()
+
 func _input(e):
  if not is_visible_in_tree() or is_queued_for_deletion():return
  var vp=get_viewport()
@@ -274,6 +296,9 @@ func _input(e):
    vp.set_input_as_handled()
   elif e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_ESCAPE:
    vp.set_input_as_handled();close_controls()
+  return
+ if bed_pause_only:
+  _bed_pause_input(e)
   return
  if modal_input:return
  if e is InputEventScreenTouch:

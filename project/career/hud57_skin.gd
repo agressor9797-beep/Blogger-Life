@@ -144,7 +144,9 @@ func _need(h, at: Vector2, value: int, symbol: String, fill: Texture2D) -> void:
  var filled := track.grow(-1)
  filled.size.x = filled.size.x * clampf(float(value) / 100.,0.,1.)
  _pill(h,filled,fill)
- _text(h,str(value),at.x+184,at.y+25,31,18,bold,INK,HORIZONTAL_ALIGNMENT_CENTER)
+ # A good night can fill the meter; keep the third digit readable.
+ var full:=value>=100
+ _text(h,str(value),at.x+(182. if full else 184.),at.y+25,36. if full else 31.,17 if full else 18,bold,INK,HORIZONTAL_ALIGNMENT_CENTER)
 
 func hygiene_rect(gutter: Vector2) -> Rect2:
  # Same width as the other two needs, one third of the width is enough

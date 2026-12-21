@@ -32,6 +32,7 @@ var nearby:=""
 var current_panel:=""
 var last_pose:=""
 var previous_activity:=""
+var bed_phase:=""
 var minute_seen:=-1
 var items:Dictionary={}
 var cached_text:=""
@@ -233,10 +234,10 @@ func update_nearby(id:String):
  nearby=id
  if is_instance_valid(roam):roam.hud.career_context(_context())
 func _context()->String:
- return str(TITLES.get(nearby,"")) if not life.is_busy() else ""
+ return str(TITLES.get(nearby,"")) if not life.is_busy() and bed_phase.is_empty() else ""
 
 func use_nearby():
- if life.is_busy() or is_modal():return
+ if life.is_busy() or is_modal() or not bed_phase.is_empty():return
  match nearby:
   "desk":
    sound("pc_on",true)
@@ -253,7 +254,7 @@ func use_nearby():
  _sync_input()
 
 func open_phone(app:String="home"):
- if not is_instance_valid(phone) or overlay.visible or closet.visible:return
+ if not is_instance_valid(phone) or overlay.visible or closet.visible or not bed_phase.is_empty():return
  if pc.visible:
   pc.close_panel()
  phone.open_app(app)
@@ -265,7 +266,8 @@ func is_modal()->bool:
 func _sync_input():
  if not is_instance_valid(roam):return
  roam.hud.clear_input()
- roam.hud.modal_input=is_modal()
+ roam.hud.bed_pause_only=not bed_phase.is_empty()
+ roam.hud.modal_input=is_modal() or roam.hud.bed_pause_only
  if not pc.visible and not life.is_busy() and last_pose=="desk":_set_pose("")
 
 func go_back():
@@ -289,13 +291,42 @@ func _input(event):
 func _process(delta):
  if not is_instance_valid(roam) or roam.suspended:return
  if stage.graphics.is_menu_open() or roam.hud.controls_open():return
- life.tick(maxf(delta,0.0))
+ _step_life(maxf(delta,0.0))
  apply_towel_mode()
  if int(life.s.minute)!=minute_seen:_refresh_hud()
  if toast_seconds>0.0:
   toast_seconds=maxf(toast_seconds-delta,0.0)
   if toast_seconds==0.0:roam.hud.career_notice("")
  _apply_activity()
+
+# Only presentation phases live here; the checkpoint is still the ordinary
+# version-1 sleep action. Resuming a checkpoint settles directly into bed.
+func _step_life(delta:float):
+ var sleeping:bool=life.activity().get("kind","")=="sleep"
+ match bed_phase:
+  "enter":
+   if roam.career_actions.bed_phase_done():
+    _set_bed_phase("sleep" if sleeping else "exit")
+  "sleep":
+   if sleeping:life.tick(delta,true)
+   if life.activity().get("kind","")!="sleep":_set_bed_phase("exit")
+  "exit":
+   if roam.career_actions.bed_phase_done():_set_bed_phase("")
+  _:
+   if sleeping:_set_bed_phase("sleep")
+   else:life.tick(delta)
+
+func _set_bed_phase(next:String):
+ if bed_phase==next:return
+ bed_phase=next
+ match next:
+  "enter":_set_pose("bed_enter")
+  "sleep":_set_pose("bed")
+  "exit":_set_pose("bed_exit")
+  _:_set_pose("")
+ _sync_input()
+ roam.hud.career_context(_context())
+ _refresh_hud(true)
 
 func _set_pose(p:String):
  if p==last_pose:return
@@ -307,10 +338,13 @@ func _set_pose(p:String):
 func _apply_activity():
  var activity:Dictionary=life.activity()
  var kind:=str(activity.get("kind",""))
+ if not bed_phase.is_empty():return
+ if kind=="sleep":
+  _set_bed_phase("sleep")
+  return
  if kind==previous_activity:return
  previous_activity=kind
  if kind.is_empty():_set_pose("desk" if pc.visible else "")
- elif kind=="sleep":_set_pose("bed")
  elif kind=="rest":_set_pose("rest")
  elif kind in ["eat","help"]:_set_pose("fridge")
  elif kind in ["toilet","shower"]:_set_pose(kind)
@@ -332,14 +366,17 @@ func _refresh_hud(force:bool=false):
  elif hour>=10 and hour<18:period="День"
  else:period="Ночь"
  var hint:="%s   ·   День %d   ·   %s"%[life.clock_text(),life.day(),period]
- if not activity.is_empty():hint+="   ·   "+str(activity.get("label",""))
+ var action_label:=str(activity.get("label",""))
+ if bed_phase=="enter":action_label="Ложится"
+ elif bed_phase=="exit":action_label="Встаёт"
+ if not action_label.is_empty():hint+="   ·   "+action_label
  var hygiene:=clampi(roundi(float(life.s.get("hygiene",90.0))),0,100)
  var stats:="  %d ₽    ·    Сытость %d    ·    Энергия %d    ·    Гигиена %d    ·    Подписчики %d  "%[life.s.cash,roundi(life.s.satiety),roundi(life.s.energy),hygiene,int(life.s.career.get("subscribers",0))]
  if force or stats!=cached_text:
   cached_text=stats
   roam.hud.career_status(stats,hint)
  elif roam.hud.hint.text!=hint:roam.hud.hint.text=hint
- roam.hud.career_snapshot(life.clock_text(),life.day(),period,int(life.s.cash),roundi(life.s.satiety),roundi(life.s.energy),int(life.s.career.get("subscribers",0)),str(activity.get("label","")),hygiene)
+ roam.hud.career_snapshot(life.clock_text(),life.day(),period,int(life.s.cash),roundi(life.s.satiety),roundi(life.s.energy),int(life.s.career.get("subscribers",0)),action_label,hygiene)
  if not life.s.notices.is_empty():
   var note:Dictionary=life.s.notices.back()
   if note!=last_notice:
@@ -418,7 +455,7 @@ func show_room_menu(kind:String):
   durations.add_theme_constant_override("separation",9)
   content.add_child(durations)
   for hours in [2,4,8]:
-   _choice("%d ч · Спать"%hours,_begin_sleep.bind(hours),durations,"tinted")
+   _choice("%d ч · Спать"%hours,func():_begin_sleep.call_deferred(hours,durations),durations,"tinted")
   _choice("Отдохнуть · 30 мин",_begin_rest,content,"raised",true)
  elif kind=="fridge":
   content.add_child(HomeSkin.label("ЧТО ЕСТЬ ДОМА",13,HomeSkin.MINT))
@@ -467,8 +504,14 @@ func _choice(t:String,callback:Callable,parent:Control,style:String="raised",sid
 func _delivery():
  close_sheet()
  open_phone("food")
-func _begin_sleep(hours:int):
- if life.begin_sleep(hours):close_sheet();_apply_activity()
+func _begin_sleep(hours:int,source:Control):
+ # The old sheet may have been closed/replaced before deferred activation.
+ # Never detach a native Button while its touch release is being dispatched.
+ if not is_instance_valid(source) or not source.is_inside_tree() or not overlay.visible:return
+ if current_panel!="bed" or not bed_phase.is_empty():return
+ if life.begin_sleep(hours):
+  close_sheet()
+  _set_bed_phase("enter")
 func _begin_rest():
  if life.begin_rest(30):close_sheet();_apply_activity()
 func _begin_meal(id:String):

@@ -128,8 +128,18 @@ func run():
     await press(roam.hud,"Кровать")
     await press(g.overlay,"2 ч · Спать")
     check("На кровати выбран двухчасовой сон",g.life.activity().get("kind","")=="sleep")
+    # Let the real entry settle and reach its normal cloth cue before this
+    # fixture skips the game minutes. Physical exit always runs normally.
+    for i in 300:
+        if g.bed_phase=="sleep":break
+        await physics_frame
+    if not check("Сон ускоряется только после укладывания",g.bed_phase=="sleep"):save_report();return
     act=g.life.activity()
     if not act.is_empty():g.life.advance_minutes(int(act.end)-int(g.life.s.minute),"sleep")
+    for i in 300:
+        if g.bed_phase.is_empty():break
+        await physics_frame
+    if not check("Управление возвращено после подъёма с кровати",g.bed_phase.is_empty()):save_report();return
     await settle()
     await move_to_station("desk")
     await press(roam.hud,"Компьютер")

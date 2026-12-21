@@ -82,7 +82,7 @@ func condition_factor() -> float:
 	var f := clampf(float(s.satiety) / 65.0, 0.0, 1.0)
 	return 0.40 + 0.38 * e + 0.22 * f
 
-func tick(real_delta: float) -> void:
+func tick(real_delta: float, stop_at_activity_end: bool = false) -> void:
 	if _portable_import_pending or not s.profile.get("created", false) or not is_finite(real_delta) or real_delta <= 0.0:
 		return
 	_since_save_seconds += real_delta
@@ -90,6 +90,9 @@ func tick(real_delta: float) -> void:
 	var remaining := real_delta
 	while remaining > 0.0000001:
 		var event := activity()
+		# The staged bed exit owns the rest of this frame once sleep completes.
+		if stop_at_activity_end and event.is_empty():
+			break
 		var speed := 1.0
 		if not event.is_empty():
 			match str(event.get("kind", "")):
