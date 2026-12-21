@@ -1,17 +1,21 @@
 extends Control
 signal dismissed
+
+const ClosetSkin=preload("res://career/home_skin.gd")
+const CREST=preload("res://data/ui57/home/wardrobe.svg")
+
 var game
 var panel:PanelContainer
 var category:OptionButton
 var rows:VBoxContainer
 var detail:Label
 var status:Label
+var count:Label
 var base:Dictionary={}
 var selected:Dictionary={}
 var working:Dictionary={}
 var grid:ScrollContainer
 var categories:Array=[]
-var x_offset=44.0
 
 func setup(owner):
  game=owner
@@ -20,38 +24,56 @@ func setup(owner):
  hide()
  resized.connect(_layout)
  panel=PanelContainer.new();add_child(panel)
- var box=StyleBoxFlat.new();box.bg_color=Color("142629f4");box.border_color=Color("5daa96")
- box.set_border_width_all(1);box.set_corner_radius_all(20)
- for side in [SIDE_LEFT,SIDE_RIGHT,SIDE_TOP,SIDE_BOTTOM]:box.set_content_margin(side,18.)
- panel.add_theme_stylebox_override("panel",box)
- var root=VBoxContainer.new();panel.add_child(root);root.add_theme_constant_override("separation",10)
- var title=Label.new();title.text="ГАРДЕРОБ  /  МОИ ВЕЩИ";title.add_theme_font_size_override("font_size",24);title.add_theme_color_override("font_color",Color("9bf0d3"));root.add_child(title)
- detail=Label.new();detail.text="Выбери вещь для примерки";root.add_child(detail)
- category=OptionButton.new();category.custom_minimum_size.y=43;category.add_theme_font_size_override("font_size",18);root.add_child(category);category.item_selected.connect(_render)
- grid=ScrollContainer.new();grid.size_flags_vertical=Control.SIZE_EXPAND_FILL;grid.custom_minimum_size=Vector2(350,160);grid.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;root.add_child(grid)
+ panel.add_theme_stylebox_override("panel",ClosetSkin.surface(ClosetSkin.PLUM,ClosetSkin.EDGE,27,19.0,1,14))
+ var root:=VBoxContainer.new();panel.add_child(root);root.add_theme_constant_override("separation",9)
+ ClosetSkin.header(root,CREST,"АТЕЛЬЕ  /  МОИ ВЕЩИ","Гардероб","Примерка на персонаже",ClosetSkin.LAVENDER)
+ ClosetSkin.rule(root)
+ var filters:=HBoxContainer.new();filters.add_theme_constant_override("separation",10);root.add_child(filters)
+ category=OptionButton.new()
+ ClosetSkin.button(category,"tinted",true)
+ category.custom_minimum_size.y=48
+ var popup:=category.get_popup()
+ popup.add_theme_stylebox_override("panel",ClosetSkin.surface(ClosetSkin.PLUM,ClosetSkin.EDGE,13,9.0,1,9))
+ popup.add_theme_stylebox_override("hover",ClosetSkin.surface(ClosetSkin.RAISED,ClosetSkin.RAISED,8,7.0,0))
+ popup.add_theme_color_override("font_color",ClosetSkin.INK)
+ popup.add_theme_color_override("font_hover_color",ClosetSkin.MINT)
+ popup.add_theme_font_size_override("font_size",18)
+ popup.add_theme_constant_override("v_separation",12)
+ filters.add_child(category);category.item_selected.connect(_render)
+ count=ClosetSkin.label("",14,ClosetSkin.MUTED);count.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT;count.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+ count.custom_minimum_size.x=72.0;filters.add_child(count)
+ grid=ScrollContainer.new();grid.size_flags_vertical=Control.SIZE_EXPAND_FILL;grid.custom_minimum_size=Vector2(350,112);ClosetSkin.scroll(grid);root.add_child(grid)
  rows=VBoxContainer.new();rows.size_flags_horizontal=Control.SIZE_EXPAND_FILL;rows.add_theme_constant_override("separation",6);grid.add_child(rows)
- var edits=HBoxContainer.new();root.add_child(edits)
- _button(edits,"Цвет",_dye);_button(edits,"Снять",_remove)
- status=Label.new();status.add_theme_font_size_override("font_size",15);root.add_child(status)
- var row=HBoxContainer.new();root.add_child(row)
- _button(row,"Отмена",close_closet.bind(false));_button(row,"Сохранить образ",close_closet.bind(true))
+ var fitting:=PanelContainer.new()
+ fitting.add_theme_stylebox_override("panel",ClosetSkin.surface(ClosetSkin.WELL,Color("52436e"),16,9.0))
+ root.add_child(fitting)
+ var fitting_text:=VBoxContainer.new();fitting_text.add_theme_constant_override("separation",2);fitting.add_child(fitting_text)
+ detail=ClosetSkin.label("Выбери вещь для примерки",17)
+ detail.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+ fitting_text.add_child(detail)
+ status=ClosetSkin.label("",14,ClosetSkin.MUTED)
+ status.clip_text=true
+ status.custom_minimum_size.y=38.0
+ fitting_text.add_child(status)
+ var edits:=HBoxContainer.new();edits.add_theme_constant_override("separation",8);root.add_child(edits)
+ _button(edits,"Цвет",_dye,"tinted");_button(edits,"Снять",_remove,"ghost")
+ var footer:=HBoxContainer.new();footer.add_theme_constant_override("separation",8);root.add_child(footer)
+ var cancel:=_button(footer,"Отмена",close_closet.bind(false),"ghost")
+ cancel.size_flags_horizontal=Control.SIZE_FILL;cancel.custom_minimum_size.x=113.0
+ _button(footer,"Сохранить образ",close_closet.bind(true),"primary")
  _layout()
 
 func _layout():
  if not is_instance_valid(panel):return
- var g=game.roam.hud.gutter() if is_instance_valid(game.roam) else Vector2.ZERO
- panel.size=Vector2(426,maxf(410.,size.y-64.-g.y*2.))
- panel.position=Vector2(size.x-panel.size.x-22.-g.x,32.+g.y)
+ var g:Vector2=game.roam.hud.gutter() if is_instance_valid(game.roam) else Vector2.ZERO
+ panel.size=Vector2(minf(453.0, maxf(380.0,size.x-maxf(2.0*g.x+30.0,34.0))),maxf(410.0,size.y-52.0-2.0*g.y))
+ panel.position=Vector2(size.x-panel.size.x-22.0-g.x,26.0+g.y)
 
-func _button(container:Control,text:String,callback:Callable)->Button:
- var b=Button.new();b.text=text;b.focus_mode=Control.FOCUS_NONE;b.custom_minimum_size.y=46
- b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
- b.add_theme_font_size_override("font_size",18)
- for mode in ["normal","hover","pressed"]:
-  var box=StyleBoxFlat.new();box.bg_color=Color("274847") if mode=="normal" else Color("38665c")
-  box.set_corner_radius_all(10);box.content_margin_left=10.;box.content_margin_right=10.
-  b.add_theme_stylebox_override(mode,box)
- container.add_child(b);b.pressed.connect(callback);return b
+func _button(container:Control,text:String,callback:Callable,style:String="raised",side:bool=false)->Button:
+ var b:=Button.new();b.text=text
+ ClosetSkin.button(b,style,side)
+ container.add_child(b);b.pressed.connect(callback)
+ return b
 
 func open_closet():
  if visible:return
@@ -64,21 +86,26 @@ func open_closet():
  category.clear()
  for entry in categories:category.add_item(entry)
  category.select(0)
- detail.text="Живая примерка в квартире"
+ detail.text="Выбери вещь для примерки"
  status.text="Вещи из магазина появляются здесь."
  show()
  _layout()
  _render(0)
+ ClosetSkin.reveal(panel)
 
 func _render(index:int):
  for old in rows.get_children():
   rows.remove_child(old);old.queue_free()
+ var visible_items:=0
  for q in game._clothes(true):
   if index>0 and categories[index]!=q.category:continue
-  var active=working.get(q.slot)==q.value
-  var b=_button(rows,("✓  " if active else "")+q.name,_try_on.bind(q))
+  var active:bool=working.get(q.slot)==q.value
+  var b:=_button(rows,("✓  " if active else "")+q.name,_try_on.bind(q),"selected" if active else "raised",true)
+  b.custom_minimum_size.y=55
   if q.texture:
-   b.icon=q.texture;b.expand_icon=true;b.add_theme_constant_override("icon_max_width",52)
+   b.icon=q.texture;b.expand_icon=true;b.add_theme_constant_override("icon_max_width",47)
+  visible_items+=1
+ count.text="%d шт."%visible_items
 
 func _try_on(q:Dictionary):
  selected=q
@@ -95,7 +122,7 @@ func _try_on(q:Dictionary):
  game.stage.apply()
  working=game.view()
  detail.text=q.name+"  ·  "+q.category
- status.text="Примерка. Нажми «Сохранить образ», чтобы оставить."
+ status.text="Примерка. Нажми «Сохранить образ»,\nчтобы оставить."
  _render(category.selected)
 
 func _remove():

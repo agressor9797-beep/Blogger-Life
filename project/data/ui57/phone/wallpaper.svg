@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="210" viewBox="0 0 440 210"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0.00" stop-color="#31285f"/><stop offset="0.33" stop-color="#60439a"/><stop offset="0.67" stop-color="#cc75ac"/><stop offset="1.00" stop-color="#ffb493"/></linearGradient><linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0.00" stop-color="#ffefac"/><stop offset="1.00" stop-color="#ffa59b"/></linearGradient><linearGradient id="city" x1="0" y1="0" x2="0" y2="1"><stop offset="0.00" stop-color="#53417c"/><stop offset="1.00" stop-color="#271f45"/></linearGradient></defs>
+<rect width="440" height="210" rx="25" fill="url(#sky)"/>
+<path d="M3 90Q24 63 47 77Q62 65 78 78Q87 67 106 73Q118 73 128 90Z" fill="#fd9caa" opacity=".72"/>
+<path d="M270 96Q287 74 300 82Q316 62 335 78Q348 67 361 76Q382 61 394 81Q400 83 413 96Z" fill="#fc9aa8" opacity=".72"/>
+<path d="M24 111Q49 95 69 108Q78 100 92 106Q104 99 121 112Z" fill="#ffc0a5" opacity=".66"/>
+<circle cx="303" cy="126" r="39" fill="url(#sun)" opacity=".93"/><path d="M269 128h69m-69 6h66" stroke="#f49bac" opacity=".43"/>
+<path d="M0 151L45 132 82 118 119 141 153 126 197 143 242 153 284 140 319 125 349 132 383 113 440 142V186H0Z" fill="#9a5da4"/>
+<path d="M0 154L51 148 80 149 131 166 171 162 215 147 249 156 284 168 334 150 367 136 440 150V197H0Z" fill="#66458f"/>
+<path d="M0 171L32 159 56 158 85 157 128 171 171 175 220 171 264 160 296 163 340 177 381 161 440 162V185Q440 210 415 210H25Q0 210 0 185Z" fill="url(#city)"/>
+<path d="M25 189v-17h11v-13h12v17h14v-23h10v-4h13v13h10v14h9v-11h9v21h9v-12h14v15m178 7v-14h14v-12h14v16h8v-24h14v-10h12v25h8v-15h10v-5h12v25h9v-15h9v22" fill="#362554"/>
+<path d="M30 175h3m8-11h3m21-6h3m3 9h3m9-7h4m-19 18h4m37-3h3m224 1h3m18-8h4m9-10h3m7 13h3m17-12h4m4 10h4" stroke="#ffd394" opacity=".76" stroke-width="1.5"/>
+<path d="M374 147l7-21 7 22m-10-9h7m-6-4 4 6m1-8-5 7m2-18v5" fill="none" stroke="#6b427f" stroke-width="1.5"/>
+<g fill="#ffefc2"><path d="M44 21q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8Zm341 23q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8Z"/><circle cx="68" cy="43" r="1.3"/><circle cx="87" cy="23" r="1"/><circle cx="354" cy="30" r="1.1"/><circle cx="403" cy="34" r=".9"/><circle cx="22" cy="55" r="1.2"/><circle cx="415" cy="65" r="1.1"/></g>
+</svg>

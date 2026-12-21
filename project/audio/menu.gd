@@ -7,14 +7,15 @@ signal title_requested
 signal graphics_requested
 signal controls_requested
 
-const MINT := Color("#91e7cd")
-const INK := Color("#0c2026")
-const PAPER := Color("#f6f1e2")
-const MUTED := Color("#b4c5c6")
-const LINE := Color("#355157")
-const PANEL := Color("#192f34")
-const SECOND := Color("#253e43")
-const PEACH := Color("#efad87")
+const ATELIER := preload("res://ui57_system_theme.gd")
+const MINT := ATELIER.MINT
+const INK := ATELIER.INK
+const PAPER := ATELIER.PAPER
+const MUTED := ATELIER.MUTED
+const LINE := ATELIER.EDGE
+const PANEL := ATELIER.PANEL
+const SECOND := ATELIER.SECOND
+const PEACH := ATELIER.CORAL
 const BOX_SIZE := Vector2(646, 546)
 const CHANNELS := [
 	["master", "Общая громкость"],
@@ -117,17 +118,7 @@ static func button(txt: String, primary: bool = false, tall: float = 51.0) -> Bu
 	n.custom_minimum_size.y = tall
 	n.add_theme_font_size_override("font_size", 21)
 	n.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-		var bg: Color = MINT if primary else SECOND
-		if state == "hover":
-			bg = bg.lightened(0.10)
-		elif state == "pressed" or state == "hover_pressed":
-			bg = bg.darkened(0.13)
-		n.add_theme_stylebox_override(state, skin(bg, bg if primary else LINE, 10))
-		n.add_theme_color_override("font_color" if state == "normal" else "font_" + state + "_color", INK if primary else PAPER)
-	n.add_theme_color_override("font_focus_color", INK if primary else PAPER)
-	var focus := skin(Color.TRANSPARENT, PEACH, 10, 2)
-	n.add_theme_stylebox_override("focus", focus)
+	ATELIER.button(n, primary, 16, true)
 	return n
 
 static func safe(rect_size: Vector2, screen_window: Window) -> Rect2:
@@ -149,19 +140,18 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 	var veil := ColorRect.new()
-	veil.color = Color(0.022, 0.062, 0.078, 0.78)
+	veil.color = ATELIER.SCRIM
 	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(veil)
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_panel = Panel.new()
 	_panel.name = "Карточка"
 	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	var card := skin(PANEL, LINE, 19, 2)
-	card.shadow_color = Color(0.01,0.04,0.05,0.55)
-	card.shadow_size = 12
-	_panel.add_theme_stylebox_override("panel", card)
+	_panel.add_theme_stylebox_override("panel", ATELIER.card())
 	add_child(_panel)
 	_panel.size = BOX_SIZE
+	ATELIER.rule(_panel, Vector2(27,0), 64, true)
+	ATELIER.rule(_panel, Vector2(27,BOX_SIZE.y - 39), BOX_SIZE.x - 54)
 	_body = VBoxContainer.new()
 	_body.name = "Раздел"
 	_panel.add_child(_body)
@@ -277,6 +267,7 @@ func _rebuild(page: String) -> void:
 	var heading := HBoxContainer.new()
 	_body.add_child(heading)
 	var h := label("Меню", 38)
+	h.add_theme_font_override("font", ATELIER.title_font(h.get_theme_font("font")))
 	if page == "settings": h.text = "Настройки"
 	elif page == "audio": h.text = "Звук"
 	h.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -287,9 +278,12 @@ func _rebuild(page: String) -> void:
 	heading.add_child(back_btn)
 	back_btn.visible = page != "home"
 	if not back_btn.visible:
-		heading.add_child(label("ПАУЗА", 15, PEACH))
+		var quiet := label("Ⅱ   ПАУЗА", 15, PEACH)
+		quiet.custom_minimum_size.x = 90
+		quiet.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		heading.add_child(quiet)
 	var line := ColorRect.new()
-	line.color = LINE
+	line.color = ATELIER.SOFT_EDGE
 	line.custom_minimum_size.y = 1
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_body.add_child(line)
@@ -338,14 +332,7 @@ func _slider(key: String, caption: String) -> void:
 	slider.custom_minimum_size = Vector2(0, 29)
 	slider.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	slider.tooltip_text = caption
-	var track := skin(Color("#3a5458"), Color.TRANSPARENT, 4, 0)
-	track.content_margin_top = 3
-	track.content_margin_bottom = 3
-	var filled := track.duplicate() as StyleBoxFlat
-	filled.bg_color = MINT
-	slider.add_theme_stylebox_override("slider", track)
-	slider.add_theme_stylebox_override("grabber_area", filled)
-	slider.add_theme_stylebox_override("grabber_area_highlight", filled)
+	ATELIER.slider(slider)
 	slider.value = roundf(100.0 * float(_director.call("get_level", key))) if is_instance_valid(_director) and _director.has_method("get_level") else 100.0
 	number.text = "%d %%" % int(slider.value)
 	box.add_child(slider)

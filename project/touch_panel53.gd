@@ -1,6 +1,7 @@
 extends ColorRect
 
 signal done
+const ATELIER := preload("res://ui57_system_theme.gd")
 
 var profile
 var card := Panel.new()
@@ -17,14 +18,15 @@ var owned := {}
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	color = Color("0d191dc2")
+	color = ATELIER.SCRIM
 	add_child(card)
 	card.size = Vector2(640, 432)
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color("192d32"); box.border_color = Color("547f73")
-	box.set_corner_radius_all(20); box.set_border_width_all(1)
-	card.add_theme_stylebox_override("panel", box)
-	_label("Управление", Vector2(26,15), Vector2(450,45), 28)
+	card.add_theme_stylebox_override("panel", ATELIER.card())
+	ATELIER.rule(card,Vector2(26,0),54,true)
+	ATELIER.rule(card,Vector2(26,73),588)
+	ATELIER.rule(card,Vector2(26,320),588)
+	var title := _label("Управление", Vector2(26,15), Vector2(450,45), 28)
+	title.add_theme_font_override("font", ATELIER.title_font(title.get_theme_font("font")))
 	_button(done_button,"Готово",Vector2(490,15),Vector2(124,48), true)
 	done_button.name = "TouchDone"
 	done_button.pressed.connect(func(): done.emit())
@@ -39,6 +41,7 @@ func _ready() -> void:
 	reset_button.name = "TouchReset"
 	reset_button.pressed.connect(_reset)
 	hint = _label("",Vector2(220,328),Vector2(394,74),17)
+	hint.add_theme_color_override("font_color", ATELIER.MUTED)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	resized.connect(_layout)
 	refresh()
@@ -55,22 +58,14 @@ func _label(words: String, xy: Vector2, wh: Vector2, fs: int) -> Label:
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	label.add_theme_font_size_override("font_size",fs)
-	label.add_theme_color_override("font_color",Color("e1f4ec"))
+	label.add_theme_color_override("font_color",ATELIER.PAPER)
 	return label
 
 func _button(button: Button, words: String, xy: Vector2, wh: Vector2, active: bool = false) -> void:
 	card.add_child(button); button.text=words; button.position=xy; button.size=wh
 	button.focus_mode=Control.FOCUS_NONE
 	button.add_theme_font_size_override("font_size",19)
-	for state in ["normal","hover","pressed"]:
-		var st:=StyleBoxFlat.new()
-		st.bg_color=Color("82ebc9") if active else Color("29433f")
-		if state=="pressed": st.bg_color=st.bg_color.darkened(0.15)
-		if state=="hover": st.bg_color=st.bg_color.lightened(0.08)
-		st.border_color=Color("6d9c90"); st.set_border_width_all(1); st.set_corner_radius_all(13)
-		button.add_theme_stylebox_override(state,st)
-	for key in ["font_color","font_hover_color","font_pressed_color"]:
-		button.add_theme_color_override(key, Color("132c24") if active else Color("edf8f3"))
+	ATELIER.button(button, active, 15, true)
 
 func _make_slider(key: String, words: String, lo: float, hi: float, step_size: float, y: float) -> void:
 	_label(words,Vector2(26,y),Vector2(226,48),21)
@@ -79,9 +74,10 @@ func _make_slider(key: String, words: String, lo: float, hi: float, step_size: f
 	card.add_child(slider); slider.position=Vector2(258,y); slider.size=Vector2(277,48)
 	slider.min_value=lo; slider.max_value=hi; slider.step=step_size
 	slider.focus_mode=Control.FOCUS_NONE
+	ATELIER.slider(slider)
 	var value_label:=_label("",Vector2(540,y),Vector2(75,48),20)
 	value_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
-	value_label.add_theme_color_override("font_color",Color("82ebc9"))
+	value_label.add_theme_color_override("font_color",ATELIER.MINT)
 	values[key]=value_label; sliders[key]=slider
 	slider.value_changed.connect(func(value: float):
 		profile.set(key, value)

@@ -5,6 +5,9 @@ const Channel=preload("res://career/channel.gd")
 const Phone=preload("res://career/phone.gd")
 const Desktop=preload("res://career/desktop.gd")
 const Closet=preload("res://career/closet.gd")
+const HomeSkin=preload("res://career/home_skin.gd")
+const HOME_BED=preload("res://data/ui57/home/rest.svg")
+const HOME_FRIDGE=preload("res://data/ui57/home/fridge.svg")
 const FREE=["shirt","Noir","shorts","sneakers"]
 const TITLES={"desk":"Компьютер","fridge":"Холодильник","bed":"Кровать","closet":"Гардероб"}
 const COST={"Haze":950,"Cloud":670,"Rider":1490,"Contour":790,"Muse":970,"Jeans":890,"Riviera":620,"Stride":1450,"Court":1190,"Ivory":840,"Jade":490,"chain":750,"cuff":540,"sportbra":700,"sunvisor":440,"tennisdress":1470,"tights":420,"stockings":470,"linen_top":570,"linen_bottom":440}
@@ -90,10 +93,11 @@ func confirm_creation():
  start_dialog.ok_button_text="Подтвердить" if not start_warn.is_empty() else "Вернуться"
  start_dialog.cancel_button_text="Отмена"
  start_dialog.wrap_controls=true
- start_dialog.min_size=Vector2i(530,165)
+ start_dialog.min_size=Vector2i(550,200)
  start_dialog.confirmed.connect(_finish_creation)
  start_dialog.canceled.connect(_retire_dialog)
  add_child(start_dialog)
+ HomeSkin.confirmation(start_dialog)
  start_dialog.popup_centered()
 
 func _retire_dialog():
@@ -319,40 +323,66 @@ func show_room_menu(kind:String):
  close_sheet()
  current_panel=kind
  overlay.show()
- var shade=ColorRect.new();shade.color=Color("08161abd");overlay.add_child(shade);shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);shade.mouse_filter=Control.MOUSE_FILTER_IGNORE
- var center=CenterContainer.new();overlay.add_child(center);center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- var panel=PanelContainer.new();center.add_child(panel);panel.custom_minimum_size=Vector2(530,0)
- var box=StyleBoxFlat.new();box.bg_color=Color("142629");box.border_color=Color("5daa96")
- box.set_border_width_all(1);box.set_corner_radius_all(23)
- for side in [SIDE_LEFT,SIDE_RIGHT,SIDE_TOP,SIDE_BOTTOM]:box.set_content_margin(side,24.)
- panel.add_theme_stylebox_override("panel",box)
- stack=VBoxContainer.new();panel.add_child(stack);stack.add_theme_constant_override("separation",10)
- _line(TITLES[kind],28,Color("9bf0d3"))
- if kind=="bed":
-  _line("Сон восстанавливает энергию. Время ускоряется.",17)
-  for hours in [2,4,8]:_choice("%d ч · Спать"%hours,_begin_sleep.bind(hours))
-  _choice("Отдохнуть · 30 мин",_begin_rest)
+ var shade:=ColorRect.new();shade.color=Color("100a1b89");overlay.add_child(shade);shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);shade.mouse_filter=Control.MOUSE_FILTER_IGNORE
+ var center:=CenterContainer.new();overlay.add_child(center);center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ var panel:=PanelContainer.new();center.add_child(panel);panel.custom_minimum_size.x=566.0
+ panel.add_theme_stylebox_override("panel",HomeSkin.surface(HomeSkin.PLUM,HomeSkin.EDGE,28,21.0,1,16))
+ var content:=VBoxContainer.new();panel.add_child(content);content.add_theme_constant_override("separation",12)
+ var rest:=kind=="bed"
+ HomeSkin.header(content,HOME_BED if rest else HOME_FRIDGE,"АТЕЛЬЕ  /  КВАРТИРА",TITLES[kind],"Сон восстанавливает энергию. Время ускоряется." if rest else "Перекус дома или заказ доставки.",HomeSkin.GOLD if rest else HomeSkin.MINT)
+ HomeSkin.rule(content)
+ if rest:
+  content.add_child(HomeSkin.label("ВЫБЕРИ ВРЕМЯ СНА",13,HomeSkin.GOLD))
+  var durations:=HBoxContainer.new()
+  durations.add_theme_constant_override("separation",9)
+  content.add_child(durations)
+  for hours in [2,4,8]:
+   _choice("%d ч · Спать"%hours,_begin_sleep.bind(hours),durations,"tinted")
+  _choice("Отдохнуть · 30 мин",_begin_rest,content,"raised",true)
  elif kind=="fridge":
-  var has_food:=false
+  content.add_child(HomeSkin.label("ЧТО ЕСТЬ ДОМА",13,HomeSkin.MINT))
+  var food:Array=[]
   for food_id in life.s.fridge:
    var rec:Dictionary=Life.FOOD.get(food_id,{})
    if rec.is_empty() or int(life.s.fridge[food_id])<=0:continue
-   has_food=true
-   _choice("%s × %d  ·  +%s сытости"%[rec.name,life.s.fridge[food_id],rec.satiety],_begin_meal.bind(food_id))
-  if not has_food:_line("Холодильник пуст. Можно заказать доставку.",17)
-  if life.can_emergency_meal():_choice("Съесть бесплатный резерв",_begin_meal.bind(""))
-  _choice("Открыть доставку",_delivery)
- _choice("Назад",close_sheet)
+   food.append({"id":food_id,"name":rec.name,"quantity":life.s.fridge[food_id],"satiety":rec.satiety})
+  var reserve:bool=life.can_emergency_meal()
+  var scroll:=ScrollContainer.new()
+  HomeSkin.scroll(scroll)
+  var rows_count:int=food.size()+int(reserve)
+  scroll.custom_minimum_size.y=clampf(float(rows_count)*57.0-7.0,52.0,263.0) if rows_count>0 else 52.0
+  content.add_child(scroll)
+  stack=VBoxContainer.new();stack.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+  stack.add_theme_constant_override("separation",7)
+  scroll.add_child(stack)
+  for entry in food:
+   _choice("%s × %d  ·  +%s сытости"%[entry.name,entry.quantity,entry.satiety],_begin_meal.bind(entry.id),stack,"raised",true)
+  if food.is_empty():
+   var empty:=HomeSkin.label("Холодильник пуст. Можно заказать доставку.",17,HomeSkin.MUTED)
+   empty.custom_minimum_size.y=44
+   empty.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+   stack.add_child(empty)
+   if reserve:scroll.custom_minimum_size.y=101.0
+  if reserve:_choice("Съесть бесплатный резерв",_begin_meal.bind(""),stack,"tinted",true)
+ HomeSkin.rule(content)
+ var footer:=HBoxContainer.new();footer.add_theme_constant_override("separation",10);content.add_child(footer)
+ var back:=_choice("Назад",close_sheet,footer,"ghost")
+ back.size_flags_horizontal=Control.SIZE_FILL
+ back.custom_minimum_size.x=126
+ var spacer:=Control.new();spacer.mouse_filter=Control.MOUSE_FILTER_IGNORE;spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL;footer.add_child(spacer)
+ if kind=="fridge":
+  var delivery:=_choice("Открыть доставку",_delivery,footer,"primary")
+  delivery.custom_minimum_size.x=230
+ HomeSkin.reveal(panel)
  _sync_input()
 
-func _line(t:String,size_px:int,tint:=Color("e5efee")):
- var l=Label.new();l.text=t;l.add_theme_font_size_override("font_size",size_px);l.add_theme_color_override("font_color",tint);stack.add_child(l)
-func _choice(t:String,callback:Callable):
- var b=Button.new();b.text=t;b.custom_minimum_size.y=49;b.focus_mode=Control.FOCUS_NONE;b.add_theme_font_size_override("font_size",19)
- for mode in ["normal","hover","pressed"]:
-  var s=StyleBoxFlat.new();s.bg_color=Color("274847") if mode=="normal" else Color("38665c");s.set_corner_radius_all(11)
-  b.add_theme_stylebox_override(mode,s)
- stack.add_child(b);b.pressed.connect(callback)
+func _choice(t:String,callback:Callable,parent:Control,style:String="raised",side:bool=false)->Button:
+ var b:=Button.new()
+ b.text=t
+ HomeSkin.button(b,style,side)
+ parent.add_child(b)
+ b.pressed.connect(callback)
+ return b
 func _delivery():
  close_sheet()
  open_phone("food")

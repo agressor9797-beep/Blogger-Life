@@ -84,9 +84,17 @@ func layout(h, gutter: Vector2) -> void:
  h.game_menu_button.position = Vector2(right - 56., top)
  h.phone_button.size = Vector2(94,94)
  h.phone_button.position = Vector2(right - 94., bottom - 94.)
- var length := 171.
+ layout_context(h)
+
+func layout_context(h) -> void:
+ # Keep the existing baseline and gap from the phone; give longer Russian
+ # labels room for their actual glyph widths plus the icon and edge padding.
+ var caption: String = h.action_button.text
+ var text_width := bold.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x
+ var length := maxf(171.,ceilf(text_width)+73.)
+ var phone_pos: Vector2 = h.phone_button.position
  h.action_button.size = Vector2(length,54)
- h.action_button.position = Vector2(right - 94. - 12. - length, bottom - 77.)
+ h.action_button.position = Vector2(phone_pos.x - 12. - length, phone_pos.y + 17.)
 
 func _pill(h, rect: Rect2, texture: Texture2D, tint := Color.WHITE) -> void:
  if rect.size.x <= 0. or rect.size.y <= 0.:

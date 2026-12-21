@@ -118,11 +118,13 @@ func enable_career(menu_enabled:bool=false):
   hud_skin57.attach(self)
  layout()
 func career_context(caption:String):
+ var changed: bool = action_caption != caption
  action_caption=caption
  action_button.visible=caption!=""
  action_button.text=caption
- if hud_skin57!=null:
+ if hud_skin57!=null and changed:
   action_button.tooltip_text=caption
+  hud_skin57.layout_context(self)
   queue_redraw()
 func career_notice(message:String):
  career_toast.text="  "+message.substr(0,100)+"  "

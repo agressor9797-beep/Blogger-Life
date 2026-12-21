@@ -2,6 +2,7 @@ extends CanvasLayer
 var stage
 var lookbook=preload("res://wardrobe_lookbook.gd").new()
 var state
+const ATELIER := preload("res://ui57_system_theme.gd")
 const SECTIONS=["Общее","Лицо","Волосы","Тело","Стиль"]
 var page=0
 var section_rail=Control.new()
@@ -11,10 +12,10 @@ var category=0
 var layer_color=false
 var root=Control.new()
 var pane=Control.new()
-var mint=Color("78f5cf")
-var ink=Color("11232c")
-var paper=Color("eff2f8")
-var muted=Color("b1baca")
+var mint=ATELIER.MINT
+var ink=ATELIER.INK
+var paper=ATELIER.PAPER
+var muted=ATELIER.MUTED
 var save_btn
 var lookbook_button:Button
 var notice=0.
@@ -55,8 +56,12 @@ func build(scene):
  else:button(root,"Квартира",478,14,159,45,true,19).pressed.connect(enter_home)
  var mark=Polygon2D.new()
  root.add_child(mark)
- mark.polygon=PackedVector2Array([Vector2(18,16),Vector2(43,30),Vector2(18,44)])
+ mark.polygon=PackedVector2Array([Vector2(27,14),Vector2(42,30),Vector2(27,46),Vector2(12,30)])
  mark.color=mint
+ var inset=Polygon2D.new()
+ mark.add_child(inset)
+ inset.polygon=PackedVector2Array([Vector2(27,23),Vector2(34,30),Vector2(27,37),Vector2(20,30)])
+ inset.color=ink
  for i in 4:
   var b=button(root,["↶","↷","−","+"][i], [106,160,511,565][i],661,47,45,false,26)
   b.pressed.connect(camera_action.bind(i))
@@ -88,8 +93,8 @@ func update_history():
  for i in 2:
   var enabled=not (previous if i==0 else future).is_empty()
   history_buttons[i].disabled=not enabled
-  history_buttons[i].add_theme_stylebox_override("disabled",box(Color("1d2835"),15,Color("3c4b5a"),1))
-  history_buttons[i].add_theme_color_override("font_disabled_color",Color("8391a1"))
+  history_buttons[i].add_theme_stylebox_override("disabled",ATELIER.plaque(ATELIER.DEEP,ATELIER.SOFT_EDGE,15))
+  history_buttons[i].add_theme_color_override("font_disabled_color",ATELIER.MUTED.darkened(.18))
 
 func checkpoint():
  preview(false)
@@ -168,10 +173,8 @@ func button(parent,text,x,y,w,h,on=false,sz=18):
  b.text=text
  b.focus_mode=Control.FOCUS_NONE
  b.add_theme_font_size_override("font_size",sz)
- for mode in ["normal","hover","pressed"]:
-  var col=mint if on else Color("344051") if mode!="normal" else Color("243141")
-  b.add_theme_stylebox_override(mode,box(col,15,Color("3c4b5a") if !on else mint,1))
-  b.add_theme_color_override("font"+("" if mode=="normal" else "_"+mode)+"_color",ink if on else paper)
+ b.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+ ATELIER.button(b,on,15,true)
  return place(parent,b,x,y,w,h)
 func camera_action(i):
  if i<2:stage.angle+=(-1 if i==0 else 1)*PI*.25
@@ -243,7 +246,7 @@ func palette(k,arr,title,y):
  for i in arr.size():
   var b=button(pane,"",29+i*49,y+39,43,43)
   for mode in ["normal","hover","pressed"]:
-   b.add_theme_stylebox_override(mode,box(Color(arr[i]),24,mint if i==state[k] else Color("607080"),3 if i==state[k] else 1))
+   b.add_theme_stylebox_override(mode,box(Color(arr[i]),24,mint if i==state[k] else ATELIER.EDGE,3 if i==state[k] else 1))
   b.pressed.connect(choose.bind(k,i))
 func slider(k,title,y,reset=false):
  label(pane,title,27,y,440,27,19)
@@ -252,11 +255,7 @@ func slider(k,title,y,reset=false):
   button(pane,"↺",514,y+4,52,44,false,23).pressed.connect(choose.bind(k,stage.morphs.defaults[k]))
  var s=HSlider.new()
  s.value=state[k]
- for mode in ["grabber_area","grabber_area_highlight","slider"]:
-  var rail=box(mint if mode!="slider" else Color("415263"),3)
-  rail.content_margin_top=3
-  rail.content_margin_bottom=3
-  s.add_theme_stylebox_override(mode,rail)
+ ATELIER.slider(s)
  place(pane,s,27,y+27,474 if reset else 546,30)
  s.drag_started.connect(func():
   changing_slider=true
@@ -287,19 +286,21 @@ func refresh():
   lookbook.fitting()
   return
  var bg=Panel.new()
- bg.add_theme_stylebox_override("panel",box(Color("121c2bea"),27,Color("455364"),2))
+ bg.add_theme_stylebox_override("panel",ATELIER.card(Color("#2a2446f5")))
  place(pane,bg,0,8,594,700)
  if lookbook.visible:
   lookbook.draw()
   return
- label(pane,"Создание персонажа",26,20,540,32,18,muted)
+ ATELIER.rule(pane,Vector2(26,8),62,true)
+ ATELIER.rule(pane,Vector2(26,111),542)
+ label(pane,"Создание персонажа",26,20,460,32,18,muted)
+ var chapter=label(pane,"%02d / %02d" % [page+1,SECTIONS.size()],460,20,106,32,16,mint,true)
+ chapter.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
  label(pane,SECTIONS[page],24,55,540,55,37,paper,true)
  for i in section_buttons.size():
   var tab=section_buttons[i]
   var selected=i==page
-  for mode in ["normal","hover","pressed"]:
-   tab.add_theme_stylebox_override(mode,box(mint if selected else Color("20303c"),14,Color("3c4b5a"),1))
-   tab.add_theme_color_override("font"+("" if mode=="normal" else "_"+mode)+"_color",ink if selected else paper)
+  ATELIER.button(tab,selected,15,true)
  match page:
   0:
    label(pane,"Имя персонажа",27,136,500,32)
@@ -307,6 +308,7 @@ func refresh():
    field.text=state.name
    field.max_length=28
    field.add_theme_font_size_override("font_size",22)
+   ATELIER.field(field)
    field.focus_entered.connect(func():initial_name=state.name)
    field.text_changed.connect(func(v):
     if state.name==initial_name:checkpoint()

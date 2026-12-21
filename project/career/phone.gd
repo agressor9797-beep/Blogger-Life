@@ -3,18 +3,22 @@ extends Control
 ## polling when hidden: a 1 Hz Timer updates clocks and delivery countdowns.
 signal dismissed
 signal app_changed(id: String)
-const NAVY := Color("#172529")
-const BASE := Color("#162126")
-const INK := Color("#eff7f0")
-const SUB := Color("#b5c8c0")
-const MINT := Color("#9ae3c6")
-const AMBER := Color("#f4cd91")
-const TILE := Color("#243339")
-const EDGE := Color("#39504e")
+# Shared Atelier HUD colors, with a deeper display well and a lilac metal shell.
+const NAVY := Color("#211a37")
+const BASE := Color("#211e34")
+const INK := Color("#fff4dd")
+const SUB := Color("#c9b9e8")
+const MINT := Color("#8df4dc")
+const AMBER := Color("#f5bf8d")
+const TILE := Color("#2a2446")
+const EDGE := Color("#594977")
+const ACCENT := Color("#b18cf4")
 const NAMES := {"food":"Доставка еды","gear":"Электроника","clothes":"Одежда","bank":"Банк","stats":"Мой канал","notifications":"Уведомления"}
+const HOME_NAMES := {"food":"Еда","gear":"Техника","clothes":"Одежда","bank":"Банк","stats":"Мой канал","notifications":"События"}
 const CAPTIONS := {"food":"Блюда и заказы","gear":"Техника для студии","clothes":"Вещи для One","bank":"Счёт и операции","stats":"Аудитория и ролики","notifications":"События дня"}
-const ACCENTS := {"food":"efbe86","gear":"99bde9","clothes":"d5ade0","bank":"9ee3c4","stats":"f3a5a1","notifications":"d7ca8a"}
 const PATH := "res://career/phone_assets/"
+const ART_PATH := "res://data/ui57/phone/"
+const HUD_PATH := "res://data/ui57/"
 var life
 var channel
 var clothes_provider := Callable()
@@ -24,10 +28,20 @@ var prev_app := "home"
 var cart: Dictionary = {}
 var filtered_style := ""
 var _timer: Timer
+var _device: Control
 var _panel: PanelContainer
+var _header: HBoxContainer
+var _home_key: Button
+var _inner_close: Button
+var _outer_close: Button
+var _hero_time: Label
+var _hero_day: Label
+var _vital_labels: Dictionary = {}
+var _vital_bars: Dictionary = {}
+var _bold_font: FontVariation
 var _body: VBoxContainer
 var _scroll: ScrollContainer
-var _footer: HBoxContainer
+var _footer: HFlowContainer
 var _back: Button
 var _title: Label
 var _clock: Label
@@ -61,78 +75,175 @@ func _ready() -> void:
 	_layout()
 
 func _build() -> void:
+	_bold_font = FontVariation.new()
+	_bold_font.base_font = ThemeDB.fallback_font
+	_bold_font.variation_embolden = 0.43
 	_shade = ColorRect.new()
-	_shade.color = Color(0.025,0.055,0.066,0.76)
+	_shade.color = Color(0.047,0.026,0.088,0.41)
 	_shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_shade)
 	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_shade.gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed: close_phone()
 	)
+	_device = Control.new()
+	_device.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_device)
+	var bezel := NinePatchRect.new()
+	bezel.texture = _texture_from(ART_PATH, "bezel")
+	bezel.patch_margin_left = 42
+	bezel.patch_margin_top = 42
+	bezel.patch_margin_right = 42
+	bezel.patch_margin_bottom = 42
+	bezel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_device.add_child(bezel)
+	bezel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Volume/power rails are decorative pieces of the shell, not game controls.
+	_side_rail(false,108,32)
+	_side_rail(false,149,43)
+	_side_rail(true,122,56)
 	_panel = PanelContainer.new()
-	_panel.add_theme_stylebox_override("panel",_box(BASE,25,Color("#4c6860"),2,16,13))
-	add_child(_panel)
+	_panel.add_theme_stylebox_override("panel",_box(BASE,32,Color("#120d23"),2,14,9))
 	_panel.mouse_filter=Control.MOUSE_FILTER_STOP
+	_device.add_child(_panel)
+	_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_panel.offset_left=9
+	_panel.offset_top=9
+	_panel.offset_right=-9
+	_panel.offset_bottom=-9
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation",7)
 	_panel.add_child(stack)
-	var status := HBoxContainer.new()
-	status.add_theme_constant_override("separation",8)
-	stack.add_child(status)
-	status.add_child(_label("АТЕЛЬЕ   /   СВЯЗЬ",14,MINT))
+	var status_plate:=Control.new()
+	status_plate.custom_minimum_size.y=29
+	status_plate.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	stack.add_child(status_plate)
+	var status:=HBoxContainer.new()
+	status.add_theme_constant_override("separation",7)
+	status_plate.add_child(status)
+	status.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	status.offset_left=5
+	status.offset_right=-4
+	var brand:=_label("АТЕЛЬЕ",12,SUB,false,true)
+	status.add_child(brand)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	status.add_child(spacer)
-	_clock = _label("",15,SUB)
+	_clock = _label("",13,SUB,false,true)
 	status.add_child(_clock)
-	var hdr := HBoxContainer.new()
-	hdr.add_theme_constant_override("separation",8)
-	stack.add_child(hdr)
+	_inner_close=_button("",Callable(self,"close_phone"),false,"close")
+	_inner_close.custom_minimum_size=Vector2(36,36)
+	_inner_close.tooltip_text="Закрыть смартфон"
+	status.add_child(_inner_close)
+	var lens:=Panel.new()
+	lens.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	lens.add_theme_stylebox_override("panel",_box(Color("#090717"),11,Color("#48385d"),1,0,0))
+	status_plate.add_child(lens)
+	lens.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	lens.offset_left=-9
+	lens.offset_top=-9
+	lens.offset_right=9
+	lens.offset_bottom=9
+	var lens_glint:=Panel.new()
+	lens_glint.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	lens_glint.add_theme_stylebox_override("panel",_box(Color("#59458a"),3,Color("#111126"),1,0,0))
+	lens.add_child(lens_glint)
+	lens_glint.position=Vector2(5,5)
+	lens_glint.size=Vector2(5,5)
+	_header = HBoxContainer.new()
+	_header.add_theme_constant_override("separation",7)
+	stack.add_child(_header)
 	_back = _button("", func(): _go_back(), false,"back")
 	_back.tooltip_text="Назад"
-	hdr.add_child(_back)
-	_title = _label("Смартфон",26,INK)
+	_header.add_child(_back)
+	_title = _label("Смартфон",22,INK,false,true)
 	_title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_title.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
-	hdr.add_child(_title)
-	_balance = _label("",18,MINT)
-	hdr.add_child(_balance)
-	var close := _button("",Callable(self,"close_phone"),false,"close")
-	close.tooltip_text = "Закрыть смартфон"
-	hdr.add_child(close)
-	var line := ColorRect.new()
-	line.custom_minimum_size.y=1
-	line.color=EDGE
-	line.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	stack.add_child(line)
+	_header.add_child(_title)
+	var balance_plate:=PanelContainer.new()
+	balance_plate.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	balance_plate.add_theme_stylebox_override("panel",_box(TILE,15,EDGE,1,8,4))
+	_header.add_child(balance_plate)
+	_balance = _label("",15,MINT,false,true)
+	balance_plate.add_child(_balance)
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.follow_focus=true
 	stack.add_child(_scroll)
+	var scroll_bar:=_scroll.get_v_scroll_bar()
+	scroll_bar.add_theme_stylebox_override("scroll",_box(Color("#28213d"),3,Color.TRANSPARENT,0,2,2))
+	scroll_bar.add_theme_stylebox_override("grabber",_box(Color("#765aa1"),3,Color.TRANSPARENT,0,3,3))
+	scroll_bar.add_theme_stylebox_override("grabber_highlight",_box(ACCENT,3,Color.TRANSPARENT,0,3,3))
+	scroll_bar.add_theme_stylebox_override("grabber_pressed",_box(MINT,3,Color.TRANSPARENT,0,3,3))
 	_body=VBoxContainer.new()
 	_body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation",8)
 	_scroll.add_child(_body)
-	_note=_label("",16,AMBER,true)
+	_note=_label("",15,AMBER,true)
 	_note.hide()
 	stack.add_child(_note)
-	_footer=HBoxContainer.new()
-	_footer.add_theme_constant_override("separation",8)
+	_footer=HFlowContainer.new()
+	_footer.add_theme_constant_override("h_separation",6)
+	_footer.add_theme_constant_override("v_separation",5)
 	stack.add_child(_footer)
+	_home_key=Button.new()
+	_home_key.tooltip_text="Домой"
+	_home_key.custom_minimum_size.y=31
+	_home_key.flat=true
+	_home_key.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+	_home_key.add_theme_stylebox_override("focus",_box(Color.TRANSPARENT,10,ACCENT,1,2,2))
+	stack.add_child(_home_key)
+	var gesture:=Panel.new()
+	gesture.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	gesture.add_theme_stylebox_override("panel",_box(Color("#e8d9f9"),4,Color.TRANSPARENT,0,0,0))
+	_home_key.add_child(gesture)
+	gesture.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	gesture.offset_left=-44
+	gesture.offset_right=44
+	gesture.offset_top=-2
+	gesture.offset_bottom=2
+	_home_key.pressed.connect(func(): _dispatch_button.call_deferred(weakref(_home_key),func(): _show("home")))
+	_outer_close = _button("",Callable(self,"close_phone"),false,"close")
+	_outer_close.tooltip_text = "Закрыть смартфон"
+	_outer_close.custom_minimum_size=Vector2(52,52)
+	_outer_close.add_theme_constant_override("icon_max_width",28)
+	_outer_close.add_theme_stylebox_override("normal",_box(Color("#3b3257"),26,Color("#8c70bb"),1,10,3))
+	_outer_close.add_theme_stylebox_override("hover",_box(Color("#564372"),26,ACCENT,1,10,3))
+	_outer_close.add_theme_stylebox_override("pressed",_box(Color("#302748"),26,MINT,1,10,3))
+	add_child(_outer_close)
 	_timer=Timer.new()
 	_timer.wait_time=1.0
 	_timer.timeout.connect(_refresh_live)
 	add_child(_timer)
 
+func _side_rail(right:bool,y:float,length:float) -> void:
+	var rail:=Panel.new()
+	rail.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	rail.add_theme_stylebox_override("panel",_box(Color("#655087"),3,Color("#a283c3"),1,0,0))
+	_device.add_child(rail)
+	if right:
+		rail.anchor_left=1
+		rail.anchor_right=1
+	rail.offset_left=-1 if right else -3
+	rail.offset_right=3 if right else 1
+	rail.offset_top=y
+	rail.offset_bottom=y+length
+
 func _layout() -> void:
 	if not is_instance_valid(_panel) or size.x<=0 or size.y<=0: return
-	var target := Vector2(minf(size.x*0.94,990.0), minf(size.y*0.945,695.0))
-	_panel.size=target
-	_panel.position=((size-target)*0.5).round()
-	var narrow := target.x < 670
-	if narrow!=_compact and visible:
-		_need_layout=true
+	var target:=Vector2(minf(size.x*0.94,400.0),minf(size.y*0.972,710.0))
+	var right_side:=size.x>=target.x+310
+	var pos_x:=clampf(size.x*0.735-target.x*0.5,0.0,size.x-target.x-62.0) if right_side else (size.x-target.x)*0.5
+	_device.size=target
+	_device.position=Vector2(pos_x,(size.y-target.y)*0.5).round()
+	_outer_close.visible=right_side
+	_inner_close.visible=not right_side
+	_outer_close.position=_device.position+Vector2(target.x+13,17)
+	_outer_close.size=Vector2(52,52)
+	var narrow:=target.x<345 or target.y<650
+	if narrow!=_compact and visible: _need_layout=true
 	_compact=narrow
 
 func open_app(id: String="home") -> void:
@@ -190,10 +301,13 @@ func _show(id:String, keep_scroll:=false) -> void:
 	_clear(_body)
 	_clear(_footer)
 	_note.hide()
-	_back.visible=id!="home"
+	_vital_labels.clear()
+	_vital_bars.clear()
+	_header.visible=id!="home"
+	_home_key.disabled=id=="home"
 	_title.text=str(NAMES.get(id,{"home":"Смартфон","cart":"Корзина","confirm":"Проверка покупки"}.get(id,"Смартфон")))
 	_need_layout=false
-	_clock.text="День %d   ·   %s"%[life.day(),life.clock_text()]
+	_clock.text=life.clock_text()
 	_balance.text=_money(int(life.s.get("cash",0)))
 	match app:
 		"home": _home()
@@ -222,16 +336,14 @@ func _refresh_live() -> void:
 	if _need_layout:
 		_show(app,true)
 		return
-	_clock.text="День %d   ·   %s"%[life.day(),life.clock_text()]
+	_clock.text=life.clock_text()
 	_balance.text=_money(int(life.s.cash))
 	var stamp:=_stamp()
 	if app=="stats" and int(life.s.get("career",{}).get("views",0))!=_last_views:
 		_show(app,true)
 		return
 	if app=="home":
-		for n in _body.find_children("*","Label",true,false):
-			if n.has_meta("vital"):
-				n.text="%d из 100"%roundi(float(life.s.get(str(n.get_meta("vital")),0)))
+		_refresh_home()
 	if stamp==_last_stamp: return
 	var old:=_last_stamp.split("/")
 	_last_stamp=stamp
@@ -248,99 +360,174 @@ func _refresh_live() -> void:
 				n.text=_eta(int(n.get_meta("due_minute")))
 
 func _home() -> void:
-	var hero:=_card(_body,Color("#29433e"),Color("#48635a"))
-	hero.add_child(_label("ЛИЧНЫЙ КАБИНЕТ",13,MINT))
-	var pending:int=life.s.deliveries.size()
-	hero.add_child(_label("День %d в квартире"%int(life.day()),23,INK))
-	if pending>0:
-		var eta:=_label("",16,SUB)
-		eta.set_meta("due_minute",int(life.s.deliveries[0].due))
-		eta.text=_eta(int(life.s.deliveries[0].due))
-		hero.add_child(eta)
-	else: hero.add_child(_label("Заказы, покупки и новости канала в одном месте.",16,SUB,true))
+	var hero:=Control.new()
+	hero.custom_minimum_size.y=124 if _compact else 173
+	_body.add_child(hero)
+	var sky:=_graphic(_texture_from(ART_PATH,"wallpaper"),Vector2.ZERO,TextureRect.STRETCH_SCALE)
+	hero.add_child(sky)
+	sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var hero_text:=VBoxContainer.new()
+	hero_text.alignment=BoxContainer.ALIGNMENT_CENTER
+	hero_text.add_theme_constant_override("separation",0)
+	hero.add_child(hero_text)
+	hero_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hero_text.offset_bottom=-27 if _compact else -41
+	_hero_time=_label("",46 if _compact else 59,INK,false,true)
+	_hero_time.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	_hero_time.add_theme_color_override("font_shadow_color",Color("#29193bc4"))
+	_hero_time.add_theme_constant_override("shadow_offset_y",2)
+	hero_text.add_child(_hero_time)
+	_hero_day=_label("",15,INK,false,true)
+	_hero_day.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	_hero_day.add_theme_color_override("font_shadow_color",Color("#3a1c4ece"))
+	_hero_day.add_theme_constant_override("shadow_offset_y",1)
+	hero_text.add_child(_hero_day)
+
+	var banking:=_card(_body,Color("#352a53"),Color("#746198"))
+	var amount_row:=HBoxContainer.new()
+	amount_row.add_theme_constant_override("separation",9)
+	banking.add_child(amount_row)
+	amount_row.add_child(_graphic(_texture_from(HUD_PATH,"wallet"),Vector2(47,44)))
+	var amount_copy:=_column(amount_row)
+	amount_copy.add_child(_label("БАЛАНС",11,SUB,false,true))
+	amount_copy.add_child(_label(_money(int(life.s.cash)),25,INK,false,true))
+	if not life.s.ledger.is_empty():
+		var entry:Dictionary=life.s.ledger.back()
+		var tx:=VBoxContainer.new()
+		tx.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		tx.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+		tx.add_theme_constant_override("separation",1)
+		amount_row.add_child(tx)
+		var description:=_label(str(entry.label),12,SUB)
+		description.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+		description.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+		tx.add_child(description)
+		var amount:=_label(("+" if int(entry.amount)>0 else "")+_money(int(entry.amount)),15,MINT if int(entry.amount)>=0 else AMBER,false,true)
+		amount.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+		tx.add_child(amount)
+
 	var grid:=GridContainer.new()
-	grid.columns=2 if _compact else 3
-	grid.add_theme_constant_override("h_separation",8)
-	grid.add_theme_constant_override("v_separation",8)
+	grid.columns=3 if _device.size.x>=290 else 2
+	grid.add_theme_constant_override("h_separation",5)
+	grid.add_theme_constant_override("v_separation",4)
 	_body.add_child(grid)
 	for app_id in ["food","gear","clothes","bank","stats","notifications"]:
 		var id:=str(app_id)
-		var btn:=_button("",func(): _show(id))
+		var btn:=_button(str(NAMES[id]),func(): _show(id))
+		# Keep the real Button caption for accessibility, keyboard focus and
+		# automation; the visible launcher caption is independently placed.
+		btn.add_theme_font_size_override("font_size",1)
+		for state_ in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color","font_disabled_color","font_outline_color"]:
+			btn.add_theme_color_override(state_,Color.TRANSPARENT)
 		btn.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		btn.custom_minimum_size=Vector2(0,66 if _compact else 80)
-		btn.tooltip_text=str(NAMES[id])
+		btn.custom_minimum_size=Vector2(0,83 if _compact else 114)
+		btn.tooltip_text="%s · %s"%[NAMES[id],CAPTIONS[id]]
+		btn.add_theme_stylebox_override("normal",_box(Color.TRANSPARENT,16,Color.TRANSPARENT,0,3,3))
+		btn.add_theme_stylebox_override("hover",_box(Color("#44345b"),16,Color("#715a91"),1,3,3))
+		btn.add_theme_stylebox_override("pressed",_box(Color("#35284c"),16,ACCENT,1,3,3))
 		grid.add_child(btn)
-		var h:=HBoxContainer.new()
-		btn.add_child(h)
-		h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		h.offset_left=9
-		h.offset_right=-4
-		h.add_theme_constant_override("separation",8)
-		h.alignment=BoxContainer.ALIGNMENT_CENTER
-		h.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		var graphic:=TextureRect.new()
-		graphic.texture=_texture("icon_"+id)
-		graphic.modulate=Color(ACCENTS[id])
-		graphic.custom_minimum_size=Vector2(26,26)
-		graphic.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-		graphic.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		graphic.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		h.add_child(graphic)
-		var v:=VBoxContainer.new()
-		v.size_flags_vertical=Control.SIZE_SHRINK_CENTER
-		v.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		h.add_child(v)
-		v.add_theme_constant_override("separation",1)
-		v.add_child(_label(str(NAMES[id]),17,INK))
-		if not _compact: v.add_child(_label(str(CAPTIONS[id]),13,SUB))
+		var tile:=VBoxContainer.new()
+		tile.alignment=BoxContainer.ALIGNMENT_CENTER
+		tile.add_theme_constant_override("separation",0)
+		tile.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		btn.add_child(tile)
+		tile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		tile.add_child(_graphic(_texture_from(ART_PATH,id),Vector2(0,62 if _compact else 86)))
+		var caption:=_label(str(HOME_NAMES[id]),14 if _compact else 15,INK,false,true)
+		caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		tile.add_child(caption)
 
-	_section("Сегодня", "")
-	var briefing:=HBoxContainer.new()
-	briefing.add_theme_constant_override("separation",8)
-	_body.add_child(briefing)
-	var food_stat:=_card(briefing,Color("#263a36"))
-	food_stat.get_parent().size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	food_stat.add_child(_label("Сытость",14,SUB))
-	var food_number:=_label("%d из 100"%roundi(float(life.s.satiety)),19,INK)
-	food_number.set_meta("vital","satiety")
-	food_stat.add_child(food_number)
-	var energy_stat:=_card(briefing,Color("#333b3d"))
-	energy_stat.get_parent().size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	energy_stat.add_child(_label("Энергия",14,SUB))
-	var energy_number:=_label("%d из 100"%roundi(float(life.s.energy)),19,INK)
-	energy_number.set_meta("vital","energy")
-	energy_stat.add_child(energy_number)
-	var latest:=_card(_body)
-	latest.add_child(_label("ПОСЛЕДНЯЯ ОПЕРАЦИЯ",13,MINT))
-	if not life.s.ledger.is_empty():
-		var entry:Dictionary=life.s.ledger.back()
-		latest.add_child(_label("%s   ·   %s"%[str(entry.label),_money(int(entry.amount))],18,INK,true))
-	else: latest.add_child(_label("Операций пока нет",16,SUB))
+	var vitals:=_card(_body,Color("#31274b"),Color("#685386"))
+	var duo:=HBoxContainer.new()
+	duo.add_theme_constant_override("separation",13)
+	vitals.add_child(duo)
+	_add_vital(duo,"satiety","Сытость","croissant",Color("#f89b86"))
+	_add_vital(duo,"energy","Энергия","energy",MINT)
+	_refresh_home()
+	if not life.s.deliveries.is_empty():
+		var pending:=_card(_body,Color("#3a2f51"))
+		var eta:=_label(_eta(int(life.s.deliveries[0].due)),15,AMBER,false,true)
+		eta.set_meta("due_minute",int(life.s.deliveries[0].due))
+		pending.add_child(eta)
 
+func _add_vital(host:HBoxContainer,key:String,caption:String,asset:String,tint:Color) -> void:
+	var cluster:=VBoxContainer.new()
+	cluster.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	cluster.add_theme_constant_override("separation",3)
+	host.add_child(cluster)
+	var row:=HBoxContainer.new()
+	row.add_theme_constant_override("separation",4)
+	cluster.add_child(row)
+	row.add_child(_graphic(_texture_from(HUD_PATH,asset),Vector2(29,27)))
+	var title:=_label(caption,13,SUB)
+	title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	title.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	row.add_child(title)
+	var number:=_label("",16,INK,false,true)
+	number.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(number)
+	var gauge:=ProgressBar.new()
+	gauge.custom_minimum_size.y=7
+	gauge.show_percentage=false
+	gauge.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	gauge.add_theme_stylebox_override("background",_box(Color("#211b35"),4,Color("#5c4a77"),1,3,3))
+	gauge.add_theme_stylebox_override("fill",_box(tint,4,Color.TRANSPARENT,0,3,3))
+	cluster.add_child(gauge)
+	_vital_labels[key]=number
+	_vital_bars[key]=gauge
+
+func _refresh_home() -> void:
+	_hero_time.text=life.clock_text()
+	var hour:=int(posmod(int(life.s.minute),1440)/60.0)
+	var period:="Ночь" if hour<5 or hour>=22 else ("Утро" if hour<12 else ("День" if hour<18 else "Вечер"))
+	_hero_day.text="День %d  ·  %s"%[life.day(),period]
+	for key in _vital_labels:
+		var value:=roundi(float(life.s.get(key,0)))
+		_vital_labels[key].text=str(value)
+		_vital_bars[key].value=value
+
+func _graphic(tex:Texture2D,minimum:Vector2,stretch:=TextureRect.STRETCH_KEEP_ASPECT_CENTERED) -> TextureRect:
+	var rect:=TextureRect.new()
+	rect.texture=tex
+	rect.custom_minimum_size=minimum
+	rect.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode=stretch
+	rect.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	return rect
+
+func _app_intro(icon_id:String,heading:String,detail:String) -> void:
+	var card:=_card(_body,Color("#3b3257"),Color("#746198"))
+	var row:=HBoxContainer.new()
+	row.add_theme_constant_override("separation",9)
+	card.add_child(row)
+	row.add_child(_graphic(_texture_from(ART_PATH,icon_id),Vector2(57,57)))
+	var copy:=_column(row)
+	copy.add_child(_label(heading,19,INK,true,true))
+	if not detail.is_empty(): copy.add_child(_label(detail,14,SUB,true))
 
 func _food() -> void:
 	if not life.s.deliveries.is_empty():
-		var tr:=_card(_body,Color("#2a403b"))
+		var tr:=_card(_body,Color("#35294b"))
 		tr.add_child(_label("В ПУТИ",13,MINT))
 		for d in life.s.deliveries:
 			var eta:=_label(_eta(int(d.due)),15,SUB,true)
 			eta.set_meta("due_minute",int(d.due))
 			tr.add_child(eta)
-	_section("Меню", "Добавь блюда в корзину. Курьер оставит заказ в холодильнике.")
+	_app_intro("food","Меню","Добавь блюда в корзину. Курьер оставит заказ в холодильнике.")
 	for k in life.FOOD:
 		var id:=str(k)
 		var f:Dictionary=life.FOOD[id]
 		var row:=_row(_body)
 		var art:=TextureRect.new()
 		art.texture=_texture("meal_"+id)
-		art.custom_minimum_size=Vector2(70,50) if _compact else Vector2(90,64)
+		art.custom_minimum_size=Vector2(54,48) if _compact else Vector2(64,55)
 		art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		row.add_child(art)
 		var desc:=_column(row)
 		desc.add_child(_label(str(f.name),18,INK,true))
 		desc.add_child(_label("%s  ·  +%d сытости"%[_money(int(f.price)),int(f.satiety)],15,SUB,true))
-		if not _compact: desc.add_child(_label(str(f.get("description","")),14,SUB,true))
+		desc.add_child(_label(str(f.get("description","")),13,SUB,true))
 		var minus:=_button("",func(): _adjust_cart(id,-1),false,"minus")
 		minus.disabled=int(cart.get(id,0))<=0
 		minus.tooltip_text="Убрать одну порцию"
@@ -389,7 +576,7 @@ func _cart() -> void:
 	_wide_footer(pay)
 
 func _gear() -> void:
-	_section("Комплектующие и техника","Сначала приобретается следующий уровень. Каждая покупка улучшает рабочее место.")
+	_app_intro("gear","Комплектующие и техника","Сначала приобретается следующий уровень. Каждая покупка улучшает рабочее место.")
 	for k in life.GEAR:
 		var id:=str(k)
 		var info:Dictionary=life.GEAR[id]
@@ -408,7 +595,7 @@ func _gear() -> void:
 
 func _clothing() -> void:
 	var items:Array=clothes_provider.call() if clothes_provider.is_valid() else []
-	_section("Магазин одежды","Купленные вещи доступны в шкафу квартиры.")
+	_app_intro("clothes","Магазин одежды","Купленные вещи доступны в шкафу квартиры.")
 	var filters:Array[String]=["Все"]
 	for item in items:
 		var category:=str(item.get("category",""))
@@ -493,9 +680,14 @@ func _confirmation() -> void:
 	_wide_footer(btn)
 
 func _bank() -> void:
-	var card:=_card(_body,Color("#28463e"))
-	card.add_child(_label("ТЕКУЩИЙ СЧЁТ",13,MINT))
-	card.add_child(_label(_money(int(life.s.cash)),32,INK))
+	var card:=_card(_body,Color("#302c50"),Color("#746198"))
+	var hero:=HBoxContainer.new()
+	hero.add_theme_constant_override("separation",9)
+	card.add_child(hero)
+	hero.add_child(_graphic(_texture_from(ART_PATH,"bank"),Vector2(62,60)))
+	var account:=_column(hero)
+	account.add_child(_label("ТЕКУЩИЙ СЧЁТ",12,MINT,false,true))
+	account.add_child(_label(_money(int(life.s.cash)),31,INK,false,true))
 	_section("История операций","Списания и поступления по игровому счёту.")
 	var list:Array=life.s.ledger
 	var start:=maxi(0,list.size()-_row_window)
@@ -514,16 +706,26 @@ func _stats() -> void:
 	if channel==null: return
 	var a:Dictionary=channel.summary()
 	if str(a.get("name","")).is_empty():
-		_section("Канал ещё не создан","Сядь за компьютер и задай своему каналу название.")
+		_app_intro("stats","Канал ещё не создан","Сядь за компьютер и задай своему каналу название.")
 		return
-	var card:=_card(_body,Color("#323e43"))
-	card.add_child(_label("КАНАЛ  /  АНАЛИТИКА",13,MINT))
-	card.add_child(_label(str(a.name),25,INK,true))
-	var line:=HFlowContainer.new()
-	line.add_theme_constant_override("h_separation",12)
-	card.add_child(line)
+	var card:=_card(_body,Color("#392b58"),Color("#746198"))
+	var hero:=HBoxContainer.new()
+	hero.add_theme_constant_override("separation",9)
+	card.add_child(hero)
+	hero.add_child(_graphic(_texture_from(ART_PATH,"stats"),Vector2(61,59)))
+	var hero_text:=_column(hero)
+	hero_text.add_child(_label("КАНАЛ  /  АНАЛИТИКА",12,MINT,false,true))
+	hero_text.add_child(_label(str(a.name),23,INK,true,true))
+	var metrics:=GridContainer.new()
+	metrics.columns=2
+	metrics.add_theme_constant_override("h_separation",6)
+	metrics.add_theme_constant_override("v_separation",6)
+	_body.add_child(metrics)
 	for kv in [["Подписчики","subscribers"],["Просмотры","views"],["Лайки","likes"],["Комментарии","comments"]]:
-		line.add_child(_label("%s: %d"%[kv[0],int(a.get(kv[1],0))],16,SUB))
+		var tile:=_card(metrics,Color("#30274b"))
+		tile.get_parent().size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		tile.add_child(_label(str(kv[0]),13,SUB,true))
+		tile.add_child(_label(str(int(a.get(kv[1],0))),21,INK,true,true))
 	_info("Доход канала",_money(int(a.get("income",0))))
 	for s in channel.skill_info():
 		_info(str(s.name),"Ур. %d · %d/%d опыта"%[int(s.level),int(s.xp),int(s.next)])
@@ -542,13 +744,15 @@ func _stats() -> void:
 
 func _notifications() -> void:
 	var list:Array=life.s.notices
-	_section("События","Доставка, работа и важные изменения в одном месте.")
+	_app_intro("notifications","События","Доставка, работа и важные изменения в одном месте.")
 	var start:=maxi(0,list.size()-_row_window)
 	for idx in range(list.size()-1,start-1,-1):
 		var n:Dictionary=list[idx]
-		var tile:=_card(_body)
-		tile.add_child(_label(_at(int(n.at)),14,MINT))
-		tile.add_child(_label(str(n.text),17,INK,true))
+		var tile:=_row(_body)
+		tile.add_child(_graphic(_texture_from(HUD_PATH,"notification"),Vector2(32,32)))
+		var note:=_column(tile)
+		note.add_child(_label(_at(int(n.at)),13,MINT))
+		note.add_child(_label(str(n.text),16,INK,true))
 	if list.is_empty(): _section("Новых событий нет","Когда придёт первый заказ, здесь появится уведомление.")
 	_more(list.size())
 
@@ -578,15 +782,17 @@ func _section(t:String,sub:String) -> void:
 	var v:=VBoxContainer.new()
 	v.add_theme_constant_override("separation",2)
 	_body.add_child(v)
-	v.add_child(_label(t,20,INK,true))
+	v.add_child(_label(t,19,INK,true,true))
 	if not sub.is_empty(): v.add_child(_label(sub,15,SUB,true))
 
 func _info(left:String,right:String) -> void:
-	var r:=_row(_body)
+	var r:BoxContainer=_row(_body) if _device.size.x>=300 else _card(_body)
 	var l:=_label(left,16,SUB,true)
 	l.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	r.add_child(l)
-	r.add_child(_label(right,17,INK,true))
+	var value:=_label(right,17,INK,_device.size.x<300,true)
+	value.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT if _device.size.x>=300 else HORIZONTAL_ALIGNMENT_LEFT
+	r.add_child(value)
 
 func _feedback(msg:String,ok:=false) -> void:
 	_note.text=msg
@@ -599,7 +805,7 @@ func _wide_footer(b:Button) -> void:
 
 func _card(parent:Node,color:=TILE,edge:=EDGE) -> VBoxContainer:
 	var panel:=PanelContainer.new()
-	panel.add_theme_stylebox_override("panel",_box(color,12,edge,1,13,9))
+	panel.add_theme_stylebox_override("panel",_box(color,16,edge,1,11,8))
 	parent.add_child(panel)
 	var v:=VBoxContainer.new()
 	v.add_theme_constant_override("separation",3)
@@ -621,9 +827,10 @@ func _column(parent:Node) -> VBoxContainer:
 	parent.add_child(col)
 	return col
 
-func _label(t:String,fontsize:int,color:Color,wrap:=false) -> Label:
+func _label(t:String,fontsize:int,color:Color,wrap:=false,bold:=false) -> Label:
 	var l:=Label.new()
 	l.text=t
+	if bold: l.add_theme_font_override("font",_bold_font)
 	l.add_theme_font_size_override("font_size",fontsize)
 	l.add_theme_color_override("font_color",color)
 	l.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
@@ -635,20 +842,23 @@ func _button(t:String,cb:Callable,active:=false,asset:="") -> Button:
 	var b:=Button.new()
 	b.text=t
 	b.custom_minimum_size=Vector2(44,44)
-	b.add_theme_font_size_override("font_size",16)
+	b.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	b.add_theme_font_size_override("font_size",15)
+	b.add_theme_font_override("font",_bold_font)
 	b.add_theme_constant_override("icon_max_width",21)
 	if not asset.is_empty():
 		b.icon=_texture("icon_"+asset)
 		if t.is_empty(): b.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	var bg:=MINT if active else TILE
+	var bg:=MINT if active else Color("#3b3257")
 	var fg:=NAVY if active else INK
-	b.add_theme_stylebox_override("normal",_box(bg,10,Color("#73baa3") if active else EDGE,1,10,3))
-	b.add_theme_stylebox_override("hover",_box(bg.lightened(0.09),10,MINT,1,10,3))
-	b.add_theme_stylebox_override("pressed",_box(bg.darkened(0.12),10,MINT,2,10,3))
-	b.add_theme_stylebox_override("disabled",_box(Color("#24302f"),10,Color("#354441"),1,10,3))
+	b.add_theme_stylebox_override("normal",_box(bg,16,Color("#c6ffed") if active else Color("#7563aa"),1,10,3))
+	b.add_theme_stylebox_override("hover",_box(bg.lightened(0.12),16,MINT if active else ACCENT,1,10,3))
+	b.add_theme_stylebox_override("pressed",_box(bg.darkened(0.12),16,MINT if active else ACCENT,2,10,3))
+	b.add_theme_stylebox_override("disabled",_box(Color("#28223b"),16,Color("#504565"),1,10,3))
 	for n in ["font_color","font_hover_color","font_pressed_color","icon_normal_color","icon_hover_color","icon_pressed_color"]: b.add_theme_color_override(n,fg)
-	b.add_theme_color_override("font_disabled_color",Color("#9aada5"))
-	b.add_theme_color_override("icon_disabled_color",Color("#708681"))
+	b.add_theme_color_override("font_disabled_color",Color("#a79aba"))
+	b.add_theme_color_override("icon_disabled_color",Color("#9988b0"))
+	b.add_theme_stylebox_override("focus",_box(Color.TRANSPARENT,16,MINT,2,8,3))
 	b.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
 	# Defer until Godot finishes dispatching the current touch release. Most
 	# callbacks rebuild the app and detach this very button. A late second
@@ -662,10 +872,13 @@ func _dispatch_button(ref: WeakRef,cb:Callable) -> void:
 	if cb.is_valid(): cb.call()
 
 func _texture(stem:String) -> Texture2D:
-	if not _textures.has(stem):
-		var p:=PATH+stem+".svg"
-		_textures[stem]=load(p) if ResourceLoader.exists(p) else null
-	return _textures[stem]
+	return _texture_from(PATH,stem)
+
+func _texture_from(path:String,stem:String) -> Texture2D:
+	var file:=path+stem+".svg"
+	if not _textures.has(file):
+		_textures[file]=load(file) if ResourceLoader.exists(file) else null
+	return _textures[file]
 
 func _box(bg:Color,r:int,border:Color,line:int,px:int,py:int) -> StyleBoxFlat:
 	var key:="%s-%s-%d-%d-%d-%d"%[bg.to_html(),border.to_html(),r,line,px,py]

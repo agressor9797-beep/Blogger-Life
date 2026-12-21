@@ -5,17 +5,36 @@ signal food_requested
 signal action_played(kind: String, minutes: int)
 signal state_changed
 
-const BG := Color("#172327")
-const PANEL := Color("#203036")
-const TILE := Color("#293d42")
-const LINE := Color("#42595d")
-const LIGHT := Color("#f0f5eb")
-const MUTED := Color("#bbcac6")
-const MINT := Color("#96edd0")
-const INK := Color("#113931")
-const GOLD := Color("#f1cb94")
-const ERROR := Color("#ffb8a9")
+const BG := Color("#211a36")
+const PANEL := Color("#28203d")
+const TILE := Color("#352a50")
+const LINE := Color("#5e4d7f")
+const LIGHT := Color("#fff4e5")
+const MUTED := Color("#d6c9eb")
+const SOFT := Color("#ede3fb")
+const MINT := Color("#8df4dc")
+const INK := Color("#191934")
+const GOLD := Color("#ffdbab")
+const ERROR := Color("#ffb0ac")
 const NAMES := {"home":"Обзор","create":"Видеостудия","jobs":"Биржа монтажа","stats":"Аналитика","gear":"Мой компьютер"}
+const ART := {
+ "home":preload("res://data/ui57/desktop/home.svg"),
+ "create":preload("res://data/ui57/desktop/clapper.svg"),
+ "jobs":preload("res://data/ui57/desktop/scissors.svg"),
+ "stats":preload("res://data/ui57/desktop/analytics.svg"),
+ "views":preload("res://data/ui57/desktop/views.svg"),
+ "gear":preload("res://data/ui57/computer.svg"),
+ "food":preload("res://data/ui57/croissant.svg"),
+ "cash":preload("res://data/ui57/wallet.svg"),
+ "audience":preload("res://data/ui57/audience.svg"),
+ "energy":preload("res://data/ui57/energy.svg"),
+ "settings":preload("res://data/ui57/settings.svg"),
+ "notification":preload("res://data/ui57/notification.svg"),
+}
+const HERO := preload("res://data/ui57/desktop/studio-banner.svg")
+const HERO_PLATE := preload("res://data/ui57/desktop/hero-plate.svg")
+const MINT_PLATE := preload("res://data/ui57/desktop/mint-button.svg")
+const STEP_ORDER := ["prepare","record","edit","publish"]
 const STEPS := {"prepare":"Подготовка","record":"Съёмка","edit":"Монтаж","publish":"Публикация"}
 var life
 var channel
@@ -37,6 +56,9 @@ var _frame: PanelContainer
 var _main: VBoxContainer
 var _rail: VBoxContainer
 var _clock: Label
+var _balance: Label
+var _headline: FontVariation
+var _display: FontVariation
 var _msg: Label
 var _progress: ProgressBar
 var _work_label: Label
@@ -52,9 +74,14 @@ class CoverArt extends Control:
 		var p := Color("#142e35")
 		var paper := Color("#f4e3bf")
 		var ink := Color("#21373a")
-		draw_rect(Rect2(Vector2.ZERO,s), tint.darkened(0.65))
+		draw_rect(Rect2(Vector2.ZERO,s),tint.darkened(.62))
+		draw_rect(Rect2(Vector2(0,0),Vector2(s.x,s.y*.23)),tint.lightened(.27))
+		draw_line(Vector2(0,1),Vector2(s.x,1),tint.lightened(.4),1.0,true)
 		var block := Rect2(Vector2(0,0), Vector2(s.x*0.83,s.y))
-		draw_rect(block, tint)
+		draw_rect(block,tint)
+		var rays:=PackedVector2Array([Vector2(s.x*.39,0),Vector2(s.x*.83,0),Vector2(s.x*.83,s.y),Vector2(s.x*.67,s.y)])
+		draw_colored_polygon(rays,tint.lightened(.17))
+		draw_line(Vector2(s.x*.83,0),Vector2(s.x*.83,s.y),tint.lightened(.32),1.0,true)
 		var k := minf(s.x/2.1,s.y)
 		var o := Vector2(s.x*0.42,s.y*0.51)
 		if variant%3 == 0:
@@ -83,6 +110,13 @@ class CoverArt extends Control:
 			draw_line(Vector2(x-3,s.y*.33+i*7),Vector2(x+3,s.y*.33+i*7),paper.darkened(.12),1.2,true)
 
 func _ready() -> void:
+	_headline=FontVariation.new()
+	_headline.base_font=ThemeDB.fallback_font
+	_headline.variation_embolden=.59
+	_display=FontVariation.new()
+	_display.base_font=ThemeDB.fallback_font
+	_display.variation_embolden=.91
+	_display.variation_transform=Transform2D(Vector2(1,0),Vector2(-.12,1),Vector2.ZERO)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter=Control.MOUSE_FILTER_STOP
 	hide()
@@ -127,9 +161,40 @@ func _box(fill:Color,radius:int=13,border:Color=Color.TRANSPARENT,px:int=0,pad:i
 	b.set_corner_radius_all(radius)
 	b.set_border_width_all(px)
 	b.border_color=border
-	b.content_margin_left=pad;b.content_margin_right=pad
-	b.content_margin_top=pad;b.content_margin_bottom=pad
+	for side in [SIDE_LEFT,SIDE_RIGHT,SIDE_TOP,SIDE_BOTTOM]: b.set_content_margin(side,pad)
 	return b
+
+func _gloss(texture:Texture2D,slice:float,pad:float) -> StyleBoxTexture:
+	var box:=StyleBoxTexture.new()
+	box.texture=texture
+	for side in [SIDE_LEFT,SIDE_RIGHT,SIDE_TOP,SIDE_BOTTOM]:
+		box.set_texture_margin(side,slice)
+		box.set_content_margin(side,pad)
+	return box
+
+func _art(p:Control,key:String,minimum:Vector2) -> TextureRect:
+	var result:=TextureRect.new()
+	result.texture=ART.get(key)
+	result.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	result.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	result.custom_minimum_size=minimum
+	result.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	p.add_child(result)
+	return result
+
+func _bold(n:Label) -> Label:
+	n.add_theme_font_override("font",_headline)
+	return n
+
+func _caption(p:Control,text:String,tone:Color=MINT) -> Label:
+	return _bold(_txt(p,text,13,tone))
+
+func _chip(p:Control,label:String,tone:Color=LIGHT) -> Label:
+	var back:=PanelContainer.new()
+	var fill:=Color("#342a4d")
+	back.add_theme_stylebox_override("panel",_box(fill,14,LINE,1,7))
+	p.add_child(back)
+	return _bold(_txt(back,label,15,tone,false))
 
 func _txt(p:Control,t:String,sz:int=19,tone:Color=LIGHT,wrap:bool=true) -> Label:
 	var n:=Label.new(); n.text=t; n.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -146,23 +211,29 @@ func _col(p:Control,gap:int=6) -> VBoxContainer:
 	var n:=VBoxContainer.new();n.add_theme_constant_override("separation",gap);p.add_child(n);return n
 
 func _card(p:Control,fill:Color=TILE,pad:int=14) -> VBoxContainer:
-	var k:=PanelContainer.new(); k.add_theme_stylebox_override("panel",_box(fill,14,LINE,1,pad))
+	var k:=PanelContainer.new()
+	var style:=_box(fill,17,LINE,1,pad)
+	style.shadow_color=Color("#130d244d")
+	style.shadow_offset=Vector2(0,2);style.shadow_size=3
+	k.add_theme_stylebox_override("panel",style)
 	k.size_flags_horizontal=Control.SIZE_EXPAND_FILL;p.add_child(k)
-	return _col(k,6)
+	return _col(k,7)
 
 func _button(p:Control,t:String,cb:Callable,active:bool=false,narrow:bool=false) -> Button:
 	var n:=Button.new();n.text=t;n.clip_text=true
 	n.custom_minimum_size=Vector2(70 if narrow else 108,44)
 	n.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	n.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
 	n.add_theme_font_size_override("font_size",17)
+	n.add_theme_font_override("font",_headline)
 	n.add_theme_color_override("font_color",INK if active else LIGHT)
 	n.add_theme_color_override("font_hover_color",INK if active else LIGHT)
 	n.add_theme_color_override("font_pressed_color",INK)
 	n.add_theme_color_override("font_focus_color",INK if active else LIGHT)
-	n.add_theme_stylebox_override("normal",_box(MINT if active else TILE,10,LINE,0 if active else 1,7))
-	n.add_theme_stylebox_override("hover",_box(MINT.lightened(.10) if active else TILE.lightened(.08),10,LINE,0 if active else 1,7))
-	n.add_theme_stylebox_override("pressed",_box(MINT.darkened(.08),10,LINE,0,7))
-	n.add_theme_stylebox_override("focus",_box(Color.TRANSPARENT,10,MINT,2))
+	n.add_theme_stylebox_override("normal",_gloss(MINT_PLATE,18,8) if active else _box(TILE,15,LINE,1,9))
+	n.add_theme_stylebox_override("hover",_box(MINT.lightened(.11) if active else TILE.lightened(.105),15,LINE,0 if active else 1,9))
+	n.add_theme_stylebox_override("pressed",_box(MINT.darkened(.11),15,LINE,0,9))
+	n.add_theme_stylebox_override("focus",_box(Color.TRANSPARENT,15,MINT,2))
 	n.pressed.connect(cb);p.add_child(n);return n
 
 func _entry(p:Control,prompt:String,current:String,maxlen:int,changed:Callable) -> LineEdit:
@@ -171,43 +242,101 @@ func _entry(p:Control,prompt:String,current:String,maxlen:int,changed:Callable) 
 	f.virtual_keyboard_enabled=true
 	f.custom_minimum_size=Vector2(100,48);f.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	f.add_theme_font_size_override("font_size",19)
+	f.add_theme_color_override("font_color",LIGHT)
+	f.add_theme_color_override("font_placeholder_color",MUTED)
+	f.add_theme_color_override("caret_color",MINT)
+	f.add_theme_color_override("selection_color",Color("#765ab7"))
+	f.add_theme_color_override("font_selected_color",LIGHT)
 	f.add_theme_stylebox_override("normal",_box(BG,10,LINE,1,10))
 	f.add_theme_stylebox_override("focus",_box(BG,10,MINT,2,10))
 	f.text_changed.connect(changed);p.add_child(f);return f
 
 func _build_shell() -> void:
 	_free_children(self)
-	var dim:=ColorRect.new();dim.color=Color(0.03,.07,.07,.66);dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(dim)
-	_frame=PanelContainer.new();add_child(_frame)
-	_frame.anchor_left=.035;_frame.anchor_right=.965;_frame.anchor_top=.035;_frame.anchor_bottom=.965
-	_frame.add_theme_stylebox_override("panel",_box(BG,18,LINE,1,12))
-	var all:=_col(_frame,8)
+	var dim:=ColorRect.new();dim.color=Color("#110b268e");dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(dim)
+	_frame=PanelContainer.new();_frame.name="BloggerStudio";add_child(_frame)
+	_frame.anchor_left=.027;_frame.anchor_right=.973;_frame.anchor_top=.03;_frame.anchor_bottom=.97
+	var frame_style:=_box(Color("#211b37"),26,Color("#8b70b6"),2,14)
+	frame_style.shadow_color=Color("#13092399");frame_style.shadow_size=9;frame_style.shadow_offset=Vector2(0,5)
+	_frame.add_theme_stylebox_override("panel",frame_style)
+	var all:=_col(_frame,11)
 	var top:=_row(all,9)
-	var title:=_txt(top,"АТЕЛЬЕ  /  РАБОЧИЙ СТОЛ",18,MINT,false);title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	_clock=_txt(top,"",17,MUTED,false)
-	var exit:=_button(top,"Закрыть ПК",close_panel,false,true);exit.size_flags_horizontal=Control.SIZE_SHRINK_END;exit.custom_minimum_size.x=119
-	var h:=_row(all,14);h.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	var left_scroller:=ScrollContainer.new();left_scroller.custom_minimum_size.x=clampf(get_viewport_rect().size.x*0.15,137,220)
-	left_scroller.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;h.add_child(left_scroller)
+	_art(top,"create",Vector2(43,43))
+	var title:=_txt(top,"Blogger Studio",27,LIGHT,false)
+	title.add_theme_font_override("font",_display)
+	title.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	var time_panel:=PanelContainer.new()
+	time_panel.add_theme_stylebox_override("panel",_box(Color("#2e2448"),22,LINE,1,8))
+	top.add_child(time_panel)
+	_clock=_bold(_txt(time_panel,"",16,SOFT,false))
+	_clock.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	var balance_panel:=PanelContainer.new()
+	balance_panel.add_theme_stylebox_override("panel",_box(Color("#393053"),24,Color("#755e9a"),1,5))
+	top.add_child(balance_panel)
+	var money:=_row(balance_panel,3)
+	_art(money,"cash",Vector2(33,31))
+	_balance=_bold(_txt(money,"",19,GOLD,false))
+	_balance.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	var exit:=_button(top,"Закрыть ПК",close_panel,false,true)
+	exit.name="CloseStudio";exit.tooltip_text="Закрыть компьютер"
+	exit.size_flags_horizontal=Control.SIZE_SHRINK_END;exit.custom_minimum_size.x=117
+	exit.add_theme_font_size_override("font_size",15)
+	var h:=_row(all,12);h.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	var rail_panel:=PanelContainer.new()
+	rail_panel.custom_minimum_size.x=clampf(get_viewport_rect().size.x*.16,144,224)
+	rail_panel.add_theme_stylebox_override("panel",_box(Color("#231b39"),19,Color("#3a3057"),1,8))
+	h.add_child(rail_panel)
+	var left_scroller:=ScrollContainer.new()
+	left_scroller.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	left_scroller.follow_focus=true;rail_panel.add_child(left_scroller)
+	_style_scroll(left_scroller)
 	_rail=_col(left_scroller,6);_rail.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	var paper:=PanelContainer.new();paper.size_flags_horizontal=Control.SIZE_EXPAND_FILL;paper.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	paper.add_theme_stylebox_override("panel",_box(PANEL,15,LINE,1,12));h.add_child(paper)
-	var column:=_col(paper,6)
-	_scroll=ScrollContainer.new();_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;_scroll.follow_focus=true;column.add_child(_scroll)
-	_main=_col(_scroll,10);_main.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	_msg=_txt(column,"",17,MINT)
+	var paper:=PanelContainer.new()
+	paper.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	paper.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	paper.add_theme_stylebox_override("panel",_box(Color("#241d3c"),20,Color("#42345f"),1,12))
+	h.add_child(paper)
+	var column:=_col(paper,7)
+	_scroll=ScrollContainer.new()
+	_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;_scroll.follow_focus=true;column.add_child(_scroll)
+	_style_scroll(_scroll)
+	_main=_col(_scroll,11);_main.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_msg=_bold(_txt(column,"",16,MINT))
+	_msg.add_theme_stylebox_override("normal",_box(Color("#3a2f58"),14,LINE,1,8))
 	_top_values()
+
+func _style_scroll(scroll:ScrollContainer) -> void:
+	var bar:=scroll.get_v_scroll_bar()
+	bar.add_theme_stylebox_override("scroll",_box(Color("#181329"),5,LINE.darkened(.22),1,4))
+	bar.add_theme_stylebox_override("grabber",_box(Color("#876eaf"),5))
+	bar.add_theme_stylebox_override("grabber_highlight",_box(Color("#a58bc7"),5))
+	bar.add_theme_stylebox_override("grabber_pressed",_box(MINT,5))
 
 func _navigate(id:String) -> void:
 	_flush_form();_mode="";_job_id="";_notice="";_bad=false;_page=id;_content()
 
 func _leftnav() -> void:
 	_free_children(_rail)
-	for id in NAMES.keys():
+	_caption(_rail,"РАБОЧИЙ СТОЛ",MUTED)
+	for id in NAMES:
 		var b:=_button(_rail,String(NAMES[id]),_navigate.bind(id),_page==id,true)
-		b.custom_minimum_size.x=85
+		b.custom_minimum_size=Vector2(80,48)
+		b.icon=ART.get(id)
+		b.expand_icon=true
+		b.alignment=HORIZONTAL_ALIGNMENT_LEFT
+		b.add_theme_constant_override("icon_max_width",27)
+		b.add_theme_constant_override("h_separation",5)
+		b.add_theme_font_size_override("font_size",16 if get_viewport_rect().size.x>=1000 else 13)
+		b.tooltip_text=String(NAMES[id])
+	var d:=HSeparator.new();d.add_theme_stylebox_override("separator",_box(Color("#594773"),1));_rail.add_child(d)
+	_caption(_rail,"ПРИЛОЖЕНИЯ",MUTED)
 	var fd:=_button(_rail,"Доставка еды",_open_food,false,true)
-	fd.custom_minimum_size.x=85
+	fd.custom_minimum_size=Vector2(80,45)
+	fd.icon=ART["food"];fd.expand_icon=true;fd.alignment=HORIZONTAL_ALIGNMENT_LEFT
+	fd.add_theme_constant_override("icon_max_width",26)
+	fd.add_theme_constant_override("h_separation",5)
+	fd.add_theme_font_size_override("font_size",16 if get_viewport_rect().size.x>=1000 else 13)
 
 func _open_food() -> void:
 	_flush_form()
@@ -215,7 +344,9 @@ func _open_food() -> void:
 
 func _top_values() -> void:
 	if is_instance_valid(_clock):
-		_clock.text="День %d   ·   %s   ·   %s ₽" % [life.day(),life.clock_text(),_num(int(life.s.get("cash",0)))]
+		_clock.text="День %d  ·  %s" % [life.day(),life.clock_text()]
+	if is_instance_valid(_balance):
+		_balance.text=_num(int(life.s.get("cash",0)))+" ₽  "
 
 func _num(n:int) -> String:
 	var raw:=str(n);var out:=""
@@ -225,9 +356,14 @@ func _num(n:int) -> String:
 	return out
 
 func _heading(kicker:String,title:String,tagline:String="") -> void:
-	_txt(_main,kicker.to_upper(),15,MINT)
-	_txt(_main,title,28,LIGHT)
-	if not tagline.is_empty(): _txt(_main,tagline,18,MUTED)
+	var head:=_card(_main,Color("#3a2e57"),10)
+	var row:=_row(head,10)
+	_art(row,_page,Vector2(52,52))
+	var copy:=_col(row,2);copy.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_caption(copy,kicker.to_upper())
+	var title_label:=_txt(copy,title,29,LIGHT)
+	title_label.add_theme_font_override("font",_display)
+	if not tagline.is_empty():_txt(copy,tagline,16,MUTED)
 
 func _summary_key(s:Dictionary) -> String:
 	var w:Dictionary=s.get("work",{});var d:Dictionary=s.get("draft",{})
@@ -270,29 +406,52 @@ func _content(reset_scroll:bool=true) -> void:
 
 func _home(s:Dictionary) -> void:
 	var account:=String(s.get("name",""))
-	_heading("Личный кабинет", "Добро пожаловать" if account.is_empty() else account, "Ваше рабочее место для съёмки, монтажа и публикации роликов.")
+	var hero:=PanelContainer.new()
+	hero.name="StudioHero"
+	var skin:=_gloss(HERO_PLATE,25,17)
+	hero.add_theme_stylebox_override("panel",skin)
+	hero.custom_minimum_size.y=202
+	_main.add_child(hero)
+	var band:=_row(hero,6)
+	var words:=_col(band,5)
+	words.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	words.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	_caption(words,"ВАШ КАНАЛ" if not account.is_empty() else "ЛИЧНЫЙ КАБИНЕТ")
+	var name_label:=_txt(words,"Твой первый канал" if account.is_empty() else account,36 if get_viewport_rect().size.x>=1000 else 27)
+	name_label.add_theme_font_override("font",_display)
+	var d:Dictionary=s.get("draft",{})
+	_txt(words,"Придумай название и начни снимать." if account.is_empty() else ("Следом: %s." % STEPS.get(d.get("stage",""),"работа") if not d.is_empty() else "Сними то, что хочется показать."),17,SOFT)
+	var cta:=_button(words,"Создать канал" if account.is_empty() else "Открыть видеостудию",_navigate.bind("create"),true)
+	cta.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+	cta.custom_minimum_size.x=182 if account.is_empty() else 220
+	var visual:=TextureRect.new()
+	visual.texture=HERO;visual.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;visual.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	visual.custom_minimum_size=Vector2(clampf(get_viewport_rect().size.x*.31,132.,418.),140.)
+	visual.mouse_filter=Control.MOUSE_FILTER_IGNORE;band.add_child(visual)
 	_work(s)
-	if account.is_empty():
-		var c:=_card(_main); _txt(c,"Первый канал",21)
-		_txt(c,"Придумайте название. Вы начнёте без подписчиков, а первый ролик станет отправной точкой.",17,MUTED)
-		_button(c,"Создать канал",_navigate.bind("create"),true)
-	else:
-		var d:Dictionary=s.get("draft",{})
-		var c:=_card(_main);_txt(c,"Сейчас в студии",16,MINT)
-		_txt(c,String(d.get("idea_name","Новый ролик")),23)
-		_txt(c,"Выберите идею и подготовьте съёмку." if d.is_empty() else "Следом: %s." % STEPS.get(d.get("stage",""),"работа"),17,MUTED)
-		_button(c,"Открыть видеостудию",_navigate.bind("create"),true)
-	var c:=_card(_main);_txt(c,"Биржа монтажа",21)
-	_txt(c,"Зарабатывайте на чужих роликах, пока растёт собственный канал.",17,MUTED)
-	_button(c,"Посмотреть заказы",_navigate.bind("jobs"))
-	var stat:=_row(_main,7)
-	_metric(stat,"Подписчики",_num(int(s.get("subscribers",0))))
-	_metric(stat,"Ролики",str((s.get("publications",[]) as Array).size()))
-	_metric(stat,"Просмотры",_num(int(s.get("views",0))))
+	var stat:=_row(_main,9)
+	_metric(stat,"Подписчики",_num(int(s.get("subscribers",0))),"audience")
+	_metric(stat,"Ролики",str((s.get("publications",[]) as Array).size()),"create")
+	_metric(stat,"Просмотры",_num(int(s.get("views",0))),"views")
+	var c:=_card(_main,Color("#392c55"),12)
+	var row:=_row(c,10)
+	_art(row,"jobs",Vector2(65,65))
+	var copy:=_col(row,3);copy.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_bold(_txt(copy,"Биржа монтажа",22))
+	_txt(copy,"Зарабатывай на монтаже чужих роликов.",17,MUTED)
+	var jobs:=_button(row,"Посмотреть заказы",_navigate.bind("jobs"),false)
+	jobs.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	jobs.size_flags_horizontal=Control.SIZE_SHRINK_END
+	jobs.custom_minimum_size.x=190
 
-func _metric(p:Control,caption:String,value:String) -> void:
-	var c:=_card(p,TILE,9);_txt(c,value,24,LIGHT)
-	_txt(c,caption,16,MUTED)
+func _metric(p:Control,caption:String,value:String,key:String="stats") -> void:
+	var c:=_card(p,TILE,10)
+	var r:=_row(c,7)
+	_art(r,key,Vector2(43,47))
+	var words:=_col(r,1)
+	words.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_bold(_txt(words,value,25,LIGHT))
+	_txt(words,caption,15,MUTED)
 
 func _create_account() -> void:
 	_result(channel.create_channel(_channel_text),true)
@@ -311,9 +470,12 @@ func _active_work(s:Dictionary) -> bool:
 func _work(s:Dictionary) -> void:
 	var w:Dictionary=s.get("work",{})
 	if w.is_empty(): return
-	var c:=_card(_main,Color("#294943"),12)
-	_txt(c,"В РАБОТЕ",15,MINT)
-	_txt(c,String(w.get("label","Выполняется заказ")),21)
+	var c:=_card(_main,Color("#3d315d"),12)
+	var row:=_row(c,9)
+	_art(row,"energy",Vector2(40,40))
+	var text:=_col(row,3)
+	_caption(text,"В РАБОТЕ")
+	_bold(_txt(text,String(w.get("label","Выполняется заказ")),21))
 	_progress=ProgressBar.new();_progress.custom_minimum_size.y=8;_progress.show_percentage=false;_progress.max_value=100
 	_progress.add_theme_stylebox_override("background",_box(BG,4))
 	_progress.add_theme_stylebox_override("fill",_box(MINT,4))
@@ -331,7 +493,7 @@ func _studio(s:Dictionary) -> void:
 	var d:Dictionary=s.get("draft",{})
 	_heading("Творческая мастерская","Видеостудия")
 	if String(s.get("name","")).is_empty():
-		var c:=_card(_main);_txt(c,"Название вашего канала",22)
+		var c:=_card(_main);_bold(_txt(c,"Название вашего канала",23))
 		_txt(c,"Его зрители увидят рядом с каждым роликом.",17,MUTED)
 		var editor:=_entry(c,"Например: Тихий кадр",_channel_text,36,func(v:String): _channel_text=v)
 		editor.text_submitted.connect(func(_v:String):_create_account())
@@ -353,7 +515,7 @@ func _new_draft() -> void:
 		for each in channel.topics():
 			var d:Dictionary=each
 			var c:=_card(_main)
-			var r:=_row(c);var a:=_txt(r,String(d.get("name","")),21);a.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+			var r:=_row(c);var a:=_bold(_txt(r,String(d.get("name","")),21));a.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 			_txt(r,"Интерес %d / 100" % int(d.get("interest",0)),16,MINT,false)
 			_button(c,"Посмотреть идеи",_choose_topic.bind(String(d.get("id",""))))
 	else:
@@ -378,19 +540,51 @@ func _begin_draft(id:String) -> void:
 	if bool(r.get("ok",false)): _topic="";_effort=1;_mode=""
 	_result(r,false);_content()
 
+func _stage_strip(p:Control,stage:String) -> void:
+	var current:=STEP_ORDER.find(stage)
+	var r:=_row(p,5)
+	for i in STEP_ORDER.size():
+		var selection:=i==current
+		var complete:=current>i
+		var lane:=_card(r,Color("#4c3a6e") if selection else BG,6)
+		_caption(lane,("✓" if complete else "0"+str(i+1)),MINT if selection or complete else MUTED)
+		_bold(_txt(lane,STEPS[STEP_ORDER[i]],15,LIGHT if selection else SOFT))
+
+func _timing_bar(p:Control,title:String,value:float,selected:bool) -> void:
+	var r:=_row(p,7)
+	r.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	var l:=_txt(r,title,14,MINT if selected else MUTED,false)
+	l.custom_minimum_size.x=77 if not title.is_empty() else 0; l.visible=not title.is_empty()
+	var meter:=ProgressBar.new()
+	meter.max_value=1.0;meter.value=clampf(value,0.0,1.0)
+	meter.show_percentage=false;meter.custom_minimum_size=Vector2(18,9)
+	meter.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	meter.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	meter.add_theme_stylebox_override("background",_box(Color("#221935"),5))
+	meter.add_theme_stylebox_override("fill",_box(MINT if selected else Color("#a080d3"),5))
+	r.add_child(meter)
+
 func _production(d:Dictionary) -> void:
 	var stage:=String(d.get("stage","prepare"))
-	var c:=_card(_main)
-	_txt(c,String(d.get("topic_name","")).to_upper(),15,MINT);_txt(c,String(d.get("idea_name","Ролик")),24)
-	var step_num:=int({"prepare":1,"record":2,"edit":3}.get(stage,1))
-	_txt(c,"Этап %d из 4  ·  %s" % [step_num,STEPS.get(stage,"Производство")],18,GOLD)
-	var description:={"prepare":"Соберите материал, продумайте план и найдите удачную подачу.","record":"Выберите темп съёмки. Камера, микрофон и свет влияют на исходную запись.","edit":"Соберите сюжет и обработайте звук. Скорость зависит от комплектующих и навыка монтажа."}
-	_txt(c,String(description.get(stage,"")),17,MUTED)
-	_txt(_main,"Темп работы",19)
+	var c:=_card(_main,Color("#41315d"),11)
+	_caption(c,String(d.get("topic_name","")).to_upper())
+	_bold(_txt(c,String(d.get("idea_name","Ролик")),24))
+	_stage_strip(c,stage)
+	var description:={ "prepare":"Соберите материал, продумайте план и найдите удачную подачу.", "record":"Камера, микрофон и свет влияют на исходную запись.", "edit":"Соберите сюжет и обработайте звук. Скорость зависит от комплектующих и навыка монтажа."}
+	_txt(c,String(description.get(stage,"")),16,MUTED)
+	var workbench:=_card(_main,Color("#302647"),9)
+	_caption(workbench,"МОНТАЖНЫЙ СТОЛ" if stage=="edit" else "ПЛАН РАБОТЫ")
+	var panel:=_row(workbench,9)
+	var art:=_art(panel,"create",Vector2(62,63));art.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	var timing:=_col(panel,5);timing.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	var minutes:=int(channel.stage_minutes(stage,_effort))
+	var high:=maxi(1,int(channel.stage_minutes(stage,2)))
+	for i in range(3):
+		var length:=int(channel.stage_minutes(stage,i))
+		_timing_bar(timing,["Быстро","Обычно","Тщательно"][i],float(length)/high,_effort==i)
 	var r:=_row(_main,6)
 	for i in range(3): _button(r,["Быстро","Обычно","Тщательно"][i],_set_effort.bind(i),_effort==i,true)
-	var minutes:=int(channel.stage_minutes(stage,_effort))
-	_txt(_main,["Меньше времени на этап; качество работы ниже.","Сбалансированный темп работы.","Больше времени на проработку; результат качественнее."][_effort],17,MUTED)
+	_txt(_main,["Меньше времени на этап; качество работы ниже.","Сбалансированный темп работы.","Больше времени на проработку; результат качественнее."][_effort],16,MUTED)
 	_txt(_main,"Продолжительность: %d игр. мин.  ·  Энергия сейчас: %d / 100" % [minutes,roundi(float(life.s.get("energy",0)))],17,MUTED)
 	_button(_main,{"prepare":"Начать подготовку","record":"Начать съёмку","edit":"Начать монтаж"}.get(stage,"Начать"),_start_stage.bind(stage),true)
 
@@ -429,24 +623,27 @@ func _set_cover(id:String) -> void:
 
 func _cover(p:Control,info:Dictionary,variant:int,min_height:float=74) -> void:
 	var a:=CoverArt.new()
-	a.tint=Color.from_string(str(info.get("color","538480")),Color("#52877c"));a.variant=variant
+	a.tint=Color.from_string(str(info.get("color","538480")),Color("#6c529a"));a.variant=variant; a.badge=str(info.get("name",""))
 	a.custom_minimum_size=Vector2(45,min_height)
 	a.mouse_filter=Control.MOUSE_FILTER_IGNORE;p.add_child(a)
 
 func _publish_ui(d:Dictionary) -> void:
 	var f:=_publish_form(d);var covers:Array=channel.covers()
-	_txt(_main,"04 / Название и обложка",22)
-	_txt(_main,"Монтаж готов. Осталось оформить ролик «%s»." % d.get("idea_name",""),17,MUTED)
-	_entry(_main,"Как назвать ролик?",str(f.get("title","")),64,_update_title)
+	var form:=_card(_main,Color("#41315d"),12)
+	_caption(form,"ОФОРМЛЕНИЕ ПУБЛИКАЦИИ")
+	_bold(_txt(form,"Название и обложка",23))
+	_stage_strip(form,"publish")
+	_txt(form,"Монтаж готов. Осталось оформить ролик «%s»." % d.get("idea_name",""),17,MUTED)
+	_entry(form,"Как назвать ролик?",str(f.get("title","")),64,_update_title)
 	var row:=_row(_main,7)
 	for i in range(covers.size()):
 		# For more than three designs wrap into a fresh row, never shrink touch targets.
 		if i>0 and i%3==0: row=_row(_main,7)
 		var info:Dictionary=covers[i]
 		var id:=str(info.get("id",""));var selected:=id==str(f.get("cover",""))
-		var card:=_card(row,Color("#294842") if selected else TILE,7)
+		var card:=_card(row,Color("#454069") if selected else TILE,7)
 		_cover(card,info,i)
-		_txt(card,str(info.get("name","")),17)
+		_bold(_txt(card,str(info.get("name","")),17))
 		_button(card,"Выбрано" if selected else "Выбрать",_set_cover.bind(id),selected,true)
 	_button(_main,"Опубликовать ролик",_publish,true)
 
@@ -474,9 +671,12 @@ func _jobs(s:Dictionary) -> void:
 	if jobs.is_empty(): _txt(_main,"На сегодня заказов нет. Проверьте предложения на следующий игровой день.",17,MUTED)
 
 func _job_offer(d:Dictionary,review:bool) -> void:
-	var c:=_card(_main)
-	if review: _txt(c,"ПОДТВЕРЖДЕНИЕ ЗАКАЗА",16,GOLD)
-	_txt(c,str(d.get("name","Заказ")),22)
+	var c:=_card(_main,Color("#433360") if review else TILE)
+	var row:=_row(c,9)
+	_art(row,"jobs",Vector2(52,52))
+	var copy:=_col(row,3);copy.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_caption(copy,"ПОДТВЕРЖДЕНИЕ ЗАКАЗА" if review else "КОНТРАКТ НА МОНТАЖ",GOLD if review else MINT)
+	_bold(_txt(copy,str(d.get("name","Заказ")),22))
 	_txt(c,str(d.get("description","")),17,MUTED)
 	_txt(c,"%s ₽   ·   %d игр. мин.   ·   Монтаж: ур. %d" % [_num(int(d.get("pay",0))),int(d.get("minutes",0)),int(d.get("level",1))],18,MINT)
 	if d.has("energy_cost"): _txt(c,"Расход энергии: %d" % int(d.energy_cost),16,MUTED)
@@ -504,19 +704,38 @@ func _analytics(s:Dictionary) -> void:
 	set_meta("shown_views",int(s.get("views",0)))
 	_heading("Канал / статистика",str(s.get("name","")) if str(s.get("name",""))!="" else "Аналитика", "Опубликованные ролики продолжают собирать просмотры с течением игрового времени.")
 	var r:=_row(_main,7)
-	_metric(r,"Просмотры",_num(int(s.get("views",0))))
-	_metric(r,"Подписчики",_num(int(s.get("subscribers",0))))
-	_metric(r,"Доход",_num(int(s.get("income",0)))+" ₽")
+	_metric(r,"Просмотры",_num(int(s.get("views",0))),"views")
+	_metric(r,"Подписчики",_num(int(s.get("subscribers",0))),"audience")
+	_metric(r,"Доход",_num(int(s.get("income",0)))+" ₽","cash")
 	var res:=_row(_main,7)
 	_metric(res,"Отметки «Нравится»",_num(int(s.get("likes",0))))
 	_metric(res,"Комментарии",_num(int(s.get("comments",0))))
-	var skills:=_card(_main);_txt(skills,"Навыки автора",21)
+	var vids:Array=s.get("publications",[])
+	var analytics:=_card(_main,Color("#3b2d57"),12)
+	_caption(analytics,"ОХВАТ КАНАЛА")
+	_bold(_txt(analytics,"Просмотры по роликам",21))
+	if vids.is_empty():
+		_txt(analytics,"Здесь появятся данные после первой публикации.",17,MUTED)
+	else:
+		var high:=1
+		var count:=mini(5,vids.size())
+		for i in count: high=maxi(high,int(vids[i].get("views",0)))
+		for i in count:
+			var video:Dictionary=vids[i]
+			var rr:=_row(analytics,7)
+			var title:=_txt(rr,str(video.get("title","Без названия")),15,SOFT,false)
+			title.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+			title.custom_minimum_size.x=110;title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+			var track:=_row(rr,1);track.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+			_timing_bar(track,"",float(video.get("views",0))/high,i==0)
+			var views:=_bold(_txt(rr,_num(int(video.get("views",0))),16,MINT,false))
+			views.custom_minimum_size.x=40;views.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	var skills:=_card(_main);_bold(_txt(skills,"Навыки автора",21))
 	for e in channel.skill_info():
 		var rr:=_row(skills,10)
 		var v:=_txt(rr,"%s · ур. %d" % [str(e.get("name","")),int(e.get("level",1))],18);v.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		_txt(rr,"%d / %d опыта" % [int(e.get("xp",0)),int(e.get("next",1))],16,MINT,false)
-	var vids:Array=s.get("publications",[])
-	_txt(_main,"Библиотека роликов · %d" % vids.size(),22)
+	_bold(_txt(_main,"Библиотека роликов · %d" % vids.size(),22))
 	if vids.is_empty(): _txt(_main,"После публикации здесь появится ролик с его обложкой и результатами.",17,MUTED);return
 	var covers:Array=channel.covers()
 	_stats_page=clampi(_stats_page,0,maxi(0,ceili(vids.size()/6.0)-1))
@@ -555,7 +774,10 @@ func _equipment() -> void:
 			var part:Variant=names[tier]
 			tier_txt=str(part.get("name","")) if part is Dictionary else str(part)
 		var c:=_card(_main,TILE,10)
-		var r:=_row(c,8);var a:=_txt(r,str(spec.get("name",key)),19);a.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		_txt(r,"Ур. %d" % (tier+1),17,MINT,false)
+		var r:=_row(c,8)
+		_art(r,"gear" if key in ["cpu","gpu","ram"] else "settings",Vector2(38,38))
+		var a:=_bold(_txt(r,str(spec.get("name",key)),20));a.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		a.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+		_chip(r,"Ур. %d" % (tier+1),MINT)
 		if tier_txt!="": _txt(c,tier_txt,17,MUTED)
 		_txt(c,str(spec.get("effect","")),16,MUTED)

@@ -1,5 +1,6 @@
 extends Control
 ## Solid, readable overlay. Ordinary Godot buttons are usable by both touch and mouse.
+const ATELIER := preload("res://ui57_system_theme.gd")
 const GRID := [
 	["fps","Частота кадров",["30 к/с","60 к/с"]],
 	["scale","Фиксированное 3D",["50%","55%","60%","65%","70%","80%","85%","95%","100%","110%"]],
@@ -27,38 +28,42 @@ func _show_option(key:String)->bool:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter=Control.MOUSE_FILTER_STOP
-	dim.color=Color("091518ba")
+	dim.color=ATELIER.SCRIM
 	add_child(dim)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	add_child(card)
 	card.size=Vector2(706,626)
-	card.add_theme_stylebox_override("panel",_box(Color("172a2ffb"),Color("548779"),22,1))
-	_label("Графика",29,22,400,40,29,Color("f2fbf6"))
+	card.add_theme_stylebox_override("panel",ATELIER.card())
+	ATELIER.rule(card,Vector2(29,0),62,true)
+	var heading := _label("Графика",29,22,400,40,29,ATELIER.PAPER)
+	heading.add_theme_font_override("font",ATELIER.title_font(heading.get_theme_font("font")))
 	close_button=_button("Готово",553,20,124,47,19)
 	close_button.name="GraphicsDone"
+	_skin(close_button,true)
 	close_button.pressed.connect(graphics.close)
 	for i in 4:
 		var b := _button(graphics.NAMES[i],29+164*i,80,155,48,20)
 		b.name="GraphicsPreset"+str(i)
 		b.pressed.connect(_preset.bind(i))
 		preset_buttons.append(b)
-	summary=_label("",29,139,648,43,17,Color("c0d8ce"))
-	var line:=ColorRect.new();line.color=Color("52766caa");card.add_child(line);line.position=Vector2(29,190);line.size=Vector2(648,1)
+	summary=_label("",29,139,648,43,17,ATELIER.MUTED)
+	ATELIER.rule(card,Vector2(29,190),648)
 	for i in GRID.size():
 		var entry: Array = GRID[i]
 		if not _show_option(entry[0]):continue
 		var y: float = 192+39*i
-		_label(entry[1],31,y,341,41,20,Color("ecf2ed"))
+		ATELIER.rule(card,Vector2(29,y+39),332)
+		_label(entry[1],31,y,341,41,20,ATELIER.PAPER)
 		var p := _button("",377,y+2,300,37,18)
 		p.name="GraphicsOption_"+entry[0]
 		p.pressed.connect(_cycle.bind(entry[0]))
 		value_buttons[entry[0]]=p
-	status_line=_label("",29,544,648,28,17,Color("c9e6d9"))
+	status_line=_label("",29,544,648,28,17,ATELIER.MINT)
 	auto_button=_button("Автоподбор",29,574,211,43,19)
 	auto_button.name="GraphicsAutoTune"
 	auto_button.pressed.connect(_auto)
-	_label("Замер в квартире, до 20 секунд.",260,574,417,43,17,Color("a8c8bc"))
+	_label("Замер в квартире, до 20 секунд.",260,574,417,43,17,ATELIER.MUTED)
 	resized.connect(_layout)
 	graphics.changed.connect(refresh)
 	graphics.calibration_status.connect(func(msg: String):status_line.text=msg)
@@ -134,24 +139,7 @@ func _button(word: String,x: float,y: float,w: float,h: float,font: int) -> Butt
 	return btn
 
 func _skin(btn: Button,active: bool) -> void:
-	var ink := Color("102b23") if active else Color("eefaf4")
-	for part in ["normal","hover","pressed"]:
-		var panel_color := Color("8cddbf") if active else Color("25413f")
-		if part=="hover":panel_color=panel_color.lightened(.11)
-		if part=="pressed":panel_color=panel_color.darkened(.16)
-		btn.add_theme_stylebox_override(part,_box(panel_color,Color("72ab99"),12,1))
-		btn.add_theme_color_override("font_"+part+"_color",ink)
-	btn.add_theme_color_override("font_color",ink)
-	btn.add_theme_stylebox_override("disabled",_box(Color("273737"),Color("62817b"),12,1))
-	btn.add_theme_color_override("font_disabled_color",Color("9fb5ac"))
-
-func _box(fill: Color,border: Color,r: int,w: int) -> StyleBoxFlat:
-	var st:=StyleBoxFlat.new()
-	st.bg_color=fill
-	st.border_color=border
-	st.set_border_width_all(w)
-	st.set_corner_radius_all(r)
-	return st
+	ATELIER.button(btn,active,14)
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if visible and event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
