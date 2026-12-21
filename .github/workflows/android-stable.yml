@@ -1,0 +1,167 @@
+name: Blogger Life Android stable release
+
+# Push only the reviewed release commit to this dedicated, protected branch.
+# A workflow_dispatch event would require this file to live on the default branch.
+on:
+  push:
+    branches:
+      - delivery/stable57-apk
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blogger-life-android-stable
+  cancel-in-progress: false
+
+jobs:
+  unsigned:
+    if: github.repository == 'agressor9797-beep/Blogger-Life' && github.ref == 'refs/heads/delivery/stable57-apk' && github.event.deleted == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    outputs:
+      sha256: ${{ steps.build.outputs.sha256 }}
+      artifact_id: ${{ steps.handoff.outputs.artifact-id }}
+    steps:
+      - name: Fetch and verify exact protected source
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/atelier"
+          git init "$root"
+          git -C "$root" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -C "$root" config remote.origin.promisor true
+          git -C "$root" config remote.origin.partialclonefilter blob:none
+          git -C "$root" fetch --no-tags --filter=blob:none origin "$GITHUB_SHA"
+          git -C "$root" checkout --detach FETCH_HEAD
+          test "$(git -C "$root" rev-parse HEAD)" = "$GITHUB_SHA"
+          git -C "$root" merge-base --is-ancestor c55a774f5644622ca9baa94b6fad4c0bb1736a8d "$GITHUB_SHA"
+          cd "$root"
+          git ls-remote --refs --tags origin 'refs/tags/atelier-android-stable-*' | python3 tools/android_release_policy.py guard ci/android-stable.json
+      - name: Build unsigned and verify digest
+        id: build
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/atelier"
+          export JAVA_HOME="${JAVA_HOME_17_X64:-${JAVA_HOME:?}}"
+          export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?}}"
+          export ANDROID_BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          if ! test -x "$ANDROID_BUILD_TOOLS/aapt"; then sdkmanager 'build-tools;35.0.0'; fi
+          if ! test -x "$ANDROID_HOME/platform-tools/adb"; then sdkmanager platform-tools; fi
+          if ! test -f "$ANDROID_HOME/platforms/android-35/android.jar"; then sdkmanager 'platforms;android-35'; fi
+          mkdir -p "$RUNNER_TEMP/stable-unsigned"
+          apk="$RUNNER_TEMP/stable-unsigned/unsigned.apk"
+          bash "$root/tools/build-android-stable.sh" "$root" "$root/ci/android-stable.json" "$apk"
+          read -r digest _ < <(sha256sum "$apk")
+          printf 'sha256=%s\n' "$digest" >>"$GITHUB_OUTPUT"
+      - name: Hand off verified unsigned APK without credentials
+        id: handoff
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: stable-unsigned-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stable-unsigned/unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  release:
+    if: github.repository == 'agressor9797-beep/Blogger-Life' && github.ref == 'refs/heads/delivery/stable57-apk'
+    needs: unsigned
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: android-production
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch exact signing instructions and verify release number
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/atelier"
+          git init "$root"
+          git -C "$root" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -C "$root" config remote.origin.promisor true
+          git -C "$root" config remote.origin.partialclonefilter blob:none
+          git -C "$root" fetch --depth=1 --no-tags --filter=blob:none origin "$GITHUB_SHA"
+          git -C "$root" checkout --detach FETCH_HEAD
+          test "$(git -C "$root" rev-parse HEAD)" = "$GITHUB_SHA"
+          cd "$root"
+          git ls-remote --refs --tags origin 'refs/tags/atelier-android-stable-*' | python3 tools/android_release_policy.py guard ci/android-stable.json
+      - name: Get unsigned build from this run only
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ needs.unsigned.outputs.artifact_id }}
+          path: ${{ runner.temp }}/stable-unsigned
+      - name: Prepare and verify official signing tools
+        run: |
+          set -euo pipefail
+          curl -fLsS --retry 2 https://dl.google.com/android/repository/build-tools_r35_linux.zip -o "$RUNNER_TEMP/build-tools.zip"
+          printf '%s  %s\n' 'bd3a4966912eb8b30ed0d00b0cda6b6543b949d5ffe00bea54c04c81e1561d88' "$RUNNER_TEMP/build-tools.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/build-tools.zip" -d "$RUNNER_TEMP/stable-sdk"
+      - name: Verify the previous stable APK still has this permanent signer
+        id: lineage
+        env:
+          ATELIER_ANDROID_SIGNER_SHA256: ${{ vars.ATELIER_ANDROID_SIGNER_SHA256 }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/atelier"
+          plan=ci/android-stable.json
+          previous=$(git ls-remote --refs --tags origin 'refs/tags/atelier-android-stable-*' | python3 tools/android_release_policy.py previous "$plan")
+          printf 'previous=%s\n' "$previous" >>"$GITHUB_OUTPUT"
+          if [[ -z "$previous" ]]; then exit 0; fi # guarded: only version 100 and no stable tags
+          [[ "$ATELIER_ANDROID_SIGNER_SHA256" =~ ^[0-9A-Fa-f]{64}$ ]]
+          pin=${ATELIER_ANDROID_SIGNER_SHA256,,}
+          sdk="$RUNNER_TEMP/stable-sdk/android-15"
+          old="$RUNNER_TEMP/previous-stable.apk"
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/atelier-android-stable-$previous/Atelier-Android-$previous.apk"
+          curl -fLsS --retry 2 "$url" -o "$old"
+          python3 tools/android_release_policy.py verify-previous "$plan" --previous-code "$previous" --aapt "$sdk/aapt" --apk "$old"
+          verified=$("$sdk/apksigner" verify --verbose --print-certs "$old")
+          grep -Fxq 'Verified using v2 scheme (APK Signature Scheme v2): true' <<<"$verified"
+          grep -Fxq 'Verified using v3 scheme (APK Signature Scheme v3): true' <<<"$verified"
+          grep -Fxq 'Number of signers: 1' <<<"$verified"
+          grep -Fxq "Signer #1 certificate SHA-256 digest: $pin" <<<"$verified" || {
+            echo 'Previous stable APK uses a different signer; refusing to publish an incompatible update.' >&2
+            exit 1
+          }
+      - name: Sign with protected and pinned permanent key
+        env:
+          ATELIER_ANDROID_SIGNING: ${{ secrets.ATELIER_ANDROID_SIGNING }}
+          ATELIER_ANDROID_SIGNER_SHA256: ${{ vars.ATELIER_ANDROID_SIGNER_SHA256 }}
+          UNSIGNED_SHA256: ${{ needs.unsigned.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/atelier"
+          plan="$root/ci/android-stable.json"
+          apk="$RUNNER_TEMP/stable-unsigned/unsigned.apk"
+          [[ "$UNSIGNED_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          printf '%s  %s\n' "$UNSIGNED_SHA256" "$apk" | sha256sum -c -
+          export JAVA_HOME="${JAVA_HOME_17_X64:-${JAVA_HOME:?}}"
+          export ANDROID_BUILD_TOOLS="$RUNNER_TEMP/stable-sdk/android-15"
+          mkdir -p "$RUNNER_TEMP/stable-release"
+          bash "$root/tools/sign-android-stable.sh" "$plan" "$apk" "$RUNNER_TEMP/stable-release/verified.apk"
+      - name: Publish new immutable identity without overwriting existing releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERIFIED_PREVIOUS: ${{ steps.lineage.outputs.previous }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/atelier"
+          plan=ci/android-stable.json
+          current=$(git ls-remote --refs --tags origin 'refs/tags/atelier-android-stable-*' | python3 tools/android_release_policy.py previous "$plan")
+          [[ "$current" == "$VERIFIED_PREVIOUS" ]] || {
+            echo 'Stable release lineage changed during this run; refusing to publish.' >&2
+            exit 1
+          }
+          metadata=$(python3 tools/android_release_policy.py plan "$plan")
+          mapfile -t fields <<<"$metadata"
+          code=${fields[0]}
+          name=${fields[1]}
+          tag=${fields[3]}
+          python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["notes"])' "$plan" >"$RUNNER_TEMP/stable-notes.md"
+          printf '\nAndroid 8.0+, ARM64/ARMv7, OpenGL ES 3.\n\nИсходники: https://github.com/%s/tree/%s\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" >>"$RUNNER_TEMP/stable-notes.md"
+          cd "$RUNNER_TEMP/stable-release"
+          apk="Atelier-Android-${code}.apk"
+          mv -- verified.apk "$apk"
+          sha256sum "$apk" >SHA256SUMS.txt
+          gh release create "$tag" "$apk" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --latest --title "Blogger Life Atelier · Android $name ($code)" \
+            --notes-file "$RUNNER_TEMP/stable-notes.md"
