@@ -157,14 +157,15 @@ void fragment(){
  if(kind==0 && long_jeans && !portrait && UV2.y>.158 && UV2.y<1.028)discard;
  if(kind==0 && denim && !portrait && UV2.y>.855 && UV2.y<1.028) discard;
  vec3 c=texture(tex,UV,atelier_texture_bias).rgb;
- if(satin_bottom && kind==0 && !portrait){
-  float mask=smoothstep(.82,.87,UV2.y)*(1.-smoothstep(.988,1.035,UV2.y));
-  vec3 skin=OUTPUT_IS_SRGB?vec3(.725,.614,.565):vec3(.485,.335,.279);
-  // Correct only the warm legacy pigment under the narrower 3D cut.
-  // Preserve unaffected skin colour gradients and physical shadow response.
-  float warmth=(c.r-c.b)/max(.001,c.r);
-  float baked=OUTPUT_IS_SRGB?smoothstep(.205,.343,warmth):smoothstep(.398,.609,warmth);
-  c=mix(c,skin*(.96+.055*clamp(c.r/(OUTPUT_IS_SRGB?.69:.434),.6,1.1)),mask*baked);
+ // The source atlas has an ochre waistband, including the mip fringes.
+ // Restore the adjacent neutral skin gradient in bind space before dye,
+ // pores, visibility and lighting. No UV seam or animated mask boundary.
+ if((ash_cargo || satin_bottom) && kind==0 && !portrait){
+  float region=smoothstep(.675,.737,UV2.y)*(1.-smoothstep(1.014,1.038,UV2.y));
+  float waist=smoothstep(.80,1.025,UV2.y);
+  vec3 thigh=OUTPUT_IS_SRGB?vec3(.72549,.61961,.57647):vec3(.48515,.34191,.29177);
+  vec3 abdomen=OUTPUT_IS_SRGB?vec3(.72549,.60784,.55294):vec3(.48515,.32778,.26636);
+  c=mix(c,mix(thigh,abdomen,waist),region);
  }
  vec2 atlas_dx=dFdx(UV),atlas_dy=dFdy(UV);
  if(portrait && pos.z>.04)c=expression_color(c,UV2,UV,atlas_dx,atlas_dy);

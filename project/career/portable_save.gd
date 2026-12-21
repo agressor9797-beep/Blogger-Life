@@ -11,7 +11,7 @@ const APPEARANCE_LIMITS := {"skin":5,"eye":3,"hair":4,"hue":8,"tips":8,"color":1
 	"linen":10,"leather":10,"strap":10,"quality":3,"foot":4,"vest":4,"denims":5,"hosiery":2,"hosiery_color":2}
 const APPEARANCE_SLIDERS := ["roots","ombre","length","volume","density","waist","hip","shoulder","height",
 	"weight","muscle","face","eyeSize","lips","nose","chin","jaw","cheekHeight","cheeks","chinWidth",
-	"eyeTilt","spacing","browHeight","arch","noseLength","noseWidth","mouth","chest","arms","legs","legLength","torso"]
+	"eyeTilt","spacing","browHeight","arch","noseLength","noseWidth","mouth","chest","chestLift","chestSpacing","seatCurve","seatLift","arms","legs","legLength","torso"]
 
 static func failure(message: String) -> Dictionary:
 	return {"ok":false,"message":message}

@@ -5,17 +5,19 @@ const GROUPS={
  "Контур":{"face":"Ширина лица","jaw":"Форма челюсти","cheekHeight":"Высота скул","cheeks":"Выраженность скул","chin":"Длина подбородка","chinWidth":"Ширина подбородка"},
  "Глаза":{"eyeSize":"Размер глаз","eyeTilt":"Наклон глаз","spacing":"Расстояние между глазами","browHeight":"Высота бровей","arch":"Изгиб бровей"},
  "Нос и губы":{"nose":"Выступ носа","noseLength":"Длина носа","noseWidth":"Ширина носа","lips":"Объём губ","mouth":"Ширина губ"},
- "Фигура":{"height":"Рост","weight":"Телосложение","muscle":"Мускулатура","waist":"Талия","hip":"Ширина бёдер"},
- "Пропорции":{"shoulder":"Ширина плеч","chest":"Объём груди","arms":"Объём рук","legs":"Объём ног","legLength":"Длина ног","torso":"Длина туловища"}}
+ "Фигура":{"height":"Рост","weight":"Телосложение","muscle":"Мускулатура","waist":"Талия"},
+ "Пропорции":{"shoulder":"Ширина плеч","arms":"Объём рук","legs":"Объём ног","legLength":"Длина ног","torso":"Длина туловища"},
+ "Формы":{"chest":"Объём груди","chestLift":"Высота груди","chestSpacing":"Расстояние между грудями","hip":"Ширина бёдер","seatCurve":"Объём ягодиц","seatLift":"Высота ягодиц"}}
 const PRESETS={
- "Мягкий":{"face":64,"jaw":60,"chin":32,"cheeks":67,"eyeSize":65,"eyeTilt":37,"browHeight":59,"mouth":57,"height":39,"weight":57,"hip":61,"shoulder":34,"waist":46,"chest":60},
- "Спортивный":{"face":47,"jaw":71,"chinWidth":69,"eyeSize":34,"eyeTilt":63,"arch":33,"nose":56,"mouth":64,"height":58,"muscle":82,"shoulder":69,"arms":62,"legs":65,"waist":41,"torso":61},
- "Утончённый":{"face":24,"jaw":26,"chin":63,"cheekHeight":69,"cheeks":71,"eyeTilt":74,"browHeight":63,"arch":73,"noseWidth":30,"lips":60,"height":63,"weight":25,"waist":23,"legLength":73,"shoulder":39}}
-const SKELETAL=["height","legLength","torso"]
+ "Мягкий":{"face":64,"jaw":60,"chin":32,"cheeks":67,"eyeSize":65,"eyeTilt":37,"browHeight":59,"mouth":57,"height":39,"weight":57,"hip":61,"shoulder":34,"waist":46,"chest":65,"seatCurve":69,"chestSpacing":54},
+ "Спортивный":{"face":47,"jaw":71,"chinWidth":69,"eyeSize":34,"eyeTilt":63,"arch":33,"nose":56,"mouth":64,"height":58,"muscle":82,"shoulder":69,"arms":62,"legs":65,"waist":41,"torso":61,"seatLift":69,"seatCurve":60,"chestLift":64},
+ "Утончённый":{"face":24,"jaw":26,"chin":63,"cheekHeight":69,"cheeks":71,"eyeTilt":74,"browHeight":63,"arch":73,"noseWidth":30,"lips":60,"height":63,"weight":25,"waist":23,"legLength":73,"shoulder":39,"seatCurve":36,"chest":39,"chestSpacing":44}}
 var defaults={}
 var bindings=[]
 var face_keys=[]
-var body_keys=[]
+# Stable mesh order is independent of the order of tabs and sliders.
+const body_keys=["weight","muscle","waist","hip","shoulder","chest","arms","legs","chestCompact","chestLift","chestSpacing","seatCurve","seatLift"]
+const SCULPT=["chest","chestCompact","chestLift","chestSpacing","seatCurve","seatLift"]
 var head:MeshInstance3D
 var feet=preload("res://feet.gd").new()
 var leg_scale=1.
@@ -27,9 +29,6 @@ func setup(state):
    if not state.has(key):state[key]=50
    defaults[key]=state[key]
    if GROUPS.keys().find(group)<3:face_keys.append(key)
-   elif key not in SKELETAL:body_keys.append(key)
- # Internal positive-weight lower shape. Not a saved setting or extra UI slider.
- body_keys.append("chestCompact")
 
 static func bell(v):
  return exp(-v*v)
@@ -74,6 +73,28 @@ func chest_delta(p:Vector3,compact:bool=false)->Vector3:
   return w*Vector3((-.0029*lower-.0011*outer)*tanh(p.x/.033),.0042*lower+.0009*outer,-.0160*lower-.0056*upper-.0007*outer+.0014*mid)
  return w*Vector3((.0048*lower+.0016*outer)*tanh(p.x/.033),-.0062*lower-.0012*outer,.0160*lower+.0099*upper+.0037*outer-.0036*mid)
 
+# Smooth bind-space fields shared by skin, lining and outer clothes (metres).
+# The centre and armholes stay pinned as the paired lobes move.
+func sculpt(p:Vector3,key:String)->Vector3:
+ if key=="chest" or key=="chestCompact":
+  return chest_delta(p,key=="chestCompact")*1.23
+ var x:=absf(p.x)
+ var y:=p.y
+ if key=="chestLift" or key=="chestSpacing":
+  if y<=1.09 or y>=1.36 or p.z<=.007 or x>=.17:return Vector3.ZERO
+  var w:=smoothstep(.007,.082,p.z)*(1.-smoothstep(.108,.17,x))
+  w*=smoothstep(1.09,1.18,y)*(1.-smoothstep(1.245,1.36,y))
+  if key=="chestLift":return Vector3.UP*.021*w
+  return Vector3.RIGHT*.012*tanh(p.x/.042)*w
+ if y<=.64 or y>=1.066 or p.z>=-.009 or x>=.222:return Vector3.ZERO
+ var w:=smoothstep(.009,.098,-p.z)*(1.-smoothstep(.15,.222,x))
+ w*=smoothstep(.64,.77,y)*(1.-smoothstep(.963,1.066,y))
+ var lobe:float=bell((x-.076)/.103)*bell((y-.837)/.118)
+ if key=="seatLift":
+  # Shift the apex up/down, with opposite depth changes above and below.
+  return Vector3(0,.018,-.009*tanh((y-.837)/.069))*w*lobe
+ return Vector3(.008*tanh(p.x/.085),.004,-.039)*w*lobe
+
 func body_offsets(p,loose_sleeve=false):
  var x=abs(p.x)
  var y=p.y
@@ -91,15 +112,18 @@ func body_offsets(p,loose_sleeve=false):
   radial*.086*trunk*smoothstep(.46,.81,y)+limb*.09+thigh*.07,
   limb*.19*bicep+thigh*(.11*bell((y-.67)/.13)+.10*bell((y-.34)/.09))+radial*.036*upper*trunk,
   radial*.102*bell((y-1.075)/.093),
-  radial*.102*bell((y-.899)/.117),
+  Vector3(p.x*.102,0,p.z*.026)*bell((y-.899)/.117),
   Vector3(s*.020*upper*smoothstep(.05,.18,x)*(1.-smoothstep(.20,.36,x)),0,0),
-  chest_delta(p),limb*.18,thigh*.16,chest_delta(p,true)]
+  sculpt(p,"chest"),limb*.18,thigh*.16,sculpt(p,"chestCompact"),
+  sculpt(p,"chestLift"),sculpt(p,"chestSpacing"),sculpt(p,"seatCurve"),sculpt(p,"seatLift")]
 
 func add_targets(mesh,arrays,keys,face_part,expression=null,add_reference=false,loose_sleeve=false):
  var points=arrays[Mesh.ARRAY_VERTEX]
  var targets:Array[Array]=[]
  var vertices=[]
+ var indices=[]
  for key in keys:
+  indices.append(indices.size() if face_part else body_keys.find(key))
   vertices.append(points.duplicate())
  var reference=PackedVector2Array()
  for i in points.size():
@@ -113,10 +137,8 @@ func add_targets(mesh,arrays,keys,face_part,expression=null,add_reference=false,
    offsets.append_array(face_offsets(p))
   else:
    offsets=body_offsets(p,loose_sleeve)
-   if keys.size()>body_keys.size() and keys.back()=="seatCurve":
-    offsets.append(preload("res://atelier_fit.gd").curve_offset(p))
   for j in keys.size():
-   vertices[j][i]+=offsets[j]*(.001 if face_part else 1.)
+   vertices[j][i]+=offsets[indices[j]]*(.001 if face_part else 1.)
  if add_reference:arrays[Mesh.ARRAY_TEX_UV2]=reference
  for j in vertices.size():
   var values=vertices[j]
@@ -125,8 +147,7 @@ func add_targets(mesh,arrays,keys,face_part,expression=null,add_reference=false,
   target[Mesh.ARRAY_VERTEX]=values
   target[Mesh.ARRAY_NORMAL]=arrays[Mesh.ARRAY_NORMAL]
   target[Mesh.ARRAY_TANGENT]=arrays[Mesh.ARRAY_TANGENT]
-  if keys[j]=="chest" or keys[j]=="chestCompact":
-   var compact:bool=keys[j]=="chestCompact"
+  if keys[j] in SCULPT:
    # The shape key carries the changed normals/tangents as well as positions.
    # Transform the existing artist's tangent frame; do not smooth across UV seams.
    var normals:PackedVector3Array=arrays[Mesh.ARRAY_NORMAL].duplicate()
@@ -136,9 +157,9 @@ func add_targets(mesh,arrays,keys,face_part,expression=null,add_reference=false,
     var off:Vector3=values[i]-p
     if off.length_squared()<1e-12:continue
     const EPS=.00018
-    var jac=Basis(Vector3.RIGHT+(chest_delta(p+Vector3.RIGHT*EPS,compact)-off)/EPS,
-      Vector3.UP+(chest_delta(p+Vector3.UP*EPS,compact)-off)/EPS,
-      Vector3.BACK+(chest_delta(p+Vector3.BACK*EPS,compact)-off)/EPS)
+    var jac=Basis(Vector3.RIGHT+(sculpt(p+Vector3.RIGHT*EPS,keys[j])-off)/EPS,
+      Vector3.UP+(sculpt(p+Vector3.UP*EPS,keys[j])-off)/EPS,
+      Vector3.BACK+(sculpt(p+Vector3.BACK*EPS,keys[j])-off)/EPS)
     normals[i]=(jac.inverse().transposed()*normals[i]).normalized()
     if tangent.size()>=4*i+4:
      var t:Vector3=jac*Vector3(tangent[4*i],tangent[4*i+1],tangent[4*i+2])
@@ -200,8 +221,6 @@ func build(node,arrays,keys,mat):
  var coords=PackedVector2Array()
  for p in arrays[Mesh.ARRAY_VERTEX]:coords.append(Vector2(abs(p.x),p.y))
  if node.name=="body":
-  # Append only on the body so existing clothing indices stay stable.
-  keys=keys+["seatCurve"]
   # Keep the front/back mask in bind space through skeletal animation.
   var depth=PackedColorArray()
   for p in arrays[Mesh.ARRAY_VERTEX]:depth.append(Color(p.z+.5,0,0))
@@ -233,6 +252,9 @@ func apply(state,rig):
    if key=="chest" or key=="chestCompact":
     value=maxf(0.,-value if key=="chestCompact" else value)
     value*=smoothstep(0.,.10,value)
+   elif key=="seatCurve":
+    # Neutral projection (~18 mm) stays consistent across wardrobe changes.
+    value=.47+.53*value
    elif value<-.9:value=-.9+(value+.9)*.8
    engine_float[0]=value
    weights[key]=engine_float[0]

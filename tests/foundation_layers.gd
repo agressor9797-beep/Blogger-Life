@@ -21,7 +21,7 @@ func run():
    if absf(weight-1.)>.0002:
     fail.append("weight "+id+" "+str(k));break
  for size in [0,50,100]:
-  for key in ["hip","waist","weight","muscle","chest","shoulder","arms","legs","torso","legLength"]:stage.state[key]=size
+  for key in ["hip","waist","weight","muscle","chest","shoulder","arms","legs","torso","legLength","chestLift","chestSpacing","seatCurve","seatLift"]:stage.state[key]=size
   for top in [false,true]:
    for bottom in [false,true]:
     for d in 6:
@@ -37,6 +37,11 @@ func run():
        var p=stage.parts[key]
        for i in p.get_blend_shape_count():need(is_equal_approx(p.get_blend_shape_value(i),stage.parts.body.get_blend_shape_value(i)),"divergent fit "+key)
        need(p.material_override.get_shader_parameter("dye")==Color(stage.colors[4]),"dye "+key)
+ stage.career_game.audio_session.director.shutdown()
+ stage.career_game.life.minute_hook=Callable()
+ stage.queue_free()
+ stage=null
+ for i in 12:await process_frame
  if fail.size()>0:printerr(fail.slice(0,10));quit(1);return
  print("PASS foundation: 4 actual fitted cuts; all per-vertex weights normalized; ",looks," layered looks across three morph sizes including jeans, skirt, shorts, dress, sport top and leggings.")
  quit(0)

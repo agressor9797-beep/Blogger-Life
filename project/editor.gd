@@ -142,7 +142,13 @@ func presets(y):
 
 func show_morphs(index):
  morph_tab[page]=index
+ if page==3:frame_body()
  refresh()
+
+func frame_body():
+ var detail=morph_tab[3]==2
+ stage.target=1.09 if detail else 1.91
+ stage.aim=1.03 if detail else .865
 
 func resize():
  var size=get_viewport().get_visible_rect().size
@@ -240,6 +246,7 @@ func navigate(i,group=false):
  else:page=i
  stage.target=[1.91,.52,.94,1.91,1.91][page]
  stage.aim=[.865,1.51,1.394,.865,.865][page]
+ if page==3:frame_body()
  refresh()
 func palette(k,arr,title,y):
  label(pane,title,26,y,540,28,20,muted)

@@ -30,14 +30,43 @@ func check_fit(active:bool):
  for piece in stage.ash.pieces:
   check(piece.visible==active and piece.get_node(piece.skeleton)==stage.rig,"One binding and visibility "+piece.name)
   if piece.name in ["02_Ash","03_Vesper"]:
-   check(is_equal_approx(piece.get_blend_shape_value(piece.find_blend_shape_by_name("seatCurve")),.84),"fit "+piece.name)
+   check(is_equal_approx(piece.get_blend_shape_value(piece.find_blend_shape_by_name("seatCurve")),.47),"fit "+piece.name)
  var body=stage.parts.body
- check(is_equal_approx(body.get_blend_shape_value(body.find_blend_shape_by_name("seatCurve")),.84 if active else 0.),"body fit")
+ check(is_equal_approx(body.get_blend_shape_value(body.find_blend_shape_by_name("seatCurve")),.47),"body fit")
  check(stage.mats.body[0].get_shader_parameter("ash_cargo")==active,"body clipping mask")
  if active:
   for key in ["shirt","shorts","Noir","sneakers","Iris","Satin","Luna"]:
    check(not stage.parts[key].visible,"no underlying "+key)
   check(not stage.morphs.feet.bare.visible and not stage.morphs.feet.covered.visible,"no duplicate feet")
+
+func edit_body():
+ stage.panel.navigate(3)
+ await press(stage.panel.pane,"Формы")
+ var sliders=stage.panel.pane.find_children("*","HSlider",true,false)
+ var keys=stage.morphs.GROUPS["Формы"].keys()
+ check(sliders.size()==6 and stage.target<1.2,"six body controls with detail framing")
+ if sliders.size()!=6:return
+ for i in keys.size():
+  var key=keys[i]
+  var initial=stage.state[key]
+  for v in [0,100,initial]:
+   sliders[i].value=v
+   check(stage.state[key]==v,"slider "+key)
+   var body=stage.parts.body
+   var weight=body.get_blend_shape_value(body.find_blend_shape_by_name(key))
+   for part in stage.ash.pieces:
+    var idx=part.find_blend_shape_by_name(key)
+    if idx>=0:check(is_equal_approx(weight,part.get_blend_shape_value(idx)),"garment follows "+key)
+  if key!="hip":
+   var delta=stage.morphs.sculpt(Vector3(.07,1.21,.1) if key.begins_with("chest") else Vector3(.075,.86,-.11),key)
+   check(delta.length()>.005,"nonzero field "+key)
+ sliders[5].value=73
+ stage.panel.step_history(false)
+ check(stage.state.seatLift==50,"undo lift")
+ stage.panel.step_history(true)
+ check(stage.state.seatLift==73,"redo lift")
+ stage.panel.navigate(4)
+ await process_frame
 
 func run():
  if OS.get_environment("XDG_DATA_HOME").is_empty() or FileAccess.file_exists("user://atelier_life56.a") or FileAccess.file_exists("user://atelier_life56.b"):
@@ -54,9 +83,11 @@ func run():
  stage.panel.navigate(4)
  await press(stage.panel.pane,"Комплект Ash")
  check_fit(true)
+ await edit_body()
  var bindings:int=stage.morphs.bindings.size()
  await press(stage.panel.pane,"Футболка")
  check_fit(false)
+ check(stage.state.seatLift==73,"shape survives clothes change")
  check(stage.parts.shirt.visible and stage.parts.shorts.visible and stage.parts.sneakers.visible,"restore starter")
  await press(stage.panel.pane,"Комплект Ash")
  game.confirm_creation()
@@ -83,6 +114,7 @@ func run():
  check(life.save_game(),"legacy wardrobe")
  var disk=Life.new()
  check(disk.load_game() and disk.s.cash==321 and not disk.s.wardrobe.wear.has("ash_v2"),"existing balance preserved")
+ check(disk.s.profile.appearance.seatLift==73,"saved body settings")
  game.closet.open_closet()
  await press(game.closet,"Комплект Ash")
  game.closet.close_closet(true)
