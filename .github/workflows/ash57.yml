@@ -1,0 +1,23 @@
+name: Publish verified Ash 57 APK
+on:
+  push:
+    branches: [publish/ash57]
+    paths: ['release-data/apk.00']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: release-data
+      - run: |
+          cat release-data/apk.* > Atelier-57-Ash-Test.apk
+          cat release-data/zip.* > Blogger-Life-57-Ash-Godot.zip
+          sha256sum --check release-data/sums
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create atelier-v0.9.23-ash-preview.1 Atelier-57-Ash-Test.apk Blogger-Life-57-Ash-Godot.zip --repo "$GITHUB_REPOSITORY" --target b3f3bcd12836a067cb864ec887f6c12d42cbdd3c --prerelease --title 'Blogger Life Atelier №57 · Ash v2' --notes-file release-data/notes.md
