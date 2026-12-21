@@ -306,6 +306,7 @@ func _refresh_hud(force:bool=false):
   cached_text=stats
   roam.hud.career_status(stats,hint)
  elif roam.hud.hint.text!=hint:roam.hud.hint.text=hint
+ roam.hud.career_snapshot(life.clock_text(),life.day(),period,int(life.s.cash),roundi(life.s.satiety),roundi(life.s.energy),int(life.s.career.get("subscribers",0)),str(activity.get("label","")))
  if not life.s.notices.is_empty():
   var note:Dictionary=life.s.notices.back()
   if note!=last_notice:

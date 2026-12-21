@@ -47,6 +47,7 @@ var knob := Vector2.ZERO
 var last_view := Vector2.ZERO
 var mouse_view_button := 0
 var title_box: StyleBoxFlat
+var hud_skin57: RefCounted
 
 
 func style(bg:Color,line:Color,width:int=1)->StyleBoxFlat:
@@ -112,17 +113,27 @@ func enable_career(menu_enabled:bool=false):
  stats.add_theme_stylebox_override("normal",style(Color("102226e5"),Color("526e67")))
  title.text="АТЕЛЬЕ  /  БУДНИ БЛОГЕРА"
  assist.hide()
+ if has_game_menu:
+  hud_skin57=preload("res://career/hud57_skin.gd").new()
+  hud_skin57.attach(self)
  layout()
 func career_context(caption:String):
  action_caption=caption
  action_button.visible=caption!=""
  action_button.text=caption
+ if hud_skin57!=null:
+  action_button.tooltip_text=caption
+  queue_redraw()
 func career_notice(message:String):
  career_toast.text="  "+message.substr(0,100)+"  "
  career_toast.visible=not message.is_empty()
+ if hud_skin57!=null:queue_redraw()
 func career_status(line:String,clock_line:String):
  stats.text=line
  hint.text=clock_line
+func career_snapshot(clock_text:String,day_index:int,period:String,cash:int,satiety:int,energy:int,subscribers:int,activity:String):
+ if hud_skin57!=null and hud_skin57.snapshot(clock_text,day_index,period,cash,satiety,energy,subscribers,activity):queue_redraw()
+
 func gutter()->Vector2:
  # The project expands the design viewport on wider displays. Map native
  # cutout insets to canvas coordinates (fullscreen, landscape).
@@ -153,9 +164,13 @@ func layout():
   career_toast.position=stats.position+Vector2(0,39)
   if has_game_menu and is_instance_valid(game_menu_button):
    game_menu_button.size=Vector2(140,56);game_menu_button.position=Vector2(size.x-322-g.x,16+g.y)
+ if hud_skin57!=null:hud_skin57.layout(self,g)
  queue_redraw()
 func _draw():
  if not is_inside_tree():return
+ if hud_skin57!=null:
+  hud_skin57.paint(self)
+  return
  var g=gutter()
  draw_style_box(title_box,Rect2(16+g.x,12+g.y,310,70))
  var c=anchor if move_id>=0 else stick_center()
@@ -267,7 +282,9 @@ func _input(e):
    # capture an occupied role or inherit it when another finger lifts.
    if id!=move_id and id!=view_id and not buttons_held.has(id):
     var label=available_button(p)
-    if label!="":buttons_held[id]=label
+    if label!="":
+     buttons_held[id]=label
+     if hud_skin57!=null:queue_redraw()
     elif move_id<0 and _can_move(p):
      move_id=id;anchor=p if profile.floating else stick_center();_set_stick(p)
     elif view_id<0 and p.x>=size.x*.48:
@@ -277,6 +294,7 @@ func _input(e):
    elif id==view_id:view_id=-1;last_view=Vector2.ZERO
    elif buttons_held.has(id):
     var which:String=buttons_held[id];buttons_held.erase(id)
+    if hud_skin57!=null:queue_redraw()
     if not e.canceled and which==available_button(p):_button_action(which)
   vp.set_input_as_handled()
  elif e is InputEventScreenDrag:
@@ -290,6 +308,7 @@ func _input(e):
    if d!=Vector2.ZERO:orbit.emit(d*profile.look_sensitivity)
   elif buttons_held.has(e.index) and available_button(e.position)!=buttons_held[e.index]:
    buttons_held.erase(e.index)
+   if hud_skin57!=null:queue_redraw()
   vp.set_input_as_handled()
  elif e is InputEventMouse:
   if e.device==InputEvent.DEVICE_ID_EMULATION:

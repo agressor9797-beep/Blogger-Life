@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="96" viewBox="0 0 192 96">
+<defs>
+ <linearGradient id="frame" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#decff8"/><stop offset=".23" stop-color="#9d7dd0"/><stop offset=".65" stop-color="#63537f"/><stop offset="1" stop-color="#161228"/></linearGradient>
+ <linearGradient id="slate" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#51426e"/><stop offset=".12" stop-color="#3b3257"/><stop offset=".49" stop-color="#26233c"/><stop offset=".84" stop-color="#211e34"/><stop offset="1" stop-color="#332d47"/></linearGradient>
+</defs>
+<rect x=".5" y=".5" width="191" height="95" rx="47.5" fill="url(#frame)"/><rect x="2.6" y="2.6" width="186.8" height="90.8" rx="45.4" fill="url(#slate)"/>
+</svg>
