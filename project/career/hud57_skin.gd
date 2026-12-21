@@ -8,13 +8,14 @@ const PLATE := preload("res://data/ui57/chrome/indigo.svg")
 const GROOVE := preload("res://data/ui57/chrome/trough.svg")
 const CORAL := preload("res://data/ui57/chrome/melon.svg")
 const MINT := preload("res://data/ui57/chrome/mint.svg")
+const ICE := preload("res://data/ui57/chrome/hygiene.svg")
 const STICK := preload("res://data/ui57/chrome/stick.svg")
 const THUMB := preload("res://data/ui57/chrome/thumb.svg")
-const ART_IDS := ["weather_day","weather_night","energy","croissant","wallet","audience","settings","phone","computer","fridge","bed","closet","notification"]
+const ART_IDS := ["weather_day","weather_night","energy","croissant","wallet","audience","settings","phone","computer","fridge","bed","closet","notification","hygiene"]
 const INK := Color("#fff4dd")
 const SOFT := Color("#eee5fa")
 const ACCENT := Color("#8df4dc")
-const CONTACT := {"Компьютер":"computer", "Холодильник":"fridge", "Кровать":"bed", "Гардероб":"closet"}
+const CONTACT := {"Компьютер":"computer", "Холодильник":"fridge", "Кровать":"bed", "Гардероб":"closet", "Туалет":"hygiene", "Душ":"hygiene"}
 
 var clock_text := ""
 var day_index := 1
@@ -22,6 +23,7 @@ var period := ""
 var cash := 0
 var satiety := 0
 var energy := 0
+var hygiene := 90
 var subscribers := 0
 var activity := ""
 var icons: Dictionary = {}
@@ -45,8 +47,9 @@ func _init() -> void:
  shadow.shadow_size = 3
  shadow.shadow_offset = Vector2(0, 2)
 
-func snapshot(clock_value: String, day_value: int, period_value: String, cash_value: int, satiety_value: int, energy_value: int, sub_value: int, activity_value: String) -> bool:
- if clock_value == clock_text and day_value == day_index and period_value == period and cash_value == cash and satiety_value == satiety and energy_value == energy and sub_value == subscribers and activity_value == activity:
+func snapshot(clock_value: String, day_value: int, period_value: String, cash_value: int, satiety_value: int, energy_value: int, sub_value: int, activity_value: String, hygiene_value: int = 90) -> bool:
+ hygiene_value = clampi(hygiene_value,0,100)
+ if clock_value == clock_text and day_value == day_index and period_value == period and cash_value == cash and satiety_value == satiety and energy_value == energy and sub_value == subscribers and activity_value == activity and hygiene_value == hygiene:
   return false
  clock_text = clock_value
  day_index = day_value
@@ -54,6 +57,7 @@ func snapshot(clock_value: String, day_value: int, period_value: String, cash_va
  cash = cash_value
  satiety = satiety_value
  energy = energy_value
+ hygiene = hygiene_value
  subscribers = sub_value
  activity = activity_value
  return true
@@ -142,6 +146,23 @@ func _need(h, at: Vector2, value: int, symbol: String, fill: Texture2D) -> void:
  _pill(h,filled,fill)
  _text(h,str(value),at.x+184,at.y+25,31,18,bold,INK,HORIZONTAL_ALIGNMENT_CENTER)
 
+func hygiene_rect(gutter: Vector2) -> Rect2:
+ # Same width as the other two needs, one third of the width is enough
+ # for the ice meter because both its Russian name and value are shown.
+ return Rect2(gutter + Vector2(25,190),Vector2(224,32))
+
+func _hygiene_meter(h, r: Rect2) -> void:
+ _plate(h,r)
+ var at := r.position
+ _icon(h,"hygiene",Rect2(at + Vector2(5,-1),Vector2(34,34)))
+ _text(h,"Гигиена",at.x+39,at.y+21,69,15,bold,SOFT)
+ var track := Rect2(at + Vector2(111,11),Vector2(72,10))
+ _pill(h,track,GROOVE)
+ var filled := track.grow(-1.)
+ filled.size.x = filled.size.x * float(hygiene) / 100.
+ _pill(h,filled,ICE)
+ _text(h,str(hygiene),at.x+185,at.y+22,32,17,bold,INK,HORIZONTAL_ALIGNMENT_CENTER)
+
 func _counter(h, right: float, top: float, symbol: String, value: String, minimum: float) -> float:
  var w := maxf(minimum, 62. + ceilf(bold.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,25).x))
  var r := Rect2(right - w,top,w,52)
@@ -167,9 +188,11 @@ func paint(h) -> void:
  _text(h,"День %d · %s" % [day_index, period],origin.x+87,origin.y+63,151,17,regular,SOFT)
  _need(h,origin+Vector2(2,89),satiety,"croissant",CORAL)
  _need(h,origin+Vector2(2,131),energy,"energy",MINT)
+ var hygiene_plate := hygiene_rect(g)
+ _hygiene_meter(h,hygiene_plate)
  if not activity.is_empty():
   var w := minf(380.,maxf(170.,48.+regular.get_string_size(activity,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x))
-  var a := Rect2(origin+Vector2(2,176),Vector2(w,34))
+  var a := Rect2(Vector2(hygiene_plate.position.x,hygiene_plate.end.y+8.),Vector2(w,34))
   _plate(h,a)
   h.draw_circle(a.position+Vector2(19,17),4.,ACCENT,true,-1.,true)
   _text(h,activity,a.position.x+32,a.position.y+23,w-40.,17,regular,SOFT)

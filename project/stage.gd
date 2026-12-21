@@ -37,6 +37,8 @@ var graphics=preload("res://graphics49.gd").new()
 var morphs=preload("res://morphs.gd").new()
 var garment_clearance=preload("res://garment_clearance.gd").new()
 var batch=preload("res://batch_assets.gd").new()
+var _bath_towel=preload("res://career/bath_towel.gd").new()
+var towel_visible:=false
 func _ready():
  batch.defaults(state)
  state.merge({"vest":0,"denims":0,"foot":0,"rider":false,"belt":false,"satin_top":false,"satin_bottom":false,"linen":1,"leather":0,"strap":0,"hosiery":0,"hosiery_color":0})
@@ -132,6 +134,14 @@ func lighting():
   l.shadow_blur=2.1
   l.shadow_bias=.015
   l.shadow_normal_bias=.48
+func visible_footwear() -> int:
+ return 0 if towel_visible else int(state.foot)
+
+func set_towel_mode(covered: bool) -> void:
+ if towel_visible==covered:return
+ towel_visible=covered
+ apply()
+
 func apply():
  morphs.apply(state,rig)
  dress()
@@ -145,9 +155,9 @@ func apply():
  necklace.visible=state.chain
  bracelet.visible=state.watch
  pivot.scale.y=1.+(state.height-52)*.0016
- pivot.position.y=SOLE_GEOMETRY.rest_pivot_y(state.foot)*pivot.scale.y
+ pivot.position.y=SOLE_GEOMETRY.rest_pivot_y(visible_footwear())*pivot.scale.y
  if disc:disc.position.y=-pivot.position.y/pivot.scale.y
- morphs.feet.select(state.foot==0,Color(tones[state.skin]))
+ morphs.feet.select(visible_footwear()==0,Color(tones[state.skin]))
  # An independent, opaque-pass textile finish following the same skinned surface.
  # No extra body mesh, no transparency sorting, and wardrobe items remain separate.
  state.hosiery=clampi(state.hosiery,0,2)
@@ -164,6 +174,8 @@ func apply():
    mat.set_shader_parameter("tips",Color(hairs[state.tips]))
    mat.set_shader_parameter("locks",Vector4((state.volume-40)*.0012,(65-state.length)*.002,state.roots*.007,state.ombre*.01))
    mat.set_shader_parameter("density",(state.density-48)*.002)
+ mats.body[0].set_shader_parameter("bath_towel_cover",towel_visible)
+ _bath_towel.apply(self,towel_visible)
 const SOLE_GEOMETRY=preload("res://sole_profiles.gd")
 var mocap=preload("res://captured_gait.gd").new()
 var joints={}
@@ -243,8 +255,8 @@ func animate(dt):
  var phase=fposmod(t*1.49+.19*sin(.62*t),TAU)/TAU
  var breath=-1.+2.*smoothstep(0.,.39,phase)*(1.-smoothstep(.39,.94,phase))
  var move=sin(t*1.32)
- living.walk.rocker_shoe=state.foot
- living.walk.ground_clearance=.115+(-.0005 if state.foot==0 else .0026)
+ living.walk.rocker_shoe=visible_footwear()
+ living.walk.ground_clearance=.115+(-.0005 if visible_footwear()==0 else .0026)
  living.walk.advance(self,dt)
  var delta=angle-spin
  spin+=delta*(1.-exp(-10.*dt))

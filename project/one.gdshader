@@ -97,6 +97,7 @@ void vertex(){
  if(room_rim54>.001 && kind==0)window55=sample_window55((MODEL_MATRIX*vec4(VERTEX,1.)).xyz,mat3(VIEW_MATRIX));
 }
 uniform bool portrait=false;
+uniform bool bath_towel_cover=false;
 uniform sampler2D eye_uv:filter_linear,repeat_disable;
 uniform vec4 look;
 
@@ -143,6 +144,9 @@ vec3 expression_color(vec3 base,vec2 p,vec2 original,vec2 ddx,vec2 ddy){
  return base;
 }
 void fragment(){
+ // Body rest-space clipping is limited to the part under the opaque wrap.
+ // Head, shoulder caps, arms and lower legs are not affected.
+ if(bath_towel_cover && kind==0 && !portrait && UV2.x<.201 && UV2.y>.705 && UV2.y<1.292)discard;
  if(kind==0 && !portrait && chunky && UV2.y<.103)discard;
  if(kind==0 && long_jeans && !portrait && UV2.y>.158 && UV2.y<1.028)discard;
  if(kind==0 && denim && !portrait && UV2.y>.855 && UV2.y<1.028) discard;

@@ -116,7 +116,7 @@ func _ready():
  if career_actions!=null:
   career_actions.restore(self);resolved_yaw=yaw
  walk.last_heading=facing;stage.living.walk=walk
- stage.pivot.position=Vector3(body.position.x,stage.SOLE_GEOMETRY.rest_pivot_y(stage.state.foot)*stage.pivot.scale.y,body.position.z)
+ stage.pivot.position=Vector3(body.position.x,stage.SOLE_GEOMETRY.rest_pivot_y(stage.visible_footwear())*stage.pivot.scale.y,body.position.z)
  stage.spin=facing;stage.angle=facing;stage.pivot.rotation.y=facing
  stage.target=1.91
  room.set_desk_active(false)
@@ -288,7 +288,7 @@ func _physics_process(dt):
  # the initial condition for the next command as well as the pose sample.
  if body.is_on_wall():drive=actual.limit_length(drive.length())
  stage.pivot.position.x=body.position.x;stage.pivot.position.z=body.position.z
- stage.pivot.position.y=stage.SOLE_GEOMETRY.rest_pivot_y(stage.state.foot)*stage.pivot.scale.y
+ stage.pivot.position.y=stage.SOLE_GEOMETRY.rest_pivot_y(stage.visible_footwear())*stage.pivot.scale.y
  stage.angle=facing;stage.spin=facing
  if legacy_gait:walk.sync_pose(body.position,facing,actual,dt)
  else:motion.sync_physical(body.position,facing,actual,dt)
@@ -337,7 +337,7 @@ func reset_diagnostic_pose()->void:
  pitch=.16;resolved_pitch=pitch;orbit_distance=2.25;distance_now=2.25;camera_shoulder=0.
  stage.time=0.;stage.head_focus=Vector2.ZERO;stage.chest_focus=0.
  stage.angle=facing;stage.spin=facing
- stage.pivot.position=Vector3(body.position.x,stage.SOLE_GEOMETRY.rest_pivot_y(stage.state.foot)*stage.pivot.scale.y,body.position.z)
+ stage.pivot.position=Vector3(body.position.x,stage.SOLE_GEOMETRY.rest_pivot_y(stage.visible_footwear())*stage.pivot.scale.y,body.position.z)
  stage.pivot.rotation.y=facing;stage.pivot.visible=saved.visible
  if legacy_gait:
   walk=preload("res://thirdperson_walk.gd").new()

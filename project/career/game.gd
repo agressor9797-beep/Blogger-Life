@@ -9,7 +9,11 @@ const HomeSkin=preload("res://career/home_skin.gd")
 const HOME_BED=preload("res://data/ui57/home/rest.svg")
 const HOME_FRIDGE=preload("res://data/ui57/home/fridge.svg")
 const FREE=["shirt","Noir","shorts","sneakers"]
-const TITLES={"desk":"Компьютер","fridge":"Холодильник","bed":"Кровать","closet":"Гардероб"}
+const TITLES={"desk":"Компьютер","fridge":"Холодильник","bed":"Кровать","closet":"Гардероб","toilet":"Туалет","shower":"Душ"}
+const BATHROOM_ICONS={
+ "toilet":preload("res://data/ui57/home/toilet.svg"),
+ "shower":preload("res://data/ui57/home/shower.svg"),
+}
 const COST={"Haze":950,"Cloud":670,"Rider":1490,"Contour":790,"Muse":970,"Jeans":890,"Riviera":620,"Stride":1450,"Court":1190,"Ivory":840,"Jade":490,"chain":750,"cuff":540,"sportbra":700,"sunvisor":440,"tennisdress":1470,"tights":420,"stockings":470,"linen_top":570,"linen_bottom":440}
 const KIND={"top":"Верх","bottom":"Низ","shoe":"Обувь","outer":"Верхняя одежда","extra":"Аксессуары","dress":"Платья","layers":"Бельё и слои"}
 var life=Life.new()
@@ -34,6 +38,7 @@ var cached_text:=""
 var start_warn:=""
 var last_notice:Dictionary={}
 var toast_seconds:=0.0
+var wardrobe_preview:=false
 
 func setup(owner):
  stage=owner
@@ -141,6 +146,16 @@ func open_world():
  _refresh_hud(true)
  if life.is_busy():_apply_activity()
 
+func towel_mode() -> bool:
+ return bool(life.s.get("towel_mode",false))
+
+func apply_towel_mode() -> void:
+ stage.set_towel_mode(towel_mode() and not wardrobe_preview)
+
+func set_wardrobe_preview(active: bool) -> void:
+ wardrobe_preview=active and is_instance_valid(closet) and closet.visible
+ apply_towel_mode()
+
 func view():
  return stage.state.duplicate(true)
 
@@ -157,14 +172,22 @@ func _closet_closed():
  sound("closet_close",true)
  _sync_input()
 
-func save_wear()->bool:
- # Clothing never overwrites the locked visual profile; it is a separate domain.
+func save_wear(dress_after_shower: bool=false)->bool:
+ # Towel and outfit commit in one transaction. Other save paths do not
+ # clear shower clothes and can never silently dress the character.
  var old:Variant=life.s.wardrobe.get("wear",{})
+ var changing: bool=dress_after_shower and towel_mode() and is_instance_valid(closet) and closet.visible
  life.s.wardrobe.wear=stage.panel.lookbook.snapshot()
+ if changing:life.s["towel_mode"]=false
  if life.save_game():
-  if old!=life.s.wardrobe.wear:sound("dress",true)
+  if changing:wardrobe_preview=false
+  apply_towel_mode()
+  if changing or old!=life.s.wardrobe.wear:sound("dress",true)
   return true
  life.s.wardrobe.wear=old
+ if changing:
+  life.s["towel_mode"]=true
+  set_wardrobe_preview(false)
  return false
 
 func apply_saved_wear():
@@ -173,6 +196,7 @@ func apply_saved_wear():
   for k in stage.panel.lookbook.snapshot():
    if wear.has(k):stage.state[k]=type_convert(wear[k],typeof(stage.state[k]))
  stage.apply()
+ apply_towel_mode()
 
 func shop_clothes()->Array:
  return _clothes(false)
@@ -224,6 +248,8 @@ func use_nearby():
   "bed","fridge":
    show_room_menu(nearby)
    if nearby=="fridge":sound("fridge_open",true)
+  "toilet","shower":
+   _show_bathroom_menu(nearby)
  _sync_input()
 
 func open_phone(app:String="home"):
@@ -264,6 +290,7 @@ func _process(delta):
  if not is_instance_valid(roam) or roam.suspended:return
  if stage.graphics.is_menu_open() or roam.hud.controls_open():return
  life.tick(maxf(delta,0.0))
+ apply_towel_mode()
  if int(life.s.minute)!=minute_seen:_refresh_hud()
  if toast_seconds>0.0:
   toast_seconds=maxf(toast_seconds-delta,0.0)
@@ -286,6 +313,7 @@ func _apply_activity():
  elif kind=="sleep":_set_pose("bed")
  elif kind=="rest":_set_pose("rest")
  elif kind in ["eat","help"]:_set_pose("fridge")
+ elif kind in ["toilet","shower"]:_set_pose(kind)
  else:_set_pose("desk")
  roam.hud.career_context(_context())
 
@@ -305,12 +333,13 @@ func _refresh_hud(force:bool=false):
  else:period="Ночь"
  var hint:="%s   ·   День %d   ·   %s"%[life.clock_text(),life.day(),period]
  if not activity.is_empty():hint+="   ·   "+str(activity.get("label",""))
- var stats:="  %d ₽    ·    Сытость %d    ·    Энергия %d    ·    Подписчики %d  "%[life.s.cash,roundi(life.s.satiety),roundi(life.s.energy),int(life.s.career.get("subscribers",0))]
+ var hygiene:=clampi(roundi(float(life.s.get("hygiene",90.0))),0,100)
+ var stats:="  %d ₽    ·    Сытость %d    ·    Энергия %d    ·    Гигиена %d    ·    Подписчики %d  "%[life.s.cash,roundi(life.s.satiety),roundi(life.s.energy),hygiene,int(life.s.career.get("subscribers",0))]
  if force or stats!=cached_text:
   cached_text=stats
   roam.hud.career_status(stats,hint)
  elif roam.hud.hint.text!=hint:roam.hud.hint.text=hint
- roam.hud.career_snapshot(life.clock_text(),life.day(),period,int(life.s.cash),roundi(life.s.satiety),roundi(life.s.energy),int(life.s.career.get("subscribers",0)),str(activity.get("label","")))
+ roam.hud.career_snapshot(life.clock_text(),life.day(),period,int(life.s.cash),roundi(life.s.satiety),roundi(life.s.energy),int(life.s.career.get("subscribers",0)),str(activity.get("label","")),hygiene)
  if not life.s.notices.is_empty():
   var note:Dictionary=life.s.notices.back()
   if note!=last_notice:
@@ -318,6 +347,58 @@ func _refresh_hud(force:bool=false):
    if not is_modal():
     roam.hud.career_notice(str(note.get("text","")))
     toast_seconds=4.5
+
+func _show_bathroom_menu(kind:String):
+ close_sheet()
+ current_panel=kind
+ overlay.show()
+ var shade:=ColorRect.new();shade.color=Color("100a1b89")
+ overlay.add_child(shade);shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);shade.mouse_filter=Control.MOUSE_FILTER_IGNORE
+ var center:=CenterContainer.new();overlay.add_child(center);center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ var panel:=PanelContainer.new();panel.name="BathroomAction";panel.custom_minimum_size.x=520.
+ panel.add_theme_stylebox_override("panel",HomeSkin.surface(HomeSkin.PLUM,HomeSkin.EDGE,28,21.0,1,16))
+ center.add_child(panel)
+ var content:=VBoxContainer.new();content.add_theme_constant_override("separation",12);panel.add_child(content)
+ var shower:=kind=="shower"
+ var copy:="Гигиена восстановится до 100%." if shower else "Несколько игровых минут."
+ HomeSkin.header(content,BATHROOM_ICONS[kind],"АТЕЛЬЕ  /  ВАННАЯ",TITLES[kind],copy,HomeSkin.MINT)
+ HomeSkin.rule(content)
+ if shower:
+  var tip:=HomeSkin.label("После душа One останется в полотенце. Одеться можно у шкафа.",16,HomeSkin.MUTED)
+  tip.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+  content.add_child(tip)
+ var value:=clampi(roundi(float(life.s.get("hygiene",90.0))),0,100)
+ content.add_child(HomeSkin.label("Гигиена сейчас: %d / 100"%value,17,HomeSkin.MINT))
+ var message:=HomeSkin.label("",16,HomeSkin.GOLD);message.name="BathroomFeedback";message.hide();content.add_child(message)
+ var footer:=HBoxContainer.new();footer.add_theme_constant_override("separation",10);content.add_child(footer)
+ # Do not detach the tapped Button while the viewport is still dispatching
+ # its release. The feedback node identifies this specific instance of the sheet.
+ var back:=_choice("Назад",func():_close_bathroom.call_deferred(kind,message),footer,"ghost")
+ back.name="BathroomBack";back.size_flags_horizontal=Control.SIZE_FILL;back.custom_minimum_size.x=115
+ var confirm:=_choice("Принять душ" if shower else "Воспользоваться туалетом",func():_begin_bathroom.call_deferred(kind,message),footer,"primary")
+ confirm.name="UseShower" if shower else "UseToilet"
+ HomeSkin.reveal(panel)
+ _sync_input()
+
+func _bathroom_is_current(kind:String,feedback:Label) -> bool:
+ return current_panel==kind and is_instance_valid(feedback) and feedback.is_inside_tree() and overlay.visible
+
+func _close_bathroom(kind:String,feedback:Label):
+ if _bathroom_is_current(kind,feedback):close_sheet()
+
+func _begin_bathroom(kind:String,feedback:Label):
+ if not _bathroom_is_current(kind,feedback):return
+ if nearby!=kind or life.is_busy():
+  feedback.text="Подойди к нужному месту и заверши текущее действие."
+  feedback.show()
+  return
+ var started:bool=life.begin_shower() if kind=="shower" else life.begin_toilet()
+ if started:
+  close_sheet()
+  _apply_activity()
+ else:
+  feedback.text=life.last_error if not life.last_error.is_empty() else "Сейчас это действие недоступно."
+  feedback.show()
 
 func show_room_menu(kind:String):
  close_sheet()

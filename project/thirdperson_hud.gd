@@ -133,8 +133,8 @@ func career_notice(message:String):
 func career_status(line:String,clock_line:String):
  stats.text=line
  hint.text=clock_line
-func career_snapshot(clock_text:String,day_index:int,period:String,cash:int,satiety:int,energy:int,subscribers:int,activity:String):
- if hud_skin57!=null and hud_skin57.snapshot(clock_text,day_index,period,cash,satiety,energy,subscribers,activity):queue_redraw()
+func career_snapshot(clock_text:String,day_index:int,period:String,cash:int,satiety:int,energy:int,subscribers:int,activity:String,hygiene:int=90):
+ if hud_skin57!=null and hud_skin57.snapshot(clock_text,day_index,period,cash,satiety,energy,subscribers,activity,hygiene):queue_redraw()
 
 func gutter()->Vector2:
  # The project expands the design viewport on wider displays. Map native

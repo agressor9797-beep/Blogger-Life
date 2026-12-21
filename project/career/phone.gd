@@ -10,6 +10,7 @@ const INK := Color("#fff4dd")
 const SUB := Color("#c9b9e8")
 const MINT := Color("#8df4dc")
 const AMBER := Color("#f5bf8d")
+const ICE := Color("#8fd8f5")
 const TILE := Color("#2a2446")
 const EDGE := Color("#594977")
 const ACCENT := Color("#b18cf4")
@@ -449,6 +450,7 @@ func _home() -> void:
 	vitals.add_child(duo)
 	_add_vital(duo,"satiety","Сытость","croissant",Color("#f89b86"))
 	_add_vital(duo,"energy","Энергия","energy",MINT)
+	_add_hygiene(vitals)
 	_refresh_home()
 	if not life.s.deliveries.is_empty():
 		var pending:=_card(_body,Color("#3a2f51"))
@@ -472,15 +474,37 @@ func _add_vital(host:HBoxContainer,key:String,caption:String,asset:String,tint:C
 	var number:=_label("",16,INK,false,true)
 	number.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	row.add_child(number)
+	var gauge:=_vital_meter(tint)
+	cluster.add_child(gauge)
+	_vital_labels[key]=number
+	_vital_bars[key]=gauge
+
+func _add_hygiene(host:VBoxContainer) -> void:
+	var row:=HBoxContainer.new()
+	row.name="PhoneHygiene"
+	row.add_theme_constant_override("separation",6)
+	host.add_child(row)
+	row.add_child(_graphic(_texture_from(HUD_PATH,"hygiene"),Vector2(27,25)))
+	row.add_child(_label("Гигиена",13,SUB))
+	var gauge:=_vital_meter(ICE)
+	gauge.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	gauge.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	row.add_child(gauge)
+	var number:=_label("",16,INK,false,true)
+	number.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	number.custom_minimum_size.x=29
+	row.add_child(number)
+	_vital_bars["hygiene"]=gauge
+	_vital_labels["hygiene"]=number
+
+func _vital_meter(tint:Color) -> ProgressBar:
 	var gauge:=ProgressBar.new()
 	gauge.custom_minimum_size.y=7
 	gauge.show_percentage=false
 	gauge.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	gauge.add_theme_stylebox_override("background",_box(Color("#211b35"),4,Color("#5c4a77"),1,3,3))
 	gauge.add_theme_stylebox_override("fill",_box(tint,4,Color.TRANSPARENT,0,3,3))
-	cluster.add_child(gauge)
-	_vital_labels[key]=number
-	_vital_bars[key]=gauge
+	return gauge
 
 func _refresh_home() -> void:
 	_hero_time.text=life.clock_text()
@@ -488,7 +512,7 @@ func _refresh_home() -> void:
 	var period:="Ночь" if hour<5 or hour>=22 else ("Утро" if hour<12 else ("День" if hour<18 else "Вечер"))
 	_hero_day.text="День %d  ·  %s"%[life.day(),period]
 	for key in _vital_labels:
-		var value:=roundi(float(life.s.get(key,0)))
+		var value:=clampi(roundi(float(life.s.get(key,90.0 if key=="hygiene" else 0.0))),0,100)
 		_vital_labels[key].text=str(value)
 		_vital_bars[key].value=value
 

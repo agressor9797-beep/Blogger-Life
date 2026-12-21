@@ -71,7 +71,7 @@ func step(actual_velocity: Vector3, _dt: float, suppressed: bool) -> void:
         reset()
         return
     var stage = roam.stage
-    var shoe: int = stage.state.foot
+    var shoe: int = stage.visible_footwear()
     if shoe != _shoe:
         _shoe = shoe
         reset()

@@ -6,6 +6,7 @@ const MAX_TEXT_CHARS := 384 * 1024
 const MAX_SNAPSHOT_BYTES := 32 * 1024 * 1024
 const MAX_NUMBER := 9000000000000
 const TOPICS := ["games","talk","reviews","react","vlog"]
+const HYGIENE_ACTION_MINUTES := {"toilet": 6, "shower": 12}
 const APPEARANCE_LIMITS := {"skin":5,"eye":3,"hair":4,"hue":8,"tips":8,"color":10,"trouser":10,"trainer":10,
 	"linen":10,"leather":10,"strap":10,"quality":3,"foot":4,"vest":4,"denims":5,"hosiery":2,"hosiery_color":2}
 const APPEARANCE_SLIDERS := ["roots","ombre","length","volume","density","waist","hip","shoulder","height",
@@ -115,10 +116,25 @@ static func audience_is_valid(info: Variant) -> bool:
 		if post.has("reference_id") and not integer(post.reference_id):return false
 	return true
 
+# Optional in every pre-hygiene version-1 snapshot. The model supplies defaults on load.
+static func hygiene_fields_are_valid(s: Dictionary) -> bool:
+	return (not s.has("hygiene") or number(s.hygiene)) and (not s.has("towel_mode") or s.towel_mode is bool)
+
+static func personal_action_is_valid(personal: Variant, minute: int) -> bool:
+	if not personal is Dictionary:return false
+	if personal.is_empty():return true
+	var kind: Variant = personal.get("kind")
+	if not kind is String or (kind not in ["sleep","rest","eat","help"] and not HYGIENE_ACTION_MINUTES.has(kind)):return false
+	if not integer(personal.get("end"),0,2147483647) or not integer(personal.get("start"),0,int(personal.end)):return false
+	if not number(personal.get("nutrition")) or not personal.get("done") is String:return false
+	if HYGIENE_ACTION_MINUTES.has(kind):
+		return personal.get("label") is String and float(personal.nutrition) == 0.0 and int(personal.end) - int(personal.start) == int(HYGIENE_ACTION_MINUTES[kind]) and int(personal.start) <= minute and minute < int(personal.end)
+	return true
+
 static func state_is_portable(s: Dictionary) -> bool:
 	if not plain_tree(s) or s.profile.get("created",false)!=true or not s.profile.get("created") is bool:
 		return false
-	if not integer(s.minute,0,2147483647) or not integer(s.cash):return false
+	if not integer(s.minute,0,2147483647) or not integer(s.cash) or not hygiene_fields_are_valid(s):return false
 	if not appearance(s.profile.get("appearance",{})) or not appearance(s.wardrobe.get("wear",{})):return false
 	var form:Variant=s.profile.get("desktop_video_form",{})
 	if not form is Dictionary:return false
@@ -134,10 +150,7 @@ static func state_is_portable(s: Dictionary) -> bool:
 		if not row is Dictionary or not integer(row.get("at"),0,2147483647) or not row.get("text") is String:return false
 	for k in ["last_order_id","last_help_day"]:
 		if s.has(k) and not integer(s[k]):return false
-	var personal:Dictionary=s.get("personal_action",{})
-	if not personal.is_empty():
-		if personal.get("kind") not in ["sleep","rest","eat","help"] or not integer(personal.get("end"),0,2147483647):return false
-		if not integer(personal.get("start"),0,int(personal.end)) or not number(personal.get("nutrition")) or not personal.get("done") is String:return false
+	if not personal_action_is_valid(s.get("personal_action",{}),int(s.minute)):return false
 	var c:Dictionary=s.career
 	if c.is_empty():return true
 	if c.has("schema") and c.schema!=1:return false

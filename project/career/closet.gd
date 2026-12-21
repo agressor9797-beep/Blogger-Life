@@ -16,6 +16,10 @@ var selected:Dictionary={}
 var working:Dictionary={}
 var grid:ScrollContainer
 var categories:Array=[]
+var restore_button:Button
+var accept_button:Button
+var has_fit:=false
+var row_generation:=0
 
 func setup(owner):
  game=owner
@@ -60,7 +64,11 @@ func setup(owner):
  var footer:=HBoxContainer.new();footer.add_theme_constant_override("separation",8);root.add_child(footer)
  var cancel:=_button(footer,"Отмена",close_closet.bind(false),"ghost")
  cancel.size_flags_horizontal=Control.SIZE_FILL;cancel.custom_minimum_size.x=113.0
- _button(footer,"Сохранить образ",close_closet.bind(true),"primary")
+ accept_button=_button(footer,"Сохранить образ",close_closet.bind(true),"primary")
+ accept_button.name="DressSelected"
+ restore_button=_button(root,"Надеть прежний комплект",_restore_previous,"tinted")
+ restore_button.name="RestorePreviousOutfit"
+ restore_button.hide()
  _layout()
 
 func _layout():
@@ -78,6 +86,7 @@ func _button(container:Control,text:String,callback:Callable,style:String="raise
 func open_closet():
  if visible:return
  selected={}
+ has_fit=false
  base=game.view()
  working=base.duplicate(true)
  categories=["Все вещи"]
@@ -87,28 +96,43 @@ func open_closet():
  for entry in categories:category.add_item(entry)
  category.select(0)
  detail.text="Выбери вещь для примерки"
- status.text="Вещи из магазина появляются здесь."
+ status.text="После душа можно выбрать вещь или надеть прежний комплект." if game.towel_mode() else "Вещи из магазина появляются здесь."
+ restore_button.visible=game.towel_mode()
+ accept_button.text="Надеть выбранное" if game.towel_mode() else "Сохранить образ"
+ accept_button.disabled=game.towel_mode()
  show()
  _layout()
  _render(0)
  ClosetSkin.reveal(panel)
 
 func _render(index:int):
+ row_generation+=1
  for old in rows.get_children():
   rows.remove_child(old);old.queue_free()
  var visible_items:=0
  for q in game._clothes(true):
   if index>0 and categories[index]!=q.category:continue
   var active:bool=working.get(q.slot)==q.value
-  var b:=_button(rows,("✓  " if active else "")+q.name,_try_on.bind(q),"selected" if active else "raised",true)
+  var b:=_button(rows,("✓  " if active else "")+q.name,_queue_try_on.bind(q,row_generation),"selected" if active else "raised",true)
   b.custom_minimum_size.y=55
   if q.texture:
    b.icon=q.texture;b.expand_icon=true;b.add_theme_constant_override("icon_max_width",47)
   visible_items+=1
  count.text="%d шт."%visible_items
 
+func _queue_try_on(q:Dictionary,generation:int):
+ # Let the native mouse/touch release finish before replacing this row.
+ _deferred_try_on.call_deferred(q,generation)
+
+func _deferred_try_on(q:Dictionary,generation:int):
+ if visible and is_inside_tree() and row_generation==generation:
+  _try_on(q)
+
 func _try_on(q:Dictionary):
  selected=q
+ has_fit=true
+ if game.towel_mode():game.set_wardrobe_preview(true)
+ accept_button.disabled=false
  var item:Dictionary=game.items[q.id]
  # The legacy helper clears mutually exclusive layers in the shared live state.
  game.stage.panel.lookbook.apply_item(game.stage.state,item)
@@ -122,7 +146,7 @@ func _try_on(q:Dictionary):
  game.stage.apply()
  working=game.view()
  detail.text=q.name+"  ·  "+q.category
- status.text="Примерка. Нажми «Сохранить образ»,\nчтобы оставить."
+ status.text="Примерка. Нажми «Надеть выбранное»." if game.towel_mode() else "Примерка. Нажми «Сохранить образ»,\nчтобы оставить."
  _render(category.selected)
 
 func _remove():
@@ -147,10 +171,28 @@ func _dye():
  game.preview_appearance(working)
  status.text="Выбран другой оттенок"
 
+func _restore_previous() -> void:
+ if not visible or not game.towel_mode():return
+ game.set_wardrobe_preview(false)
+ game.preview_appearance(base)
+ if not game.save_wear(true):
+  has_fit=false
+  working=base.duplicate(true)
+  selected={}
+  accept_button.disabled=true
+  _render(category.selected)
+  status.text="Комплект не сохранён. Попробуй ещё раз."
+  return
+ hide();dismissed.emit()
+
 func close_closet(accept:bool):
  if not visible:return
- if accept and not game.save_wear():
-  status.text="Сохранение не удалось. Попробуй ещё раз."
-  return
- if not accept:game.preview_appearance(base)
+ if accept:
+  if game.towel_mode() and not has_fit:return
+  if not game.save_wear(game.towel_mode()):
+   status.text="Сохранение не удалось. Попробуй ещё раз."
+   return
+ else:
+  game.set_wardrobe_preview(false)
+  game.preview_appearance(base)
  hide();dismissed.emit()

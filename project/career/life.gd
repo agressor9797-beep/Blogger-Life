@@ -11,6 +11,8 @@ const SAVE_VERSION := 1
 const SAVE_MAGIC := "BLA-LIFE-56"
 const MAX_SAVE_BYTES := 32 * 1024 * 1024
 const PortableSave = preload("res://career/portable_save.gd")
+const HYGIENE_START := 90.0
+const HYGIENE_LOSS_PER_HOUR := 2.0
 const FOOD := {
 	"oats": {"name":"Овсянка с ягодами","price":80,"satiety":26,"eta":32,"description":"Тёплая каша с ягодами и орехами."},
 	"sandwich": {"name":"Сэндвич с сыром","price":135,"satiety":37,"eta":27,"description":"Цельнозерновой хлеб, сыр и свежая зелень."},
@@ -53,6 +55,7 @@ func _fresh_state() -> Dictionary:
 		gear[id] = 0
 	return {
 		"minute":START_MINUTE,"cash":500,"energy":88.0,"satiety":75.0,
+		"hygiene":HYGIENE_START,"towel_mode":false,
 		"gear":gear,"fridge":{},"deliveries":[],"last_order_id":0,
 		"ledger":[{"at":START_MINUTE,"amount":500,"label":"Стартовый капитал","balance":500}],
 		"notices":[],"personal_action":{},"last_help_day":0,"profile":{},"wardrobe":{},"career":{}
@@ -92,7 +95,7 @@ func tick(real_delta: float) -> void:
 			match str(event.get("kind", "")):
 				"sleep": speed = 120.0
 				"rest": speed = 28.0
-				"eat", "help": speed = 6.0
+				"eat", "help", "toilet", "shower": speed = 6.0
 				_: speed = 15.0
 		var rate := speed * 60.0 / maxf(real_seconds_per_game_hour, 0.001)
 		var step_delta := remaining
@@ -163,6 +166,8 @@ func _advance_slice(n: int, mode: String) -> void:
 			satiety_rate = 0.0
 	s.energy = clampf(float(s.energy) + hours * energy_rate, 0.0, 100.0)
 	s.satiety = clampf(float(s.satiety) + hours * satiety_rate, 0.0, 100.0)
+	# A visible comfort meter, never a work, health, or economic penalty.
+	s.hygiene = clampf(float(s.hygiene) - hours * HYGIENE_LOSS_PER_HOUR, 0.0, 100.0)
 	s.minute = before + n
 	# A due shipment is removed and deposited exactly once, in the same snapshot.
 	var pending: Array = []
@@ -176,9 +181,13 @@ func _advance_slice(n: int, mode: String) -> void:
 			pending.append(row)
 	s.deliveries = pending
 	if not s.personal_action.is_empty() and int(s.personal_action.end) <= int(s.minute):
-		s.satiety = minf(100.0, float(s.satiety) + float(s.personal_action.get("nutrition", 0.0)))
-		notify(str(s.personal_action.get("done", "Действие завершено.")))
+		var completed: Dictionary = s.personal_action
 		s.personal_action = {}
+		s.satiety = minf(100.0, float(s.satiety) + float(completed.get("nutrition", 0.0)))
+		if completed.kind == "shower":
+			s.hygiene = 100.0
+			s.towel_mode = true
+		notify(str(completed.get("done", "Действие завершено.")))
 	if minute_hook.is_valid():
 		minute_hook.call(before, int(s.minute), mode)
 
@@ -359,6 +368,16 @@ func begin_emergency_meal() -> bool:
 	s.last_help_day = day()
 	return _begin_personal("help","Обед от соседки",20,38.0,"Соседка поделилась обедом.")
 
+func begin_toilet() -> bool:
+	if is_busy():
+		return _no("Сначала заверши текущее действие.")
+	return _begin_personal("toilet", "Туалет", PortableSave.HYGIENE_ACTION_MINUTES.toilet, 0.0, "One воспользовалась туалетом.")
+
+func begin_shower() -> bool:
+	if is_busy():
+		return _no("Сначала заверши текущее действие.")
+	return _begin_personal("shower", "Душ", PortableSave.HYGIENE_ACTION_MINUTES.shower, 0.0, "Гигиена восстановлена. One завернулась в полотенце.")
+
 ## Alternate snapshots. Only the older slot is replaced. Interrupted writes,
 ## truncated files and malformed payloads never replace the last valid save.
 ## Plain Godot Variant bytes (no object instantiation), preserving Color/Vector
@@ -406,9 +425,7 @@ func _valid_state(v: Variant) -> bool:
 			return false
 		if cart_price(row.items) <= 0:
 			return false
-	if not v.get("personal_action", {}) is Dictionary:
-		return false
-	return true
+	return PortableSave.hygiene_fields_are_valid(v) and PortableSave.personal_action_is_valid(v.get("personal_action", {}), int(v.minute))
 
 func _read_snapshot(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
@@ -583,6 +600,7 @@ func load_game() -> bool:
 	for key in defaults:
 		if not s.has(key):
 			s[key] = defaults[key]
+	s.hygiene = float(s.hygiene)
 	_carry = clampf(float(newest.get("carry",0.0)),0.0,0.999999999)
 	_last_save_minute = int(s.minute)
 	_since_save_seconds = 0.0
