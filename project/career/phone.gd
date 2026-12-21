@@ -14,9 +14,10 @@ const ICE := Color("#8fd8f5")
 const TILE := Color("#2a2446")
 const EDGE := Color("#594977")
 const ACCENT := Color("#b18cf4")
-const NAMES := {"food":"Доставка еды","gear":"Электроника","clothes":"Одежда","bank":"Банк","stats":"Мой канал","notifications":"Уведомления"}
-const HOME_NAMES := {"food":"Еда","gear":"Техника","clothes":"Одежда","bank":"Банк","stats":"Мой канал","notifications":"События"}
-const CAPTIONS := {"food":"Блюда и заказы","gear":"Техника для студии","clothes":"Вещи для One","bank":"Счёт и операции","stats":"Аудитория и ролики","notifications":"События дня"}
+const NAMES := {"food":"Доставка еды","gear":"Электроника","clothes":"Одежда","bank":"Банк","stats":"Мой канал","notifications":"Уведомления","messages":"Сообщения"}
+const HOME_NAMES := {"food":"Еда","gear":"Техника","clothes":"Одежда","bank":"Банк","stats":"Мой канал","notifications":"События","messages":"Сообщения"}
+const CAPTIONS := {"food":"Блюда и заказы","gear":"Техника для студии","clothes":"Вещи для One","bank":"Счёт и операции","stats":"Аудитория и ролики","notifications":"События дня","messages":"Письма, счета и приглашения"}
+const SMS_VIEW := preload("res://career/phone_messages57.gd")
 const PATH := "res://career/phone_assets/"
 const ART_PATH := "res://data/ui57/phone/"
 const HUD_PATH := "res://data/ui57/"
@@ -60,6 +61,13 @@ var _textures := {}
 var _assets := {}
 var _need_layout := false
 var _compact := false
+var _sms_view := SMS_VIEW.new()
+var _sms_id := ""
+var _sms_signature := 0
+var _sms_inbox_scroll := 0
+var _sms_save_warnings: Dictionary = {}
+var _sms_badge: PanelContainer
+var _sms_badge_number: Label
 
 func setup(life_object, channel_object, catalog := Callable(), purchase := Callable()) -> void:
 	life = life_object
@@ -296,6 +304,10 @@ func _go_back() -> void:
 		"home": close_phone()
 		"cart": _show("food")
 		"confirm": _show(prev_app)
+		"sms_thread":
+			_sms_id=""
+			_show("messages")
+			_scroll.set_deferred("scroll_vertical",_sms_inbox_scroll)
 		_: _show("home")
 
 func _show(id:String, keep_scroll:=false) -> void:
@@ -308,11 +320,14 @@ func _show(id:String, keep_scroll:=false) -> void:
 	_clear(_body)
 	_clear(_footer)
 	_note.hide()
+	_note.name="SmsFeedback" if id=="sms_thread" else "PhoneFeedback"
+	_sms_badge=null
+	_sms_badge_number=null
 	_vital_labels.clear()
 	_vital_bars.clear()
 	_header.visible=id!="home"
 	_home_key.disabled=id=="home"
-	_title.text=str(NAMES.get(id,{"home":"Смартфон","cart":"Корзина","confirm":"Проверка покупки"}.get(id,"Смартфон")))
+	_title.text=str(NAMES.get(id,{"home":"Смартфон","cart":"Корзина","confirm":"Проверка покупки","sms_thread":"Сообщения"}.get(id,"Смартфон")))
 	_need_layout=false
 	_clock.text=life.clock_text()
 	_balance.text=_money(int(life.s.get("cash",0)))
@@ -325,7 +340,10 @@ func _show(id:String, keep_scroll:=false) -> void:
 		"bank": _bank()
 		"stats": _stats()
 		"notifications": _notifications()
+		"messages": _sms_view.inbox(self,_inbox_rows(),_unread_count())
+		"sms_thread": _sms_view.conversation(self,_current_sms())
 		"confirm": _confirmation()
+	if app in ["messages","sms_thread"]: _sms_signature=_sms_stamp()
 	_footer.visible=_footer.get_child_count()>0
 	_last_stamp=_stamp()
 	_last_views=int(life.s.get("career",{}).get("views",0))
@@ -351,6 +369,12 @@ func _refresh_live() -> void:
 		return
 	if app=="home":
 		_refresh_home()
+	elif app in ["messages","sms_thread"]:
+		# Clock/ETA samples alone don't repaint a stable thread; a raw held
+		# touch also wins over a redraw when a new message arrives.
+		if int(_swipe.get("_finger"))<0 and _sms_stamp()!=_sms_signature:
+			_show(app,true)
+			return
 	if stamp==_last_stamp: return
 	var old:=_last_stamp.split("/")
 	_last_stamp=stamp
@@ -418,7 +442,7 @@ func _home() -> void:
 	grid.add_theme_constant_override("h_separation",5)
 	grid.add_theme_constant_override("v_separation",4)
 	_body.add_child(grid)
-	for app_id in ["food","gear","clothes","bank","stats","notifications"]:
+	for app_id in ["messages","food","gear","clothes","bank","stats","notifications"]:
 		var id:=str(app_id)
 		var btn:=_button(str(NAMES[id]),func(): _show(id))
 		# Keep the real Button caption for accessibility, keyboard focus and
@@ -427,7 +451,7 @@ func _home() -> void:
 		for state_ in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color","font_disabled_color","font_outline_color"]:
 			btn.add_theme_color_override(state_,Color.TRANSPARENT)
 		btn.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		btn.custom_minimum_size=Vector2(0,83 if _compact else 114)
+		btn.custom_minimum_size=Vector2(0,78 if _compact else 101)
 		btn.tooltip_text="%s · %s"%[NAMES[id],CAPTIONS[id]]
 		btn.add_theme_stylebox_override("normal",_box(Color.TRANSPARENT,16,Color.TRANSPARENT,0,3,3))
 		btn.add_theme_stylebox_override("hover",_box(Color("#44345b"),16,Color("#715a91"),1,3,3))
@@ -439,10 +463,13 @@ func _home() -> void:
 		tile.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		btn.add_child(tile)
 		tile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		tile.add_child(_graphic(_texture_from(ART_PATH,id),Vector2(0,62 if _compact else 86)))
+		tile.add_child(_graphic(_texture_from(ART_PATH,id),Vector2(0,58 if _compact else 74)))
 		var caption:=_label(str(HOME_NAMES[id]),14 if _compact else 15,INK,false,true)
 		caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		tile.add_child(caption)
+		if id=="messages":
+			btn.name="PhoneMessages"
+			_add_sms_badge(btn)
 
 	var vitals:=_card(_body,Color("#31274b"),Color("#685386"))
 	var duo:=HBoxContainer.new()
@@ -511,10 +538,83 @@ func _refresh_home() -> void:
 	var hour:=int(posmod(int(life.s.minute),1440)/60.0)
 	var period:="Ночь" if hour<5 or hour>=22 else ("Утро" if hour<12 else ("День" if hour<18 else "Вечер"))
 	_hero_day.text="День %d  ·  %s"%[life.day(),period]
+	if is_instance_valid(_sms_badge):
+		var unread:=_unread_count()
+		_sms_badge.visible=unread>0
+		_sms_badge_number.text=str(unread) if unread<=99 else "99+"
 	for key in _vital_labels:
 		var value:=clampi(roundi(float(life.s.get(key,90.0 if key=="hygiene" else 0.0))),0,100)
 		_vital_labels[key].text=str(value)
 		_vital_bars[key].value=value
+
+func _add_sms_badge(tile:Button) -> void:
+	_sms_badge=PanelContainer.new()
+	_sms_badge.name="PhoneMessagesBadge"
+	_sms_badge.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	_sms_badge.custom_minimum_size=Vector2(23,23)
+	_sms_badge.grow_horizontal=Control.GROW_DIRECTION_BEGIN
+	_sms_badge.add_theme_stylebox_override("panel",_box(MINT,12,Color("#dbffef"),1,4,0))
+	tile.add_child(_sms_badge)
+	_sms_badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_sms_badge.offset_left=-31
+	_sms_badge.offset_right=-7
+	_sms_badge.offset_top=2
+	_sms_badge.offset_bottom=25
+	_sms_badge_number=_label("",12,NAVY,false,true)
+	_sms_badge_number.name="PhoneMessagesUnread"
+	_sms_badge_number.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	_sms_badge.add_child(_sms_badge_number)
+
+func _inbox_rows() -> Array:
+	return life.sms_inbox() if life.has_method("sms_inbox") else []
+
+func _unread_count() -> int:
+	return int(life.sms_unread_count()) if life.has_method("sms_unread_count") else 0
+
+func _current_sms() -> Dictionary:
+	return life.sms_thread(_sms_id) if life.has_method("sms_thread") else {}
+
+func _sms_stamp() -> int:
+	if app=="messages": return hash(_inbox_rows())
+	var row:=_current_sms()
+	return hash([row,int(life.s.cash)]) if str(row.get("kind",""))=="bill" and str(row.get("status","")) in ["pending","overdue"] else hash(row)
+
+func _open_sms_thread(id:String) -> void:
+	if app!="messages" or not life.has_method("sms_thread"): return
+	var row:Dictionary=life.sms_thread(id)
+	if row.is_empty(): return
+	_sms_id=id
+	_sms_inbox_scroll=_scroll.scroll_vertical
+	var read_ok:=not bool(row.get("unread",false)) or bool(life.sms_mark_read(id))
+	_show("sms_thread")
+	if not read_ok: _feedback("Не удалось отметить сообщение прочитанным.")
+
+func _pay_sms(id:String,sequence:int) -> void:
+	if app!="sms_thread" or id!=_sms_id or not life.has_method("sms_pay"): return
+	# The backend validates the bill's displayed issuance to reject a stale
+	# button as well as a repeated tap; we never charge a later bill here.
+	var ok:=bool(life.sms_pay(id,sequence))
+	var message:=str(life.last_error)
+	if ok and not message.is_empty():
+		_sms_save_warnings[_sms_key(id,sequence)]="Списание принято в этой сессии, но сохранить его не удалось. Не оплачивай тот же счёт снова."
+	_show("sms_thread",true)
+	if not ok: _feedback(message if not message.is_empty() else "Не удалось оплатить счёт. Проверь баланс и попробуй снова.")
+
+func _reply_sms(id:String,answer:String) -> void:
+	if app!="sms_thread" or id!=_sms_id or not life.has_method("sms_reply"): return
+	var sequence:=int(_current_sms().get("sequence",1))
+	var ok:=bool(life.sms_reply(id,answer))
+	var message:=str(life.last_error)
+	if ok and not message.is_empty():
+		_sms_save_warnings[_sms_key(id,sequence)]="Ответ принят в этой сессии, но сохранить его не удалось. Не отправляй тот же ответ снова."
+	_show("sms_thread",true)
+	if not ok: _feedback(message if not message.is_empty() else "Не удалось сохранить ответ.")
+
+func _sms_key(id:String,sequence:int) -> String:
+	return "%s/%d"%[id,sequence]
+
+func _sms_warning_for(row:Dictionary) -> String:
+	return str(_sms_save_warnings.get(_sms_key(str(row.get("id","")),int(row.get("sequence",-1))),""))
 
 func _graphic(tex:Texture2D,minimum:Vector2,stretch:=TextureRect.STRETCH_KEEP_ASPECT_CENTERED) -> TextureRect:
 	var rect:=TextureRect.new()

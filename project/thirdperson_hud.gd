@@ -13,6 +13,7 @@ var career_mode=false
 var has_game_menu=false
 var game_menu_button:Button
 var phone_button=Button.new()
+var career_unread_messages:=0
 var stats=Label.new()
 var career_toast=Label.new()
 var action_caption=""
@@ -127,6 +128,11 @@ func career_context(caption:String):
   action_button.tooltip_text=caption
   hud_skin57.layout_context(self)
   queue_redraw()
+func career_messages(unread:int):
+ unread=maxi(0,unread)
+ if career_unread_messages==unread:return
+ career_unread_messages=unread
+ if hud_skin57!=null:queue_redraw()
 func career_notice(message:String):
  career_toast.text="  "+message.substr(0,100)+"  "
  career_toast.visible=not message.is_empty()

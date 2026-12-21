@@ -1,5 +1,6 @@
 extends RefCounted
 signal sound_event(id:String)
+signal sms_changed
 
 ## Offline career simulation. All mutations live in one snapshot, including the
 ## channel's paid-through counters. No wall clock is used for income or orders.
@@ -11,6 +12,7 @@ const SAVE_VERSION := 1
 const SAVE_MAGIC := "BLA-LIFE-56"
 const MAX_SAVE_BYTES := 32 * 1024 * 1024
 const PortableSave = preload("res://career/portable_save.gd")
+const Messages57 = preload("res://career/messages57.gd")
 const HYGIENE_START := 90.0
 const HYGIENE_LOSS_PER_HOUR := 2.0
 const FOOD := {
@@ -58,7 +60,7 @@ func _fresh_state() -> Dictionary:
 		"hygiene":HYGIENE_START,"towel_mode":false,
 		"gear":gear,"fridge":{},"deliveries":[],"last_order_id":0,
 		"ledger":[{"at":START_MINUTE,"amount":500,"label":"Стартовый капитал","balance":500}],
-		"notices":[],"personal_action":{},"last_help_day":0,"profile":{},"wardrobe":{},"career":{}
+		"notices":[],"sms":{},"personal_action":{},"last_help_day":0,"profile":{},"wardrobe":{},"career":{}
 	}
 
 func _no(reason: String) -> bool:
@@ -234,6 +236,66 @@ func _finish() -> bool:
 	# invite players to repeat a purchase already committed in this session.
 	if autosave and s.profile.get("created", false):
 		save_game()
+	return true
+
+# Phone messages are separate from the existing event feed and banking ledger.
+func sms_update(own_subscribers: int) -> bool:
+	if _portable_import_pending or not s.profile.get("created", false):return false
+	# Check the authoritative career, not the phone's presentation data.
+	var channel_name := str(s.career.get("name", "")).strip_edges()
+	var actual := int(s.career.get("subscribers", 0)) if not channel_name.is_empty() else 0
+	if not Messages57.refresh(s.sms, int(s.minute), mini(actual, own_subscribers)):return false
+	return _sms_commit()
+
+func sms_inbox() -> Array[Dictionary]:
+	return Messages57.inbox(s.sms, int(s.minute))
+
+func sms_thread(id: String) -> Dictionary:
+	return Messages57.row(s.sms, id, int(s.minute))
+
+func sms_unread_count() -> int:
+	return Messages57.unread(s.sms)
+
+func sms_mark_read(id: String) -> bool:
+	if _portable_import_pending or not s.profile.get("created", false):return false
+	if not Messages57.mark_read(s.sms, id):return false
+	return _sms_commit()
+
+func sms_pay(id: String, expected_sequence: int = -1) -> bool:
+	if _portable_import_pending or not s.profile.get("created", false):
+		return _no("Сейчас нельзя оплатить счёт.")
+	if id not in Messages57.BILL_IDS or not s.sms.has(id):
+		return _no("Счёт не найден.")
+	var invoice: Dictionary = s.sms[id]
+	if expected_sequence != -1 and expected_sequence != int(invoice.sequence):
+		return _no("Счёт обновился. Открой его ещё раз.")
+	if int(invoice.paid_at) >= 0:
+		return _no("Этот счёт уже оплачен.")
+	var tariff: Dictionary = Messages57.BILL[id]
+	if not spend(int(tariff.amount), String(tariff.ledger)):
+		return false
+	# This and the ledger debit are saved in one snapshot, never separately.
+	invoice.paid_at = int(s.minute)
+	invoice.seen = true
+	return _sms_commit()
+
+func sms_reply(id: String, answer: String) -> bool:
+	if _portable_import_pending or not s.profile.get("created", false):
+		return _no("Сейчас нельзя ответить на сообщение.")
+	if id != Messages57.INVITE_ID or not s.sms.has(id):
+		return _no("Приглашение не найдено.")
+	if answer not in ["accept", "pitch", "decline"]:
+		return _no("Выбери один из вариантов ответа.")
+	var message: Dictionary = s.sms[id]
+	if not String(message.answer).is_empty():
+		return _no("Ответ уже отправлен.")
+	message.answer = answer
+	message.seen = true
+	return _sms_commit()
+
+func _sms_commit() -> bool:
+	_finish()
+	sms_changed.emit()
 	return true
 
 func cart_price(cart: Dictionary) -> int:
@@ -428,7 +490,9 @@ func _valid_state(v: Variant) -> bool:
 			return false
 		if cart_price(row.items) <= 0:
 			return false
-	return PortableSave.hygiene_fields_are_valid(v) and PortableSave.personal_action_is_valid(v.get("personal_action", {}), int(v.minute))
+	return (PortableSave.hygiene_fields_are_valid(v)
+		and PortableSave.personal_action_is_valid(v.get("personal_action", {}), int(v.minute))
+		and Messages57.fields_are_valid(v.get("sms", {}), int(v.minute)))
 
 func _read_snapshot(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):

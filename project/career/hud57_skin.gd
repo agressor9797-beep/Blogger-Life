@@ -214,11 +214,12 @@ func paint(h) -> void:
  var phone: Rect2 = h.phone_button.get_rect()
  _plate(h,phone,_button_tint(h,h.phone_button,"phone"))
  _icon(h,"phone",phone.grow(-4.))
- if h.career_toast.visible:
+ if h.career_toast.visible or h.career_unread_messages>0:
   var dot := Vector2(phone.end.x-11.,phone.position.y+10.)
   h.draw_circle(dot+Vector2(0,1.5),8.,Color("#392337"),true,-1.,true)
   h.draw_circle(dot,7.,Color("#fa6873"),true,-1.,true)
   h.draw_circle(dot-Vector2(2,2),2.,Color("#ffb3a5"),true,-1.,true)
+ if h.career_toast.visible:
   _notice(h,h.career_toast.text.strip_edges(),g)
  if h.action_button.visible:
   var r: Rect2 = h.action_button.get_rect()

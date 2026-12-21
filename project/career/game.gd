@@ -40,11 +40,12 @@ var start_warn:=""
 var last_notice:Dictionary={}
 var toast_seconds:=0.0
 var wardrobe_preview:=false
+var _sms_due:=true
 
 func setup(owner):
  stage=owner
  channel=Channel.new(life)
- life.minute_hook=channel.on_time_advanced
+ life.minute_hook=_on_career_minute
  if life.load_game() and is_created():
   var appearance:Variant=life.s.profile.get("appearance",{})
   if appearance is Dictionary:
@@ -134,6 +135,7 @@ func open_world():
  phone=Phone.new();overlay_layer.add_child(phone)
  phone.setup(life,channel,shop_clothes,buy_clothes)
  phone.dismissed.connect(_sync_input)
+ life.sms_changed.connect(_refresh_sms_badge)
  pc=Desktop.new();overlay_layer.add_child(pc);pc.setup(life,channel)
  pc.closed.connect(_sync_input)
  pc.food_requested.connect(open_phone.bind("food"))
@@ -144,6 +146,8 @@ func open_world():
  overlay.hide()
  if not life.s.notices.is_empty():last_notice=life.s.notices.back().duplicate()
  if is_instance_valid(audio_session):audio_session.bind_room(roam)
+ _sync_phone_messages(true)
+ _refresh_sms_badge()
  _refresh_hud(true)
  if life.is_busy():_apply_activity()
 
@@ -263,6 +267,7 @@ func open_phone(app:String="home"):
  if not is_instance_valid(phone) or overlay.visible or closet.visible or not bed_phase.is_empty() or _closet_pose_active():return
  if pc.visible:
   pc.close_panel()
+ _sync_phone_messages(true)
  phone.open_app(app)
  sound("ui")
  _sync_input()
@@ -302,12 +307,29 @@ func _process(delta):
   _sync_input()
   roam.hud.career_context(_context())
  _step_life(maxf(delta,0.0))
+ _sync_phone_messages()
  apply_towel_mode()
  if int(life.s.minute)!=minute_seen:_refresh_hud()
  if toast_seconds>0.0:
   toast_seconds=maxf(toast_seconds-delta,0.0)
   if toast_seconds==0.0:roam.hud.career_notice("")
  _apply_activity()
+
+func _on_career_minute(previous_minute:int,current_minute:int,mode:String):
+ # Settle the player's channel first, including its five-minute view report.
+ # Defer the inbox update until the simulation has finished its current tick.
+ channel.on_time_advanced(previous_minute,current_minute,mode)
+ _sms_due=true
+
+func _sync_phone_messages(force:bool=false):
+ if not force and not _sms_due:return
+ _sms_due=false
+ life.sms_update(maxi(0,int(life.s.career.get("subscribers",0))))
+
+func _refresh_sms_badge():
+ if not is_instance_valid(roam):return
+ roam.hud.career_messages(life.sms_unread_count())
+ _refresh_hud()
 
 # Only presentation phases live here; the checkpoint is still the ordinary
 # version-1 sleep action. Resuming a checkpoint settles directly into bed.
