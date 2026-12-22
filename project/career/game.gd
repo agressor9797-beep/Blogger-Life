@@ -12,7 +12,7 @@ const Closet=preload("res://career/closet.gd")
 const HomeSkin=preload("res://career/home_skin.gd")
 const HOME_BED=preload("res://data/ui57/home/rest.svg")
 const HOME_FRIDGE=preload("res://data/ui57/home/fridge.svg")
-const FREE=["ash_v2","shirt","Noir","shorts","sneakers"]
+const FREE=["shirt","Noir","shorts","sneakers"]
 const TITLES={"desk":"Компьютер","fridge":"Холодильник","bed":"Кровать","closet":"Гардероб","toilet":"Туалет","shower":"Душ"}
 const BATHROOM_ICONS={
  "toilet":preload("res://data/ui57/home/toilet.svg"),
@@ -85,7 +85,7 @@ func is_created()->bool:
  return bool(life.s.profile.get("created",false))
 
 func apply_starter():
- stage.state.merge({"ash_v2":false,"vest":2,"denims":2,"foot":2,"satin_top":false,"satin_bottom":false,"rider":false,"belt":false,"chain":false,"watch":false,"hosiery":0,"batch_top":"","batch_bottom":"","batch_outer":"","batch_extra":""},true)
+ stage.state.merge({"vest":2,"denims":2,"foot":2,"satin_top":false,"satin_bottom":false,"rider":false,"belt":false,"chain":false,"watch":false,"hosiery":0,"batch_top":"","batch_bottom":"","batch_outer":"","batch_extra":""},true)
  stage.apply()
 
 func persist_appearance()->bool:
@@ -99,17 +99,10 @@ func draw_starter(editor):
  editor.label(editor.pane,"Остальное можно купить в игре и надеть через шкаф",26,178,540,35,17,editor.muted)
  var opts=[["Футболка","shirt",2],["Топ","Noir",1]]
  for i in opts.size():
-  var b=editor.button(editor.pane,opts[i][0],26+i*270,228,255,112,not stage.state.ash_v2 and int(stage.state.vest)==opts[i][2],19)
+  var b=editor.button(editor.pane,opts[i][0],26+i*270,228,255,112,int(stage.state.vest)==opts[i][2],19)
   b.icon=editor.wardrobe_icon(opts[i][1]);b.expand_icon=true
   b.pressed.connect(editor.choose.bind("vest",opts[i][2]))
- var ash=editor.button(editor.pane,"Комплект Ash · карго и топ",26,352,525,88,stage.state.ash_v2,19)
- ash.icon=load(stage.panel.lookbook.ASH_THUMB)
- ash.expand_icon=true
- ash.pressed.connect(editor.choose.bind("ash_v2",true))
- if stage.state.ash_v2:
-  editor.label(editor.pane,"Noir · Ash · Vesper · Iris  /  Цвета комплекта фиксированы",26,460,540,35,16,editor.muted)
- else:
-  editor.palette("color",stage.colors,"Цвет верха",456)
+ editor.palette("color",stage.colors,"Цвет верха",356)
 
 func confirm_creation():
  if is_created() or is_instance_valid(start_dialog):return

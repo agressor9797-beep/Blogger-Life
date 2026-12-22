@@ -1,0 +1,26 @@
+name: Build and verify Atelier 61 without Ash
+on:
+  push:
+    branches: [publish/no-ash61]
+permissions:
+  contents: read
+concurrency:
+  group: no-ash61-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Export and verify Android, Windows, Linux
+        run: bash tools/noash61/ci-build.sh
+      - name: Publish binaries and the full source tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/noash61/ci-publish.sh
