@@ -196,25 +196,22 @@ func install(parts,mats,expression):
  expression.material=mats.body[1]
  expression.material.set_shader_parameter("portrait",true)
  expression.material.set_shader_parameter("eye_uv",expression.make_lookup(arrays[0],arrays[Mesh.ARRAY_TEX_UV],arrays[Mesh.ARRAY_INDEX]))
- var portrait=ArrayMesh.new()
- portrait.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_NORMALIZED
- for key in expression.NAMES+face_keys:portrait.add_blend_shape(key)
- add_targets(portrait,arrays,expression.NAMES+face_keys,true,expression,true)
+ # Baked from the exact imported vertex order. Neutral skin/face UVs, topology,
+ # expressions, weights and all existing shape names/indices remain unchanged.
+ # Each target now transports the authored normal + tangent along its UV patch.
+ var portrait:ArrayMesh=load("res://data/studio/face63_body.res")
  head.mesh=portrait
  head.set_surface_override_material(0,mats.body[1])
- for i in face_keys.size():bindings.append([head,expression.NAMES.size()+i,face_keys[i]])
  var mouth=parts.mouth
  var anatomy=mouth.mesh
- var fitted=ArrayMesh.new()
- fitted.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_NORMALIZED
- for key in expression.NAMES+face_keys:fitted.add_blend_shape(key)
- for surface in anatomy.get_surface_count():
-  var mouth_arrays=anatomy.surface_get_arrays(surface)
-  add_targets(fitted,mouth_arrays,expression.NAMES+face_keys,true,expression)
-  fitted.surface_set_material(surface,anatomy.surface_get_material(surface))
+ var fitted:ArrayMesh=load("res://data/studio/face63_mouth.res")
  mouth.mesh=fitted
+ for surface in anatomy.get_surface_count():
+  mouth.set_surface_override_material(surface,anatomy.surface_get_material(surface))
  expression.mouth=mouth
- for i in face_keys.size():bindings.append([mouth,expression.NAMES.size()+i,face_keys[i]])
+ for node in [head,mouth]:
+  for key in face_keys:bindings.append([node,node.find_blend_shape_by_name(key),key])
+  for key in ["lips_min63","nose_min63"]:bindings.append([node,node.find_blend_shape_by_name(key),key])
  for part in ["body","shirt","shorts","hair"]:
   var node=parts[part]
   var surface=node.mesh.surface_get_arrays(0)
@@ -254,6 +251,8 @@ func apply(state,rig):
   var key=binding[2]
   if not weights.has(key):
    var source_key="chest" if key=="chestCompact" else key
+   if key=="lips_min63":source_key="lips"
+   elif key=="nose_min63":source_key="nose"
    var delta=state[source_key]-defaults[source_key]
    var span=100.-defaults[source_key] if delta>0 else float(defaults[source_key])
    var value=clampf(delta/span,-1.,1.)
@@ -265,6 +264,10 @@ func apply(state,rig):
     # Neutral projection (~18 mm) stays consistent across wardrobe changes.
     value=.47+.53*value
    elif value<-.9:value=-.9+(value+.9)*.8
+   # Negative end shapes avoid extrapolating a *positive* local tangent frame.
+   # Keep the existing −.98 slider endpoint, and the neutral artist geometry.
+   if key=="lips_min63" or key=="nose_min63":value=maxf(0.,-value)
+   elif key=="lips" or key=="nose":value=maxf(0.,value)
    engine_float[0]=value
    weights[key]=engine_float[0]
   if key=="chestLift" or key=="seatLift":

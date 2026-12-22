@@ -140,6 +140,7 @@ func run()->void:
  game.audio_session.title.play_requested.emit()
  await frames(5)
  game.confirm_creation();await frames(3)
+ if game.has_method("_select_start_mode"):game._select_start_mode("sandbox")
  game.start_dialog.confirmed.emit();await frames(11)
  roam=game.roam
  if check(is_instance_valid(roam),"real apartment via title and character creation"):

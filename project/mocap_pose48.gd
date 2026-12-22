@@ -106,7 +106,7 @@ func apply(stage):
  var inverse=world.inverse()
  var shift:Vector3=stage.pivot.position
  var scale_y:float=stage.pivot.scale.y
- var shoe:int=stage.state.foot
+ var shoe:int=stage.visible_footwear()
  if last_plan!=w.plan_serial:
   foot_lock=[false,false];filtered_xz=[Vector2.ZERO,Vector2.ZERO];last_plan=w.plan_serial
  var needed_drop=0.

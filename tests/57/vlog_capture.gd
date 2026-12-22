@@ -65,6 +65,7 @@ func _exercise() -> void:
  await frames(7)
  g.confirm_creation()
  await frames()
+ if g.has_method("_select_start_mode"):g._select_start_mode("sandbox")
  g.start_dialog.confirmed.emit()
  await frames(15)
  if not expect(is_instance_valid(g.roam),"Персонаж вошёл в квартиру"):quit(1);return

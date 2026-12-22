@@ -393,7 +393,7 @@ func publish(raw_title:String,cover_id:String) -> Dictionary:
 	var q := clampf(0.19*float(d.prep_score)+0.49*float(d.record_score)+0.32*float(d.edit_score),1,100)
 	_append_publication(c,d,title,cover_id,cover_index,q)
 	c.draft={}
-	return _commit("Ролик опубликован.")
+	return _commit("Ролик опубликован. "+next_release_hint())
 
 # Кадр publishes into the same owned channel and the same settlement queue as
 # older releases. A separate social draft can never replace an existing edit.
@@ -442,6 +442,9 @@ func _append_publication(c: Dictionary,d: Dictionary,title: String,cover_id: Str
 	var sub_rate:float=clampf(0.003+q*0.00018+float(mini(charisma,20))*0.00065,0.004,0.05)
 	var cents_per_view:int=2 if int(c.subscribers)<100 else 4 # Fictional platform rewards, whole roubles accrued only.
 	if int(c.subscribers)>=1000: cents_per_view=7
+	# Rate is fixed per release. No revaluation of earlier views or old profiles.
+	if life.is_career63():
+		cents_per_view=75 if int(c.subscribers)<100 else (90 if int(c.subscribers)<1000 else 110)
 	var live := LIVE_AUDIENCE.compose(archives,d,title)
 	archives.append({"id":int(d.id),"title":title,"topic":d.topic,"topic_name":d.topic_name,"idea":d.idea,
 		"cover":cover_id,"published_at":minute,"quality":roundi(q),"interest":roundi(interest*100),
@@ -450,9 +453,47 @@ func _append_publication(c: Dictionary,d: Dictionary,title: String,cover_id: Str
 		"views":0,"likes":0,"comments":0,"subscribers":0,"income":0,"comment_samples":[],
 		"live_audience":live,"audience":{"return_share":cohort.return_share,"return_boost":cohort.return_boost,
 			"discovery_boost":cohort.discovery_boost,"reason":cohort.reason}})
+	var fee_note:=""
+	if life.is_career63() and archives.size()==1 and not life.s.profile.get("debut63",false):
+		if life.credit(life.FIRST63_FEE,"Редакция · первый авторский выпуск",false):
+			life.s.profile.debut63=true
+			fee_note=" Гонорар за дебют: +%d ₽." % life.FIRST63_FEE
 	var cue := String(cohort.cue)
-	life.notify("«%s» опубликован. %s"%[title,cue if not cue.is_empty() else "Первые зрители появятся со временем."],"publish")
+	life.notify("«%s» опубликован. %s"%[title,cue if not cue.is_empty() else "Первые зрители появятся со временем."]+fee_note,"publish")
 	return int(d.id)
+
+func next_release_hint()->String:
+	var c:=_ensure()
+	if c.publications.is_empty():return "Назови канал и выбери тему в Видеостудии."
+	var v:Dictionary=c.publications.back()
+	if int(v.get("quality",0))<58:
+		return "Следующий выпуск: попробуй тщательный монтаж, когда у One достаточно сил."
+	if float(v.get("audience_fit",1))<.90:
+		return "Следующий выпуск: выбери новую идею и сравни охват в «Аналитике»."
+	if str(v.get("topic",""))=="vlog" and _gear("tripod")==0:
+		return "Для следующего влога можно накопить 890 ₽ на штатив: он открывает кадр в полный рост."
+	if int(v.get("views",0))==0:
+		return "Проверь «Аналитику» спустя пять игровых минут: зрители приходят постепенно."
+	return "Открой «Аналитику», сравни отклик и выбери следующую тему."
+
+# The first offer is the original local brand. Subsequent briefs exist only
+# in a new career; eligibility is based on actual new dates and regular readers.
+func collaboration63()->Dictionary:
+	var p:Dictionary=life.s.social.lenta
+	if not life.is_career63() or not p.claimed:return {}
+	var mark:Dictionary=life.s.profile.get("deals63",{"count":1,"days":int(p.days),"regulars":int(p.regulars)})
+	var count:int=int(mark["count"])
+	var days:int=int(mark.days)+2
+	var regulars:int=int(mark.regulars)+12
+	return {"sender":["Глина","Лист и зёрна","Тихая студия"][(maxi(1,count)-1)%3],
+		"threshold":regulars,"required_days":days,"reward":mini(870,360+75*count),"claimed":false,
+		"available":int(p.days)>=days and int(p.regulars)>=regulars}
+
+func record_collaboration63()->void:
+	if not life.is_career63():return
+	var p:Dictionary=life.s.social.lenta
+	life.s.profile["deals63"]={"count":1+int(life.s.profile.get("deals63",{}).get("count",0)),
+		"days":int(p.days),"regulars":int(p.regulars)}
 
 func _advance_publications(c:Dictionary, now:int) -> void:
 	# Bounded per-tick cost: the list is ordered. Fully settled older cohorts never

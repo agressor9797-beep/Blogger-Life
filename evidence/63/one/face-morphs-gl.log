@@ -1,0 +1,7 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+ONE63 rows=[{"focus_vertices":52,"key":"lips","max_endpoint_frame_dot":0.000114098191261292,"max_position_error_mm":0.000120137002568299,"p95_normal_change_deg":19.7933759505092,"signed_weight":-0.98,"slider":0},{"focus_vertices":52,"key":"lips","max_endpoint_frame_dot":0.000124067068099976,"max_position_error_mm":0.0,"p95_normal_change_deg":0.000000853773646251594,"signed_weight":0.0,"slider":50},{"focus_vertices":52,"key":"lips","max_endpoint_frame_dot":0.000124067068099976,"max_position_error_mm":0.0,"p95_normal_change_deg":14.5259289399535,"signed_weight":1.0,"slider":100},{"focus_vertices":81,"key":"nose","max_endpoint_frame_dot":0.000147491693496704,"max_position_error_mm":0.00000745058059692383,"p95_normal_change_deg":13.1021077055726,"signed_weight":-0.98,"slider":0},{"focus_vertices":81,"key":"nose","max_endpoint_frame_dot":0.00015673041343689,"max_position_error_mm":0.00000745058059692383,"p95_normal_change_deg":1.3736217985805,"signed_weight":0.137931034482759,"slider":50},{"focus_vertices":81,"key":"nose","max_endpoint_frame_dot":0.00015673041343689,"max_position_error_mm":0.0,"p95_normal_change_deg":9.99039134047801,"signed_weight":1.0,"slider":100}]
+ONE63 checks=33 errors=[]

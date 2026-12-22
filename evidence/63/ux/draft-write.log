@@ -1,0 +1,6 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS: save confirmation names an actual draft
+PASS: draft does not create a career
+PASS: durable draft read back
+UX63 3/3

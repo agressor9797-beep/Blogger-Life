@@ -1,0 +1,47 @@
+{
+  "scope": "development Linux headless; not Android. Same imported project, 5 fresh user dirs + processes per build; order alternated. Timed add_child(stage), after loading studio.tscn and before first display; not OS cold launch nor frame time. Other parallel work can cause contention.",
+  "godot": "4.5.1.stable.official.f62fdbde1",
+  "results": {
+    "62": {
+      "stage_ready_us": [
+        4501748,
+        4183764,
+        4990466,
+        4813213,
+        4699240
+      ],
+      "median_us": 4699240
+    },
+    "63": {
+      "stage_ready_us": [
+        1384077,
+        1624483,
+        1833272,
+        2073202,
+        1580833
+      ],
+      "median_us": 1624483
+    }
+  },
+  "sha256_by_legacy_garment_variant": {
+    "Cloud": "3518159ae7cf9adc2e8192bef13e94005e592b71a8eefe287928adaf1d9c3554",
+    "Court": "dcf8d475e2c652aa84d2350e83c7bdbb71a10b560ebffd8638800605ceeb29bb",
+    "Haze": "3c3f42a293f29541b33a4dbac23a976c2527019d47db03d51fd027d7c4751bac",
+    "Iris": "50f8303ac3e8bb9e73ffb4123533d7ec7d0d7213e4ed03685e50d1f06a458920",
+    "IrisTucked": "49399fafe756430c0a9189c2120cdcdd62d6c27f905140c7614421c219c8bd1c",
+    "Jade": "c4e88c8faed1225d0f64e873cc6785e2c4e0d7afad9f1b093c6857be63825d2a",
+    "Jeans": "654c793b4097cddcdfba5fe69fd7a077b8900b9c13dde391a6b1345c585433d4",
+    "Luna": "db81cf5775963397e35044988e6f9f6fcd763ab2684f39fb2bddcb251d560f59",
+    "Muse": "651f4fdf333feb548011905c255d3f0128e074beed42f17aabf3ba5dafbda387",
+    "Noir": "0a4d6959da0428470456a4a4f6e3f1ac1380a5fc0e08e9aca74fcaac48015169",
+    "Rider": "a90e05b41074d35cf7547e0129d041a897236c5e0f876635b813a9b8a3bdf61e",
+    "Riviera": "763a9a176684445c932f044305e474704f2966054224888a6d3c6f3eb1d6675f",
+    "Satin": "f2492a3ad296a87e4245e65f5bfa114b9eda7416b99e99ec81cb32845ea0b015",
+    "SatinTucked": "90a21db1766585a23aa5fbfba28a81b6b26be4b7b50e3ed87b0fb9da8c1ca32f",
+    "Stride": "ab10494c5a47a3ac1f9411365a674787655ed126f3377bfe003042c806838bf3",
+    "sportbra": "e3eb6f75198c6fdc42ed6d198921e97adc00cf1ead01b9fa4d693cc36c6df438",
+    "sunvisor": "8e0f70cf5fe9ac82d7b3cc7bcd63eb91e49b952fed83ac5c274add581d6eddc0",
+    "tennisdress": "89f1474232a41761a6b955b8312a988ef134e137a95f324622627ed53ce0a35b"
+  },
+  "matched": 18
+}

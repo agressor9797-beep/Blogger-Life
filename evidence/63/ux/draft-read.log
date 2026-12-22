@@ -1,0 +1,10 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS: new process restores name, morph, hairstyle and colour
+PASS: new process restores editor section and subsection
+PASS: fresh launch still requires explicit creation
+PASS: all 28 visible editor controls keyboard-focusable
+PASS: dismiss creation keeps draft
+PASS: torn latest write recovers prior snapshot
+PASS: only successful creation clears the draft
+UX63 7/7

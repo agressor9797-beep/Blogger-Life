@@ -1,0 +1,12 @@
+APK manifest, two ARM ABIs, offline, min26 / target35, version & zipalign verified.
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Signer #1 certificate SHA-256 digest: d71c4a971b1d5c7bf3ad96d74abb46e5a1b2f81f0013d11c51648302acff6781
+Bytes: 145707012 SHA256 145a7438ef225daaafc42434bb7db696e9104839fd3838de8755ba69c587a2ff
+63/clean_diagnostics63.gd CLEAN63_RESULT failures=[]
+63/legacy_fit63.gd LEGACY63_TEST {"meshes":{"Cloud":"3518159ae7cf9adc2e8192bef13e94005e592b71a8eefe287928adaf1d9c3554","Court":"dcf8d475e2c652aa84d2350e83c7bdbb71a10b560ebffd8638800605ceeb29bb","Haze":"3c3f42a293f29541b33a4dbac23a976c2527019d47db03d51fd027d7c4751bac","Iris":"50f8303ac3e8bb9e73ffb4123533d7ec7d0d7213e4ed03685e50d1f06a458920","IrisTucked":"49399fafe756430c0a9189c2120cdcdd62d6c27f905140c7614421c219c8bd1
+62/independent/rehearsal62_e2e.gd QA62_RESULT {"checks":85,"display":"headless","engine":"4.5.1-stable (official)","errors":[],"reload":false,"sku":"rehearsal62","travel_m":0.464314341545105,"wear":{"batch_bottom":"","batch_bottom_detail":0,"batch_bottom_primary":0,"batch_extra":"","batch_extra_detail":0,"batch_extra_primary":0,"batch_outer":"","batch_outer_detail":0,"batch_outer_primary":0,"batch_top":"","batch_top_detail":0,"bat
+Cooked-project checks passed. Device installation/performance not tested here.

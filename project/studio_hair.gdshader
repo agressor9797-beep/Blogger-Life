@@ -14,10 +14,16 @@ uniform vec3 guide[66];
 uniform vec4 garment;
 uniform mat4 head_in_chest;
 uniform mat4 chest_pose;
-vec3 strand(float lane,float row){
- int a=int(floor(lane))*6+min(4,int(floor(row)));
- float v=row-float(min(4,int(floor(row))));
- return mix(mix(guide[a],guide[a+1],v),mix(guide[a+6],guide[a+7],v),fract(lane));
+// Same four guide reads as #62, now also returning the exact segment
+// derivative and cross-lane delta. No texture fetch or extra mesh pass.
+vec3 strand63(float lane,float row,out vec3 du,out vec3 dl){
+ float segment=min(4.,floor(row));
+ int a=int(floor(lane))*6+int(segment);
+ float v=row-segment;float w=fract(lane);
+ vec3 a0=guide[a],a1=guide[a+1],b0=guide[a+6],b1=guide[a+7];
+ vec3 first=mix(a0,a1,v),second=mix(b0,b1,v);
+ du=5.*mix(a1-a0,b1-b0,w);dl=second-first;
+ return mix(first,second,w);
 }
 
 vec3 garment_contact(vec3 p,bool front){
@@ -56,14 +62,24 @@ void vertex(){
  float lane=front?(p.x<0.?7.+.999*(1.-side):9.+.999*side):clamp(3.+p.x*18.,0.,5.999);
  if(tail)lane=3.;
  float f=smoothstep(0.,1.,u);
+ vec3 delta_u=vec3(0.),delta_x=vec3(0.);
  float width=1.+face_width*smoothstep(1.43,1.54,p.y);
  p.x*=width*(1.+max(-.023,locks.x)+density*f*.62);
  p.z*=1.+max(-.018,locks.x);
  if(zone==1 || zone==2 || tail){
   float scale=front?.47:1.;
   p.y+=length_delta*f*scale;
-  vec3 bend=strand(lane,u*5.)*smoothstep(.0,.24,u);
-  p+=bend;
+  vec3 deriv_u,deriv_lane;
+  vec3 raw=strand63(lane,u*5.,deriv_u,deriv_lane);
+  float mask=smoothstep(.0,.24,u);
+  p+=raw*mask;
+  float nu=clamp(u/.24,0.,1.);
+  delta_u=deriv_u*mask+raw*(6.*nu*(1.-nu)/.24);
+  delta_u+=6.*u*(1.-u)*vec3(VERTEX.x*width*density*.62,length_delta*scale,0.);
+  float sx=clamp((abs(VERTEX.x)-.072)/.038,0.,1.);
+  float d_lane_x=front?.999*6.*sx*(1.-sx)/.038:
+   ((3.+VERTEX.x*18.>0. && 3.+VERTEX.x*18.<5.999)?18.:0.);
+  if(!tail)delta_x=mask*deriv_lane*d_lane_x;
   if(zone==2 && style!=2){
    float hood=smoothstep(.15,.18,garment.x);
    p.z-=hood*.014*(1.-smoothstep(1.39,1.47,base))*(1.-smoothstep(.0,.24,1.38-base));
@@ -77,6 +93,23 @@ void vertex(){
  }
  VERTEX=(chest_pose*vec4(chest,1.)).xyz;
  mat3 frame=mat3(chest_pose)*mat3(head_in_chest);
+ if(zone==1 || zone==2 || tail){
+  // COLOR_0 encodes the locally baked, area-weighted spatial gradient of u
+  // on this exact authored vertex fan. Transport the two tangent vectors
+  // with the deformation Jacobian, reconstruct N preserving UV handedness.
+  // This includes stretch, length and spring curvature, not collar Jacobian.
+  vec3 grad_u=(COLOR.rgb*255.-128.)*.125;
+  vec3 t0=TANGENT,b0=BINORMAL;
+  float handed=dot(cross(t0,b0),NORMAL)<0.?-1.:1.;
+  vec3 t=t0+delta_u*dot(grad_u,t0)+delta_x*t0.x;
+  vec3 b=b0+delta_u*dot(grad_u,b0)+delta_x*b0.x;
+  vec3 q=cross(t,b);
+  if(dot(q,q)>.0001){
+   NORMAL=normalize(q)*handed;
+   TANGENT=normalize(t);
+   BINORMAL=normalize(cross(NORMAL,TANGENT))*handed;
+  }
+ }
  NORMAL=normalize(frame*NORMAL);
  TANGENT=normalize(frame*TANGENT);
  BINORMAL=normalize(frame*BINORMAL);

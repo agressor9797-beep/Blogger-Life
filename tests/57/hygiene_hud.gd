@@ -53,6 +53,7 @@ func _run():
 	await frames(4)
 	game.confirm_creation()
 	await frames(2)
+	if game.has_method("_select_start_mode"):game._select_start_mode("sandbox")
 	game.start_dialog.confirmed.emit()
 	await frames(6)
 	if not verify("real apartment created",is_instance_valid(game.roam)): quit(1);return

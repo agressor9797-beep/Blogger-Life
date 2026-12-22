@@ -22,44 +22,47 @@ func install(stage):
   if name=="":name=str(stage.rig.get_bone_name(skin.get_bind_bone(k)))
   lookup[name]=k
  for id in IDS:
-  var doc=load("res://data/batch1/"+id+".json").data
-  var stream=Marshalls.base64_to_raw(doc.stream)
-  var n=stream.decode_u32(0)
-  var ni=stream.decode_u32(4)
-  var v=PackedVector3Array()
-  var no=PackedVector3Array()
-  var uv=PackedVector2Array()
-  var bones=PackedInt32Array()
-  var wg=PackedFloat32Array()
-  var tang=PackedFloat32Array()
-  v.resize(n);no.resize(n);uv.resize(n);bones.resize(n*4);wg.resize(n*4);tang.resize(n*4)
-  var fl=stream.slice(8,8+n*80).to_float32_array()
-  for i in n:
-   var j=i*20
-   v[i]=Vector3(fl[j],fl[j+1],fl[j+2])
-   no[i]=Vector3(fl[j+3],fl[j+4],fl[j+5])
-   uv[i]=Vector2(fl[j+6],fl[j+7])
-   for k in 4:
-    bones[i*4+k]=lookup[names[int(fl[j+8+k])]]
-    wg[i*4+k]=fl[j+12+k]
-    tang[i*4+k]=fl[j+16+k]
-  var indices=stream.slice(8+n*80,8+n*80+ni*4).to_int32_array()
-  var arr=[]
-  arr.resize(Mesh.ARRAY_MAX)
-  arr[Mesh.ARRAY_VERTEX]=v;arr[Mesh.ARRAY_NORMAL]=no;arr[Mesh.ARRAY_TANGENT]=tang
-  arr[Mesh.ARRAY_TEX_UV]=uv;arr[Mesh.ARRAY_BONES]=bones
-  arr[Mesh.ARRAY_WEIGHTS]=wg;arr[Mesh.ARRAY_INDEX]=indices
-  var mesh=ArrayMesh.new()
-  mesh.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_NORMALIZED
   var part=MeshInstance3D.new()
   part.name=id
   base.get_parent().add_child(part)
   part.transform=base.transform;part.skin=skin;part.skeleton=base.skeleton
-  if id=="sunvisor":
-   mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arr)
-  else:
-   for key in stage.morphs.body_keys:mesh.add_blend_shape(key)
-   stage.morphs.add_targets(mesh,arr,stage.morphs.body_keys,false)
+  var mesh=preload("res://legacy_fit63.gd").mesh_for(id)
+  if mesh==null:
+   var doc=load("res://data/batch1/"+id+".json").data
+   var stream=Marshalls.base64_to_raw(doc.stream)
+   var n=stream.decode_u32(0)
+   var ni=stream.decode_u32(4)
+   var v=PackedVector3Array()
+   var no=PackedVector3Array()
+   var uv=PackedVector2Array()
+   var bones=PackedInt32Array()
+   var wg=PackedFloat32Array()
+   var tang=PackedFloat32Array()
+   v.resize(n);no.resize(n);uv.resize(n);bones.resize(n*4);wg.resize(n*4);tang.resize(n*4)
+   var fl=stream.slice(8,8+n*80).to_float32_array()
+   for i in n:
+    var j=i*20
+    v[i]=Vector3(fl[j],fl[j+1],fl[j+2])
+    no[i]=Vector3(fl[j+3],fl[j+4],fl[j+5])
+    uv[i]=Vector2(fl[j+6],fl[j+7])
+    for k in 4:
+     bones[i*4+k]=lookup[names[int(fl[j+8+k])]]
+     wg[i*4+k]=fl[j+12+k]
+     tang[i*4+k]=fl[j+16+k]
+   var indices=stream.slice(8+n*80,8+n*80+ni*4).to_int32_array()
+   var arr=[]
+   arr.resize(Mesh.ARRAY_MAX)
+   arr[Mesh.ARRAY_VERTEX]=v;arr[Mesh.ARRAY_NORMAL]=no;arr[Mesh.ARRAY_TANGENT]=tang
+   arr[Mesh.ARRAY_TEX_UV]=uv;arr[Mesh.ARRAY_BONES]=bones
+   arr[Mesh.ARRAY_WEIGHTS]=wg;arr[Mesh.ARRAY_INDEX]=indices
+   mesh=ArrayMesh.new()
+   mesh.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_NORMALIZED
+   if id=="sunvisor":
+    mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arr)
+   else:
+    for key in stage.morphs.body_keys:mesh.add_blend_shape(key)
+    stage.morphs.add_targets(mesh,arr,stage.morphs.body_keys,false)
+  if id!="sunvisor":
    for k in stage.morphs.body_keys.size():stage.morphs.bindings.append([part,k,stage.morphs.body_keys[k]])
   part.mesh=mesh
   part.extra_cull_margin=.55

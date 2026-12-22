@@ -1,5 +1,0 @@
-mode 0 vertices 6026 frames 445 min mm 0.1961 worst frame 347 n penetrating 0 xyz [1.4969 0.0237 1.1194]
-mode 1 vertices 15210 frames 467 min mm 0.2995 worst frame 288 n penetrating 0 xyz [1.5561 0.0238 1.1995]
-mode 2 vertices 15210 frames 445 min mm 0.2993 worst frame 386 n penetrating 0 xyz [-0.1063  0.0278  0.6939]
-mode 3 vertices 18482 frames 467 min mm 0.2995 worst frame 350 n penetrating 0 xyz [1.9587 0.0238 1.0363]
-mode 4 vertices 10716 frames 445 min mm 0.3546 worst frame 395 n penetrating 0 xyz [-0.1394  0.0279  0.6261]

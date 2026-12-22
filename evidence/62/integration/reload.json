@@ -1,0 +1,8 @@
+{
+	"checks": 4,
+	"display": "headless",
+	"engine": "4.5.1-stable (official)",
+	"errors": [],
+	"reload": true,
+	"sku": "rehearsal62"
+}

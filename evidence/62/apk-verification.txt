@@ -1,0 +1,36 @@
+Blogger Life Atelier: independent verification of the signed #62 test APK.
+Toolchain: Godot 4.5.1 official, Android build-tools 35.0.0. Offline; standalone, not an update to #61.
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+ZIP alignment verified (16 KiB for stored native libraries / 4 bytes for archive entries).
+package: name='com.bloggerlife.atelier.rehearsal62.test' versionCode='62' versionName='0.9.28-rehearsal-test' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+sdkVersion:'26'
+targetSdkVersion:'35'
+application-label:'Atelier 62 · После репетиции'
+native-code: 'arm64-v8a' 'armeabi-v7a'
+Manifest permissions: none (no android.permission.INTERNET).
+File size (bytes): 136776046
+APK SHA-256: 3b9207317d16dafb834dad7317edc92769ab735caa91161cd70bd6daa50f6655
+APK ZIP CRC OK; 754 Godot assets; scripts exactly match signed working source: ['stage.gd', 'career/game.gd', 'career/closet.gd', 'career/portable_save.gd', 'rehearsal62.gd', 'wardrobe_lookbook.gd'] ; remapped/compiled models and thumbnail [{'original': 'data/rehearsal62/outfit.glb', 'packed': ['assets/.godot/imported/outfit.glb-fc2159ca6d58838876010154d06bf076.scn']}, {'original': 'data/rehearsal62/preview.jpg', 'packed': ['assets/.godot/imported/preview.jpg-e40739b0739fb05585d42f92bb01c549.ctex']}, {'original': 'data/one.glb', 'packed': ['assets/.godot/imported/one.glb-0e2e443b75f8cc322b147e6e87d7745b.scn']}]
+The pre-baked outfit resource in the signed APK matches the input byte-for-byte: 4d08feb61c3bb4db51fef7dadaf9c150f28478f1ca60d5927a35fcb42efad329
+The following Godot 4.5.1 Linux headless tests use resources extracted from this signed APK, NOT the editor project.
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+FIRST_EQUIP_MS=122
+REHEARSAL62: 24/24
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+BACK62 10 checks, failures=[]
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+ANATOMY59 102 checks, failures=[]
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PORTABLE57_RESULT 37 checks failures=[]
+No physical Android device/emulator installation, launch or performance test. PC timings do not characterize Infinix.

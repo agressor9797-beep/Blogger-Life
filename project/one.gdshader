@@ -111,14 +111,14 @@ vec3 expression_color(vec3 base,vec2 p,vec2 original,vec2 ddx,vec2 ddy){
  if(y>15. && y<72. && x>12. && x<96.){
   float d=(x-50.)/31.;
   float blink=look.z;
-  float line=33.+5.5*d*d;
-  float h=y-line;
-  float source_y=line+h/max(.06,1.-.94*blink);
-  float coverage=smoothstep(15.,24.,x)*(1.-smoothstep(85.,92.,x));
-  float zone=coverage*smoothstep(18.,26.,y)*(1.-smoothstep(66.,71.,y));
-  float sy=clamp(source_y,23.,67.);
-  vec2 q=vec2(p.x,sy);
-  vec3 color=blink<.001?base:sample_face(q,original,ddx,ddy);
+  // Keep the eye globe/painted iris stationary while the lids travel over it.
+  // Source #62 warped its UVs vertically to 6% and squeezed the iris on a blink.
+  // Eyebrows and the original face outline are outside this local correction.
+  float coverage=smoothstep(15.,24.,x)*(1.-smoothstep(80.,88.,x));
+  float zone=coverage*smoothstep(18.,26.,y)*(1.-smoothstep(63.,67.,y));
+  float sy=y;
+  vec2 q=p;
+  vec3 color=base;
   float inside=1.-smoothstep(.82,1.,length(vec2(d,(sy-41.)/13.)));
   vec2 moved=q-look.xy*inside;
   vec3 shifted=sample_face(moved,original,ddx,ddy);
@@ -139,10 +139,32 @@ vec3 expression_color(vec3 base,vec2 p,vec2 original,vec2 ddx,vec2 ddy){
   color+=iris_mask*(vec3(.98,.96,.89)*reflection+vec3(.084,.035,.01)*bell((pupil.y+6.)/3.));
   float liner=1.-smoothstep(.3,1.5,abs(sy-(51.-7.*d*d+1.6*d)));
   color=mix(color,vec3(.031,.009,.007),liner*coverage*.22*(1.-blink));
-  vec3 skin=sample_face(vec2(p.x,sy<34.?22.:68.),original,ddx,ddy);
-  color=mix(color,skin,smoothstep(30.,34.,abs(source_y-36.))*blink);
-  float lash=1.-smoothstep(.35,1.6,abs(h));
-  color=mix(color,mix(skin,vec3(.088,.021,.008),lash*coverage),smoothstep(.58,.94,blink));
+  // Bounds measured in the original face UV lookup, not a circle chosen
+  // from the iris. At x=56 mm the painted upper/lower lashes are at 61/26 mm.
+  float ed=(x-55.6)/30.8;
+  float arch=sqrt(max(0.,1.-ed*ed));
+  float roof=44.5+17.2*arch+2.*ed;
+  float floor_y=44.5-18.1*arch+2.*ed;
+  float closed=43.4-9.4*arch+1.6*ed;
+  float aa=clamp(fwidth(p.y)*.65,.45,1.3);
+  float fold=1.-smoothstep(.0,2.4,abs(y-roof-3.4));
+  color*=1.-.03*fold*arch;
+  if(blink>.001 && abs(ed)<1.07){
+   float upper=mix(roof,closed,blink);
+   float lower=mix(floor_y,closed,blink);
+   // y=69 and y=18 lie outside both painted lashes, pupils and eyebrows.
+   // Source sampling *on* the upper edge creates brown vertical lash streaks.
+   vec3 skin_top=sample_face(vec2(p.x,69.),original,ddx,ddy);
+   vec3 skin_bottom=sample_face(vec2(p.x,18.),original,ddx,ddy);
+   float upper_fill=smoothstep(upper-aa,upper+aa,y)*(1.-smoothstep(roof+2.,roof+7.,y));
+   float lower_fill=(1.-smoothstep(lower-aa,lower+aa,y))*smoothstep(floor_y-5.,floor_y-1.,y);
+   float strength=smoothstep(.002,.20,blink)*(1.-smoothstep(.95,1.08,abs(ed)));
+   vec3 lid=mix(skin_bottom,skin_top,smoothstep(floor_y,roof,y));
+   float subtone=1.-.08*(1.-smoothstep(0.,5.,abs(y-upper)));
+   color=mix(color,lid*subtone,strength*max(upper_fill,lower_fill));
+   float lash=(1.-smoothstep(.16,1.0+aa,abs(y-upper)))*smoothstep(.0,.48,arch);
+   color=mix(color,vec3(.09,.036,.022),lash*strength*.85);
+  }
   return mix(base,color,zone);
  }
  return base;

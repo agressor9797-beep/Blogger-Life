@@ -1,0 +1,9 @@
+RAYCHECK {"input": "/tmp/a62-garment-test/probe-default.jsonl", "frames": 154, "samples": 8470, "inside_majority": 1236, "all_five_inside": 1236, "mixed_votes": 0, "inside_worst": [47, 92, -3.148, 5], "min_signed_outside_normal_flip": [96, 92, -3.109], "worst_rear_obscurer_mm": -17.92}
+RAYCHECK {"input": "/tmp/a62-garment-test/probe-mixed.jsonl", "frames": 154, "samples": 8470, "inside_majority": 1366, "all_five_inside": 1364, "mixed_votes": 4, "inside_worst": [46, 92, -2.997, 5], "min_signed_outside_normal_flip": [113, 88, -2.842], "worst_rear_obscurer_mm": -25.58}
+RAYCHECK {"input": "/tmp/a62-garment-test/probe-reverse.jsonl", "frames": 154, "samples": 8470, "inside_majority": 889, "all_five_inside": 887, "mixed_votes": 4, "inside_worst": [87, 326, -2.975, 5], "min_signed_outside_normal_flip": [63, 86, -3.854], "worst_rear_obscurer_mm": -13.47}
+RAYCHECK {"input": "/tmp/clothes63/probe-default.jsonl", "frames": 154, "samples": 8470, "inside_majority": 0, "all_five_inside": 0, "mixed_votes": 0, "inside_worst": null, "min_signed_outside_normal_flip": null, "worst_rear_obscurer_mm": null}
+RAYCHECK {"input": "/tmp/clothes63/probe-mixed.jsonl", "frames": 154, "samples": 8470, "inside_majority": 0, "all_five_inside": 0, "mixed_votes": 0, "inside_worst": null, "min_signed_outside_normal_flip": null, "worst_rear_obscurer_mm": null}
+RAYCHECK {"input": "/tmp/clothes63/probe-reverse.jsonl", "frames": 154, "samples": 8470, "inside_majority": 0, "all_five_inside": 0, "mixed_votes": 0, "inside_worst": null, "min_signed_outside_normal_flip": [60, 93, -9.094], "worst_rear_obscurer_mm": null}
+Blender 4.3.2
+
+Blender quit

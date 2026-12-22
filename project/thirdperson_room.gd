@@ -322,8 +322,7 @@ func _entry_details() -> void:
 			_box(Vector3(x+float(s)*.402,.548,3.938),Vector3(.028,.689,.022),"bead")
 		for y in [.21,.884]:
 			_box(Vector3(x,y,3.938),Vector3(.83,.023,.022),"bead")
-	_folio(Vector3(.70,1.70,3.971),.52,.68,PI)
-	_folio(Vector3(1.44,1.55,3.971),.36,.48,PI)
+	_hall_prints63()
 	_box(Vector3(.69,2.155,3.930),Vector3(.37,.040,.082),"brass")
 	_box(Vector3(.69,2.130,3.916),Vector3(.34,.018,.040),"lens")
 	# Low-profile joinery tags, not floating quest icons.
@@ -462,32 +461,34 @@ func set_optimized_lighting51(enabled: bool) -> void:
 	_replaying51=false
 	_finish_architecture()
 
-func _folio(pos: Vector3,w: float,h: float,yaw: float) -> void:
-	_box(pos+Vector3.BACK*.005,Vector3(w+.054,h+.054,.041),"ebony")
-	var ink := Image.new()
-	var svg := """<svg xmlns="http://www.w3.org/2000/svg" width="256" height="336" viewBox="0 0 256 336">
-<rect width="256" height="336" fill="#efe6d3"/><rect x="16" y="16" width="224" height="304" fill="none" stroke="#958d79" stroke-width="1"/>
-<path d="M37 246V139a91 91 0 0 1 182 0v107z" fill="#bd826d"/><circle cx="158" cy="98" r="26" fill="#ebcf96"/>
-<path d="M37 212l24-12 15 9 22-18 17 10 21-14 40 14 43-13v58H37z" fill="#75847c"/>
-<path fill="#405950" d="M52 247l2-48-9 13 8-20-10 9 10-19-7 6 10-26 8 25-6-5 9 18-8-7 8 16-9-6 2 44zM190 246l2-66-12 18 10-27-12 12 13-27-9 10 12-36 11 33-8-8 12 24-10-9 11 23-10-7 3 60z"/>
-<g fill="none" stroke="#deb99b" stroke-width="2.1"><path d="M65 241c15-12 45 4 58-10s30-7 49-18"/><path d="M87 244c17-8 35 0 52-14"/><path d="M146 215l14-4"/></g>
-<rect x="37" y="266" width="91" height="3" fill="#58635b"/><rect x="37" y="276" width="57" height="1" fill="#8d8a76"/>
-<circle cx="204" cy="276" r="7" stroke="#a77861" fill="none"/><path d="M200 276h8m-4-4v8" stroke="#a77861"/></svg>"""
-	if ink.load_svg_from_string(svg) != OK:
-		return
-	ink.generate_mipmaps()
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = ImageTexture.create_from_image(ink)
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	mat.roughness = .96
-	var paper := QuadMesh.new()
-	paper.size = Vector2(w,h)
-	var art := MeshInstance3D.new()
-	art.mesh = paper
-	art.material_override = mat
-	art.position = pos + Vector3.FORWARD*.023
-	art.rotation.y = yaw
-	art.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+func _hall_prints63() -> void:
+	# Two editorial prints share one imported atlas, material and opaque surface.
+	# No SVG parse, live ImageTexture, mipmap generation or second paper draw.
+	var ink := StandardMaterial3D.new()
+	ink.albedo_texture=preload("res://data/atelier_room/hall_prints63.svg")
+	ink.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	ink.roughness=.96
+	var paper:=SurfaceTool.new()
+	paper.begin(Mesh.PRIMITIVE_TRIANGLES)
+	paper.set_material(ink)
+	var quad:=QuadMesh.new().get_mesh_arrays()
+	var verts:PackedVector3Array=quad[Mesh.ARRAY_VERTEX]
+	var uvs:PackedVector2Array=quad[Mesh.ARRAY_TEX_UV]
+	var indices:PackedInt32Array=quad[Mesh.ARRAY_INDEX]
+	var turn:=Basis(Vector3.UP,PI)
+	for panel in 2:
+		var pos:=Vector3(.70,1.70,3.971) if panel==0 else Vector3(1.44,1.55,3.971)
+		var d:=Vector2(.52,.68) if panel==0 else Vector2(.36,.48)
+		_box(pos+Vector3.BACK*.005,Vector3(d.x+.054,d.y+.054,.041),"ebony")
+		for index in indices:
+			var v:=verts[index]
+			paper.set_normal(Vector3.FORWARD)
+			paper.set_uv(Vector2((float(panel)+uvs[index].x)*.5,uvs[index].y))
+			paper.add_vertex(pos+Vector3.FORWARD*.023+turn*Vector3(v.x*d.x,v.y*d.y,0.))
+	var art:=MeshInstance3D.new()
+	art.name="HallPrints63"
+	art.mesh=paper.commit()
+	art.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(art)
 
 func _desk_fixture() -> void:

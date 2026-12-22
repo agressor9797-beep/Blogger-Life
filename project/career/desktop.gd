@@ -158,17 +158,11 @@ func open_page(which: String="home", room_entry: bool=false) -> void:
 	_build_shell()
 	_content()
 	if is_instance_valid(_tween): _tween.kill()
-	# After using the physical desk, leave the first weight shift visible
-	# behind the panel. The modal and its actions still open immediately.
-	_frame.modulate.a=0.09 if room_entry else 0.15
+	# The workspace is readable from the first interactive frame, including entry from the desk.
+	_frame.modulate.a=.92 if room_entry else .96
+	_backdrop.modulate.a=1.0
 	_tween=create_tween()
-	if room_entry:
-		_backdrop.modulate.a=0.0
-		_tween.tween_interval(0.75)
-		_tween.tween_property(_frame,"modulate:a",1.0,0.86).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-		_tween.parallel().tween_property(_backdrop,"modulate:a",1.0,0.86).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	else:
-		_tween.tween_property(_frame,"modulate:a",1.0,0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(_frame,"modulate:a",1.0,.13).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 func close_panel() -> void:
 	if not visible: return
@@ -511,6 +505,7 @@ func has_visible_webcam() -> bool:
 	return is_instance_valid(image) and image.is_visible_in_tree() and _scroll.get_global_rect().intersects(image.get_global_rect())
 
 func _home(s:Dictionary) -> void:
+	preload("res://career/first_release63.gd").draw(self,s)
 	var account:=String(s.get("name",""))
 	var hero:=PanelContainer.new()
 	hero.name="StudioHero"
@@ -599,6 +594,7 @@ func _work_progress(w:Dictionary) -> void:
 		_work_label.text+="  ·  Сдать до "+life.format_clock(int(w.deadline))
 
 func _studio(s:Dictionary) -> void:
+	preload("res://career/first_release63.gd").draw(self,s)
 	var d:Dictionary=s.get("draft",{})
 	_heading("Творческая мастерская","Видеостудия")
 	if String(s.get("name","")).is_empty():

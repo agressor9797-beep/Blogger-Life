@@ -1,0 +1,67 @@
+{
+  "desk-0480": {
+    "pixels_changed_above_3_255": 22378,
+    "total_pixels": 518400,
+    "average_abs_RGB_delta_per_channel_255": 0.38680812757201644,
+    "draw_calls": [
+      30,
+      30
+    ],
+    "reported_primitives": [
+      267412,
+      267412
+    ]
+  },
+  "desk-0780": {
+    "pixels_changed_above_3_255": 23220,
+    "total_pixels": 518400,
+    "average_abs_RGB_delta_per_channel_255": 0.4454751800411523,
+    "draw_calls": [
+      32,
+      32
+    ],
+    "reported_primitives": [
+      269300,
+      269300
+    ]
+  },
+  "desk-1125": {
+    "pixels_changed_above_3_255": 5,
+    "total_pixels": 518400,
+    "average_abs_RGB_delta_per_channel_255": 5.079732510288066e-05,
+    "draw_calls": [
+      30,
+      30
+    ],
+    "reported_primitives": [
+      267412,
+      267412
+    ]
+  },
+  "desk-1380": {
+    "pixels_changed_above_3_255": 19252,
+    "total_pixels": 518400,
+    "average_abs_RGB_delta_per_channel_255": 0.3565946502057613,
+    "draw_calls": [
+      32,
+      32
+    ],
+    "reported_primitives": [
+      269300,
+      269300
+    ]
+  },
+  "hall": {
+    "pixels_changed_above_3_255": 25359,
+    "total_pixels": 518400,
+    "average_abs_RGB_delta_per_channel_255": 1.1531378600823046,
+    "draw_calls": [
+      11,
+      10
+    ],
+    "reported_primitives": [
+      21940,
+      21940
+    ]
+  }
+}

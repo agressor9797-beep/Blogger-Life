@@ -1,0 +1,13 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+CATALOG 25; missing thumbnails=[]
+PASS: every catalog item has an actual thumbnail
+PASS: normal payment confirmation opens
+PASS: return preserves selection and scroll (860 -> 860)
+PASS: front/back on 25 actual 3D outfits, frozen no-spend/no-equip; failures=[]
+PREVIEW visible mesh counts: [9, 9, 10, 11, 10, 10, 10, 10, 11, 10, 10, 10, 10, 10, 10, 11, 10, 10, 11, 14, 14, 10, 10, 10, 9]
+PASS: confirmation -> fitting -> same payment confirmation
+PASS: single purchase button available for the full set
+PASS: only confirmed purchase deducts 7500 once and does not equip
+PASS: PC legible from first interactive frame
+UX63 8/8

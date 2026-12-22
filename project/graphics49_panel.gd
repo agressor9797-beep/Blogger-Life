@@ -22,8 +22,8 @@ var status_line: Label
 var auto_button: Button
 var close_button: Button
 
-func _show_option(key:String)->bool:
-	return key!="diagnostics_enabled" or not is_instance_valid(graphics.stage.get("career_game"))
+func _show_option(_key:String)->bool:
+	return true # Diagnostics are opt-in, including a real career session.
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

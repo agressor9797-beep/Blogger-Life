@@ -76,6 +76,7 @@ func _exercise() -> void:
  await frames(8)
  g.confirm_creation()
  await frames()
+ if g.has_method("_select_start_mode"):g._select_start_mode("sandbox")
  g.start_dialog.confirmed.emit()
  await frames(16)
  var roam=g.roam

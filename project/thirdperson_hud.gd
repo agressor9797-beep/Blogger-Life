@@ -106,7 +106,7 @@ func enable_career(menu_enabled:bool=false):
   game_menu_button=Button.new();badge(game_menu_button,"☰  Меню")
   game_menu_button.name="GameMenu"
   game_menu_button.pressed.connect(func():open_game_menu.emit())
- exit_button.hide();light_button.hide();diagnostics_button.hide()
+ exit_button.hide();light_button.hide() # retain explicit diagnostics opt-in
  badge(phone_button,"Смартфон",true);phone_button.name="CareerPhone"
  phone_button.pressed.connect(func():open_phone.emit())
  tag(stats,17,Color("f1f8f6"))

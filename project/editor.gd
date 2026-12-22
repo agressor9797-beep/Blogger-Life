@@ -31,10 +31,12 @@ var comparing=false
 var initial_name=""
 var changing_slider=false
 var checkpoint_pending=false
+var draft63=preload("res://career/editor_draft63.gd").new()
 
 func build(scene):
  stage=scene
  state=stage.state
+ _restore_draft()
  baseline=state.duplicate()
  lookbook.setup(self)
  bold.base_font=ThemeDB.fallback_font
@@ -149,6 +151,7 @@ func presets(y):
 
 func show_morphs(index):
  morph_tab[page]=index
+ if not is_instance_valid(stage.career_game) or not stage.career_game.is_created():persist_draft()
  if page==3:frame_body()
  refresh()
 
@@ -184,7 +187,7 @@ func label(parent,text,x,y,w,h,sz=20,col=paper,strong=false):
 func button(parent,text,x,y,w,h,on=false,sz=18):
  var b=Button.new()
  b.text=text
- b.focus_mode=Control.FOCUS_NONE
+ b.focus_mode=Control.FOCUS_ALL
  b.add_theme_font_size_override("font_size",sz)
  b.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
  ATELIER.button(b,on,15,true)
@@ -222,6 +225,33 @@ func _input(e):
    pts=touches.values()
    zoom(before/max(1.,pts[0].distance_to(pts[1])))
   else:touches[e.index]=e.position
+func _restore_draft():
+ if stage.shot!="" or not is_instance_valid(stage.career_game) or stage.career_game.is_created():return
+ var rec:Dictionary=draft63.latest()
+ if rec.is_empty():return
+ # Only copy typed, known creator values. Ownership and the quality setting are not a draft.
+ var copy:Dictionary=rec.appearance
+ for k in state:
+  if k=="quality" or not copy.has(k):continue
+  if typeof(state[k])==TYPE_INT and typeof(copy[k]) in [TYPE_INT,TYPE_FLOAT]:
+   state[k]=int(copy[k])
+  elif typeof(copy[k])==typeof(state[k]):state[k]=copy[k]
+ var nav:Dictionary=rec.get("editor",{})
+ page=clampi(int(nav.get("page",0)),0,4)
+ hair_tab=clampi(int(nav.get("hair_tab",0)),0,1)
+ morph_tab[1]=clampi(int(nav.get("face_tab",0)),0,2)
+ morph_tab[3]=clampi(int(nav.get("body_tab",0)),0,stage.morphs.GROUPS.size()-4)
+ stage.target=[1.91,.52,.94,1.91,1.91][page]
+ stage.aim=[.865,1.51,1.394,.865,.865][page]
+ if page==3:frame_body()
+ stage.apply()
+
+func persist_draft()->bool:
+ if stage.shot!="" or not is_instance_valid(stage.career_game) or stage.career_game.is_created():return false
+ return draft63.write(state,{"page":page,"hair_tab":hair_tab,"face_tab":morph_tab[1],"body_tab":morph_tab[3]})
+
+func clear_draft():draft63.clear()
+
 func persist():
  if stage.shot!="":return
  if is_instance_valid(stage.career_game):return stage.career_game.persist_appearance()
@@ -229,7 +259,8 @@ func persist():
  if file:file.store_string(JSON.stringify(state))
  return file!=null
 func save():
- save_btn.text="Образ сохранён" if persist() else "Ошибка сохранения"
+ var saved= ("Черновик сохранён" if is_instance_valid(stage.career_game) and not stage.career_game.is_created() else "Образ сохранён")
+ save_btn.text=saved if persist() else "Ошибка сохранения"
  notice=1.6
 func _process(dt):
  if notice>0:
@@ -254,6 +285,7 @@ func navigate(i,group=false):
  stage.target=[1.91,.52,.94,1.91,1.91][page]
  stage.aim=[.865,1.51,1.394,.865,.865][page]
  if page==3:frame_body()
+ if is_instance_valid(stage.career_game) and not stage.career_game.is_created():persist_draft()
  refresh()
 func palette(k,arr,title,y):
  label(pane,title,26,y,540,28,20,muted)
@@ -261,6 +293,7 @@ func palette(k,arr,title,y):
   var b=button(pane,"",29+i*49,y+39,43,43)
   for mode in ["normal","hover","pressed"]:
    b.add_theme_stylebox_override(mode,box(Color(arr[i]),24,mint if i==state[k] else ATELIER.EDGE,3 if i==state[k] else 1))
+  b.tooltip_text=title+" · "+str(i+1)
   b.pressed.connect(choose.bind(k,i))
 func slider(k,title,y,reset=false):
  label(pane,title,27,y,440,27,19)
@@ -355,7 +388,7 @@ func refresh():
   2:
    for i in 2:
     var tab=button(pane,["Причёска и цвет","Длина и объём"][i],24+275*i,125,267,46,hair_tab==i,18)
-    tab.pressed.connect(func():hair_tab=i;refresh())
+    tab.pressed.connect(func():hair_tab=i;persist_draft();refresh())
    if hair_tab==0:
     for i in stage.styles.NAMES.size():
      button(pane,stage.styles.NAMES[i],24+110*i,200,105,47,state.hair==i,17).pressed.connect(choose.bind("hair",i))

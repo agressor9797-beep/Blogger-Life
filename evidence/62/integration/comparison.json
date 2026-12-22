@@ -1,0 +1,35 @@
+{
+  "unchanged_source_files": 846,
+  "changed_source_files": [
+    "captured_gait.gd",
+    "career/closet.gd",
+    "career/game.gd",
+    "career/phone.gd",
+    "career/portable_save.gd",
+    "data/one.glb",
+    "export_presets.cfg",
+    "mocap_pose48.gd",
+    "project.godot",
+    "stage.gd",
+    "wardrobe_lookbook.gd"
+  ],
+  "missing": [],
+  "identical_One_gltf_manifest": true,
+  "changed_accessors": [
+    0,
+    1
+  ],
+  "unchanged_accessors": 126,
+  "rest_spine_vertices_changed": 1058,
+  "depth_delta_mm": 6.6615,
+  "region_min": [
+    -0.06840783357620239,
+    0.9017976522445679,
+    -0.11453717947006226
+  ],
+  "region_max": [
+    0.06942259520292282,
+    1.399929404258728,
+    -0.029086945578455925
+  ]
+}

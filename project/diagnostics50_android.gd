@@ -27,6 +27,16 @@ static func _safe_name(value: String) -> String:
 			return ""
 	return value
 
+# Android *package* is not application/config/name (the latter also keys legacy saves).
+static func package_id() -> Variant:
+	var runtime := _runtime()
+	if runtime==null:return null
+	var context: Variant =runtime.call("getApplicationContext")
+	if context==null or _failed_java():return null
+	var value: Variant=context.getPackageName()
+	if _failed_java() or typeof(value)!=TYPE_STRING or str(value).strip_edges().is_empty():return null
+	return value
+
 static func sdk_level() -> int:
 	if _runtime() == null:
 		return 0

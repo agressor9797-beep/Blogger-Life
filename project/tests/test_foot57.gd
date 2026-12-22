@@ -53,6 +53,7 @@ func run():
     var game=stage.career_game
     if not game.is_created():
         game.confirm_creation()
+        game._select_start_mode("sandbox")
         game._finish_creation()
     for i in 6:
         await physics_frame

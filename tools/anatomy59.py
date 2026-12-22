@@ -176,7 +176,7 @@ for path in ['one.glb','kit.glb']:
             p[:],n[:]=warp(before,n,t)
             g.doc['accessors'][attrs['POSITION']].update(min=p.min(0).tolist(),max=p.max(0).tolist())
             for target in primitive.get('targets',[]):
-                # Keep the original support indices of sparse morph targets.
+                # Retain a sparse target's original support indices.
                 acc=g.doc['accessors'][target['POSITION']]
                 sp=acc['sparse']
                 def read_part(part,dtype,n):

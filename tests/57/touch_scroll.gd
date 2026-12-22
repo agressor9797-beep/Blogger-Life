@@ -259,6 +259,7 @@ func run():
  await frames(7)
  game.confirm_creation()
  await frames(3)
+ if game.has_method("_select_start_mode"):game._select_start_mode("sandbox")
  game.start_dialog.confirmed.emit()
  await frames(22)
  if not is_instance_valid(game.roam):

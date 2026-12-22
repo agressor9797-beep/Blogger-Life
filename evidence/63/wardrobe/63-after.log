@@ -1,0 +1,6 @@
+MEASURE {"input": "probe-default.jsonl", "frames": 154, "seam_vertices": 55, "worst": {"mm": 3.0474115046672523, "tick": 58, "state": "walk", "cg_vertex": 992, "rest": [0.0029854632448405, 0.865120530128479, -0.13697661459446], "normal": [-0.9245703816413879, 0.19499696791172028, -0.3273313343524933]}, "frames_below_minus_1mm": 0, "samples_below_minus_1mm": 0, "p01_mm": 10.43156479645404}
+MEASURE {"input": "probe-mixed.jsonl", "frames": 154, "seam_vertices": 55, "worst": {"mm": 1.5571705516777001, "tick": 87, "state": "walk", "cg_vertex": 1288, "rest": [-0.00545136723667383, 0.85686856508255, -0.140717446804047], "normal": [-0.8638738393783569, -0.24648281931877136, -0.4392814636230469]}, "frames_below_minus_1mm": 0, "samples_below_minus_1mm": 0, "p01_mm": 4.034302651284634}
+MEASURE {"input": "probe-reverse.jsonl", "frames": 154, "seam_vertices": 55, "worst": {"mm": -9.094148990698159, "tick": 60, "state": "walk", "cg_vertex": 93, "rest": [0.00297269690781832, 0.88304615020752, -0.139727026224136], "normal": [-0.9589719176292419, 0.23752322793006897, 0.1547766476869583]}, "frames_below_minus_1mm": 1, "samples_below_minus_1mm": 1, "p01_mm": 16.944839804200456}
+Blender 4.3.2
+
+Blender quit

@@ -1,0 +1,2 @@
+Only 2 body accessors differ; 1058 positions locally deformed. Other GLB bytes are identical.
+Compared 21995 body vertices to original Blender shape-key displacements. Max error 0.0000000075 m.

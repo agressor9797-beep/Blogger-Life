@@ -6,13 +6,17 @@ signal sms_changed
 ## channel's paid-through counters. No wall clock is used for income or orders.
 ## One real minute = one game hour, independent of display FPS.
 const REAL_SECONDS_PER_GAME_HOUR := 60.0
-# Test economy. Restore 500 here after playtesting. Existing saves own their balance.
+# Old test fixtures and legacy saves keep their balance. Only an explicit
+# new-profile choice creates a career or a fresh sandbox. Never used on load.
 const START_CASH := 100_000
+const CAREER63_CASH := 1200
+const FIRST63_FEE := 320
 const START_MINUTE := 8 * 60
 const DAY_MINUTES := 24 * 60
 const SAVE_VERSION := 1
 const SAVE_MAGIC := "BLA-LIFE-56"
 const MAX_SAVE_BYTES := 32 * 1024 * 1024
+const WardrobeMigration = preload("res://career/wardrobe_migration61.gd")
 const PortableSave = preload("res://career/portable_save.gd")
 const Messages57 = preload("res://career/messages57.gd")
 const Donations57 = preload("res://career/donations57.gd")
@@ -67,6 +71,25 @@ func _fresh_state() -> Dictionary:
 		"ledger":[{"at":START_MINUTE,"amount":START_CASH,"label":"Стартовый капитал","balance":START_CASH}],
 		"notices":[],"sms":{},"donations":Donations57.fresh(),"moderation":Moderation57.fresh(),"social":SocialPlatforms57.fresh(),"personal_action":{},"last_help_day":0,"profile":{},"wardrobe":{},"career":{}
 	}
+
+func create_profile63(mode:String,appearance:Dictionary,wardrobe:Dictionary) -> bool:
+	if mode not in ["career","sandbox"] or s.profile.get("created",false) or _portable_import_pending:
+		return false
+	var cash_amount:=CAREER63_CASH if mode=="career" else START_CASH
+	var previous:=s.duplicate(true)
+	s.cash=cash_amount
+	s.ledger=[{"at":int(s.minute),"amount":cash_amount,"balance":cash_amount,
+		"label":"Личные накопления" if mode=="career" else "Тестовый капитал песочницы"}]
+	s.profile={"created":true,"appearance":appearance.duplicate(true),"economy63":mode,
+		"guide63":true,"debut63":false}
+	s.wardrobe=wardrobe.duplicate(true)
+	if not save_game():
+		s=previous
+		return false
+	return true
+
+func is_career63()->bool:
+	return s.profile.get("created",false) and s.profile.get("economy63","")=="career"
 
 func _no(reason: String) -> bool:
 	last_error = reason
@@ -478,6 +501,15 @@ func _valid_state(v: Variant) -> bool:
 	for key in ["gear","fridge","profile","career","wardrobe"]:
 		if not v[key] is Dictionary:
 			return false
+	if v.profile.has("economy63") and v.profile.economy63 not in ["career","sandbox"]:
+		return false
+	for flag in ["guide63","debut63"]:
+		if v.profile.has(flag) and not v.profile[flag] is bool:return false
+	if v.profile.has("deals63"):
+		var deal:Variant=v.profile.deals63
+		if not deal is Dictionary:return false
+		for k in ["count","days","regulars"]:
+			if not PortableSave.integer(deal.get(k),0):return false
 	for key in ["deliveries","ledger","notices"]:
 		if not v[key] is Array:
 			return false
@@ -596,6 +628,7 @@ func _portable_snapshot(text: String) -> Dictionary:
 	var snapshot:=_decode_snapshot(result.snapshot)
 	if snapshot.is_empty() or not PortableSave.state_is_portable(snapshot.state) or not PortableSave.number(snapshot.get("carry"),0.,1.):
 		return PortableSave.failure("Сохранение в коде повреждено или не поддерживается.")
+	WardrobeMigration.clean_state(snapshot.state)
 	return {"ok":true,"snapshot":snapshot}
 
 func inspect_portable_save(text: String) -> Dictionary:
@@ -627,7 +660,6 @@ func import_portable_save(text: String, confirm_replace: bool=false) -> Dictiona
 	var dest := path_a if to_a else path_b
 	var incoming:Dictionary=result.snapshot
 	incoming.revision=latest_revision+1
-	_discard_retired_outfit(incoming.state)
 	var encoded:=_encode_snapshot(incoming)
 	# Stage and verify the full new snapshot before an atomic replace of the
 	# older slot. No delete-and-retry fallback: the last good slot is untouched.
@@ -655,20 +687,12 @@ func portable_backup_snapshot(encoded: PackedByteArray) -> Dictionary:
 	return {"ok":true,"revision":snapshot.revision}
 
 func portable_code_from_backup(encoded: PackedByteArray) -> Dictionary:
-	var verified:=portable_backup_snapshot(encoded)
-	return PortableSave.encode(encoded) if verified.ok else verified
-
-func _discard_retired_outfit(state: Dictionary) -> void:
-	# The old full-set flag only hid the regular clothes; clear it, not the underlying look.
-	var appearance:Variant=state.profile.get("appearance")
-	if appearance is Dictionary:
-		appearance.erase("ash_v2")
-	var wear:Variant=state.wardrobe.get("wear")
-	if wear is Dictionary:
-		wear.erase("ash_v2")
-	var owned:Variant=state.wardrobe.get("owned")
-	if owned is Array and owned.has("ash_v2"):
-		state.wardrobe.owned=owned.filter(func(id):return id!="ash_v2")
+	var snapshot:=_decode_snapshot(encoded)
+	if snapshot.is_empty() or not PortableSave.state_is_portable(snapshot.state) or not PortableSave.number(snapshot.get("carry"),0.,1.):
+		return PortableSave.failure("Файл не является поддерживаемым сохранением Blogger Life.")
+	if WardrobeMigration.clean_state(snapshot.state):
+		return PortableSave.encode(_encode_snapshot(snapshot))
+	return PortableSave.encode(encoded)
 
 func load_game() -> bool:
 	var a := _read_snapshot(save_path + ".a")
@@ -682,7 +706,7 @@ func load_game() -> bool:
 		_loaded_slot = ".b"
 	_revision = int(newest.revision)
 	s = newest.state
-	_discard_retired_outfit(s)
+	WardrobeMigration.clean_state(s)
 	var defaults := _fresh_state()
 	if not s.gear.has("tripod"):
 		s.gear["tripod"] = 0

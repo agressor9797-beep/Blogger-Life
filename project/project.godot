@@ -1,11 +1,7 @@
 config_version=5
 [application]
-config/version="0.9.27-no-ash-test"
-config/name="Blogger Life Atelier 61"
-; Compatibility path for existing desktop saves; not a title or a wardrobe feature.
-config/use_custom_user_dir=true
-config/custom_user_dir_name="Godot/app_userdata/Atelier 57 · Ash Test"
-config/custom_user_dir_name.linux="godot/app_userdata/Atelier 57 · Ash Test"
+config/version="0.9.29-quality-test"
+config/name="Atelier 57 · Ash Test"
 config/icon="res://icon.svg"
 config/quit_on_go_back=false
 run/main_scene="res://studio.tscn"
@@ -29,4 +25,5 @@ atelier_texture_bias={
 }
 
 [atelier]
+android/package_id="com.bloggerlife.atelier.quality63.test"
 diagnostics50/export_variant="gles"

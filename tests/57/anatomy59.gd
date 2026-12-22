@@ -34,14 +34,20 @@ func run():
   buttons[0].pressed.emit()
   for i in m.MEASUREMENTS.size():
    check(s.state[m.MEASUREMENTS[i]]==m.PHYSIQUES[title][i],"measurement "+m.MEASUREMENTS[i])
-  for key in ["name","face","hair","height","skin","eye","vest","denims"]:
+  for key in ["name","face","hair","height","skin","eye","vest","denims","foot"]:
    check(s.state[key]==before[key],"preserve "+key)
   s.panel.step_history(false)
   check(s.state==before,"undo "+title)
+ s.state.vest=2
+ s.state.denims=2
  s.state.chestLift=64
  s.state.seatLift=42
  s.apply()
  var saved=s.state.duplicate(true)
+ var garments=[s.parts.shirt,s.parts.shorts]
+ check(garments.all(func(node):return node.visible),"ordinary shirt and shorts visible")
+ for key in ["chestLift","seatLift"]:
+  check(garments.any(func(node):return node.find_blend_shape_by_name(key)>=0),"authored ordinary clothing morph "+key)
  for hz in [30,60,120]:
   var peak=Vector2.ZERO
   var aligned=true
@@ -49,7 +55,7 @@ func run():
   for i in hz*2:
    m.step_inertia(dt,.90+.019*sin(i*dt*TAU*2.),1.)
    peak=peak.max(m.displacement.abs())
-   for piece in [s.parts.shirt,s.parts.shorts,s.parts.sneakers]:
+   for piece in garments:
     for key in ["chestLift","seatLift"]:
      var idx=piece.find_blend_shape_by_name(key)
      if idx>=0 and piece.get_blend_shape_value(idx)!=body.get_blend_shape_value(body.find_blend_shape_by_name(key)):

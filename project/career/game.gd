@@ -18,8 +18,8 @@ const BATHROOM_ICONS={
  "toilet":preload("res://data/ui57/home/toilet.svg"),
  "shower":preload("res://data/ui57/home/shower.svg"),
 }
-const COST={"Haze":950,"Cloud":670,"Rider":1490,"Contour":790,"Muse":970,"Jeans":890,"Riviera":620,"Stride":1450,"Court":1190,"Ivory":840,"Jade":490,"chain":750,"cuff":540,"sportbra":700,"sunvisor":440,"tennisdress":1470,"tights":420,"stockings":470,"linen_top":570,"linen_bottom":440}
-const KIND={"outfit":"Комплекты","top":"Верх","bottom":"Низ","shoe":"Обувь","outer":"Верхняя одежда","extra":"Аксессуары","dress":"Платья","layers":"Бельё и слои"}
+const COST={"rehearsal62":7500,"Haze":950,"Cloud":670,"Rider":1490,"Contour":790,"Muse":970,"Jeans":890,"Riviera":620,"Stride":1450,"Court":1190,"Ivory":840,"Jade":490,"chain":750,"cuff":540,"sportbra":700,"sunvisor":440,"tennisdress":1470,"tights":420,"stockings":470,"linen_top":570,"linen_bottom":440}
+const KIND={"set":"Комплекты","top":"Верх","bottom":"Низ","shoe":"Обувь","outer":"Верхняя одежда","extra":"Аксессуары","dress":"Платья","layers":"Бельё и слои"}
 var life=Life.new()
 var audio_session:Node
 var channel
@@ -43,6 +43,7 @@ var minute_seen:=-1
 var items:Dictionary={}
 var cached_text:=""
 var start_warn:=""
+var start_mode63:=""
 var last_notice:Dictionary={}
 var toast_seconds:=0.0
 var wardrobe_preview:=false
@@ -62,6 +63,7 @@ func setup(owner):
   if appearance is Dictionary:
    for key in stage.state:
     if appearance.has(key):stage.state[key]=type_convert(appearance[key],typeof(stage.state[key]))
+  stage.state.rehearsal62=false # Committed wardrobe, not the creation portrait, is authoritative.
   stage.apply()
  else:
   apply_starter()
@@ -70,8 +72,10 @@ func setup(owner):
  social.advance(int(life.s.minute))
 
 func boot():
- items=stage.panel.lookbook.items.duplicate(true)
- for row in [["tights","Колготки","hosiery",1,"res://data/hosiery/tights.svg"],["stockings","Чулки","hosiery",2,"res://data/hosiery/stockings.svg"],["linen_top","Мягкий бра","satin_top",true,""],["linen_bottom","Комплект Iris · низ","satin_bottom",true,""]]:
+ # One indivisible purchase. No component is listed separately or granted at creation.
+ items={"rehearsal62":{"id":"rehearsal62","name":"После репетиции","slot":"rehearsal62","value":true,"type":"set","detail":"Сливовый топ, графитовые легинсы и кроссовки айвори","styles":["sport"],"thumb":"res://data/rehearsal62/preview.jpg"}}
+ items.merge(stage.panel.lookbook.items.duplicate(true),false)
+ for row in [["tights","Колготки","hosiery",1,"res://data/hosiery/tights.svg"],["stockings","Чулки","hosiery",2,"res://data/hosiery/stockings.svg"],["linen_top","Мягкий бра","satin_top",true,"res://data/rehearsal62/linen_top63.png"],["linen_bottom","Комплект Iris · низ","satin_bottom",true,"res://data/rehearsal62/linen_bottom63.png"]]:
   items[row[0]]={"id":row[0],"name":row[1],"slot":row[2],"value":row[3],"thumb":row[4],"type":"layers","styles":["home"]}
  if is_created():apply_saved_wear()
  if "--legacy56" in OS.get_cmdline_user_args():
@@ -85,13 +89,12 @@ func is_created()->bool:
  return bool(life.s.profile.get("created",false))
 
 func apply_starter():
- stage.state.merge({"vest":2,"denims":2,"foot":2,"satin_top":false,"satin_bottom":false,"rider":false,"belt":false,"chain":false,"watch":false,"hosiery":0,"batch_top":"","batch_bottom":"","batch_outer":"","batch_extra":""},true)
+ stage.state.merge({"rehearsal62":false,"vest":2,"denims":2,"foot":2,"satin_top":false,"satin_bottom":false,"rider":false,"belt":false,"chain":false,"watch":false,"hosiery":0,"batch_top":"","batch_bottom":"","batch_outer":"","batch_extra":""},true)
  stage.apply()
 
 func persist_appearance()->bool:
  if not is_created():
-  # Deliberately only session-local until the player accepts the one-way step.
-  return true
+  return stage.panel.persist_draft()
  return save_wear()
 
 func draw_starter(editor):
@@ -102,38 +105,67 @@ func draw_starter(editor):
   var b=editor.button(editor.pane,opts[i][0],26+i*270,228,255,112,int(stage.state.vest)==opts[i][2],19)
   b.icon=editor.wardrobe_icon(opts[i][1]);b.expand_icon=true
   b.pressed.connect(editor.choose.bind("vest",opts[i][2]))
- editor.palette("color",stage.colors,"Цвет верха",356)
+ editor.palette("color",stage.colors,"Цвет верха",362)
 
 func confirm_creation():
  if is_created() or is_instance_valid(start_dialog):return
+ start_mode63=""
  start_warn=str(stage.state.name).strip_edges().substr(0,28)
  start_dialog=ConfirmationDialog.new()
  start_dialog.title="Новая жизнь в Ателье"
- start_dialog.dialog_text=("Создать персонажа «%s»?\nПосле начала игры лицо, волосы и телосложение изменить нельзя. Одежду можно менять в шкафу." % start_warn) if not start_warn.is_empty() else "Введите имя персонажа на вкладке «Общее»."
- start_dialog.ok_button_text="Подтвердить" if not start_warn.is_empty() else "Вернуться"
+ start_dialog.dialog_text="" if not start_warn.is_empty() else "Введите имя персонажа на вкладке «Общее»."
+ if not start_warn.is_empty():
+  var options:=VBoxContainer.new()
+  options.name="StartMode63";options.add_theme_constant_override("separation",8)
+  start_dialog.add_child(options)
+  options.add_child(HomeSkin.label("Новая игра: %s" % start_warn,20,HomeSkin.INK))
+  var choices:=HBoxContainer.new();options.add_child(choices)
+  var group:=ButtonGroup.new()
+  for pair in [["career","Карьера · 1 200 ₽"],["sandbox","Песочница · 100 000 ₽"]]:
+   var b:=Button.new();b.text=pair[1];b.name="CareerMode" if pair[0]=="career" else "SandboxMode"
+   b.toggle_mode=true;b.button_group=group;b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+   HomeSkin.button(b,"raised");b.focus_mode=Control.FOCUS_ALL;choices.add_child(b)
+   b.pressed.connect(_select_start_mode.bind(pair[0]))
+  var detail:=HomeSkin.label("Карьера: доход от выпусков, рекламы и заказов. Песочница: большой тестовый бюджет. В обоих режимах доступны все действия.",16,HomeSkin.MUTED)
+  detail.custom_minimum_size.x=495;detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;options.add_child(detail)
+  var after:=HomeSkin.label("После старта лицо, волосы и телосложение фиксируются. Одежду можно менять в шкафу.",15,HomeSkin.MUTED)
+  after.custom_minimum_size.x=495;after.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;options.add_child(after)
+  start_dialog.get_ok_button().disabled=true
+ start_dialog.ok_button_text="Выбери режим" if not start_warn.is_empty() else "Вернуться"
  start_dialog.cancel_button_text="Отмена"
- start_dialog.wrap_controls=true
- start_dialog.min_size=Vector2i(550,200)
+ start_dialog.wrap_controls=false
+ start_dialog.min_size=Vector2i(550,265)
  start_dialog.confirmed.connect(_finish_creation)
  start_dialog.canceled.connect(_retire_dialog)
  add_child(start_dialog)
  HomeSkin.confirmation(start_dialog)
- start_dialog.popup_centered()
+ var proceed:=start_dialog.get_ok_button()
+ proceed.custom_minimum_size.x=168
+ proceed.add_theme_stylebox_override("disabled",HomeSkin.surface(HomeSkin.PLUM,HomeSkin.EDGE,15,12.0,1,0))
+ proceed.add_theme_color_override("font_disabled_color",HomeSkin.MUTED)
+ start_dialog.popup_centered(Vector2i(566,320))
+
+func _select_start_mode(mode:String):
+ if not is_instance_valid(start_dialog) or mode not in ["career","sandbox"]:return
+ start_mode63=mode
+ start_dialog.ok_button_text="Начать карьеру" if mode=="career" else "Начать в песочнице"
+ start_dialog.get_ok_button().disabled=false
 
 func _retire_dialog():
  if is_instance_valid(start_dialog):start_dialog.queue_free()
  start_dialog=null
 
 func _finish_creation():
+ if start_warn.is_empty() or is_created():
+  _retire_dialog()
+  return
+ if start_mode63 not in ["career","sandbox"]:return
  _retire_dialog()
- if start_warn.is_empty() or is_created():return
  stage.state.name=start_warn
- life.s.profile={"created":true,"appearance":stage.state.duplicate(true)}
- life.s.wardrobe={"owned":FREE.duplicate(),"wear":stage.panel.lookbook.snapshot()}
- if not life.save_game():
-  life.s.profile={}
+ if not life.create_profile63(start_mode63,stage.state,{"owned":FREE.duplicate(),"wear":stage.panel.lookbook.snapshot()}):
   OS.alert("Не удалось записать сохранение. Освободи место и попробуй снова.","Сохранение")
   return
+ stage.panel.clear_draft()
  open_world()
 
 func open_world():
@@ -161,6 +193,9 @@ func open_world():
  overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);overlay.mouse_filter=Control.MOUSE_FILTER_STOP
  overlay.hide()
  if not life.s.notices.is_empty():last_notice=life.s.notices.back().duplicate()
+ if life.s.profile.get("guide63",false) and life.s.career.get("publications",[]).is_empty():
+  roam.hud.career_notice("Первый выпуск: подойди к компьютеру и открой видеостудию.")
+  toast_seconds=8.0
  if is_instance_valid(audio_session):audio_session.bind_room(roam)
  _sync_phone_messages(true)
  _refresh_sms_badge()
@@ -200,6 +235,7 @@ func _closet_pose_active()->bool:
 func save_wear(dress_after_shower: bool=false)->bool:
  # Towel and outfit commit in one transaction. Other save paths do not
  # clear shower clothes and can never silently dress the character.
+ if stage.state.get("rehearsal62",false) and "rehearsal62" not in life.s.wardrobe.get("owned",[]):return false
  var old:Variant=life.s.wardrobe.get("wear",{})
  var changing: bool=dress_after_shower and towel_mode() and is_instance_valid(closet) and closet.visible
  life.s.wardrobe.wear=stage.panel.lookbook.snapshot()
@@ -220,6 +256,7 @@ func apply_saved_wear():
  if wear is Dictionary:
   for k in stage.panel.lookbook.snapshot():
    if wear.has(k):stage.state[k]=type_convert(wear[k],typeof(stage.state[k]))
+ stage.state.rehearsal62=(wear is Dictionary and wear.get("rehearsal62",false)==true and "rehearsal62" in life.s.wardrobe.get("owned",[]))
  stage.apply()
  apply_towel_mode()
 
@@ -235,7 +272,7 @@ func _clothes(owned_only:bool)->Array:
   var q:Dictionary=items[id]
   var texture:Texture2D
   if not str(q.thumb).is_empty() and ResourceLoader.exists(q.thumb):texture=load(q.thumb)
-  list.append({"id":id,"name":q.name,"category":KIND.get(q.type,q.type),"price":0 if id in FREE else COST.get(id,730),"owned":have,"texture":texture,"slot":q.slot,"value":q.value,"type":q.type})
+  list.append({"id":id,"name":q.name,"category":KIND.get(q.type,q.type),"detail":q.get("detail",""),"price":0 if id in FREE else COST.get(id,730),"owned":have,"texture":texture,"slot":q.slot,"value":q.value,"type":q.type})
  return list
 
 func buy_clothes(id:String)->Dictionary:
@@ -316,6 +353,8 @@ func _input(event):
   go_back()
 
 func _process(delta):
+ # A diagnostic route is disposable: never drive needs, deliveries or persistent career timers.
+ if is_instance_valid(roam) and is_instance_valid(roam.diagnostics) and (roam.diagnostics.active() or roam.diagnostics.is_open()):return
  _update_stream_camera(delta)
  if not is_instance_valid(roam) or roam.suspended:return
  if stage.graphics.is_menu_open() or roam.hud.controls_open():return
@@ -346,6 +385,11 @@ func _on_career_minute(previous_minute:int,current_minute:int,mode:String):
 func social_snapshot(platform:String)->Dictionary:
  if not is_instance_valid(social):return {}
  var data:Dictionary=social.snapshot(platform)
+ if platform=="lenta":
+  var followup:Dictionary=channel.collaboration63()
+  if not followup.is_empty():
+   data.sponsor=followup
+   data.refresh_key=str(data.refresh_key)+":"+str(life.s.profile.get("deals63",{}).get("count",0))
  if platform=="efir":
   var active_view:Dictionary=data.get("active",{})
   data["donations"]=donation_snapshot()
@@ -435,10 +479,18 @@ func social_action(platform:String,kind:String,value:Variant=null)->Dictionary:
  var sponsor:=platform=="lenta" and kind=="claim_ad"
  if publishing and str(life.s.career.get("name","")).is_empty():
   return {"ok":false,"message":"Сначала назови свой канал в Кадре."}
- if sponsor and int(life.s.cash)>9000000000000-260:
+ var repeat_deal:Dictionary=channel.collaboration63() if sponsor else {}
+ var agreed_fee:int=int(repeat_deal.get("reward",260))
+ if sponsor and not repeat_deal.is_empty() and not repeat_deal.available:
+  return {"ok":false,"message":"Для следующего предложения нужны новые постоянные зрители и публикации в разные дни."}
+ if sponsor and int(life.s.cash)>9000000000000-agreed_fee:
   return {"ok":false,"message":"На счёте уже максимальная сумма."}
  var previous:Dictionary=life.s.social.duplicate(true) if publishing or sponsor else {}
- var result:Dictionary=social.action(platform,kind,value)
+ var result:Dictionary
+ if sponsor and not repeat_deal.is_empty():
+  result={"ok":true,"rub":agreed_fee,"message":"«%s»: вознаграждение %d ₽ за сотрудничество." % [repeat_deal.sender,agreed_fee]}
+ else:
+  result=social.action(platform,kind,value)
  if not bool(result.get("ok",false)):return result
  if publishing:
   var main_id:int=channel.register_social_vlog(result.get("main_video",{}))
@@ -446,11 +498,13 @@ func social_action(platform:String,kind:String,value:Variant=null)->Dictionary:
    life.s.social=previous
    return {"ok":false,"message":"Влог остался в черновике. Проверь название и три сцены."}
   life.s.social.kadr.history.back()["channel_id"]=main_id
+  result["message"]=str(result.get("message",""))+" "+channel.next_release_hint()
  if sponsor:
   var reward:=int(result.get("rub",0))
-  if reward!=260 or not life.credit(reward,"Лента · партнёрская публикация"):
+  if reward!=agreed_fee or not life.credit(reward,"Лента · партнёрская публикация"):
    life.s.social=previous
    return {"ok":false,"message":"Вознаграждение не зачислено. Предложение сохранено."}
+  channel.record_collaboration63()
  if platform=="efir":_mark_stream_activity(kind,value)
  var elapsed:=clampi(int(result.get("minutes",0)),0,120)
  if elapsed>0 and not busy:life.advance_minutes(elapsed,"stream" if platform=="efir" else ("record" if kind=="capture" else "work"))

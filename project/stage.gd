@@ -36,18 +36,23 @@ var diagnostic_no_morph_writes50:=false
 var graphics=preload("res://graphics49.gd").new()
 var morphs=preload("res://morphs.gd").new()
 var garment_clearance=preload("res://garment_clearance.gd").new()
+var rehearsal62=preload("res://rehearsal62.gd").new()
 var batch=preload("res://batch_assets.gd").new()
 var _bath_towel=preload("res://career/bath_towel.gd").new()
 var towel_visible:=false
+const WardrobeMigration=preload("res://career/wardrobe_migration61.gd")
 func _ready():
+ # Keep the ProjectSettings name for old user:// saves, not as the visible title.
+ get_window().title="Blogger Life Atelier"
  batch.defaults(state)
- state.merge({"vest":0,"denims":0,"foot":0,"rider":false,"belt":false,"satin_top":false,"satin_bottom":false,"linen":1,"leather":0,"strap":0,"hosiery":0,"hosiery_color":0})
+ state.merge({"rehearsal62":false,"vest":0,"denims":0,"foot":0,"rider":false,"belt":false,"satin_top":false,"satin_bottom":false,"linen":1,"leather":0,"strap":0,"hosiery":0,"hosiery_color":0})
  morphs.setup(state)
  for arg in OS.get_cmdline_user_args():
   if arg.begins_with("capture="):shot=arg.trim_prefix("capture=")
  if shot=="" and FileAccess.file_exists("user://one-look.json"):
   var data=JSON.parse_string(FileAccess.get_file_as_string("user://one-look.json"))
   if data is Dictionary:
+   WardrobeMigration.clean_wear(data)
    for k in state:
     if data.has(k):state[k]=type_convert(data[k],typeof(state[k]))
  add_child(pivot)
@@ -136,6 +141,7 @@ func lighting():
   l.shadow_normal_bias=.48
 func visible_footwear() -> int:
  if towel_visible:return 0
+ if state.get("rehearsal62",false):return 2
  return int(state.foot)
 
 func set_towel_mode(covered: bool) -> void:
@@ -177,6 +183,7 @@ func apply():
    mat.set_shader_parameter("density",(state.density-48)*.002)
  mats.body[0].set_shader_parameter("bath_towel_cover",towel_visible)
  _bath_towel.apply(self,towel_visible)
+ rehearsal62.dress(self)
 const SOLE_GEOMETRY=preload("res://sole_profiles.gd")
 var mocap=preload("res://captured_gait.gd").new()
 var joints={}
@@ -286,6 +293,7 @@ func animate(dt):
   for mat in skirt_materials:mat.set_shader_parameter("hem_motion",motion)
  living.device.follow(rig,living.phone)
  hair_motion.update(rig,spin,dt,not diagnostic_no_hair50)
+ morphs.feet.drive_toes(self)
  var extra=(1.74+morphs.rise)*pivot.scale.y-1.74
  var wide=smoothstep(1.1,1.8,target)
  camera.size=lerpf(camera.size,target+wide*(.16+max(0.,extra)*1.13),1.-exp(-10.*dt))
@@ -349,18 +357,22 @@ func install_kit():
   node.skeleton=NodePath("..")
   parts[key]=node
   var src=node.mesh
-  var mesh=ArrayMesh.new()
-  mesh.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_NORMALIZED
-  for param in morphs.body_keys:mesh.add_blend_shape(param)
-  var bind_remaps=shoes.bind_remaps(node.skin) if key=="Stride" else []
+  var mesh=preload("res://legacy_fit63.gd").mesh_for(key)
+  var baked=(mesh!=null)
+  if not baked:
+   mesh=ArrayMesh.new()
+   mesh.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_NORMALIZED
+   for param in morphs.body_keys:mesh.add_blend_shape(param)
+  var bind_remaps=shoes.bind_remaps(node.skin) if not baked and key=="Stride" else []
   for i in src.get_surface_count():
-   var arrays=src.surface_get_arrays(i)
-   if key=="Stride":shoes.repair(arrays,bind_remaps)
-   if key in ["Muse","Haze","Jeans","Cloud","Rider"]:
-    var rest=PackedVector2Array()
-    for point in arrays[Mesh.ARRAY_VERTEX]:rest.append(Vector2(point.x,point.y))
-    arrays[Mesh.ARRAY_TEX_UV2]=rest
-   morphs.add_targets(mesh,arrays,morphs.body_keys,false,null,false,key=="Cloud")
+   if not baked:
+    var arrays=src.surface_get_arrays(i)
+    if key=="Stride":shoes.repair(arrays,bind_remaps)
+    if key in ["Muse","Haze","Jeans","Cloud","Rider"]:
+     var rest=PackedVector2Array()
+     for point in arrays[Mesh.ARRAY_VERTEX]:rest.append(Vector2(point.x,point.y))
+     arrays[Mesh.ARRAY_TEX_UV2]=rest
+    morphs.add_targets(mesh,arrays,morphs.body_keys,false,null,false,key=="Cloud")
    var old=src.surface_get_material(i)
    var label=old.resource_name
    if label.begins_with("02"):old.albedo_color=Color("81a5c9")

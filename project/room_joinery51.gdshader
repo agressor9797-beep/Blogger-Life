@@ -80,29 +80,27 @@ void fragment(){
 		EMISSION=vec3(1.,.80,.55)*(.28+night*.60);
 		c=vec3(.86,.76,.58);
 		rough=.36;
-	}else if(kind==7.){
-        // IDs 7/8 are overloaded historically, e.g. bath ceramics share an ID
-        // with chair/drape cloth. Only upgrade the individual imported fixtures.
-        bool curtain54 = p.z< -1.885 && p.z> -2.07 && p.y>.616 && p.y<2.51;
-        bool chair54=p.z> -1.29 && p.z<-.768 && p.x>-.511 && p.x<-.024 && p.y>.466 && p.y<.932 && c.g>=c.r;
-        if(sunset54>.001 && (curtain54 || chair54)){
-            vec2 cloth_uv=(chair54 && axis.y>.59)?p.xz:p.xy;
-            vec3 yarn=linen_surface54(cloth_uv,atelier_texture_bias);
-            vec3 yarn_d=vec3(yarn.g-.5,(chair54&&axis.y>.59)?0.:yarn.b-.5,(chair54&&axis.y>.59)?yarn.b-.5:0.);
-            NORMAL=normalize(NORMAL+.43*sunset54*mat3(VIEW_MATRIX)*yarn_d);
-            c*=mix(1.,.81+.40*yarn.r,sunset54);
-            if(chair54){c=mix(c,vec3(c.g*.92,c.g*1.04,c.g*.79),sunset54*.60);}
-            rough=mix(.39,.91,sunset54);
-            SPECULAR=mix(.36,.20,sunset54);
-        }else{rough=.39; SPECULAR=.36;}
-	}else if(kind==8.){
-        bool curtain_hem54=p.z< -1.870 && p.z> -2.070 && p.y>.61 && p.y<2.51;
-        bool chair_welt54=p.z> -1.30 && p.z<-.768 && p.x>-.511 && p.x<-.021 && p.y>.46 && p.y<.932;
-        float welt54=(curtain_hem54 || chair_welt54)?sunset54:0.;
-        rough=mix(.19,.90,welt54); METALLIC=.43*(1.-welt54); SPECULAR=mix(.5,.2,welt54);
-        // Smooth transition from the historical reflective treatment to yarn.
-        c=mix(c,vec3(.60,.71,.74),smoothstep(.15,.92,abs(normalize(NORMAL).y))*.6*(1.-welt54));
-        EMISSION=c*.12*(1.-welt54);
+	}else if(kind==71. || kind==72.){
+        // Baked per-vertex fabric IDs, not camera/world bounds or sunset weight:
+        // green chair upholstery (71), folds of the two curtain instances (72).
+        bool seat = kind==71. && axis.y>.59;
+        vec2 cloth_uv=seat?p.xz:p.xy;
+        vec3 yarn=linen_surface54(cloth_uv,atelier_texture_bias);
+        vec3 yarn_d=vec3(yarn.g-.5,seat?0.:yarn.b-.5,seat?yarn.b-.5:0.);
+        NORMAL=normalize(NORMAL+.43*mat3(VIEW_MATRIX)*yarn_d);
+        c*=.81+.40*yarn.r;
+        if(kind==71.){c=mix(c,vec3(c.g*.92,c.g*1.04,c.g*.79),.60);}
+        rough=.91; METALLIC=0.; SPECULAR=.20;
+    }else if(kind==73.){
+        // Bound hems, welt and chair stitching are yarn, never chrome.
+        rough=.90; METALLIC=0.; SPECULAR=.20;
+    }else if(kind==7.){
+        // Preserve the established treatment of ceramic tiles, oak back, etc.
+        rough=.39; SPECULAR=.36;
+    }else if(kind==8.){
+        rough=.19; METALLIC=.43; SPECULAR=.5;
+        c=mix(c,vec3(.60,.71,.74),smoothstep(.15,.92,abs(normalize(NORMAL).y))*.6);
+        EMISSION=c*.12;
 	}else if(kind==0. && sunset54>.001 && p.x>.713 && p.x<2.613 && p.z< -2.146 && p.z> -2.206 && p.y>.923 && p.y<1.58){
         // Exactly the 11x4 original bevelled wall tiles; positions in metres.
         // Undulating enamel over ceramic with a subtle darker shoulder in the

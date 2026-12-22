@@ -4,15 +4,15 @@ const STATS := preload("res://performance_stats50.gd")
 const MODES := preload("res://diagnostic_modes50.gd")
 const PLATFORM := preload("res://diagnostics50_android.gd")
 const PANEL := preload("res://diagnostics50_panel.gd")
-const SCHEMA := 1
-const BUILD := 54
+const SCHEMA := 2
+const BUILD := 63
 const LEGACY_SCALES := [1.0, .85, .75, .65, .50]
 const SCALES := [1.0, .85, .75, .65, .60, .55, .50]
 const PROFILES := ["frame_clock","panel_only","counters_only","full"]
 const CASE_IDS := ["full", "empty", "apartment-only", "one-only", "no-hair", "no-foot-ik", "no-active-morphs", "no-shadows", "no-aux-lights", "no-transparent"]
 const CASE_LABELS := MODES.NAMES
 const ROUTE := "apartment-corridor-v1"
-const ROOT := "user://diagnostics54"
+const ROOT := "user://diagnostics63"
 const WINDOW_FRAMES := 240
 const SAMPLE_FRAME_LIMIT := 180000  # Whole session; keeps lossless compact JSON below mobile upload limit.
 const SECOND := 1000000
@@ -54,6 +54,8 @@ var _record_until := 0
 var _active_case: Dictionary = {}
 var _intervals: PackedInt32Array = []
 var _samples: Array[Dictionary] = []
+var _scale_trace: Array[Dictionary] = []
+var _previous_tier := -1
 var _snapshot: Dictionary = {}
 var _options: Dictionary = {}
 var _memory: Variant = null
@@ -197,6 +199,10 @@ func start(plan: Array, options: Dictionary = {}) -> bool:
 			if is_equal_approx(make_scale,float(allowed)): this_scale = true
 		if not this_scale: return false
 		var row := {"mode":mode,"scale":make_scale}
+		if item.has("clean_scale"):
+			if not str(item.clean_scale) in ["fixed","adaptive"] or mode!=0 or not is_equal_approx(make_scale,.50):return false
+			if bool(options.get("uncapped",false)) or str(item.get("capture_profile",""))!="frame_clock" or bool(item.get("sample_pss",false)):return false
+			row["clean_scale"]=str(item.clean_scale)
 		if item.has("optimized_room_lighting"):
 			if not can_switch_room_lighting() or typeof(item.optimized_room_lighting) != TYPE_BOOL: return false
 			row["optimized_room_lighting"] = item.optimized_room_lighting
@@ -224,7 +230,7 @@ func start(plan: Array, options: Dictionary = {}) -> bool:
 	report_path = ""
 	_display_snapshot = PLATFORM.display_snapshot() # never queried during warmup or recording
 	report = {"schema":"atelier.diagnostics", "schema_version":SCHEMA,
-		"build":{"build_number":BUILD, "version":ProjectSettings.get_setting("application/config/version"), "engine":Engine.get_version_info().string, "debug_build":OS.is_debug_build(), "export_variant":ProjectSettings.get_setting("atelier/diagnostics50/export_variant", "desktop"), "application_id":ProjectSettings.get_setting("application/config/name")},
+		"build":{"build_number":BUILD, "version":ProjectSettings.get_setting("application/config/version"), "engine":Engine.get_version_info().string, "debug_build":OS.is_debug_build(), "export_variant":ProjectSettings.get_setting("atelier/diagnostics50/export_variant", "desktop"), "application_id":PLATFORM.package_id(), "android_package_expected":ProjectSettings.get_setting("atelier/android/package_id",null), "application_id_source":"Android Context.getPackageName; null off Android/unavailable"},
 		"created_utc":Time.get_datetime_string_from_system(true) + "Z",
 		"clock":{"source":"RenderingServer.frame_post_draw", "monotonic":"Time.get_ticks_usec", "presentation_verified":false, "slices_boundary":"complete_intervals_only"},
 		"status":"running", "cancel_reason":null, "case_count_requested":cleaned.size(), "case_plan":cleaned,
@@ -253,6 +259,11 @@ func start(plan: Array, options: Dictionary = {}) -> bool:
 	_watch(true)
 	_begin_case()
 	return active()
+
+func benchmark_governor(adaptive: bool) -> void:
+	# Two independent matched 60-second routes, selectable in either order. The
+	# diagnostic overlay, ordinary HUD, render counters and synchronous PSS are all off.
+	start([{"mode":0,"scale":.50,"clean_scale":"adaptive" if adaptive else "fixed","capture_profile":"frame_clock","sample_pss":false}])
 
 func benchmark_selected(mode: int, scale: float, uncapped: bool) -> void:
 	start([{"mode":mode,"scale":scale}], {"uncapped":uncapped})
@@ -314,11 +325,24 @@ func _begin_case() -> void:
 	var scale := float(_snapshot.scale) if float(requested.scale)<0.0 else float(requested.scale)
 	_viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	_viewport.scaling_3d_scale = scale
+	var scale_policy:=str(requested.get("clean_scale",""))
+	var clean:=not scale_policy.is_empty()
+	if clean:
+		Engine.max_fps=30
+		roam.hud.hide()
+	if is_instance_valid(roam.graphics_menu):
+		roam.graphics_menu.benchmark_scale_start(scale_policy=="adaptive",scale)
+	_scale_trace=[]
+	_previous_tier=-1
 	var ok := bool(modes.apply_mode(int(requested.mode)))
 	_active_case = {"scenario_id":CASE_IDS[requested.mode], "scenario_label":CASE_LABELS[requested.mode], "mode":requested.mode,
 		"requested_duration_s":_options.duration_s, "requested_warmup_s":_options.warmup_s,
-		"config":_configuration(scale), "scale_selection":"preset" if float(requested.scale)<0.0 else "fixed", "toggles":modes.report(),
+		"config":_configuration(scale), "scale_selection":str(requested.get("clean_scale","preset" if float(requested.scale)<0.0 else "fixed")), "toggles":modes.report(),
 		"status":"running", "wall_overrun_s":0.0, "route_dist_m":0.0, "route_physics_steps":0}
+	if clean:
+		_active_case["case_id"]="clean_30_"+scale_policy
+		_active_case["scenario_label"]="Адаптивные 50–65%" if scale_policy=="adaptive" else "Фиксированные 50%"
+		_active_case["clean_protocol"]={"game_hud":false,"diagnostic_hud":false,"render_counters":false,"pss":false,"cap":30,"adaptive_policy":"gameplay_521" if scale_policy=="adaptive" else null,"initial_scale":scale,"scale_trace_time_origin":"warmup_start"}
 	if _options.get("scale_overhead_comparison",false):
 		_active_case.scenario_label = "Свет №51 · %d%% · %s" % [roundi(scale*100.), {"frame_clock":"без панели и счётчиков","panel_only":"только панель","counters_only":"только счётчики","full":"панель и счётчики"}[_capture_profile]]
 		_active_case["case_id"] = "scale_%d_%s_%d" % [roundi(scale*100.),_capture_profile,_cursor+1]
@@ -361,6 +385,11 @@ func _advance_case() -> void:
 func _process(_delta: float) -> void:
 	if roam.suspended: return
 	_now = Time.get_ticks_usec()
+	if active() and _active_case.has("clean_protocol"):
+		var tier:=roundi(_viewport.scaling_3d_scale*100.)
+		if tier!=_previous_tier:
+			_scale_trace.append({"t_us":_now-_prep_started,"stage":state,"scale_percent":tier})
+			_previous_tier=tier
 	# Flush a run even if a driver stops drawing altogether. A headless test
 	# never invents presented draws; its resulting cases are insufficient.
 	if state == "warmup" and _now >= _warmup_until:
@@ -576,6 +605,9 @@ func _finalize_case(status: String, stamp: int, reason: String = "") -> void:
 		"route_waypoints_reached":_waypoints.keys(),"route_expected_waypoints":floori(measured_s/12.0)*3 if modes.character_updates_enabled() else 0,
 		"route_reproducibility":"wall-clock targets; actual positions/physics recorded; slow hardware may miss a waypoint",
 		"frame_coverage_ratio":float(stats.elapsed_sample_seconds) / measured_s if measured_s > 0.0 else null},true)
+	if _active_case.has("clean_protocol"):
+		_active_case["scale_trace"]=_scale_trace.duplicate(true)
+		_active_case["final_render_scale"]=_viewport.scaling_3d_scale
 	report.cases.append(_active_case)
 
 func _finish_session(final_state: String, reason: String) -> void:
@@ -584,6 +616,7 @@ func _finish_session(final_state: String, reason: String) -> void:
 		roam.diagnostic_modes = null
 		modes = null
 	if not _snapshot.is_empty():
+		if is_instance_valid(roam.graphics_menu):roam.graphics_menu.benchmark_scale_start(false, .50)
 		_viewport.scaling_3d_mode = int(_snapshot.mode) as Viewport.Scaling3DMode
 		_viewport.scaling_3d_scale = float(_snapshot.scale)
 		Engine.max_fps = int(_snapshot.fps_cap)
@@ -634,7 +667,7 @@ func _save_local() -> void:
 	if err != OK and err != ERR_ALREADY_EXISTS:
 		last_error = "Не удалось создать папку отчётов."; return
 	var ts := Time.get_datetime_string_from_system(true).replace(":","-")
-	var file_name := "Atelier-Diagnostic54-%s-%04d.json" % [ts,int(Time.get_ticks_msec() % 10000)]
+	var file_name := "Atelier-Diagnostic63-%s-%04d.json" % [ts,int(Time.get_ticks_msec() % 10000)]
 	var p := ROOT + "/" + file_name
 	var payload := JSON.stringify(_json_safe(report))
 	if payload.to_utf8_buffer().size() >= 5*1024*1024:

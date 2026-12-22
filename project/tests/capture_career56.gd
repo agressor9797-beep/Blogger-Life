@@ -32,6 +32,7 @@ func _capture():
  game.life.save_path="user://showcase56"
  await hold(14,"01-Редактор")
  game.confirm_creation()
+ game._select_start_mode("sandbox")
  await hold(10)
  game.start_dialog.confirmed.emit()
  await hold(21,"02-Квартира")

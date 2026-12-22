@@ -28,6 +28,7 @@ func _capture():
  session.title.play_requested.emit()
  await hold(2.0,"02-Редактор")
  game.confirm_creation()
+ game._select_start_mode("sandbox")
  await hold(.4)
  game.start_dialog.confirmed.emit()
  await hold(2.5,"03-Квартира")

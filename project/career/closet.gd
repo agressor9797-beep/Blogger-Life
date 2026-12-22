@@ -85,6 +85,7 @@ func _button(container:Control,text:String,callback:Callable,style:String="raise
 
 func open_closet():
  if visible:return
+ if "rehearsal62" in game.life.s.wardrobe.get("owned",[]):game.stage.rehearsal62.prefetch()
  selected={}
  has_fit=false
  base=game.view()
@@ -129,6 +130,7 @@ func _deferred_try_on(q:Dictionary,generation:int):
   _try_on(q)
 
 func _try_on(q:Dictionary):
+ if q.get("id","")=="rehearsal62" and "rehearsal62" not in game.life.s.wardrobe.get("owned",[]):return
  selected=q
  has_fit=true
  if game.towel_mode():game.set_wardrobe_preview(true)
@@ -157,7 +159,7 @@ func _remove():
   working[slot]=0 if working[slot]==basic[slot] else basic[slot]
  else:working[slot]=type_convert(0,typeof(working[slot])) if not working[slot] is String else ""
  game.preview_appearance(working)
- status.text="Слой снят"
+ status.text="Комплект снят. Возвращён прежний образ." if slot=="rehearsal62" else "Слой снят"
  _render(category.selected)
 
 func _dye():

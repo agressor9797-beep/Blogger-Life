@@ -1,0 +1,6 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+IMPORTED_COUNTS { "WriterDesk": { 1: 3156, 9: 544, 0: 7120, 4: 96, 6: 48, 71: 1456, 73: 864, 7: 728 }, "WindowDressing": { 4: 1728, 0: 16316, 72: 3762, 73: 1988, 9: 2224, 1: 64 }, "AlcoveBed": { 1: 3208, 9: 192, 7: 21129, 8: 7122 }, "FittedJoinery": { 0: 3712, 9: 288 }, "ArmoireTrim": { 1: 1024 } } atlas (512.0, 336.0) mipmaps true ok true

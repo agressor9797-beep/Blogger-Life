@@ -1,0 +1,52 @@
+[
+  {
+    "style": "Bob",
+    "triangles": 21406,
+    "old_median_deg": 0.0,
+    "new_median_deg": 0.0,
+    "old_p95_deg": 6.089,
+    "new_p95_deg": 1.377,
+    "old_moving_median_deg": 2.766,
+    "new_moving_median_deg": 0.262
+  },
+  {
+    "style": "Knot",
+    "triangles": 4657,
+    "old_median_deg": 0.0,
+    "new_median_deg": 0.0,
+    "old_p95_deg": 1.997,
+    "new_p95_deg": 0.259,
+    "old_moving_median_deg": 0.948,
+    "new_moving_median_deg": 0.091
+  },
+  {
+    "style": "Pony",
+    "triangles": 11094,
+    "old_median_deg": 0.924,
+    "new_median_deg": 0.043,
+    "old_p95_deg": 8.304,
+    "new_p95_deg": 1.501,
+    "old_moving_median_deg": 2.706,
+    "new_moving_median_deg": 0.145
+  },
+  {
+    "style": "Silk",
+    "triangles": 21457,
+    "old_median_deg": 0.317,
+    "new_median_deg": 0.049,
+    "old_p95_deg": 17.002,
+    "new_p95_deg": 2.98,
+    "old_moving_median_deg": 5.443,
+    "new_moving_median_deg": 0.43
+  },
+  {
+    "style": "Waves",
+    "triangles": 26142,
+    "old_median_deg": 0.806,
+    "new_median_deg": 0.099,
+    "old_p95_deg": 15.806,
+    "new_p95_deg": 3.354,
+    "old_moving_median_deg": 3.953,
+    "new_moving_median_deg": 0.463
+  }
+]

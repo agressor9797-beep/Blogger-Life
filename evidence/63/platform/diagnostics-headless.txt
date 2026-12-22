@@ -1,0 +1,5 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+CLEAN63 fixed user://diagnostics63/Atelier-Diagnostic63-2026-12-22T02-13-42-4201.json samples=0 tier changes=1 status=insufficient
+CLEAN63 adaptive user://diagnostics63/Atelier-Diagnostic63-2026-12-22T02-13-43-4961.json samples=0 tier changes=1 status=insufficient
+CLEAN63_RESULT failures=[]

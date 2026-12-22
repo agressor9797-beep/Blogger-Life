@@ -44,6 +44,7 @@ func _run()->void:
 	game=stage.career_game
 	game.audio_session.title.play_requested.emit();await _frames(7)
 	game.confirm_creation();await _frames(5)
+	if game.has_method("_select_start_mode"):game._select_start_mode("sandbox")
 	game.start_dialog.confirmed.emit();await _frames(20)
 	if not _check(is_instance_valid(game.roam),"real apartment opened"):
 		await _finish();return

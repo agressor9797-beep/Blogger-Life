@@ -61,6 +61,13 @@ var _last_stamp := ""
 var _last_views := -1
 var _row_window := 16
 var _pending_id := ""
+var _shop_scroll63:=0
+var _shop_choice63:=""
+var _shop_epoch63:=0
+var _shop_focus63:=false
+var _try_origin63:="clothes"
+var _catalog_button63:Button
+const FITTING63=preload("res://career/fitting_preview63.gd")
 var _textures := {}
 var _assets := {}
 var _need_layout := false
@@ -309,6 +316,7 @@ func open_app(id: String="home") -> void:
 func close_phone() -> void:
 	if not visible or _closing: return
 	_closing=true
+	if app=="fitting63":_clear(_body)
 	_swipe.cancel()
 	_timer.stop()
 	if _tween: _tween.kill()
@@ -332,6 +340,7 @@ func _go_back() -> void:
 		"home": close_phone()
 		"cart": _show("food")
 		"confirm": _show(prev_app)
+		"fitting63": _show(_try_origin63)
 		"sms_thread":
 			_sms_id=""
 			_show("messages")
@@ -345,10 +354,15 @@ func _show(id:String, keep_scroll:=false) -> void:
 	if _closing: return
 	if id in ["iskra","lenta"]:id="home"
 	_swipe.invalidate_taps()
+	_shop_epoch63+=1
 	var previous_app := app
 	var old_scroll := _scroll.scroll_vertical
 	if previous_app=="home" and SOCIAL_NAMES.has(id):_social_origin=old_scroll
+	if previous_app=="clothes" and id in ["confirm","fitting63"]:
+		_shop_scroll63=old_scroll
+		_shop_focus63=is_instance_valid(get_viewport().gui_get_focus_owner()) and _body.is_ancestor_of(get_viewport().gui_get_focus_owner())
 	app=id
+	_catalog_button63=null
 	if previous_app!=id:
 		_social_feedback=""
 		_donation_feedback=""
@@ -364,7 +378,7 @@ func _show(id:String, keep_scroll:=false) -> void:
 	_vital_bars.clear()
 	_header.visible=id!="home"
 	_home_key.disabled=id=="home"
-	_title.text=str(SOCIAL_NAMES[id]) if SOCIAL_NAMES.has(id) else str(NAMES.get(id,{"home":"Смартфон","cart":"Корзина","confirm":"Проверка покупки","sms_thread":"Сообщения"}.get(id,"Смартфон")))
+	_title.text=str(SOCIAL_NAMES[id]) if SOCIAL_NAMES.has(id) else str(NAMES.get(id,{"home":"Смартфон","cart":"Корзина","confirm":"Проверка покупки","fitting63":"Примерочная","sms_thread":"Сообщения"}.get(id,"Смартфон")))
 	_need_layout=false
 	_clock.text=life.clock_text()
 	_balance.text=_money(int(life.s.get("cash",0)))
@@ -381,16 +395,28 @@ func _show(id:String, keep_scroll:=false) -> void:
 		"donations": _render_donations()
 		"sms_thread": _sms_view.conversation(self,_current_sms())
 		"confirm": _confirmation()
+		"fitting63": _fitting63()
 		"kadr","efir": _render_social(id)
 	if app in ["messages","sms_thread"]: _sms_signature=_sms_stamp()
 	_footer.visible=_footer.get_child_count()>0
 	_last_stamp=_stamp()
 	_last_views=int(life.s.get("career",{}).get("views",0))
-	if keep_scroll:
+	if id=="clothes" and previous_app in ["confirm","fitting63"]:
+		if _shop_focus63 and is_instance_valid(_catalog_button63):_catalog_button63.grab_focus()
+		_restore_catalog_scroll63(_shop_scroll63,_shop_epoch63)
+	elif keep_scroll:
 		_scroll.set_deferred("scroll_vertical",old_scroll)
 	else:
 		_scroll.scroll_vertical=0
 	app_changed.emit(id)
+
+func _restore_catalog_scroll63(value:int,epoch:int)->void:
+	# ScrollContainer clamps writes against its OLD (confirmation page) extent
+	# until the nested phone containers have completed their queued resize.
+	for n in 2:
+		await get_tree().process_frame
+		if app!="clothes" or epoch!=_shop_epoch63 or not is_instance_valid(_scroll):return
+		_scroll.scroll_vertical=value
 
 func _stamp() -> String:
 	return "%d/%d/%d/%d/%d"%[int(life.s.cash),life.s.deliveries.size(),life.s.ledger.size(),life.s.notices.size(),int(life.s.minute)]
@@ -904,7 +930,7 @@ func _clothing() -> void:
 		_body.add_child(frow)
 		for f in filters:
 			var val:=str(f)
-			var fb:=_button(val,func(): filtered_style=val; _show("clothes"),filtered_style==val)
+			var fb:=_button(val,func(): filtered_style=val; _shop_choice63=""; _show("clothes"),filtered_style==val)
 			frow.add_child(fb)
 	for item in items:
 		if filtered_style!="Все" and str(item.get("category",""))!=filtered_style: continue
@@ -919,21 +945,60 @@ func _clothing() -> void:
 			art.custom_minimum_size=Vector2(62,54)
 			row.add_child(art)
 		var col:=_column(row)
-		col.add_child(_label(str(item.get("name",id)),18,INK,true))
-		col.add_child(_label(str(item.get("category","")),15,SUB))
+		col.add_child(_label(("✓ " if _shop_choice63==id else "")+str(item.get("name",id)),18,INK,true))
+		col.add_child(_label(str(item.get("detail","")) if not str(item.get("detail","")).is_empty() else str(item.get("category","")),15,SUB,true))
 		var owned:=bool(item.get("owned",false))
 		var btn:=_button("В шкафу" if owned else _money(int(item.get("price",0))),func(): _confirm_for("clothes",id))
 		btn.disabled=owned or not buy_clothes.is_valid()
-		row.add_child(btn)
+		var actions:=VBoxContainer.new()
+		actions.add_theme_constant_override("separation",1)
+		row.add_child(actions);actions.add_child(btn)
+		if _can_fit63():
+			var try_on:=_button("Примерить",func():_start_fitting63(id,"clothes"))
+			actions.add_child(try_on)
+			if id==_shop_choice63:_catalog_button63=try_on
+		elif id==_shop_choice63 and not btn.disabled:_catalog_button63=btn
 	if items.is_empty(): _section("Нет доступных позиций","")
 
 func _confirm_for(source:String,id:String) -> void:
 	prev_app=source
+	if source=="clothes":_shop_choice63=id
 	_pending_id=id
 	_show("confirm")
 
+func _can_fit63()->bool:
+	if not clothes_provider.is_valid():return false
+	var game=clothes_provider.get_object()
+	return is_instance_valid(game) and game.has_method("view") and is_instance_valid(game.get("stage"))
+
+func _start_fitting63(id:String,origin:String)->void:
+	_shop_choice63=id
+	_try_origin63=origin
+	_show("fitting63")
+
+func _fitting63()->void:
+	var offer:Dictionary={}
+	for row in clothes_provider.call():
+		if str(row.id)==_shop_choice63:offer=row;break
+	if offer.is_empty():_show("clothes");return
+	_section(str(offer.name),"Только примерка: образ и баланс не изменяются.")
+	var studio=FITTING63.new()
+	_body.add_child(studio)
+	if not studio.configure(clothes_provider.get_object(),offer):
+		studio.queue_free()
+		_section("Не удалось показать модель","Вернитесь в каталог.")
+	else:
+		var tools:=HFlowContainer.new()
+		_body.add_child(tools)
+		tools.add_child(_button("↶ 45°",studio.turn.bind(-1)))
+		tools.add_child(_button("С другой стороны",studio.reverse))
+		tools.add_child(_button("45° ↷",studio.turn.bind(1)))
+		tools.add_child(_button("Крупнее / целиком",studio.zoom))
+	_wide_footer(_button("К покупке" if _try_origin63=="confirm" else "К каталогу",_go_back,true))
+
 func _confirmation() -> void:
 	var name_ := ""
+	var outfit_detail := ""
 	var price := 0
 	if prev_app=="gear":
 		var item:Dictionary=life.GEAR.get(_pending_id,{})
@@ -946,10 +1011,15 @@ func _confirmation() -> void:
 		for i in clothes_provider.call():
 			if str(i.id)==_pending_id and not bool(i.owned):
 				name_=str(i.name)
+				outfit_detail=str(i.get("detail",""))
 				price=int(i.price)
 				break
 	if name_.is_empty(): _show(prev_app); return
 	_section("Подтверждение",name_)
+	if prev_app=="clothes" and _can_fit63():
+		_body.add_child(_button("Примерить на One · 3D",func():_start_fitting63(_pending_id,"confirm")))
+
+	if not outfit_detail.is_empty():_section("Весь комплект",outfit_detail)
 	_info("Стоимость",_money(price))
 	_info("На счёте",_money(int(life.s.cash)))
 	if price<=int(life.s.cash): _info("После покупки",_money(int(life.s.cash)-price))
@@ -1193,5 +1263,6 @@ func _box(bg:Color,r:int,border:Color,line:int,px:int,py:int) -> StyleBoxFlat:
 
 func _clear(n:Node) -> void:
 	for c in n.get_children():
+		if c.has_method("retire63"):c.retire63()
 		n.remove_child(c)
 		c.queue_free()

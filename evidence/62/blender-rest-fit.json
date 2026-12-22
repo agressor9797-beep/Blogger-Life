@@ -1,0 +1,134 @@
+{
+  "method": "Blender closest-point distances to actual One source body, vertices in bind pose; source weighted sneak geometry includes inner surfaces. A signed nearest face normal distance is not a full collision or motion certificate.",
+  "units": "millimetres",
+  "parts": {
+    "RehearsalLeggings": {
+      "v": 11093,
+      "4influences_max": [
+        0,
+        4487,
+        5376,
+        1230,
+        0
+      ],
+      "weights_error": 9.685754776000977e-08,
+      "rest_signed_mm_p01/p05/p50": [
+        2.44,
+        2.67,
+        6.03
+      ],
+      "v_under_-2mm": 0,
+      "deepest": 0.76,
+      "sample_under_2mm": []
+    },
+    "RehearsalShoes": {
+      "v": 14578,
+      "4influences_max": [
+        0,
+        14578,
+        0,
+        0,
+        0
+      ],
+      "weights_error": 0.0,
+      "rest_signed_mm_p01/p05/p50": [
+        -7.19,
+        -1.61,
+        7.26
+      ],
+      "v_under_-2mm": 641,
+      "deepest": -26.77,
+      "sample_under_2mm": [
+        [
+          0.103,
+          -0.055,
+          0.024
+        ],
+        [
+          0.038,
+          0.02,
+          0.093
+        ],
+        [
+          0.032,
+          0.038,
+          0.11
+        ],
+        [
+          -0.035,
+          0.027,
+          0.098
+        ],
+        [
+          -0.071,
+          -0.084,
+          0.028
+        ]
+      ]
+    },
+    "RehearsalTop": {
+      "v": 8738,
+      "4influences_max": [
+        0,
+        4083,
+        3828,
+        827,
+        0
+      ],
+      "weights_error": 8.568167686462402e-08,
+      "rest_signed_mm_p01/p05/p50": [
+        1.35,
+        3.51,
+        7.46
+      ],
+      "v_under_-2mm": 0,
+      "deepest": 0.42,
+      "sample_under_2mm": []
+    },
+    "sneakers": {
+      "v": 14367,
+      "4influences_max": [
+        0,
+        14367,
+        0,
+        0,
+        0
+      ],
+      "weights_error": 0.0,
+      "rest_signed_mm_p01/p05/p50": [
+        -7.85,
+        -2.08,
+        7.19
+      ],
+      "v_under_-2mm": 738,
+      "deepest": -25.7,
+      "sample_under_2mm": [
+        [
+          0.078,
+          -0.129,
+          0.001
+        ],
+        [
+          0.041,
+          0.007,
+          0.095
+        ],
+        [
+          0.033,
+          0.046,
+          0.109
+        ],
+        [
+          -0.103,
+          -0.06,
+          0.029
+        ],
+        [
+          -0.072,
+          -0.076,
+          0.053
+        ]
+      ]
+    }
+  }
+}

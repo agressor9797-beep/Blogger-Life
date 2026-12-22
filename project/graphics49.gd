@@ -19,6 +19,8 @@ const OPTIONS := {
 const WINDOW := preload("res://graphics49_panel.gd")
 const ADAPT := preload("res://adaptive_scale521.gd")
 var _governor := ADAPT.new()
+# Isolated test runs exercise the same policy at the same clock point; do not mutate saved preferences/history.
+var _benchmark_governor: RefCounted
 var _adaptive_active := false
 var _adaptive_paused := false
 var _adaptive_suspended := false
@@ -228,7 +230,17 @@ func _sync_adaptive_room() -> void:
 	if not _adaptive_suspended:
 		_view_scale(_governor.scale_value() if active else float(values.scale))
 
+func benchmark_scale_start(enabled: bool, initial: float) -> void:
+	_benchmark_governor = ADAPT.new() if enabled else null
+	if _benchmark_governor != null:
+		_benchmark_governor.reset(initial,Time.get_ticks_usec())
+		_view_scale(_benchmark_governor.scale_value())
+
 func _step_adaptive() -> void:
+	if _benchmark_governor != null:
+		if stage.roam.suspended or stage.roam.leaving:return
+		if _benchmark_governor.sample(Time.get_ticks_usec()):_view_scale(_benchmark_governor.scale_value())
+		return
 	_sync_adaptive_room()
 	if not _adaptive_active or _adaptive_suspended:return
 	var paused: bool=_showing or stage.roam.suspended or stage.roam.leaving

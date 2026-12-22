@@ -89,7 +89,7 @@ func settle_idle_floor(stage):
  var w=stage.living.walk
  last_plan=-1
  bridge_time=1.
- var shoe=stage.state.foot
+ var shoe=stage.visible_footwear()
  var root_floor=SOLES.rest_pivot_y(shoe)*stage.pivot.scale.y+w.floor_at(Vector2(stage.pivot.position.x,stage.pivot.position.z))
  var correction=0.
  for s in 2:
@@ -223,6 +223,7 @@ func apply(stage):
  rig.set_bone_pose_position(hips,desired_hip)
  var reachable_y=[INF,INF]
  var comfortable_y=[INF,INF]
+ var visible_shoe:int=stage.visible_footwear()
  for s in 2:
   var g=groups[s]
   var thigh=rig.get_bone_global_pose(g[0])
@@ -261,8 +262,8 @@ func apply(stage):
   var roll=angles.z*.20
   foot=Basis(Vector3.UP,yaw)*Basis(Vector3.RIGHT,pitch)*Basis(Vector3.BACK,roll)
   foot_rot.append(foot)
-  var extents=SOLES.pivots(stage.state.foot,s)
-  var rocker=Vector3(0.,-SOLES.depth(stage.state.foot,s),lerpf(extents.x,extents.y,smoothstep(-.045,.045,pitch)))
+  var extents=SOLES.pivots(visible_shoe,s)
+  var rocker=Vector3(0.,-SOLES.depth(visible_shoe,s),lerpf(extents.x,extents.y,smoothstep(-.045,.045,pitch)))
   var local=rocker-(Basis(Vector3.RIGHT,pitch)*Basis(Vector3.BACK,roll))*rocker
   local=local.rotated(Vector3.UP,stage.spin+yaw)
   var anchor=Vector3(place.x,0.,place.z)+Vector3(side*width,0.,0.).rotated(Vector3.UP,place.y)
@@ -283,7 +284,7 @@ func apply(stage):
   var desired_basis=foot_rot[s]*rests[g[2]]
   var clean_basis=idle_feet[s].slerp(desired_basis,mix)
   var world_delta=Basis(Vector3.UP,stage.spin)*clean_basis*rests[g[2]].inverse()
-  var surface=SOLES.required_y(stage.state.foot,s,world_delta,Vector2(actual_xz.x,actual_xz.z),stage.pivot.scale.y,w)
+  var surface=SOLES.required_y(visible_shoe,s,world_delta,Vector2(actual_xz.x,actual_xz.z),stage.pivot.scale.y,w)
   var min_y=(surface-stage.pivot.position.y)/stage.pivot.scale.y
   targets[s].y=min_y+raise*mix
   floorlimit.append(min_y)

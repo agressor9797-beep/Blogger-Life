@@ -155,7 +155,6 @@ func _ready():
  set_diagnostics_enabled(is_instance_valid(graphics_menu) and bool(graphics_menu.values.get("diagnostics_enabled",false)))
 
 func set_diagnostics_enabled(enabled:bool):
- if career_actions!=null:enabled=false
  # When disabled neither the runner, its controls, timers, nor render callbacks exist.
  if not is_instance_valid(hud):return
  hud.diagnostics_button.visible=enabled
@@ -244,6 +243,9 @@ func apply_daylight(alpha:float):
   l.visible=coefficient>0.
 func open_diagnostics_panel():
  if leaving or suspended or not hud.diagnostics_button.visible:return
+ if career_actions!=null and (career_game.is_modal() or career_actions.posing() or career_game.life.is_busy()):
+  hud.career_notice("Диагностика доступна во время свободной прогулки.")
+  return
  if is_instance_valid(graphics_menu) and graphics_menu.is_menu_open():return
  if not is_instance_valid(diagnostics):
   diagnostics=preload("res://diagnostics50.gd").new();diagnostics.roam=self;add_child(diagnostics)
@@ -297,6 +299,10 @@ func _physics_process(dt):
  if legacy_gait:walk.sync_pose(body.position,facing,actual,dt)
  else:motion.sync_physical(body.position,facing,actual,dt)
  stage.animate(dt)
+ if testing and career_actions!=null:
+  # Disposable benchmark route: no work, needs, autosaves, proximity UI or clock.
+  if room.is_inside_tree():room.set_actor_position(body.position)
+  return
  if career_actions!=null:
   career_actions.step(self,dt)
   if is_instance_valid(career_game.audio_session):career_game.audio_session.on_step(actual,dt,menu_open or career_actions.posing() or leaving)
