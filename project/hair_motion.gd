@@ -88,6 +88,16 @@ func configure(state):
    if front:
     x=side*(.097 if outer else .069)
     z=lerp(.027,.084,u)+(-.012 if outer else .016)
+   # Serein: put guides inside the new fall so rest offsets do not add
+   # the old straight style's collar clearance a second time.
+   if style==0:
+    if front:
+     y=1.516-.349*u
+     x=side*(.114 if outer else .085)
+     z=.081+.092*smoothstep(.22,.80,u)-(.014 if outer else 0.)
+    else:
+     y=1.518-.478*u
+     z=-.158-.023*sin(u*PI)+.028*spread*spread
    var p=Vector3(x,y,z)
    if style==2 and not front:
     p.y=1.5-.113*u

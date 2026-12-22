@@ -135,7 +135,9 @@ void fragment(){
  shaft_mask=fiber.b;
  shift_mask=fiber.g-.5;
  vec3 natural=OUTPUT_IS_SRGB?vec3(.365,.244,.193):vec3(.110,.048,.031);
- vec3 color=mix(natural*tint,tips*.62,locks.w*gradient);
+ vec3 base_dye=natural*tint;
+ if(style==0 && min(tint.r,min(tint.g,tint.b))<.998)base_dye=tint*.78;
+ vec3 color=mix(base_dye,tips*.62,locks.w*gradient);
  float shadow=1.-(.14+locks.z)*(1.-smoothstep(.0,.36,UV.y));
  ALBEDO=color*shadow*(.87+.22*seed)*(.62+.77*fiber.r);
  ALBEDO*=mix(vec3(.955,.94,.93),vec3(1.055,1.035,1.015),fiber.b);

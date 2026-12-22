@@ -1,6 +1,6 @@
 extends RefCounted
 
-const NAMES=["Прямые","Хвост","Каре","Волны","Пучок"]
+const NAMES=["Серен","Хвост","Каре","Волны","Пучок"]
 const MODELS=["Silk","Pony","Bob","Waves","Knot"]
 var node:MeshInstance3D
 var current=-1
@@ -40,6 +40,7 @@ func select(style):
    instance.free()
   if asset==null:return
   cached_meshes[style]=asset
+ material.set_shader_parameter("fibers",preload("res://data/studio/Filaments.png") if style==0 else preload("res://data/studio/fiber_atlas.png"))
  node.mesh=asset
  node.set_surface_override_material(0,material)
  current=style
