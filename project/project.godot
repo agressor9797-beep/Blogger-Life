@@ -1,10 +1,10 @@
 config_version=5
 [application]
-config/version="0.9.29-quality-test"
+config/version="0.9.29-serein-fix1"
 config/name="Atelier 57 · Ash Test"
 config/icon="res://icon.svg"
 config/quit_on_go_back=false
-run/main_scene="res://studio.tscn"
+run/main_scene="res://boot.tscn"
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720
@@ -25,5 +25,5 @@ atelier_texture_bias={
 }
 
 [atelier]
-android/package_id="com.bloggerlife.atelier.quality63.test"
+android/package_id="com.bloggerlife.atelier.sereinfix63.test"
 diagnostics50/export_variant="gles"
