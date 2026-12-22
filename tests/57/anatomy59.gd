@@ -34,11 +34,10 @@ func run():
   buttons[0].pressed.emit()
   for i in m.MEASUREMENTS.size():
    check(s.state[m.MEASUREMENTS[i]]==m.PHYSIQUES[title][i],"measurement "+m.MEASUREMENTS[i])
-  for key in ["name","face","hair","height","skin","eye","vest","denims","ash_v2"]:
+  for key in ["name","face","hair","height","skin","eye","vest","denims"]:
    check(s.state[key]==before[key],"preserve "+key)
   s.panel.step_history(false)
   check(s.state==before,"undo "+title)
- s.state.ash_v2=true
  s.state.chestLift=64
  s.state.seatLift=42
  s.apply()
@@ -50,7 +49,7 @@ func run():
   for i in hz*2:
    m.step_inertia(dt,.90+.019*sin(i*dt*TAU*2.),1.)
    peak=peak.max(m.displacement.abs())
-   for piece in s.ash.pieces:
+   for piece in [s.parts.shirt,s.parts.shorts,s.parts.sneakers]:
     for key in ["chestLift","seatLift"]:
      var idx=piece.find_blend_shape_by_name(key)
      if idx>=0 and piece.get_blend_shape_value(idx)!=body.get_blend_shape_value(body.find_blend_shape_by_name(key)):

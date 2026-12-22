@@ -160,7 +160,7 @@ for vi,view in enumerate(g.doc['bufferViews']):
 nraw.extend(b'\0'*(-len(nraw)%4));g.bin=nraw;g.doc['buffers'][0]['byteLength']=len(nraw)
 
 # Transform the existing tailored panels using the same continuous map.
-for path in ['one.glb','kit.glb','atelier57/01_Noir.glb','atelier57/02_Ash.glb','atelier57/03_Vesper.glb']:
+for path in ['one.glb','kit.glb']:
     if path!='one.glb':g=GLB(src/path)
     done=set()
     for node in g.doc['nodes']:
@@ -174,15 +174,9 @@ for path in ['one.glb','kit.glb','atelier57/01_Noir.glb','atelier57/02_Ash.glb',
             t=g.acc(attrs['TANGENT']) if 'TANGENT' in attrs else None
             before=p.astype(float)
             p[:],n[:]=warp(before,n,t)
-            if node['name']=='01_Noir':
-                # Underarm allowance on both the seam piping and the sleeve.
-                u=np.abs(before[:,0])
-                gap=S(.154,.19,u)*(1-S(.212,.265,u))*(1-S(1.316,1.365,before[:,1]))
-                p[:,1]-=.006*gap
-                p[:,2]+=.005*gap*np.tanh((before[:,2]+.057)/.023)
             g.doc['accessors'][attrs['POSITION']].update(min=p.min(0).tolist(),max=p.max(0).tolist())
             for target in primitive.get('targets',[]):
-                # Ash's legacy seat target is sparse. Retain the same support indices.
+                # Keep the original support indices of sparse morph targets.
                 acc=g.doc['accessors'][target['POSITION']]
                 sp=acc['sparse']
                 def read_part(part,dtype,n):

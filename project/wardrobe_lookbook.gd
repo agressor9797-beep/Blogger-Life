@@ -3,11 +3,9 @@ extends RefCounted
 # proportions, hair, renderer quality or the player's existing single-look save.
 const SAVE="user://atelier-looks-v1.json"
 const SLOTS=["batch_top","batch_bottom","batch_outer","batch_extra"]
-const ASH_THUMB="res://data/atelier57/ash_preview.png"
-const ASH_SLOTS=["vest","rider","denims","belt","foot","satin_top","satin_bottom","hosiery","batch_top","batch_outer","batch_bottom"]
-const KEYS=["ash_v2","vest","denims","foot","rider","belt","chain","watch","hosiery","hosiery_color","satin_top","satin_bottom","linen","color","trouser","trainer","leather","strap","top","bottom","shoe"]
+const KEYS=["vest","denims","foot","rider","belt","chain","watch","hosiery","hosiery_color","satin_top","satin_bottom","linen","color","trouser","trainer","leather","strap","top","bottom","shoe"]
 const STYLES={"all":"Все стили","casual":"Повседневная","sport":"Спортивная","home":"Домашняя","business":"Деловая","evening":"Вечерняя","outerwear":"Верхняя одежда","accessories":"Аксессуары"}
-const TYPES={"all":"Все предметы","outfit":"Комплекты","top":"Верх","bottom":"Низ","outer":"Верхний слой","dress":"Платья","shoe":"Обувь","extra":"Аксессуары"}
+const TYPES={"all":"Все предметы","top":"Верх","bottom":"Низ","outer":"Верхний слой","dress":"Платья","shoe":"Обувь","extra":"Аксессуары"}
 # title, setting, value, actual rendered catalog image, style tags, item type
 const OLD=[
  ["Худи","vest",4,"Haze","casual sport","top"],["Оверсайз","vest",3,"Cloud","casual home","top"],
@@ -46,7 +44,6 @@ func setup(owner):
   if id in ["chain","cuff"]:tex="res://data/lookbook/"+id+".png"
   items[id]={"id":id,"name":r[0],"slot":r[1],"value":r[2],"thumb":tex,"styles":r[4].split(" "),"type":r[5]}
  load_catalog()
- items.ash_v2={"id":"ash_v2","name":"Комплект Ash","slot":"ash_v2","value":true,"thumb":ASH_THUMB,"styles":["casual","sport"],"type":"outfit"}
  read_looks()
 
 func load_catalog():
@@ -143,19 +140,16 @@ func rows()->Array:
  return out
 
 func equipped(s,v):
- return s.get(v.slot)==v.value and not (s.get("ash_v2",false) and v.slot in ASH_SLOTS)
+ return s.get(v.slot)==v.value
 
 func conflicts(k):
- if ui.state.get("ash_v2",false) and k in ASH_SLOTS:return true
  var s=ui.state
  return (k in ["vest","rider"] and (s.get("batch_top","")!="" or s.get("batch_outer","")!="")) or (k in ["denims","belt"] and (s.get("batch_bottom","")!="" or s.get("batch_top","")=="tennisdress"))
 func clear_new():
- ui.state.ash_v2=false
  for k in SLOTS:
   if ui.state.has(k):ui.state[k]=""
 func legacy_clear(k):
  var s=ui.state
- if k in ASH_SLOTS:s.ash_v2=false
  if k in ["vest","rider"]:
   if s.has("batch_top"):s.batch_top=""
   if s.has("batch_outer"):s.batch_outer=""
@@ -167,7 +161,6 @@ func apply_item(s,v):
  var k=v.slot
  var id=v.id
  if not s.has(k):return false
- if k in ASH_SLOTS:s.ash_v2=false
  if k=="batch_top":
   s.vest=0
   s.rider=false
@@ -284,7 +277,9 @@ func read_looks():
  for i in mini(4,doc.looks.size()):
   var rec=doc.looks[i]
   if rec is Dictionary and rec.get("name") is String and rec.get("wear") is Dictionary:
-   looks[i]={"name":rec.name.substr(0,24),"wear":rec.wear}
+   var wear:Dictionary=rec.wear
+   wear.erase("ash_v2") # Old looks store the ordinary clothing under the retired overlay.
+   looks[i]={"name":rec.name.substr(0,24),"wear":wear}
 
 func write_looks():
  var f=FileAccess.open(SAVE+".tmp",FileAccess.WRITE)
@@ -317,7 +312,6 @@ func apply_slot(i):
  if i not in range(4) or looks[i]==null:return
  var valid=snapshot()
  ui.checkpoint()
- ui.state.ash_v2=false
  for k in looks[i].wear:
   if valid.has(k):
    var val=type_convert(looks[i].wear[k],typeof(valid[k]))

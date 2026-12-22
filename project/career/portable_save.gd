@@ -92,6 +92,7 @@ static func plain_tree(v: Variant) -> bool:
 
 static func appearance(v: Variant) -> bool:
 	if not v is Dictionary:return false
+	# Keep accepting the legacy boolean in older transfer codes; Life drops it on import/load.
 	if v.has("ash_v2") and not v.ash_v2 is bool:return false
 	if v.has("name") and (not v.name is String or v.name.length()>28):return false
 	for key in v:

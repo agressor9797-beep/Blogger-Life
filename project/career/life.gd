@@ -627,6 +627,7 @@ func import_portable_save(text: String, confirm_replace: bool=false) -> Dictiona
 	var dest := path_a if to_a else path_b
 	var incoming:Dictionary=result.snapshot
 	incoming.revision=latest_revision+1
+	_discard_retired_outfit(incoming.state)
 	var encoded:=_encode_snapshot(incoming)
 	# Stage and verify the full new snapshot before an atomic replace of the
 	# older slot. No delete-and-retry fallback: the last good slot is untouched.
@@ -657,6 +658,18 @@ func portable_code_from_backup(encoded: PackedByteArray) -> Dictionary:
 	var verified:=portable_backup_snapshot(encoded)
 	return PortableSave.encode(encoded) if verified.ok else verified
 
+func _discard_retired_outfit(state: Dictionary) -> void:
+	# The old full-set flag only hid the regular clothes; clear it, not the underlying look.
+	var appearance:Variant=state.profile.get("appearance")
+	if appearance is Dictionary:
+		appearance.erase("ash_v2")
+	var wear:Variant=state.wardrobe.get("wear")
+	if wear is Dictionary:
+		wear.erase("ash_v2")
+	var owned:Variant=state.wardrobe.get("owned")
+	if owned is Array and owned.has("ash_v2"):
+		state.wardrobe.owned=owned.filter(func(id):return id!="ash_v2")
+
 func load_game() -> bool:
 	var a := _read_snapshot(save_path + ".a")
 	var b := _read_snapshot(save_path + ".b")
@@ -669,6 +682,7 @@ func load_game() -> bool:
 		_loaded_slot = ".b"
 	_revision = int(newest.revision)
 	s = newest.state
+	_discard_retired_outfit(s)
 	var defaults := _fresh_state()
 	if not s.gear.has("tripod"):
 		s.gear["tripod"] = 0

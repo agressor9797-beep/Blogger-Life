@@ -15,7 +15,7 @@ func install(r):
    bones.append([r.find_bone(pair[0]+side),pair[1]])
   groups.append([r.find_bone("UpperArm"+side),bones])
 func apply(app):
- var dress=app.state.get("batch_top","")=="tennisdress" or (app.state.get("ash_v2",false) and not app.towel_visible)
+ var dress=app.state.get("batch_top","")=="tennisdress"
  var lower=int(app.state.denims)
  # These four authored silhouettes individually intersected the hands. Keep
  # leggings, hosiery, underwear and bare poses exactly as they were.
