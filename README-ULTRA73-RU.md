@@ -1,0 +1,5 @@
+# Atelier Ultra 73.1 — отдельная тестовая сборка
+База: Blogger Life Atelier 0.9.39-hair73, публичный коммит 8ada47164c49c3b008ba9e072fb41a20ad2a743a. Этот вариант не перезаписывает игру №73 и не наследует её локальные сохранения автоматически.
+Установка: Atelier-Ultra-73.1-Test.apk, идентификатор com.bloggerlife.atelier.ultra73.test. Android 8+, ARM64/ARMv7, OpenGL ES 3, без доступа в интернет. Проверка фактического FPS выполняется на физическом телефоне.
+В компактном архиве — файлы для замены относительно базовой версии с теми же путями; распакуйте в отдельную копию базы. Архив Source содержит готовые исходники без служебного кэша Godot/Android и ключей подписи.
+Откройте project/project.godot в Godot 4.5.1. Для Android установите официальные шаблоны 4.5.1.stable и Android SDK build-tools 35.0.0 (включая zipalign, apksigner), platform-tools, платформу 35, JDK 17+; задайте пути Java и Android SDK в настройках редактора. Используйте tools/build-ultra73.sh SOURCE_ROOT с доступными локально GODOT, ANDROID_HOME, KEYSTORE, KEY_ALIAS, KS_PASS_FILE. Ключи и пароли не включены, использован самостоятельный тестовый сертификат.

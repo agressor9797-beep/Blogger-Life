@@ -102,12 +102,16 @@ func refresh() -> void:
 		var index: int = graphics.OPTIONS[key].find(graphics.values[key])
 		var b: Button = value_buttons[key]
 		b.text=str(entry[2][maxi(0,index)])+"    ›"
+		if key=="adaptive_30" and bool(graphics.values.adaptive_30) and graphics.has_ultra_quality():
+			b.text="Авто 50–100% · 30 к/с    ›"
 		if key=="adaptive_30" and bool(graphics.values.adaptive_30) and int(graphics.values.fps)!=30:
 			b.text="Неактивно при 60 к/с    ›"
 		if key=="scale" and bool(graphics.values.adaptive_30) and int(graphics.values.fps)==30:
 			b.text=str(entry[2][maxi(0,index)])+" (вне авто)    ›"
 		b.disabled=graphics.calibrating
 	var active := "Свои настройки" if graphics.profile_index==-1 else "Профиль: "+str(graphics.NAMES[graphics.profile_index])
+	if graphics.profile_index==3 and bool(graphics.values.adaptive_30) and int(graphics.values.fps)==30:
+		active="Ультра · 30 к/с"
 	var adaptive_status:String=graphics.adaptive_status_text()
 	summary.text=active+"  ·  "+(adaptive_status if not adaptive_status.is_empty() else "Нажми значение, чтобы изменить.")
 	if graphics.storage_error:

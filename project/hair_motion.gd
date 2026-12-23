@@ -8,33 +8,33 @@ const COUNT=LANES*ROWS
 const STEP=1./90.
 const FRONT=7
 const STIFFNESS=[77.,61.,128.,89.,245.]
-var points=PackedVector3Array()
-var previous=PackedVector3Array()
-var rest=PackedVector3Array()
-var shifts=PackedVector3Array()
+var points:=PackedVector3Array()
+var previous:=PackedVector3Array()
+var rest:=PackedVector3Array()
+var shifts:=PackedVector3Array()
 # Same guide geometry and 90 Hz stepping: these factors change only when
 # the selected hairstyle, fit or shape changes, not at every spring step.
-var segment_lengths=PackedFloat64Array()
-var restoring_gains=PackedFloat64Array()
-var guide_radii=PackedFloat64Array()
-var retention=PackedFloat32Array()
-var frame_origin=Vector3.ZERO
-var last_origin=Vector3.ZERO
-var accumulator=0.
-var last_head=Transform3D.IDENTITY
-var last_chest=Transform3D.IDENTITY
-var ready=false
-var _diagnostic_rigid=false
-var head_index
-var chest_index
+var segment_lengths:=PackedFloat64Array()
+var restoring_gains:=PackedFloat64Array()
+var guide_radii:=PackedFloat64Array()
+var retention:=PackedFloat32Array()
+var frame_origin:=Vector3.ZERO
+var last_origin:=Vector3.ZERO
+var accumulator:=0.
+var last_head:=Transform3D.IDENTITY
+var last_chest:=Transform3D.IDENTITY
+var ready:=false
+var _diagnostic_rigid:=false
+var head_index:int
+var chest_index:int
 var head_bind:Transform3D
 var chest_bind:Transform3D
 var material:ShaderMaterial
-var fit=Vector4.ZERO
-var contacts=0
-var length_scale=1.
+var fit:=Vector4.ZERO
+var contacts:=0
+var length_scale:=1.
 
-var style=-1
+var style:=-1
 var last_fit_input:PackedInt32Array=[]
 const FIT_KEYS=["hair","length","face","volume","density","weight","chest","shoulder","arms","waist","rider","vest"]
 
@@ -133,59 +133,61 @@ func configure(state):
 
 # Conservative depth envelope in the bind pose of Chest, in metres.
 # The same profiles in the vertex shader catch gaps between guides.
-func resolve(p:Vector3,front:bool):
- var y=p.y
- var width=1.-smoothstep(fit.z-.015,fit.z+.046,abs(p.x))
- var active=width*smoothstep(.98,1.09,y)*(1.-smoothstep(1.39,1.47,y))
- var z=p.z
+func resolve(p:Vector3,front:bool) -> Vector3:
+ var y:=p.y
+ var width:=1.-smoothstep(fit.z-.015,fit.z+.046,absf(p.x))
+ var active:=width*smoothstep(.98,1.09,y)*(1.-smoothstep(1.39,1.47,y))
+ var z:=p.z
  # A soft shoulder cap prevents lateral strands from entering sleeves.
- var shoulder=smoothstep(.085,.15,abs(p.x))*width*smoothstep(1.235,1.34,y)*(1.-smoothstep(1.365,1.43,y))
+ var shoulder:=smoothstep(.085,.15,absf(p.x))*width*smoothstep(1.235,1.34,y)*(1.-smoothstep(1.365,1.43,y))
  if front:
-  var boundary=lerp(fit.y,.026,smoothstep(1.265,1.408,y))
-  boundary*=1.-.52*smoothstep(.105,.18,abs(p.x))
-  p.z=lerp(z,max(z,maxf(boundary+.011,shoulder*(.067+maxf(0.,fit.z-.21)))),active)
+  var boundary:=lerpf(fit.y,.026,smoothstep(1.265,1.408,y))
+  boundary*=1.-.52*smoothstep(.105,.18,absf(p.x))
+  p.z=lerpf(z,maxf(z,maxf(boundary+.011,shoulder*(.067+maxf(0.,fit.z-.21)))),active)
  else:
-  var depth=lerp(fit.w,fit.x,smoothstep(1.15,1.29,y))-.05*smoothstep(1.36,1.46,y)
-  p.z=lerp(z,min(z,-maxf(depth+.014,shoulder*.132)),active)
- if abs(p.z-z)>.00001:contacts+=1
+  var depth:=lerpf(fit.w,fit.x,smoothstep(1.15,1.29,y))-.05*smoothstep(1.36,1.46,y)
+  p.z=lerpf(z,minf(z,-maxf(depth+.014,shoulder*.132)),active)
+ if absf(p.z-z)>.00001:contacts+=1
  return p
 
-func advance(head:Transform3D,chest:Transform3D,origin:=Vector3.ZERO):
+func advance(head:Transform3D,chest:Transform3D,origin:=Vector3.ZERO) -> void:
  # Damping relative to the translating body avoids wind at constant speed.
- var travel=origin-frame_origin
+ var travel:Vector3=origin-frame_origin
  frame_origin=origin
- var local=chest.affine_inverse()
+ var local:=chest.affine_inverse()
  for lane in LANES:
-  var first=lane*ROWS
-  points[first]=head*rest[first]
-  var front=lane>=FRONT
+  var first:int=lane*ROWS
+  var preceding_target:Vector3=head*rest[first]
+  points[first]=preceding_target
+  var front:bool=lane>=FRONT
   for row in range(1,ROWS):
-   var i=first+row
-   var target=head*rest[i]
-   var p=points[i]
-   var velocity=travel+(p-previous[i]-travel)*retention[i]
+   var i:int=first+row
+   var target:=head*rest[i]
+   var p:=points[i]
+   var velocity:=travel+(p-previous[i]-travel)*retention[i]
    previous[i]=p
-   var parent_offset=points[i-1]-head*rest[i-1]
-   var restoring=(target-p+parent_offset*.27)*restoring_gains[i]
+   var parent_offset:=points[i-1]-preceding_target
+   preceding_target=target
+   var restoring:=(target-p+parent_offset*.27)*restoring_gains[i]
    p+=velocity+(restoring+Vector3.DOWN*1.8)*STEP*STEP
    # Limit strain during fast swipes. Keep the roots rigid.
-   var offset=p-target
-   var radius=guide_radii[i]
-   var distance=offset.length()
+   var offset:=p-target
+   var radius:=guide_radii[i]
+   var distance:=offset.length()
    if distance>radius*.78:
-    var excess=distance-radius*.78
+    var excess:=distance-radius*.78
     p=target+offset*((radius*.78+excess/(1.+excess/(radius*.22)))/distance)
-   var axis=p-points[i-1]
+   var axis:=p-points[i-1]
    if axis.length_squared()>.0000001:
     p=p.lerp(points[i-1]+axis.normalized()*segment_lengths[i],.84)
-   var corrected=chest*resolve(local*p,front)
+   var corrected:=chest*resolve(local*p,front)
    if corrected.distance_squared_to(p)>.000001:
     previous[i]=previous[i].lerp(corrected,.28)
    points[i]=corrected
 
-func update(rig,spin,dt,simulate:=true):
- var head_pose=rig.get_bone_global_pose(head_index)*head_bind
- var chest_pose=rig.get_bone_global_pose(chest_index)*chest_bind
+func update(rig:Skeleton3D,spin:float,dt:float,simulate:=true) -> void:
+ var head_pose:=rig.get_bone_global_pose(head_index)*head_bind
+ var chest_pose:=rig.get_bone_global_pose(chest_index)*chest_bind
  if not simulate:
   # Preserve bone attachment but submit no world-space guide behaviour.
   if not _diagnostic_rigid:
@@ -201,9 +203,9 @@ func update(rig,spin,dt,simulate:=true):
   ready=false # resume from this current pose rather than an old world-space spring
  var origin:Vector3=rig.global_position if rig.is_inside_tree() else Vector3.ZERO
  origin.y=0.
- var turn=Transform3D(Basis(Vector3.UP,spin),origin*.61)
- var head=turn*head_pose
- var chest=turn*chest_pose
+ var turn:=Transform3D(Basis(Vector3.UP,spin),origin*.61)
+ var head:=turn*head_pose
+ var chest:=turn*chest_pose
  contacts=0
  if not ready or dt>.15 or last_origin.distance_squared_to(turn.origin)>.0625:
   frame_origin=turn.origin
@@ -219,22 +221,22 @@ func update(rig,spin,dt,simulate:=true):
   accumulator+=dt
   while accumulator>=STEP:
    accumulator-=STEP
-   var t=clamp(1.-accumulator/dt,0.,1.)
+   var t:float=clampf(1.-accumulator/dt,0.,1.)
    advance(last_head.interpolate_with(head,t),last_chest.interpolate_with(chest,t),last_origin.lerp(turn.origin,t))
  last_origin=turn.origin
  last_head=head
  last_chest=chest
  # Predict the remainder of this render frame without advancing the
  # fixed-step state. Reproject against the current moving shirt.
- var inverse=head.affine_inverse()
- var local=chest.affine_inverse()
- var interpolation=accumulator/STEP
+ var inverse:=head.affine_inverse()
+ var local:=chest.affine_inverse()
+ var interpolation:float=accumulator/STEP
  for lane in LANES:
   shifts[lane*ROWS]=Vector3.ZERO
   for row in range(1,ROWS):
-   var i=lane*ROWS+row
-   var predicted=points[i]+(points[i]-previous[i])*interpolation
-   var visible=chest*resolve(local*predicted,lane>=FRONT)
+   var i:int=lane*ROWS+row
+   var predicted:=points[i]+(points[i]-previous[i])*interpolation
+   var visible:=chest*resolve(local*predicted,lane>=FRONT)
    shifts[i]=inverse*visible-rest[i]
  material.set_shader_parameter("guide",shifts)
  material.set_shader_parameter("head_in_chest",chest_pose.affine_inverse()*head_pose)

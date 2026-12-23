@@ -88,6 +88,7 @@ func _ready() -> void:
 		if mat!=_plaster51:
 			mat.set_shader_parameter("oak",preload("res://data/atelier_room/oak_relief.png"))
 	for mat in [room_material,_furniture51,_joinery51,_plaster51]:
+		mat.set_shader_parameter("static_floor_field_u",preload("res://data/ultra/static_floor.png"))
 		mat.set_shader_parameter("sun_depth54",preload("res://data/sunset54/sun_depth.png"))
 		if mat!=_plaster51:
 			mat.set_shader_parameter("oak54",preload("res://data/atelier_room/oak54.png"))
@@ -558,7 +559,11 @@ func window_light64(amount:float) -> void:
 	room_material.set_shader_parameter("day_window64",amount)
 	for mat in _variants51: mat.set_shader_parameter("day_window64",amount)
 
+var last_actor_xz_u:=Vector2(INF,INF)
 func set_actor_position(at: Vector3) -> void:
+	var xz:=Vector2(at.x,at.z)
+	if xz==last_actor_xz_u:return
+	last_actor_xz_u=xz
 	room_material.set_shader_parameter("one_position",Vector2(at.x,at.z))
 	for mat in _variants51:
 		mat.set_shader_parameter("one_position",Vector2(at.x,at.z))

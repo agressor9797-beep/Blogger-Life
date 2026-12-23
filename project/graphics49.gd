@@ -10,7 +10,7 @@ const QUALITY := [
 	{"fps":30,"scale":.70,"shadows":0,"textures":0,"lighting":0,"aa":0,"detail":0},
 	{"fps":30,"scale":.95,"shadows":1,"textures":1,"lighting":1,"aa":1,"detail":1},
 	{"fps":60,"scale":1.,"shadows":2,"textures":2,"lighting":2,"aa":2,"detail":2},
-	{"fps":60,"scale":1.10,"shadows":3,"textures":2,"lighting":2,"aa":2,"detail":3},
+	{"fps":30,"scale":1.,"shadows":3,"textures":2,"lighting":2,"aa":2,"detail":3},
 ]
 const OPTIONS := {
 	"fps":[30,60],"scale":SCALES,"adaptive_30":[false,true],"diagnostics_enabled":[false,true],"shadows":[0,1,2,3],"textures":[0,1,2],
@@ -22,6 +22,7 @@ var _governor := ADAPT.new()
 # Isolated test runs exercise the same policy at the same clock point; do not mutate saved preferences/history.
 var _benchmark_governor: RefCounted
 var _adaptive_active := false
+var _adaptive_ultra := false
 var _adaptive_paused := false
 var _adaptive_suspended := false
 var stage
@@ -106,7 +107,7 @@ func is_menu_open() -> bool:
 
 func _preset_values(i: int) -> Dictionary:
 	var built: Dictionary=QUALITY[i].duplicate()
-	built["adaptive_30"]=bool(values.get("adaptive_30",true))
+	built["adaptive_30"]=true if i==3 else bool(values.get("adaptive_30",true))
 	built["diagnostics_enabled"]=bool(values.get("diagnostics_enabled",false))
 	return built
 
@@ -205,6 +206,9 @@ func _view_scale(s: float) -> void:
 		_viewport.scaling_3d_scale=s
 
 # On-demand view for the graphics menu; does not keep a telemetry or UI update loop.
+func has_ultra_quality() -> bool:
+	return int(values.get("detail", -1))==3 and int(values.get("shadows", -1))==3 and int(values.get("lighting", -1))==2
+
 func adaptive_status_text() -> String:
 	if not _adaptive_active or _adaptive_suspended:return ""
 	return "Авто 3D: %d%%  ·  цель 30 к/с" % roundi(_governor.scale_value()*100.0)
@@ -223,17 +227,19 @@ func _adaptive_discontinuity() -> void:
 func _sync_adaptive_room() -> void:
 	if not is_instance_valid(stage):return
 	var active: bool=stage.shot=="" and is_instance_valid(stage.roam) and not calibrating and bool(values.adaptive_30) and int(values.fps)==30
-	if active==_adaptive_active:return
+	var ultra:bool=active and has_ultra_quality()
+	if active==_adaptive_active and ultra==_adaptive_ultra:return
 	_adaptive_active=active
+	_adaptive_ultra=ultra
 	_adaptive_paused=false
-	if active:_governor.reset(.50,Time.get_ticks_usec())
+	if active:_governor.reset(.85 if ultra else .50,Time.get_ticks_usec(),ultra)
 	if not _adaptive_suspended:
 		_view_scale(_governor.scale_value() if active else float(values.scale))
 
 func benchmark_scale_start(enabled: bool, initial: float) -> void:
 	_benchmark_governor = ADAPT.new() if enabled else null
 	if _benchmark_governor != null:
-		_benchmark_governor.reset(initial,Time.get_ticks_usec())
+		_benchmark_governor.reset(initial,Time.get_ticks_usec(),has_ultra_quality())
 		_view_scale(_benchmark_governor.scale_value())
 
 func _step_adaptive() -> void:

@@ -3,6 +3,9 @@
 extends RefCounted
 
 const TIERS := [0.50, 0.55, 0.60, 0.65]
+# Separate ladder: diagnostics and legacy low/medium levels keep their 50–65% range.
+const ULTRA_TIERS := [0.50, 0.55, 0.60, 0.65, 0.75, 0.85, 0.95, 1.0]
+var _tiers: Array = TIERS
 const WINDOW_US := 1_000_000
 const SETTLE_US := 1_500_000
 const LONG_US := 72_000
@@ -23,10 +26,11 @@ var _raise_after_us := 0
 var _probe_until_us := 0
 var _retry_s := 8
 
-func reset(start_scale: float, now_us: int) -> void:
+func reset(start_scale: float, now_us: int, ultra:bool=false) -> void:
+	_tiers = ULTRA_TIERS if ultra else TIERS
 	tier = 0
-	for i in range(1, TIERS.size()):
-		if absf(float(TIERS[i]) - start_scale) < absf(float(TIERS[tier]) - start_scale):
+	for i in range(1, _tiers.size()):
+		if absf(float(_tiers[i]) - start_scale) < absf(float(_tiers[tier]) - start_scale):
 			tier = i
 	changes = 0
 	_retry_s = 8
@@ -35,7 +39,7 @@ func reset(start_scale: float, now_us: int) -> void:
 	discontinuity(now_us)
 
 func scale_value() -> float:
-	return float(TIERS[tier])
+	return float(_tiers[tier])
 
 func _clear_window() -> void:
 	_n = 0
@@ -93,7 +97,7 @@ func sample(now_us: int) -> bool:
 	elif mean_us <= 33_900.0 and late_ratio <= 0.10:
 		_slow_windows = 0
 		_healthy_us += elapsed
-		if _healthy_us < 8_000_000 or now_us < _raise_after_us or tier >= TIERS.size() - 1:
+		if _healthy_us < 8_000_000 or now_us < _raise_after_us or tier >= _tiers.size() - 1:
 			return false
 		# At the 30-FPS cap there is no directly observable GPU headroom.
 		# A single cautious quality probe, with increasing backoff after failed probes.
