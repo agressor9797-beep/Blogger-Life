@@ -9,6 +9,7 @@ var _tiers: Array = TIERS
 const WINDOW_US := 1_000_000
 const SETTLE_US := 1_500_000
 const LONG_US := 72_000
+const SEVERE_US := 51_000
 const DISCONTINUITY_US := 350_000
 const PROBE_GRACE_US := 6_000_000
 const MAX_RETRY_S := 128
@@ -21,6 +22,7 @@ var _n := 0
 var _late := 0
 var _outlier_streak := 0
 var _slow_windows := 0
+var _severe_windows := 0
 var _healthy_us := 0
 var _raise_after_us := 0
 var _probe_until_us := 0
@@ -50,6 +52,7 @@ func discontinuity(now_us: int) -> void:
 	_previous_us = -1
 	_ignore_until = now_us + SETTLE_US
 	_slow_windows = 0
+	_severe_windows = 0
 	_healthy_us = 0
 	_outlier_streak = 0
 	_clear_window()
@@ -86,6 +89,7 @@ func sample(now_us: int) -> bool:
 	_clear_window()
 	if mean_us > 34_600.0 or late_ratio > 0.20:
 		_slow_windows += 1
+		_severe_windows = _severe_windows + 1 if mean_us >= SEVERE_US and late_ratio >= 0.80 else 0
 		_healthy_us = 0
 		if _slow_windows < 2 or tier == 0:
 			return false
@@ -93,9 +97,16 @@ func sample(now_us: int) -> bool:
 			_retry_s = mini(MAX_RETRY_S, _retry_s * 2)
 		_raise_after_us = now_us + _retry_s * 1_000_000
 		_probe_until_us = 0
-		tier -= 1
+		# On Ultra, two *consecutive* severely overloaded windows (<20 FPS)
+		# can cross two existing rungs instead of spending several seconds at
+		# another predictably expensive scale. Mild load, the legacy profile,
+		# isolated stalls and the quality-up probe keep their original policy.
+		# Only the already-authorized 3D resolution changes, never art controls.
+		var drop := 2 if _tiers == ULTRA_TIERS and _severe_windows >= 2 else 1
+		tier = maxi(0, tier - drop)
 	elif mean_us <= 33_900.0 and late_ratio <= 0.10:
 		_slow_windows = 0
+		_severe_windows = 0
 		_healthy_us += elapsed
 		if _healthy_us < 8_000_000 or now_us < _raise_after_us or tier >= _tiers.size() - 1:
 			return false
@@ -105,6 +116,7 @@ func sample(now_us: int) -> bool:
 		_probe_until_us = now_us + SETTLE_US + PROBE_GRACE_US
 	else:
 		_slow_windows = 0
+		_severe_windows = 0
 		_healthy_us = 0
 		return false
 	changes += 1

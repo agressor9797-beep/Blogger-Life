@@ -237,7 +237,7 @@ func finish_contact_safety(rig,stage,w,dt:float,shoe:int,world:Basis,shift:Vecto
   # vertex. A guessed heel/toe lever drifts on rounded or thick shoes.
   var point_on_shoe=Vector3.ZERO
   var min_vertical=INF
-  for v:Vector3 in shoe_points[s]:
+  for v:Vector3 in SOLES.flat_candidates(SOLES.kind(shoe),s,Vector3(rot.x.y,rot.y.y,rot.z.y)):
    var vertical=(rot*v).y
    if vertical<min_vertical:min_vertical=vertical;point_on_shoe=v
   var confidence:float=w.contacts.x if s==0 else w.contacts.y

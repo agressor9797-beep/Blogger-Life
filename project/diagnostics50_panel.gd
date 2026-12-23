@@ -37,7 +37,7 @@ func _ready() -> void:
 	dim=ColorRect.new();add_child(dim);dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.color=Color("07131692");dim.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	menu=_pane(Vector2(830,697))
-	_label(menu,"Диагностика · №63",26,16,300,43,29)
+	_label(menu,"Диагностика · "+runner.BUILD_REVISION,26,16,318,43,25)
 	pss_comparison_button=_button(menu,"Проверить рывки · 1 мин","DiagnosticsPssAB",340,17,321,44,true)
 	pss_comparison_button.pressed.connect(func():runner.benchmark_pss(uncapped))
 	var close := _button(menu,"Закрыть","DiagnosticsClose",672,17,133,44,false)

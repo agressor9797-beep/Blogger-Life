@@ -5,7 +5,9 @@ const MODES := preload("res://diagnostic_modes50.gd")
 const PLATFORM := preload("res://diagnostics50_android.gd")
 const PANEL := preload("res://diagnostics50_panel.gd")
 const SCHEMA := 2
-const BUILD := 73
+const BUILD := 73  # integer lineage retained for report readers
+const BUILD_REVISION := "73.2"
+const SCALE_POLICY := preload("res://adaptive_scale521.gd")
 const LEGACY_SCALES := [1.0, .85, .75, .65, .50]
 const SCALES := [1.0, .85, .75, .65, .60, .55, .50]
 const PROFILES := ["frame_clock","panel_only","counters_only","full"]
@@ -200,7 +202,7 @@ func start(plan: Array, options: Dictionary = {}) -> bool:
 		if not this_scale: return false
 		var row := {"mode":mode,"scale":make_scale}
 		if item.has("clean_scale"):
-			if not str(item.clean_scale) in ["fixed","adaptive"] or mode!=0 or not is_equal_approx(make_scale,.50):return false
+			if not _valid_clean_seed(str(item.clean_scale), make_scale, _room_has_ultra()) or mode!=0 or bool(options.get("pss_comparison",false)):return false
 			if bool(options.get("uncapped",false)) or str(item.get("capture_profile",""))!="frame_clock" or bool(item.get("sample_pss",false)):return false
 			row["clean_scale"]=str(item.clean_scale)
 		if item.has("optimized_room_lighting"):
@@ -230,7 +232,7 @@ func start(plan: Array, options: Dictionary = {}) -> bool:
 	report_path = ""
 	_display_snapshot = PLATFORM.display_snapshot() # never queried during warmup or recording
 	report = {"schema":"atelier.diagnostics", "schema_version":SCHEMA,
-		"build":{"build_number":BUILD, "version":ProjectSettings.get_setting("application/config/version"), "engine":Engine.get_version_info().string, "debug_build":OS.is_debug_build(), "export_variant":ProjectSettings.get_setting("atelier/diagnostics50/export_variant", "desktop"), "application_id":PLATFORM.package_id(), "android_package_expected":ProjectSettings.get_setting("atelier/android/package_id",null), "application_id_source":"Android Context.getPackageName; null off Android/unavailable"},
+		"build":{"build_number":BUILD, "revision":BUILD_REVISION, "version":ProjectSettings.get_setting("application/config/version"), "engine":Engine.get_version_info().string, "debug_build":OS.is_debug_build(), "export_variant":ProjectSettings.get_setting("atelier/diagnostics50/export_variant", "desktop"), "application_id":PLATFORM.package_id(), "android_package_expected":ProjectSettings.get_setting("atelier/android/package_id",null), "application_id_source":"Android Context.getPackageName; null off Android/unavailable"},
 		"created_utc":Time.get_datetime_string_from_system(true) + "Z",
 		"clock":{"source":"RenderingServer.frame_post_draw", "monotonic":"Time.get_ticks_usec", "presentation_verified":false, "slices_boundary":"complete_intervals_only"},
 		"status":"running", "cancel_reason":null, "case_count_requested":cleaned.size(), "case_plan":cleaned,
@@ -260,10 +262,29 @@ func start(plan: Array, options: Dictionary = {}) -> bool:
 	_begin_case()
 	return active()
 
+func _room_has_ultra() -> bool:
+	return is_instance_valid(roam) and is_instance_valid(roam.graphics_menu) and roam.graphics_menu.has_ultra_quality()
+
+static func _governor_seed(adaptive:bool,ultra:bool)->float:
+	# Use the deterministic fresh-apartment seed, not a thermally accumulated
+	# tier at the arbitrary moment the tester opened this menu.
+	return .85 if adaptive and ultra else .50
+
+static func _valid_clean_seed(policy:String,scale:float,ultra:bool)->bool:
+	if policy not in ["fixed","adaptive"]: return false
+	# Continue accepting legacy explicit 50% runs for cross-build analysis.
+	return is_equal_approx(scale,.50) or is_equal_approx(scale,_governor_seed(policy=="adaptive",ultra))
+
+static func _clean_protocol(adaptive:bool,ultra:bool,initial_scale:float)->Dictionary:
+	var tiers:Array=(SCALE_POLICY.ULTRA_TIERS if ultra else SCALE_POLICY.TIERS) if adaptive else [initial_scale]
+	return {"game_hud":false,"diagnostic_hud":false,"render_counters":false,"pss":false,
+		"cap":30,"adaptive_policy":("gameplay_ultra732" if ultra else "gameplay_521") if adaptive else null,
+		"initial_scale":initial_scale,"allowed_scales":tiers.duplicate(),"scale_trace_time_origin":"warmup_start"}
+
 func benchmark_governor(adaptive: bool) -> void:
 	# Two independent matched 60-second routes, selectable in either order. The
 	# diagnostic overlay, ordinary HUD, render counters and synchronous PSS are all off.
-	start([{"mode":0,"scale":.50,"clean_scale":"adaptive" if adaptive else "fixed","capture_profile":"frame_clock","sample_pss":false}])
+	start([{"mode":0,"scale":_governor_seed(adaptive,_room_has_ultra()),"clean_scale":"adaptive" if adaptive else "fixed","capture_profile":"frame_clock","sample_pss":false}])
 
 func benchmark_selected(mode: int, scale: float, uncapped: bool) -> void:
 	start([{"mode":mode,"scale":scale}], {"uncapped":uncapped})
@@ -341,8 +362,10 @@ func _begin_case() -> void:
 		"status":"running", "wall_overrun_s":0.0, "route_dist_m":0.0, "route_physics_steps":0}
 	if clean:
 		_active_case["case_id"]="clean_30_"+scale_policy
-		_active_case["scenario_label"]="Адаптивные 50–65%" if scale_policy=="adaptive" else "Фиксированные 50%"
-		_active_case["clean_protocol"]={"game_hud":false,"diagnostic_hud":false,"render_counters":false,"pss":false,"cap":30,"adaptive_policy":"gameplay_521" if scale_policy=="adaptive" else null,"initial_scale":scale,"scale_trace_time_origin":"warmup_start"}
+		var protocol:=_clean_protocol(scale_policy=="adaptive",_room_has_ultra(),scale)
+		var tiers:Array=protocol.allowed_scales
+		_active_case["scenario_label"]=("Адаптивные %d–%d%% (старт %d%%)" % [roundi(tiers.front()*100.),roundi(tiers.back()*100.),roundi(scale*100.)]) if scale_policy=="adaptive" else "Фиксированные 50%"
+		_active_case["clean_protocol"]=protocol
 	if _options.get("scale_overhead_comparison",false):
 		_active_case.scenario_label = "Свет №51 · %d%% · %s" % [roundi(scale*100.), {"frame_clock":"без панели и счётчиков","panel_only":"только панель","counters_only":"только счётчики","full":"панель и счётчики"}[_capture_profile]]
 		_active_case["case_id"] = "scale_%d_%s_%d" % [roundi(scale*100.),_capture_profile,_cursor+1]
@@ -667,7 +690,7 @@ func _save_local() -> void:
 	if err != OK and err != ERR_ALREADY_EXISTS:
 		last_error = "Не удалось создать папку отчётов."; return
 	var ts := Time.get_datetime_string_from_system(true).replace(":","-")
-	var file_name := "Atelier-Diagnostic63-%s-%04d.json" % [ts,int(Time.get_ticks_msec() % 10000)]
+	var file_name := "Atelier-Diagnostic%s-%s-%04d.json" % [BUILD_REVISION,ts,int(Time.get_ticks_msec() % 10000)]
 	var p := ROOT + "/" + file_name
 	var payload := JSON.stringify(_json_safe(report))
 	if payload.to_utf8_buffer().size() >= 5*1024*1024:

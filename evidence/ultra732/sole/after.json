@@ -1,0 +1,932 @@
+{
+  "engine": "4.5.1-stable (official)",
+  "events": [
+    {
+      "footwear": "bare",
+      "point": [
+        -0.469953954219818,
+        0.000829815864562988,
+        2.18595695495605
+      ],
+      "side": 1,
+      "surface": "wood",
+      "tick": 16,
+      "trial": "tile_shoe0"
+    },
+    {
+      "footwear": "bare",
+      "point": [
+        -0.0656024217605591,
+        0.00291740894317627,
+        2.23037171363831
+      ],
+      "side": 0,
+      "surface": "wood",
+      "tick": 27,
+      "trial": "tile_shoe0"
+    },
+    {
+      "footwear": "bare",
+      "point": [
+        0.610345244407654,
+        0.00329135358333588,
+        2.21502423286438
+      ],
+      "side": 1,
+      "surface": "wood",
+      "tick": 51,
+      "trial": "tile_shoe0"
+    },
+    {
+      "footwear": "bare",
+      "point": [
+        1.35361576080322,
+        0.00202622264623642,
+        2.23216557502747
+      ],
+      "side": 0,
+      "surface": "wood",
+      "tick": 92,
+      "trial": "tile_shoe0"
+    },
+    {
+      "footwear": "bare",
+      "point": [
+        2.03636980056763,
+        0.000300139188766479,
+        2.21273636817932
+      ],
+      "side": 1,
+      "surface": "wood",
+      "tick": 117,
+      "trial": "tile_shoe0"
+    },
+    {
+      "footwear": "bare",
+      "point": [
+        2.77176690101624,
+        0.00313213467597961,
+        2.23082160949707
+      ],
+      "side": 0,
+      "surface": "tile",
+      "tick": 157,
+      "trial": "tile_shoe0"
+    },
+    {
+      "footwear": "bare",
+      "point": [
+        3.44836854934692,
+        0.00304438173770905,
+        2.21489930152893
+      ],
+      "side": 1,
+      "surface": "tile",
+      "tick": 182,
+      "trial": "tile_shoe0"
+    },
+    {
+      "footwear": "bare",
+      "point": [
+        3.25083327293396,
+        0.00274504721164703,
+        2.16912198066711
+      ],
+      "side": 0,
+      "surface": "tile",
+      "tick": 192,
+      "trial": "tile_shoe0"
+    },
+    {
+      "footwear": "bare",
+      "point": [
+        0.433006048202515,
+        0.000299900770187378,
+        -0.397372245788574
+      ],
+      "side": 1,
+      "surface": "wood",
+      "tick": 16,
+      "trial": "rug_shoe0"
+    },
+    {
+      "footwear": "bare",
+      "point": [
+        0.388243943452835,
+        0.00208029896020889,
+        0.00536096096038818
+      ],
+      "side": 0,
+      "surface": "wood",
+      "tick": 27,
+      "trial": "rug_shoe0"
+    },
+    {
+      "footwear": "bare",
+      "point": [
+        0.407099097967148,
+        0.000478118658065796,
+        0.687216758728027
+      ],
+      "side": 1,
+      "surface": "carpet",
+      "tick": 51,
+      "trial": "rug_shoe0"
+    },
+    {
+      "footwear": "bare",
+      "point": [
+        0.386801540851593,
+        0.00322151184082031,
+        1.42137777805328
+      ],
+      "side": 0,
+      "surface": "carpet",
+      "tick": 91,
+      "trial": "rug_shoe0"
+    },
+    {
+      "footwear": "bare",
+      "point": [
+        0.408930718898773,
+        0.000300213694572449,
+        2.11264204978943
+      ],
+      "side": 1,
+      "surface": "wood",
+      "tick": 117,
+      "trial": "rug_shoe0"
+    },
+    {
+      "footwear": "bare",
+      "point": [
+        0.492687284946442,
+        0.00032314658164978,
+        2.21893930435181
+      ],
+      "side": 0,
+      "surface": "wood",
+      "tick": 137,
+      "trial": "rug_shoe0"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        -0.533740341663361,
+        0.00112044811248779,
+        2.25920605659485
+      ],
+      "side": 0,
+      "surface": "wood",
+      "tick": 15,
+      "trial": "tile_shoe1"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        -0.227526843547821,
+        0.00195351243019104,
+        2.24443602561951
+      ],
+      "side": 1,
+      "surface": "wood",
+      "tick": 19,
+      "trial": "tile_shoe1"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.51444399356842,
+        0.00265234708786011,
+        2.19442677497864
+      ],
+      "side": 0,
+      "surface": "wood",
+      "tick": 65,
+      "trial": "tile_shoe1"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.97517317533493,
+        0.00292818248271942,
+        2.25958514213562
+      ],
+      "side": 1,
+      "surface": "wood",
+      "tick": 102,
+      "trial": "tile_shoe1"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        1.86361765861511,
+        0.00337305665016174,
+        2.19005346298218
+      ],
+      "side": 0,
+      "surface": "wood",
+      "tick": 151,
+      "trial": "tile_shoe1"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        2.35871624946594,
+        0.00202536582946777,
+        2.25314569473267
+      ],
+      "side": 1,
+      "surface": "tile",
+      "tick": 189,
+      "trial": "tile_shoe1"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        3.23416757583618,
+        0.00302889943122864,
+        2.19321513175964
+      ],
+      "side": 0,
+      "surface": "tile",
+      "tick": 238,
+      "trial": "tile_shoe1"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        3.18178963661194,
+        0.000300109386444092,
+        2.26768970489502
+      ],
+      "side": 1,
+      "surface": "tile",
+      "tick": 260,
+      "trial": "tile_shoe1"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.374903112649918,
+        0.0013074204325676,
+        0.0532422736287117
+      ],
+      "side": 0,
+      "surface": "wood",
+      "tick": 29,
+      "trial": "rug_shoe1"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.36689093708992,
+        0.00201533734798431,
+        0.317105561494827
+      ],
+      "side": 1,
+      "surface": "carpet",
+      "tick": 54,
+      "trial": "rug_shoe1"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.42675319314003,
+        0.00301732122898102,
+        1.19244635105133
+      ],
+      "side": 0,
+      "surface": "carpet",
+      "tick": 103,
+      "trial": "rug_shoe1"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.363842636346817,
+        0.00129219889640808,
+        1.68547260761261
+      ],
+      "side": 1,
+      "surface": "carpet",
+      "tick": 141,
+      "trial": "rug_shoe1"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.503214359283447,
+        0.000239655375480652,
+        2.39242458343506
+      ],
+      "side": 0,
+      "surface": "wood",
+      "tick": 185,
+      "trial": "rug_shoe1"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        -0.524040699005127,
+        0.000483155250549316,
+        2.25853133201599
+      ],
+      "side": 0,
+      "surface": "wood",
+      "tick": 15,
+      "trial": "tile_shoe2"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        -0.202085807919502,
+        0.00107555091381073,
+        2.25267887115479
+      ],
+      "side": 1,
+      "surface": "wood",
+      "tick": 19,
+      "trial": "tile_shoe2"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.517834007740021,
+        0.00245712697505951,
+        2.19080495834351
+      ],
+      "side": 0,
+      "surface": "wood",
+      "tick": 57,
+      "trial": "tile_shoe2"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.979336798191071,
+        0.00338786840438843,
+        2.25979495048523
+      ],
+      "side": 1,
+      "surface": "wood",
+      "tick": 89,
+      "trial": "tile_shoe2"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        1.88778698444366,
+        0.00244060158729553,
+        2.19447708129883
+      ],
+      "side": 0,
+      "surface": "wood",
+      "tick": 132,
+      "trial": "tile_shoe2"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        2.36352944374084,
+        0.00204691290855408,
+        2.25667953491211
+      ],
+      "side": 1,
+      "surface": "tile",
+      "tick": 164,
+      "trial": "tile_shoe2"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        3.23818135261536,
+        0.00294831395149231,
+        2.18945837020874
+      ],
+      "side": 0,
+      "surface": "tile",
+      "tick": 206,
+      "trial": "tile_shoe2"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        3.10034227371216,
+        0.000937849283218384,
+        2.25635480880737
+      ],
+      "side": 1,
+      "surface": "tile",
+      "tick": 224,
+      "trial": "tile_shoe2"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.374736428260803,
+        0.00291549414396286,
+        0.0613179430365562
+      ],
+      "side": 0,
+      "surface": "wood",
+      "tick": 26,
+      "trial": "rug_shoe2"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.359634548425674,
+        0.00147195160388947,
+        0.323080331087112
+      ],
+      "side": 1,
+      "surface": "carpet",
+      "tick": 48,
+      "trial": "rug_shoe2"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.428901255130768,
+        0.00234776735305786,
+        1.20093929767609
+      ],
+      "side": 0,
+      "surface": "carpet",
+      "tick": 90,
+      "trial": "rug_shoe2"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.360471963882446,
+        0.00322443246841431,
+        1.6636369228363
+      ],
+      "side": 1,
+      "surface": "carpet",
+      "tick": 122,
+      "trial": "rug_shoe2"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.50080543756485,
+        0.000300034880638123,
+        2.40733647346497
+      ],
+      "side": 0,
+      "surface": "wood",
+      "tick": 161,
+      "trial": "rug_shoe2"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        -0.662026941776276,
+        0.00136153399944305,
+        2.23699307441711
+      ],
+      "side": 0,
+      "surface": "wood",
+      "tick": 17,
+      "trial": "tile_shoe3"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        -0.0851154997944832,
+        0.00333920121192932,
+        2.23413109779358
+      ],
+      "side": 1,
+      "surface": "wood",
+      "tick": 22,
+      "trial": "tile_shoe3"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.507586240768433,
+        0.00305937230587006,
+        2.16756415367126
+      ],
+      "side": 0,
+      "surface": "wood",
+      "tick": 56,
+      "trial": "tile_shoe3"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        1.05356907844543,
+        0.0028613954782486,
+        2.29136538505554
+      ],
+      "side": 1,
+      "surface": "wood",
+      "tick": 89,
+      "trial": "tile_shoe3"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        1.91531932353973,
+        0.0031491219997406,
+        2.16580414772034
+      ],
+      "side": 0,
+      "surface": "wood",
+      "tick": 130,
+      "trial": "tile_shoe3"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        2.49759864807129,
+        0.000300079584121704,
+        2.29402279853821
+      ],
+      "side": 1,
+      "surface": "tile",
+      "tick": 164,
+      "trial": "tile_shoe3"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        3.32617807388306,
+        0.00331395864486694,
+        2.16614055633545
+      ],
+      "side": 0,
+      "surface": "tile",
+      "tick": 204,
+      "trial": "tile_shoe3"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.45793092250824,
+        0.0011623203754425,
+        -0.451455384492874
+      ],
+      "side": 1,
+      "surface": "wood",
+      "tick": 16,
+      "trial": "rug_shoe3"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.408314526081085,
+        0.0025864914059639,
+        -0.0233826860785484
+      ],
+      "side": 0,
+      "surface": "wood",
+      "tick": 28,
+      "trial": "rug_shoe3"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.326456308364868,
+        0.000812143087387085,
+        0.348753690719604
+      ],
+      "side": 1,
+      "surface": "carpet",
+      "tick": 48,
+      "trial": "rug_shoe3"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.450681537389755,
+        0.00311048328876495,
+        1.22512865066528
+      ],
+      "side": 0,
+      "surface": "carpet",
+      "tick": 89,
+      "trial": "rug_shoe3"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.325212806463242,
+        0.0018032044172287,
+        1.75592648983002
+      ],
+      "side": 1,
+      "surface": "carpet",
+      "tick": 122,
+      "trial": "rug_shoe3"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.502655923366547,
+        0.000605642795562744,
+        2.21891689300537
+      ],
+      "side": 0,
+      "surface": "wood",
+      "tick": 154,
+      "trial": "rug_shoe3"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        -0.388041853904724,
+        0.00154994428157806,
+        2.25411868095398
+      ],
+      "side": 1,
+      "surface": "wood",
+      "tick": 18,
+      "trial": "tile_shoe4"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.215952634811401,
+        0.00296802818775177,
+        2.16200733184814
+      ],
+      "side": 0,
+      "surface": "wood",
+      "tick": 72,
+      "trial": "tile_shoe4"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.813727378845215,
+        0.001765176653862,
+        2.2594850063324
+      ],
+      "side": 1,
+      "surface": "wood",
+      "tick": 126,
+      "trial": "tile_shoe4"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        1.48105919361115,
+        0.00230406224727631,
+        2.16281795501709
+      ],
+      "side": 0,
+      "surface": "wood",
+      "tick": 182,
+      "trial": "tile_shoe4"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        2.07903075218201,
+        0.00155025720596313,
+        2.25834393501282
+      ],
+      "side": 1,
+      "surface": "tile",
+      "tick": 236,
+      "trial": "tile_shoe4"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        2.75217390060425,
+        0.0018673837184906,
+        2.16878604888916
+      ],
+      "side": 0,
+      "surface": "tile",
+      "tick": 292,
+      "trial": "tile_shoe4"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        3.3532280921936,
+        0.00154998898506165,
+        2.25010442733765
+      ],
+      "side": 1,
+      "surface": "tile",
+      "tick": 346,
+      "trial": "tile_shoe4"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.464823752641678,
+        0.00251054763793945,
+        -0.316472053527832
+      ],
+      "side": 0,
+      "surface": "wood",
+      "tick": 15,
+      "trial": "rug_shoe4"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.361802637577057,
+        0.00154991447925568,
+        0.19880099594593
+      ],
+      "side": 1,
+      "surface": "wood",
+      "tick": 65,
+      "trial": "rug_shoe4"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.451090037822723,
+        0.00176423788070679,
+        0.871928870677948
+      ],
+      "side": 0,
+      "surface": "carpet",
+      "tick": 121,
+      "trial": "rug_shoe4"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.370042860507965,
+        0.00155012309551239,
+        1.47304630279541
+      ],
+      "side": 1,
+      "surface": "carpet",
+      "tick": 175,
+      "trial": "rug_shoe4"
+    },
+    {
+      "footwear": "shoe",
+      "point": [
+        0.452002227306366,
+        0.00155004858970642,
+        2.13796305656433
+      ],
+      "side": 0,
+      "surface": "wood",
+      "tick": 231,
+      "trial": "rug_shoe4"
+    }
+  ],
+  "failures": [],
+  "mode": "Godot headless; real game motor, final rig, measured outsole vertices; not Android",
+  "trials": [
+    {
+      "distance_m": 3.99750091508031,
+      "events": 8,
+      "expected_actual_contacts": 8,
+      "false_idle": 0,
+      "frames": 233,
+      "highest_sole_at_event_mm": 3.29135358333588,
+      "idle_frames": 40,
+      "max_timing_delta_ticks": 1,
+      "misses": 0,
+      "route": "tile_shoe0",
+      "unmatched_events": 0
+    },
+    {
+      "distance_m": 2.80583586730063,
+      "events": 6,
+      "expected_actual_contacts": 6,
+      "false_idle": 0,
+      "frames": 178,
+      "highest_sole_at_event_mm": 3.22151184082031,
+      "idle_frames": 40,
+      "max_timing_delta_ticks": 1,
+      "misses": 0,
+      "route": "rug_shoe0",
+      "unmatched_events": 0
+    },
+    {
+      "distance_m": 3.98983597941697,
+      "events": 8,
+      "expected_actual_contacts": 8,
+      "false_idle": 0,
+      "frames": 301,
+      "highest_sole_at_event_mm": 3.37305665016174,
+      "idle_frames": 41,
+      "max_timing_delta_ticks": 1,
+      "misses": 0,
+      "route": "tile_shoe1",
+      "unmatched_events": 0
+    },
+    {
+      "distance_m": 2.81108105368912,
+      "events": 5,
+      "expected_actual_contacts": 5,
+      "false_idle": 0,
+      "frames": 226,
+      "highest_sole_at_event_mm": 3.01732122898102,
+      "idle_frames": 41,
+      "max_timing_delta_ticks": 1,
+      "misses": 0,
+      "route": "rug_shoe1",
+      "unmatched_events": 0
+    },
+    {
+      "distance_m": 3.98706337623298,
+      "events": 8,
+      "expected_actual_contacts": 8,
+      "false_idle": 0,
+      "frames": 266,
+      "highest_sole_at_event_mm": 3.38786840438843,
+      "idle_frames": 41,
+      "max_timing_delta_ticks": 0,
+      "misses": 0,
+      "route": "tile_shoe2",
+      "unmatched_events": 0
+    },
+    {
+      "distance_m": 2.81799921020865,
+      "events": 5,
+      "expected_actual_contacts": 5,
+      "false_idle": 0,
+      "frames": 202,
+      "highest_sole_at_event_mm": 3.22443246841431,
+      "idle_frames": 41,
+      "max_timing_delta_ticks": 1,
+      "misses": 0,
+      "route": "rug_shoe2",
+      "unmatched_events": 0
+    },
+    {
+      "distance_m": 3.99691629968584,
+      "events": 7,
+      "expected_actual_contacts": 7,
+      "false_idle": 0,
+      "frames": 257,
+      "highest_sole_at_event_mm": 3.33920121192932,
+      "idle_frames": 40,
+      "max_timing_delta_ticks": 1,
+      "misses": 0,
+      "route": "tile_shoe3",
+      "unmatched_events": 0
+    },
+    {
+      "distance_m": 2.81168234907091,
+      "events": 6,
+      "expected_actual_contacts": 6,
+      "false_idle": 0,
+      "frames": 195,
+      "highest_sole_at_event_mm": 3.11048328876495,
+      "idle_frames": 40,
+      "max_timing_delta_ticks": 1,
+      "misses": 0,
+      "route": "rug_shoe3",
+      "unmatched_events": 0
+    },
+    {
+      "distance_m": 3.98849702533334,
+      "events": 7,
+      "expected_actual_contacts": 7,
+      "false_idle": 0,
+      "frames": 394,
+      "highest_sole_at_event_mm": 2.96802818775177,
+      "idle_frames": 42,
+      "max_timing_delta_ticks": 0,
+      "misses": 0,
+      "route": "tile_shoe4",
+      "unmatched_events": 0
+    },
+    {
+      "distance_m": 2.80743301846087,
+      "events": 5,
+      "expected_actual_contacts": 5,
+      "false_idle": 0,
+      "frames": 291,
+      "highest_sole_at_event_mm": 2.51054763793945,
+      "idle_frames": 42,
+      "max_timing_delta_ticks": 1,
+      "misses": 0,
+      "route": "rug_shoe4",
+      "unmatched_events": 0
+    },
+    {
+      "distance_m": 2.01553344726562,
+      "events": 0,
+      "expected_actual_contacts": 0,
+      "false_idle": 0,
+      "frames": 169,
+      "highest_sole_at_event_mm": null,
+      "idle_frames": 41,
+      "max_timing_delta_ticks": 0,
+      "misses": 0,
+      "route": "silent_walk_menu",
+      "unmatched_events": 0
+    }
+  ]
+}
