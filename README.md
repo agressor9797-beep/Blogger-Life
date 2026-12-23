@@ -2,7 +2,7 @@
 
 [Модель Blender и исходники](blender/One/) · [Комплект для Godot](downloads/One-Ultra732.zip) · [Упаковка Fix 1](tools/packaging-ultra732-fix1/)
 
-Проект с обновлённой One открывается в Godot 4.5.1 через project/project.godot. Это выпуск исходников. Предыдущие APK не содержат новую модель.
+Проект с обновлённой One открывается в Godot 4.5.1 через project/project.godot. [Android APK · One](https://media.githubusercontent.com/media/agressor9797-beep/Blogger-Life/source/one-ultra73.2/downloads/Atelier-One-Ultra732.apk) · отдельная тестовая установка.
 
 ![One](blender/One/Preview/One-Godot.jpg)
 
