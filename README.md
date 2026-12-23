@@ -1,3 +1,13 @@
+# One · Ultra 73.2
+
+[Модель Blender и исходники](blender/One/) · [Комплект для Godot](downloads/One-Ultra732.zip) · [Упаковка Fix 1](tools/packaging-ultra732-fix1/)
+
+Проект с обновлённой One открывается в Godot 4.5.1 через project/project.godot. Это выпуск исходников. Предыдущие APK не содержат новую модель.
+
+![One](blender/One/Preview/One-Godot.jpg)
+
+---
+
 # Atelier Ultra 73.2 — текущая тестовая версия
 
 [Описание изменений, проверка и сборка](README-ULTRA732-RU.md). Предыдущие записи README ниже относятся к историческим версиям.
