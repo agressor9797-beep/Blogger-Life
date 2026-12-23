@@ -137,8 +137,8 @@ func lighting():
   l.directional_shadow_max_distance=9.
   l.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
   l.shadow_blur=2.1
-  l.shadow_bias=.015
-  l.shadow_normal_bias=.48
+  l.shadow_bias=.080
+  l.shadow_normal_bias=1.35
 func visible_footwear() -> int:
  if towel_visible:return 0
  if state.get("rehearsal62",false):return 2

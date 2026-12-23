@@ -216,19 +216,28 @@ func apply_daylight(alpha:float):
   if absf(sunset_weight54-(1. if period54==1 else 0.))<.0005:sunset_weight54=1. if period54==1 else 0.
   if absf(day_tint-float(evening))<.0005:day_tint=float(evening)
  room.set_sunset_weight54(sunset_weight54)
- stage.styles.material.set_shader_parameter("room_rim54",sunset_weight54)
- for skin_mat in stage.mats.body:skin_mat.set_shader_parameter("room_rim54",sunset_weight54)
- stage.morphs.feet.material.set_shader_parameter("room_rim54",sunset_weight54)
- cam.environment.background_color=Color("647b87").lerp(Color("252c41"),day_tint).lerp(Color("bd9fab"),sunset_weight54).lerp(Color("acaca5"),dawn*.56)
- cam.environment.ambient_light_color=Color("dce8f0").lerp(Color("adb9e1"),day_tint).lerp(Color("ccd0e0"),sunset_weight54).lerp(Color("dee6eb"),dawn*.63)
+ # Window bounce fades with daylight independently of the sunset sky.
  var lighting=1 if not is_instance_valid(graphics_menu) else graphics_menu.lighting_profile()
- cam.environment.ambient_light_energy=lerpf(lerpf(.48,.38,day_tint),.48,sunset_weight54)*[1.16,1.,1.][lighting]
- var morning=[Color("fff0da"),Color("cbe4fb"),Color("fff1cf"),Color("dfddef")]
- var dusk=[Color("fce0be"),Color("95b9f1"),Color("cfa58f"),Color("b8a8dc")]
- var sunset=[Color("ffd6a9"),Color("d7d9ed"),Color("f6d2c2"),Color("f1cbb1")]
- var day_gain=[1.11,1.05,.82,.59]
- var night_gain=[.72,.92,.46,.54]
- var sun_gain=[1.13,.77,.62,.40]
+ var window64:float=(1.-day_tint)*(1.-sunset_weight54)*[0.,.78,1.][lighting]
+ room.window_light64(window64)
+ var rim64:float=sunset_weight54+.46*window64
+ RenderingServer.global_shader_parameter_set("atelier_sun68",rim64)
+ stage.styles.material.set_shader_parameter("room_rim54",rim64)
+ for skin_mat in stage.mats.body:skin_mat.set_shader_parameter("room_rim54",rim64)
+ stage.morphs.feet.material.set_shader_parameter("room_rim54",rim64)
+ cam.environment.background_color=Color("647b87").lerp(Color("252c41"),day_tint).lerp(Color("bd9fab"),sunset_weight54).lerp(Color("acaca5"),dawn*.56)
+ cam.environment.ambient_light_color=Color("cadff5").lerp(Color("98afd9"),day_tint).lerp(Color("ccd0e0"),sunset_weight54).lerp(Color("dee6eb"),dawn*.63)
+ cam.environment.ambient_light_energy=lerpf(lerpf(.37,.285,day_tint),.29,sunset_weight54)*[1.45,1.06,1.][lighting]
+ cam.environment.adjustment_enabled=true
+ cam.environment.adjustment_contrast=1.038
+ cam.environment.adjustment_saturation=.97+.104*sunset_weight54
+ cam.environment.adjustment_brightness=1.035
+ var morning=[Color("ffe0bc"),Color("cbe4fb"),Color("fff0de"),Color("dfddef")]
+ var dusk=[Color("ffcb99"),Color("95b9f1"),Color("85b1ef"),Color("b8a8dc")]
+ var sunset=[Color("ffab65"),Color("b1bcf8"),Color("ffbd99"),Color("f1b6ac")]
+ var day_gain=[1.28,.88,.84,.39]
+ var night_gain=[1.03,.68,.76,.28]
+ var sun_gain=[1.65,.91,.74,.34]
  for i in studio_lights.size():
   if i>=4:break
   var l:DirectionalLight3D=studio_lights[i][0]
@@ -236,7 +245,12 @@ func apply_daylight(alpha:float):
   if i==0:l.light_color=l.light_color.lerp(Color("ffdab6"),dawn*.83)
   if i==0:
    var saved_basis:Basis=studio_lights[i][3]
-   l.basis=saved_basis.slerp(Basis.looking_at(Vector3(.73,-.60,1.),Vector3.UP),sunset_weight54).slerp(Basis.looking_at(Vector3(-.25,-.68,1.),Vector3.UP),dawn*.54)
+   l.basis=saved_basis.slerp(Basis.looking_at(Vector3(.73,-.60,1.),Vector3.UP),1.-day_tint).slerp(Basis.looking_at(Vector3(.73,-.60,1.),Vector3.UP),sunset_weight54).slerp(Basis.looking_at(Vector3(-.25,-.68,1.),Vector3.UP),dawn*.54)
+  # Reuse the secondary light for reflected light from the front wall.
+  # At night restore its original cool backlight as the lamp takes over.
+  if i==2:
+   var rear64:Basis=studio_lights[i][3]
+   l.basis=Basis.looking_at(Vector3(.85,-.44,-1.),Vector3.UP).slerp(rear64,day_tint)
   var coefficient=1. if not is_instance_valid(graphics_menu) else graphics_menu.light_factor(i,lighting)
   var original=float(studio_lights[i][1]) if not is_instance_valid(graphics_menu) or not graphics_menu.has_method("studio_light_base") else graphics_menu.studio_light_base(i)
   l.light_energy=original*lerpf(lerpf(day_gain[i],night_gain[i],day_tint),sun_gain[i],sunset_weight54)*coefficient
@@ -258,6 +272,20 @@ func open_graphics_panel():
  graphics_menu.open()
 func movement_yaw()->float:
  return yaw
+var ankles68:=[-1,-1]
+func contacts68():
+ if ankles68[0]<0:
+  ankles68=[stage.rig.find_bone("Foot.L"),stage.rig.find_bone("Foot.R")]
+ if ankles68.min()<0:return
+ var a:Vector3=stage.rig.to_global(stage.rig.get_bone_global_pose(ankles68[0]).origin)
+ var b:Vector3=stage.rig.to_global(stage.rig.get_bone_global_pose(ankles68[1]).origin)
+ # Fade a lifted foot out of the local occlusion field.
+ var shoe:int=stage.visible_footwear()
+ var soles=stage.SOLE_GEOMETRY
+ var gap_a:float=a.y-soles.surface_at(a.x,a.z)-soles.depth(shoe,0)*stage.pivot.scale.y
+ var gap_b:float=b.y-soles.surface_at(b.x,b.z)-soles.depth(shoe,1)*stage.pivot.scale.y
+ RenderingServer.global_shader_parameter_set("atelier_lift68",Vector2(smoothstep(.018,.115,gap_a),smoothstep(.018,.115,gap_b)))
+ RenderingServer.global_shader_parameter_set("atelier_steps68",Vector4(a.x,a.z,b.x,b.z))
 func _physics_process(dt):
  if leaving or suspended:return
  var testing=is_instance_valid(diagnostics) and diagnostics.active()
@@ -299,6 +327,7 @@ func _physics_process(dt):
  if legacy_gait:walk.sync_pose(body.position,facing,actual,dt)
  else:motion.sync_physical(body.position,facing,actual,dt)
  stage.animate(dt)
+ contacts68()
  if testing and career_actions!=null:
   # Disposable benchmark route: no work, needs, autosaves, proximity UI or clock.
   if room.is_inside_tree():room.set_actor_position(body.position)
@@ -427,6 +456,8 @@ func sweep_distance(origin:Vector3,displacement:Vector3)->float:
  if cast.size()==2 and cast[0]<1.:return maxf(0.,span*cast[0]-.022)
  return span
 func exit_test():
+ RenderingServer.global_shader_parameter_set("atelier_sun68",0.)
+ RenderingServer.global_shader_parameter_set("atelier_steps68",Vector4(99,99,99,99))
  if leaving:return
  leaving=true
  if is_instance_valid(diagnostics):diagnostics.stop_for_exit()

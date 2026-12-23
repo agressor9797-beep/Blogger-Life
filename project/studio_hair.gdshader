@@ -20,9 +20,11 @@ vec3 strand63(float lane,float row,out vec3 du,out vec3 dl){
  float segment=min(4.,floor(row));
  int a=int(floor(lane))*6+int(segment);
  float v=row-segment;float w=fract(lane);
+ // Soft transition between adjacent lateral guides.
+ w=w*w*(3.-2.*w);
  vec3 a0=guide[a],a1=guide[a+1],b0=guide[a+6],b1=guide[a+7];
  vec3 first=mix(a0,a1,v),second=mix(b0,b1,v);
- du=5.*mix(a1-a0,b1-b0,w);dl=second-first;
+ du=5.*mix(a1-a0,b1-b0,w);dl=(second-first)*(6.*fract(lane)*(1.-fract(lane)));
  return mix(first,second,w);
 }
 
@@ -34,7 +36,10 @@ vec3 garment_contact(vec3 p,bool front){
  if(front){
   float limit=mix(garment.y,.026,smoothstep(1.265,1.408,y));
   limit*=1.-.52*smoothstep(.105,.18,abs(p.x));
-  p.z=mix(p.z,max(p.z,max(limit+.007,shoulder*(.063+max(0.,garment.z-.21)))),active_area);
+  // Round the bend over the collar without reducing the clearance.
+  float gap66=p.z-max(limit+.007,shoulder*(.063+max(0.,garment.z-.21)));
+  float cushion66=max(.0,.026-abs(gap66));
+  p.z+=active_area*(max(.0,-gap66)+cushion66*cushion66/.104);
  }else{
   float depth=mix(garment.w,garment.x,smoothstep(1.15,1.29,y))-.05*smoothstep(1.36,1.46,y);
   // Soft depth constraint preserves the order of the lock layers at the hood.
@@ -139,10 +144,10 @@ void fragment(){
  if(style==0 && min(tint.r,min(tint.g,tint.b))<.998)base_dye=tint*.78;
  vec3 color=mix(base_dye,tips*.62,locks.w*gradient);
  float shadow=1.-(.14+locks.z)*(1.-smoothstep(.0,.36,UV.y));
- ALBEDO=color*shadow*(.87+.22*seed)*(.62+.77*fiber.r);
+ ALBEDO=color*shadow*(.87+.22*seed)*(.52+.96*fiber.r);
  ALBEDO*=mix(vec3(.955,.94,.93),vec3(1.055,1.035,1.015),fiber.b);
  if(UV2.x>5.)ALBEDO=vec3(.065,.033,.039);
- NORMAL=normalize(NORMAL+.37*(fiber.g-.5)*TANGENT);
+ NORMAL=normalize(NORMAL+.29*(fiber.g-.5)*TANGENT);
  if(room_rim54>.001 && UV2.x<5.){
   vec3 n=normalize(NORMAL);
   vec3 envelope=normalize(mix(outer_lock_n55,n,.24));
@@ -153,11 +158,16 @@ void fragment(){
   float dot_f=dot(direction,half_vec)+.17*dot(n,half_vec)+.08*shift_mask;
   float sheen=max(1.-dot_f*dot_f,0.);
   sheen*=sheen; sheen*=sheen; sheen*=sheen;
-  vec3 body=ALBEDO*(vec3(.28,.22,.21)+vec3(.99,.53,.27)*t.x);
+  vec3 body=ALBEDO*(vec3(.18,.115,.095)+vec3(.99,.53,.27)*t.x);
   float mask_f=.39+.61*fiber.b;
-  vec3 shaft=vec3(.34,.17,.071)*t.z*sheen*(.35+.65*fiber.r);
-  vec3 edge=vec3(.61,.363,.171)*t.y;
+  vec3 shaft=vec3(.40,.158,.061)*t.z*sheen*(.35+.65*fiber.r);
+  vec3 edge=vec3(1.12,.501,.177)*t.y;
   EMISSION=room_rim54*window55.w*(body+mask_f*(shaft+edge));
+ }
+ // A diffuse sheen across the fibre bundle keeps dark dye readable in shade.
+ if(UV2.x<5.){
+  float edge65=1.-clamp(dot(NORMAL,VIEW),0.,1.);
+  EMISSION+=ALBEDO*(.065+.17*edge65*edge65)*(.56+.76*fiber.b);
  }
  ROUGHNESS=.62;
  SPECULAR=.2;
@@ -169,9 +179,9 @@ void light(){
  // varnished band while letting the locks read against the crown.
  float a=dot(normalize(direction+(.16+.16*shift_mask)*NORMAL),h);
  float b=dot(normalize(direction-(.21-.11*shift_mask)*NORMAL),h);
- float primary=pow(max(0.,1.-a*a),30.);
+ float primary=pow(max(0.,1.-a*a),37.);
  float secondary=pow(max(0.,1.-b*b),12.);
  DIFFUSE_LIGHT+=ALBEDO*LIGHT_COLOR*ATTENUATION*(nl*.87+.13)/PI;
- SPECULAR_LIGHT+=LIGHT_COLOR*ATTENUATION*nl*(.031*primary+
-  vec3(.025,.018,.014)*secondary)*(.67+.62*shaft_mask);
+ SPECULAR_LIGHT+=LIGHT_COLOR*ATTENUATION*nl*(.056*primary+
+  vec3(.042,.029,.019)*secondary)*(.49+.94*shaft_mask);
 }

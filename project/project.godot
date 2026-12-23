@@ -1,7 +1,7 @@
 config_version=5
 [application]
-config/version="0.9.29-serein-fix1"
-config/name="Atelier 57 · Ash Test"
+config/version="0.9.34-light68"
+config/name="Atelier 68 Light"
 config/icon="res://icon.svg"
 config/quit_on_go_back=false
 run/main_scene="res://boot.tscn"
@@ -19,11 +19,24 @@ textures/default_filters/use_nearest_mipmap_filter=false
 textures/vram_compression/import_etc2_astc=true
 
 [shader_globals]
+atelier_sun68={
+"type": "float",
+"value": 0.0
+}
+atelier_lift68={
+"type": "vec2",
+"value": Vector2(0,0)
+}
+atelier_steps68={
+"type": "vec4",
+"value": Vector4(99,99,99,99)
+}
+
 atelier_texture_bias={
 "type": "float",
 "value": 0.0
 }
 
 [atelier]
-android/package_id="com.bloggerlife.atelier.sereinfix63.test"
+android/package_id="com.bloggerlife.atelier.light68.test"
 diagnostics50/export_variant="gles"

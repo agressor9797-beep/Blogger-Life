@@ -123,22 +123,42 @@ vec3 expression_color(vec3 base,vec2 p,vec2 original,vec2 ddx,vec2 ddy){
   vec2 moved=q-look.xy*inside;
   vec3 shifted=sample_face(moved,original,ddx,ddy);
   color=mix(color,shifted,inside*smoothstep(.01,.2,length(look.xy)));
-  if(abs(x-48.)<19. && sy<55. && color.r>color.b*2.7 && color.r<.71)color*=iris;
+
   // Catchlights follow the pupil and close with the lid.
   vec2 pupil=vec2(abs(moved.x)-48.,moved.y-40.);
   float opening=inside*(1.-smoothstep(.15,.83,blink));
   float iris_mask=opening*(1.-smoothstep(12.,16.,length(pupil)));
   vec2 glint=vec2(pupil.x*sign(p.x),pupil.y);
-  float reflection=1.-smoothstep(.65,2.25,length(glint-vec2(-4.,4.)));
+  // Soft rectangular sky reflection, filtered as the face recedes.
+  float pixel65=clamp(fwidth(p.y),.4,4.);
+  vec2 pane65=abs(glint-vec2(-4.3,3.8));
+  float reflection=.93*(1.-smoothstep(.64,2.2+pixel65*.38,length(pane65*vec2(.88,1.))));
+  reflection+=.18*bell(length(pane65)/3.7);
   reflection+=.48*(1.-smoothstep(.15,1.35,length(glint-vec2(4.,-2.))));
   float radius=length(pupil);
   float limbus=smoothstep(8.5,11.8,radius)*(1.-smoothstep(11.8,14.,radius));
   color*=1.-.26*opening*limbus;
   color+=vec3(.11,.076,.042)*iris_mask*bell((radius-8.)/2.5)*smoothstep(0.,6.,-pupil.y);
-  color*=1.-.25*iris_mask*smoothstep(-1.,8.,pupil.y);
-  color+=iris_mask*(vec3(.98,.96,.89)*reflection+vec3(.084,.035,.01)*bell((pupil.y+6.)/3.));
+  // Radial detail follows the painted pupil, with a smooth fade at gameplay scale.
+  float ring65=iris_mask*smoothstep(4.,7.,radius)*(1.-smoothstep(10.,13.,radius));
+  float strand65=0.;
+  if(ring65>.001 && pixel65<1.8){
+   float angle65=atan(pupil.y,pupil.x);
+   strand65=(.5*sin(29.*angle65+radius*.33)+.5*sin(43.*angle65-radius*.17))*(1.-smoothstep(.55,1.8,pixel65));
+  }
+  color*=1.-.17*iris_mask*smoothstep(-1.,8.,pupil.y);
+  color+=ring65*mix(vec3(.092,.055,.022),iris*.115,.54)*(.75+.28*strand65);
+  color*=1.-.30*iris_mask*(1.-smoothstep(3.2,5.6,radius));
+  color+=iris_mask*(vec3(.086,.048,.024)*bell((pupil.y+6.)/3.)+.10*iris*bell((radius-10.)/1.5)*smoothstep(1.,8.,-pupil.y));
+  // Preserve luminance of the authored amber gradient when choosing a new hue.
+  if(min(iris.r,min(iris.g,iris.b))<.99){
+   float level65=dot(color,vec3(.45,.44,.11));
+   vec3 dye65=iris/max(.01,max(iris.r,max(iris.g,iris.b)));
+   color=mix(color,level65*(.22+1.23*dye65),opening*(1.-smoothstep(13.,17.,radius)));
+  }
+  color+=iris_mask*vec3(.98,.96,.89)*reflection;
   float liner=1.-smoothstep(.3,1.5,abs(sy-(51.-7.*d*d+1.6*d)));
-  color=mix(color,vec3(.031,.009,.007),liner*coverage*.22*(1.-blink));
+  color=mix(color,vec3(.031,.009,.007),liner*coverage*.10*(1.-blink));
   // Bounds measured in the original face UV lookup, not a circle chosen
   // from the iris. At x=56 mm the painted upper/lower lashes are at 61/26 mm.
   float ed=(x-55.6)/30.8;
@@ -211,17 +231,28 @@ void fragment(){
  float nail=0.;
  if(kind==0 && portrait && pos.z>.045){
   vec2 p=vec2(abs(UV2.x),UV2.y);
+  // Exclude the open eye from skin dye. Fade the mask as the lid descends.
+  float socket65=length((p-vec2(52.,42.))/vec2(30.,15.));
+  k=mix(k,vec3(1.),(1.-smoothstep(.72,1.08,socket65))*(1.-smoothstep(.0,.68,look.z)));
   float cheek=bell((p.x-62.)/24.)*bell((p.y-12.)/12.);
   // Preserve the painted identity, but keep local flush from looking like two opaque circles.
   c=mix(c,c*vec3(1.025,.90,.89),cheek*.14);
   float side=bell((p.x-62.)/28.)*bell((p.y-10.)/24.);
-  c=mix(c,vec3(dot(c,vec3(.299,.587,.114))),side*.075);
+  // Broad cheek warmth tapers off before the lower lash and the jaw.
+  float flush65=side*(1.-smoothstep(17.,25.,p.y));
+  c*=vec3(1.+.046*flush65,1.-.019*flush65,1.-.008*flush65);
 
   float cupid=bell((abs(p.x)-5.)/4.);
-  lip=bell(p.x/18.5)*bell((p.y+23.+1.45*cupid)/5.1);
-  c=mix(c,vec3(.62,.119,.149),lip*.61);
-  c*=1.-.14*bell(p.x/15.)*bell((p.y+23.)/1.1);
-  c+=vec3(.14,.08,.07)*bell((p.y+25.)/1.1)*bell((p.x-5.)/6.);
+  // Separate upper vermilion and rounded lower lip in facial rest coordinates.
+  float span65=1.-smoothstep(11.,21.,p.x);
+  float seam65=p.y+23.-1.25*smoothstep(6.,19.,p.x);
+  float upper65=bell((seam65-1.6-1.4*cupid)/2.65)*span65;
+  float lower65=bell((seam65+3.1)/3.25)*bell(p.x/13.7);
+  lip=clamp(upper65+lower65,0.,1.);
+  c=mix(c,vec3(.64,.185,.21),.61*upper65);
+  c=mix(c,vec3(.86,.344,.355),.69*lower65);
+  c*=1.-.29*bell(p.x/16.)*bell(seam65/.92);
+  c+=vec3(.15,.11,.095)*bell((seam65+3.3)/.93)*bell((p.x-5.)/5.);
   float brow=bell((p.y-70.+.007*(p.x-47.)*(p.x-47.))/5.)*bell((p.x-48.)/29.);
   c*=1.-brow*.24;
  }else if(kind==0 && abs(pos.x)>.64){
@@ -261,6 +292,22 @@ void fragment(){
  NORMAL_MAP=texture(norm,UV,atelier_texture_bias).rgb;
  if(kind==1 && UV2.x>1.)NORMAL_MAP_DEPTH=0.;
  ROUGHNESS=clamp(texture(roughmap,UV,atelier_texture_bias).g,kind>=2?.72:(kind==1?.67:.51),.95);
+ if(kind==2 || kind==3){
+  // UV-locked jersey loops and a broader diagonal weave on running shorts.
+  vec2 threads66=UV*(kind==2?vec2(355.,276.):vec2(215.,162.));
+  if(kind==3)threads66.x+=.43*threads66.y;
+  vec2 footprint66=fwidth(threads66);
+  vec2 visible66=vec2(1.)-smoothstep(vec2(.15),vec2(.5),footprint66);
+  vec2 yarn66=cos(6.283185*threads66)*visible66;
+  float grain66=.84*yarn66.x+.16*yarn66.y;
+  float edge66=1.-clamp(dot(NORMAL,VIEW),0.,1.);
+  ALBEDO*=1.+grain66*(kind==2?.064:.052);
+  if(kind==3)ALBEDO+=vec3(.034,.036,.042)*(1.-smoothstep(.0,.18,max(c.r,max(c.g,c.b))));
+  NORMAL_MAP.rg+=.052*yarn66;
+  ROUGHNESS=clamp(ROUGHNESS-.043*grain66-(kind==3?.115:.02),.58,.91);
+  SPECULAR=kind==2?.18:.24;
+  RIM=(kind==2?.085:.056)*(.6+.4*edge66);RIM_TINT=.72;
+ }
  if(kind==0){
   // Preserve eye highlights/expressions and local sebaceous variation, without a
   // single shiny varnish over cheeks, jaw, shoulders and legs.
@@ -275,10 +322,11 @@ void fragment(){
   // mipmapped, vanishes naturally at a distance and excludes eyes and hosiery.
   vec3 detail=texture(dermis,UV*(portrait?8.:18.),atelier_texture_bias).rgb;
   float bare=(1.-eye)*(1.-lip)*(1.-nail)*(1.-hose.r);
-  NORMAL_MAP.rg+=(detail.rg-.5)*.24*bare;
+  NORMAL_MAP.rg+=(detail.rg-.5)*(portrait?.16:.23)*bare;
   ALBEDO*=1.+.032*(detail.b-.5)*bare;
   ROUGHNESS=clamp(.58+.23*local-.105*tzone-.22*eye-.16*lip+.052*(detail.b-.5)*bare,.39,.83);
-  SPECULAR=.179+.064*tzone+.14*eye+.065*lip;
+  SPECULAR=.19+.088*tzone+.19*eye+.065*lip;
+  ROUGHNESS-=.048*tzone+.054*eye;
   // AO is ray-traced in the undeformed model, with neutral lighting and
   // WITHOUT wardrobe/hair. The maps contain short/medium visibility and
   // thin tissue. Attenuate indirect light, not the painted skin colour.
@@ -286,7 +334,11 @@ void fragment(){
   float cavity=1.-(.35*visibility.r+.65*visibility.g);
   AO=1.-.69*cavity*bare;
   AO_LIGHT_AFFECT=.16;
-  BACKLIGHT=ALBEDO*vec3(.086,.038,.022)*visibility.b*bare;
+  BACKLIGHT=ALBEDO*vec3(.155,.061,.038)*visibility.b*bare;
+  // Low-energy bounce attenuated in creases, and at the ankle seam.
+  float fade65=portrait?1.:smoothstep(.11,.29,UV2.y);
+  float sky65=clamp(.52+.48*dot(NORMAL,VIEW_MATRIX[1].xyz),0.,1.);
+  EMISSION+=ALBEDO*vec3(.169,.128,.116)*bare*fade65*(1.-cavity)*(.54+.46*sky65);
   SPECULAR*=1.-.19*cavity*bare;
   NORMAL_MAP_DEPTH*=1.-.27*eye;
   // Subtle warmth in lit skin, with low energy transport only at soft edges.
@@ -298,7 +350,8 @@ void fragment(){
    EMISSION+=room_rim54*tissue*skin_window55(ALBEDO,NORMAL,VIEW,VIEW_MATRIX[1].xyz,window55);
   }
  }
- ROUGHNESS=mix(ROUGHNESS,.42,max(lip,nail));
+ ROUGHNESS=mix(ROUGHNESS,.42,nail);
+ ROUGHNESS=mix(ROUGHNESS,.32,lip);
  SPECULAR=mix(SPECULAR,.26,max(lip,nail));
  ROUGHNESS=mix(ROUGHNESS,.77,hose.r);
  SPECULAR=mix(SPECULAR,.215,hose.r);

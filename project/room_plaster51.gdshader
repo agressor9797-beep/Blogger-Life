@@ -18,6 +18,7 @@ float rect_contact(vec2 p,vec2 origin,vec2 extent){
 	vec2 d=max(abs(p-origin)-extent,vec2(0.));
 	return exp(-48.*dot(d,d));
 }
+#include "res://plaster67.gdshaderinc"
 void fragment(){
 	// Closed, outward facing box geometry.
 	float kind=floor(UV.x+.5);
@@ -49,12 +50,13 @@ void fragment(){
 	float windowstripe=1.-smoothstep(.60,1.01,abs(p.x+.36-(p.z+2.19)*.36));
 	float bedlight=(1.-smoothstep(.65,1.10,abs(p.x+3.37-(p.z+2.19)*.36)));
 	float sunlight=(windowstripe+bedlight)*windowwall;
-	c*=vec3(1.)+vec3(.10,.066,.027)*sunlight*(1.-night);
-	if(sunset54>.001){
+	c*=vec3(1.)+vec3(.10,.066,.027)*(1.-day_window64)*sunlight*(1.-night);
+	if(sunset54>.001 || day_window64>.001){
 		vec3 baked_emission=vec3(0.);
 		read_sunset54(normalize(world_normal),p,kind,c,baked_emission);
 		EMISSION+=baked_emission;
 	}
+	if(kind==2.)c=panel67(p,axis,c,noise);
 	ALBEDO=c*.93;
 	ROUGHNESS=rough;
 }

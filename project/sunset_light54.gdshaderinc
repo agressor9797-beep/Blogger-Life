@@ -1,6 +1,9 @@
 /* #54 offline 4-tap light visibility from two actual apertures. The geometry
    bake is in blender/sunset54. XYZ in room metres, origin same as the mocap floor.
    One filtered texture read, zero dynamic lamps or shadow maps are added. */
+global uniform vec2 atelier_lift68;
+global uniform vec4 atelier_steps68;
+uniform float day_window64 = 0.;
 uniform float sunset54 : hint_range(0.,1.) = 0.;
 uniform sampler2D sun_depth54 : filter_linear, repeat_disable;
 varying vec3 sun_ray54;
@@ -21,7 +24,12 @@ void bake_vertex54(vec3 p,out vec3 projected,out vec3 bounce){
 void read_sunset54(vec3 n,vec3 p,float kind,inout vec3 c,inout vec3 glow){
 	// Physically tested open-sky transmission is banked in the four channels.
 	// Darkness behind fixtures remains indirect skylight, not painted black.
-	vec4 first=texture(sun_depth54,sun_ray54.xy);
+	if(p.y<.043 && n.y>.55){
+        vec2 l=p.xz-atelier_steps68.xy;
+        vec2 r=p.xz-atelier_steps68.zw;
+        c*=1.-.45*(1.-smoothstep(.001,.021,min(dot(l,l)+.021*atelier_lift68.x,dot(r,r)+.021*atelier_lift68.y)));
+    }
+    vec4 first=texture(sun_depth54,sun_ray54.xy);
 	vec4 d=first-sun_ray54.zzzz;
 	float open=dot(vec4(.25),smoothstep(vec4(-.0095),vec4(-.002),d));
 	float incidence=clamp(dot(n,vec3(-.531,.438,-.725)),0.,1.);
@@ -32,6 +40,9 @@ void read_sunset54(vec3 n,vec3 p,float kind,inout vec3 c,inout vec3 glow){
 	vec3 pigment=max(c,vec3(0.));
 	float maxc=max(max(pigment.r,pigment.g),pigment.b);
 	float shoulder=1.-.33*smoothstep(.70,1.15,maxc);
+	// Use the aperture visibility without changing finish or sky outside golden hour.
+	glow+=day_window64*pigment*shoulder*(vec3(.48,.364,.21)*direct*plaster_or_wood+vec3(.066,.082,.11)*bounce54.z);
+	if(sunset54<=.001){return;}
 	vec3 fill = vec3(.27,.151,.078)*bounce54.x + vec3(.33,.171,.075)*bounce54.y
 		+ vec3(.032,.014,.025)*bounce54.z;
 	// Analytic diffuse integration of a finite LED strip beneath two cabinets.
@@ -90,7 +101,17 @@ void read_sunset54(vec3 n,vec3 p,float kind,inout vec3 c,inout vec3 glow){
         float sky=1./(1.+.69*dot(t,t));
         fill+=vec3(.24,.182,.151)*sky*shoulder;
     }
-    vec3 sun=vec3(1.03,.640,.34)*direct*plaster_or_wood*shoulder;
+    // Warm secondary lobe through the study window. Project in world metres.
+    float depth68=p.z+2.26;
+    vec2 uv68=p.xy-depth68*vec2(.58,-.53)+vec2(.34,0.);
+    float pane68=(1.-smoothstep(.68,.81,abs(uv68.x)))*smoothstep(.82,.98,uv68.y)*(1.-smoothstep(2.26,2.41,uv68.y));
+    float bars68=smoothstep(.012,.065,abs(uv68.x))*smoothstep(.015,.072,abs(uv68.y-1.66));
+    float pass68=pane68*(.09+.91*bars68)*smoothstep(-1.32,-.78,p.z)*(1.-smoothstep(1.95,2.05,p.x)*smoothstep(.75,.82,p.z));
+    float pool68=1./(1.+.53*dot(p.xz-vec2(.85,-.35),p.xz-vec2(.85,-.35)));
+    fill+=vec3(.38,.209,.118)*pool68*(.26+.74*max(n.y,0.));
+    fill+=vec3(1.13,.77,.37)*pass68*shoulder*max(dot(n,vec3(-.41,.43,-.80)),0.);
+    fill+=vec3(.26,.158,.062)*bounce54.x+vec3(.43,.261,.126)*bounce54.y;
+    vec3 sun=vec3(1.32,.743,.326)*direct*plaster_or_wood*shoulder;
 	c*=mix(vec3(1.),vec3(.98,.966,.97),sunset54);
 	glow+=sunset54*pigment*(fill+sun);
 }

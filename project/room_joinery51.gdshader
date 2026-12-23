@@ -4,6 +4,7 @@ render_mode cull_back;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform sampler2D oak : repeat_enable, filter_linear_mipmap_anisotropic;
 #include "res://sunset_surface54.gdshaderinc"
+#include "res://interior67.gdshaderinc"
 #include "res://sunset_light54.gdshaderinc"
 uniform float night : hint_range(0.,1.) = 0.;
 uniform vec2 one_position = vec2(99.);
@@ -18,6 +19,7 @@ float rect_contact(vec2 p,vec2 origin,vec2 extent){
 	vec2 d=max(abs(p-origin)-extent,vec2(0.));
 	return exp(-48.*dot(d,d));
 }
+#include "res://plaster67.gdshaderinc"
 void fragment(){
 	// Closed, outward facing box geometry.
 	float kind=floor(UV.x+.5);
@@ -33,18 +35,20 @@ void fragment(){
 		vec2 uvw=axis.y>.65?vec2(p.z,p.x):(axis.z>axis.x?vec2(p.y,p.x):vec2(p.y,p.z));
 		float board=floor((p.z+2.2)*5.);
 		// WriterDesk top and the geometric plank courses use one photographic PBR fetch.
-        bool polished54 = sunset54>.001 && (floor_piece || (axis.y>.7 && p.x>-1.02 && p.x<.61 && p.z< -1.42 && p.z> -2.18 && p.y>.70 && p.y<.773));
+        bool polished54 = (floor_piece || (axis.y>.7 && p.x>-1.02 && p.x<.61 && p.z< -1.42 && p.z> -2.18 && p.y>.70 && p.y<.773));
         vec4 wood;
         vec2 old_uv54=uvw*vec2(1.43,.78)+(floor_piece?vec2(fract(board*.618),fract(board*.432)):vec2(.127,.36));
         if(polished54){
             wood=oak_surface54(p,UV.y,floor_piece,atelier_texture_bias);
-            // Old & new look are co-sampled only during the short lighting transition.
-            if(sunset54<.999){wood=mix(texture(oak,old_uv54,atelier_texture_bias),wood,sunset54);}
         }else{
             wood=texture(oak,old_uv54,atelier_texture_bias);
         }
 		if(floor_piece){edge_surface54(p,UV.y,wood);}
-        float surface_mix54=polished54?sunset54:0.;
+        if(floor_piece){
+            c*=vec3(1.03,.96,.89)*(.95+.09*fract(board*.618));
+            wood.r=.5+1.14*(wood.r-.5);
+        }
+        float surface_mix54=polished54?1.:.28;
         c*=mix(.55+.87*wood.r,.39+1.23*wood.r,surface_mix54);
         rough=mix(clamp(.36+.55*wood.g,.51,.81),clamp(wood.g,.37,.76),surface_mix54);
 		vec3 t=axis.y>.65?vec3(0.,0.,1.):vec3(0.,1.,0.);
@@ -88,12 +92,28 @@ void fragment(){
         vec3 yarn=linen_surface54(cloth_uv,atelier_texture_bias);
         vec3 yarn_d=vec3(yarn.g-.5,seat?0.:yarn.b-.5,seat?yarn.b-.5:0.);
         NORMAL=normalize(NORMAL+.43*mat3(VIEW_MATRIX)*yarn_d);
-        c*=.81+.40*yarn.r;
+        c*=.76+.49*yarn.r;
+        if(kind==72.){
+            float hem67=1.-smoothstep(.003,.009,abs(p.y-.976));
+            c=mix(c,vec3(.94,.78,.50),.75*hem67);
+        }
         if(kind==71.){c=mix(c,vec3(c.g*.92,c.g*1.04,c.g*.79),.60);}
         rough=.91; METALLIC=0.; SPECULAR=.20;
     }else if(kind==73.){
         // Bound hems, welt and chair stitching are yarn, never chrome.
         rough=.90; METALLIC=0.; SPECULAR=.20;
+    }else if(kind==81. || kind==82.){
+        float variant=kind-81.;
+        vec2 coords=vec2((p.z+(variant==0.?1.36:.73))/.55,(p.y-1.60)/.71)+.5;
+        c=print67(coords,variant,p.x> -3.)*(.97+.06*noise);
+        rough=.93;SPECULAR=.11;
+    }else if((kind==7. || kind==8.) && bedding67(p)){
+        vec3 yarn=linen_surface54(q,atelier_texture_bias);
+        vec3 slope;
+        quilt67(p,axis,COLOR.rgb,yarn,kind,c,rough,slope);
+        vec3 micro=axis.y>.65?vec3(yarn.g-.5,0.,yarn.b-.5):vec3(0.,yarn.g-.5,yarn.b-.5);
+        NORMAL=normalize(NORMAL+mat3(VIEW_MATRIX)*(slope+.50*micro));
+        METALLIC=0.;SPECULAR=.14;
     }else if(kind==7.){
         // Preserve the established treatment of ceramic tiles, oak back, etc.
         rough=.39; SPECULAR=.36;
@@ -101,7 +121,7 @@ void fragment(){
         rough=.19; METALLIC=.43; SPECULAR=.5;
         c=mix(c,vec3(.60,.71,.74),smoothstep(.15,.92,abs(normalize(NORMAL).y))*.6);
         EMISSION=c*.12;
-	}else if(kind==0. && sunset54>.001 && p.x>.713 && p.x<2.613 && p.z< -2.146 && p.z> -2.206 && p.y>.923 && p.y<1.58){
+	}else if(kind==0. && p.x>.713 && p.x<2.613 && p.z< -2.146 && p.z> -2.206 && p.y>.923 && p.y<1.58){
         // Exactly the 11x4 original bevelled wall tiles; positions in metres.
         // Undulating enamel over ceramic with a subtle darker shoulder in the
         // modeled bevel. Keep the actual 3-mm joints rather than drawing a grid.
@@ -110,10 +130,11 @@ void fragment(){
         float shoulder=smoothstep(.002,.009,min(d.x,d.y));
         float old_luma=dot(c,vec3(.30,.59,.11));
         vec3 ceramic54=vec3(.81,.784,.715)*(.91+.15*old_luma)*(.91+.09*shoulder)*(.975+.04*noise);
-        if(sunset54<.999){c*=.93+.09*noise+.035*texture(grain,q*.87,atelier_texture_bias).r;}
-        c=mix(c,ceramic54,sunset54);
-        rough=mix(.79,.29+.13*noise+(1.-shoulder)*.14,sunset54);
-        SPECULAR=mix(.50,.43,sunset54);
+        float shift67=fract(dot(floor(st),vec2(.618,.417)));
+        c=ceramic54*mix(vec3(.72,.89,.86),vec3(1.,1.,.96),shift67);
+        c*=.81+.19*shoulder;
+        rough=.30+.12*noise+.21*(1.-shoulder);
+        SPECULAR=.38;
     }else{ c*=.93+.09*noise+.035*texture(grain,q*.87,atelier_texture_bias).r; }
 	float outer=min(min(4.79-abs(p.x),p.z+2.20),4.03-p.z);
 	if(p.y<.043){
@@ -133,12 +154,13 @@ void fragment(){
 	float windowstripe=1.-smoothstep(.60,1.01,abs(p.x+.36-(p.z+2.19)*.36));
 	float bedlight=(1.-smoothstep(.65,1.10,abs(p.x+3.37-(p.z+2.19)*.36)));
 	float sunlight=(windowstripe+bedlight)*windowwall;
-	c*=vec3(1.)+vec3(.10,.066,.027)*sunlight*(1.-night);
-	if(sunset54>.001){
+	c*=vec3(1.)+vec3(.10,.066,.027)*(1.-day_window64)*sunlight*(1.-night);
+	if(sunset54>.001 || day_window64>.001){
 		vec3 baked_emission=vec3(0.);
 		read_sunset54(normalize(world_normal),p,kind,c,baked_emission);
 		EMISSION+=baked_emission;
 	}
+	if(kind==2.)c=panel67(p,axis,c,noise);
 	ALBEDO=c*.93;
 	ROUGHNESS=rough;
 }

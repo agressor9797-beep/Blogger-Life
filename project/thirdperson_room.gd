@@ -99,6 +99,24 @@ func _ready() -> void:
 	_furnished_room()
 	_build_floor()
 	_build_shell()
+	# Paired prints in shallow oak frames, incorporated in existing opaque batches.
+	for side67 in 2:
+		var wall67:float=-4.78 if side67==0 else -1.36
+		for i67 in 2:
+			var z67:float=-1.36+.63*i67
+			_box(Vector3(wall67+.009,1.60,z67),Vector3(.021,.76,.60),"walnut")
+			_paint_box("shell",Vector3(wall67+.021,1.60,z67),Vector3(.004,.71,.55),Color.WHITE,81+i67)
+	# Compact spice shelf above the free end of the splashback.
+	_box(Vector3(2.245,1.688,-2.085),Vector3(.51,.033,.23),"walnut")
+	for k67 in 3:
+		var x67:=2.097+.148*k67
+		var h67:float=[.21,.163,.136][k67]
+		var enamel67:=Color(["305855","e4c992","a85537"][k67])
+		_paint_box("shell",Vector3(x67,1.705+h67*.5,-2.07),Vector3(.119,h67,.134),enamel67,7)
+		_box(Vector3(x67,1.714+h67,-2.07),Vector3(.126,.018,.14),"walnut")
+		_box(Vector3(x67,1.729+h67,-2.07),Vector3(.037,.013,.031),"brass")
+		_paint_box("shell",Vector3(x67,1.71+h67*.55,-2.001),Vector3(.074,.042,.005),Color("f7e6be"),0)
+		_paint_box("shell",Vector3(x67,1.71+h67*.55,-1.997),Vector3(.040,.006,.003),enamel67,0)
 	# Narrow opal diffuser fixed underneath the two existing upper units.
 	# Unified into the existing furniture material/opaque batch, not a light.
 	_paint_box("shell",Vector3(1.33,1.588,-1.815),Vector3(1.15,.011,.029),Color("fff0cf"),10)
@@ -509,7 +527,7 @@ func _desk_fixture() -> void:
 	add_child(_ring)
 	_light.name = "PracticalDeskGlow"
 	_light.position = Vector3(.20,1.27,-1.75)
-	_light.light_color = Color("ffe6bd")
+	_light.light_color = Color("ffcb8b")
 	_light.omni_range = 2.25
 	_light.shadow_enabled = false
 	add_child(_light)
@@ -535,6 +553,10 @@ func set_sunset_weight54(weight: float) -> void:
 		_new_sky54.set_sunset_weight(_sunset54)
 		_new_sky54.set_portal_visible(_portal_visible54)
 	if _exterior: _exterior.visible=not career_cycle and _portal_visible54 and _sunset54<.5
+
+func window_light64(amount:float) -> void:
+	room_material.set_shader_parameter("day_window64",amount)
+	for mat in _variants51: mat.set_shader_parameter("day_window64",amount)
 
 func set_actor_position(at: Vector3) -> void:
 	room_material.set_shader_parameter("one_position",Vector2(at.x,at.z))
@@ -576,7 +598,7 @@ func set_desk_active(on: bool) -> void:
 	_recording = on
 	_ring.visible = on
 	var mix_night:=_phase_night if career_cycle else float(_evening)
-	_light.light_energy=lerpf(.72,.79,mix_night) if on else lerpf(.14,.30,mix_night)
+	_light.light_energy=lerpf(.82,1.12,mix_night) if on else lerpf(.10,.59,mix_night)
 
 
 func set_render_quality(lighting: int, detail: int) -> void:

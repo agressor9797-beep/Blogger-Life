@@ -30,8 +30,8 @@ vec3 skin_window55(vec3 pigment,vec3 normal,vec3 view_ray,vec3 up_view,vec4 pane
     float up=dot(n,up_view);
     // Diffuse sky fill on broad planes, warm parquet in downward facing planes.
     // Pigment scales the bounce so deep skin tones remain distinct.
-    vec3 diffuse=pigment*(vec3(.43,.328,.277)
-        +vec3(.56,.350,.213)*t.x+vec3(.19,.084,.036)*max(-up,0.));
-    vec3 forward_scatter=(vec3(.61,.319,.161)*(.32+.68*pigment.r))*t.y;
+    vec3 diffuse=pigment*(vec3(.40,.262,.234)
+        +vec3(.56,.350,.213)*t.x+vec3(.36,.146,.069)*max(-up,0.));
+    vec3 forward_scatter=(vec3(.89,.375,.145)*(.32+.68*pigment.r))*t.y;
     return (diffuse+forward_scatter)*pane.w;
 }

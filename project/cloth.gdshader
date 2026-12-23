@@ -17,8 +17,12 @@ uniform int cloth_profile=0;
 uniform vec2 material_scale=vec2(1.);
 uniform sampler2D swatch:repeat_enable,filter_linear_mipmap_anisotropic;
 
+#include "res://sunset_rim54.gdshaderinc"
+global uniform float atelier_sun68;
 varying float fold;
 void vertex(){
+ window55=vec4(0.);
+ if(atelier_sun68>.001)window55=sample_window55((MODEL_MATRIX*vec4(VERTEX,1.)).xyz,mat3(VIEW_MATRIX));
  float x=UV2.x;
  float y=UV2.y;
  fold=0.;
@@ -70,7 +74,8 @@ void fragment(){
   if(textile==4){
    float selvedge=abs(UV.x-.5);
    shade*=1.04+.26*(wash-.5)+.07*sin(31.*UV.y+3.*wash)-.24*(1.-smoothstep(.0,.072,selvedge));
-   shade+=.09*sin(950.*(UV.x+.43*UV.y))*(1.-smoothstep(.6,3.,fwidth(UV.x)*950.));
+   float warp66=950.*(UV.x+.43*UV.y);
+   shade+=.105*sin(warp66)*(1.-smoothstep(.7,2.95,fwidth(warp66)));
   }
   bump=.43;
  }else if(textile==5 || textile==6){
@@ -141,7 +146,18 @@ void fragment(){
    NORMAL_MAP_DEPTH=cloth_profile==8?.39:.42;
    ROUGHNESS=clamp(.855+.06*coverage-.035*fold,.77,.93);
    SPECULAR=cloth_profile==8?.165:.143;
-   RIM=.065;
+   // Cloth relief at two scales. Preserve the filtered yarn atlas at close range.
+   if(!footwear){
+    float phase66=cloth_profile==8?dot(xy,vec2(4.,2.)):xy.x*(cloth_profile==9?3.:6.);
+    float relief66=cos(phase66*6.283185)*(1.-smoothstep(.13,.5,fwidth(phase66)));
+    float fiber66=cloth_profile==9?.105:(cloth_profile==8?.049:.018);
+    ALBEDO*=1.+fiber66*relief66+.095*coverage;
+    NORMAL_MAP.rg+=(micro.rg-.5)*.14+vec2(.065,-.035)*relief66;
+    ROUGHNESS-=.045*relief66+(cloth_profile==8?.09:.028);
+    SPECULAR=cloth_profile==8?.214:.174;
+    RIM=cloth_profile==8?.053:.062;
+    RIM_TINT=.75;
+   }else{ RIM=.065; }
   }else if(cloth_profile==2){
    // Matte moulded EVA does not inherit jersey AO/weave, nor leather pores.
    ALBEDO=dye*(.79+.060*coverage);
@@ -159,6 +175,13 @@ void fragment(){
    NORMAL_MAP=n;NORMAL_MAP_DEPTH=.21;
    ROUGHNESS=clamp(.47+.198*orm.g-.025*fold,.48,.72);
    SPECULAR=.265;RIM=.015;METALLIC=0.;
+   if(!footwear){
+    // Retain broad highlights on the jacket with a broken pore-scale reflection.
+    NORMAL_MAP_DEPTH=.32;
+    ROUGHNESS=clamp(.315+.225*orm.g+.09*(weave.a-.5)-.034*fold,.35,.60);
+    SPECULAR=.315;
+    ALBEDO*=.955+.12*(weave.a-.5);
+   }
   }else if(cloth_profile==5){
    // Hardware is its own opaque metal, never stamped with cotton/jersey AO.
    ALBEDO=dye*(.86+.031*coverage);NORMAL_MAP=micro.rgb;NORMAL_MAP_DEPTH=.13;AO=1.;
@@ -172,5 +195,9 @@ void fragment(){
    ALBEDO=dye*(.96+.04*(orm.r-.5));NORMAL_MAP=vec3(.5,.5,1.);NORMAL_MAP_DEPTH=0.;
    METALLIC=0.;ROUGHNESS=.33;SPECULAR=.39;AO=1.;RIM=.015;
   }
+ }
+ if(atelier_sun68>.001){
+  vec3 t68=light_terms55(normalize(NORMAL),VIEW,window55.xyz);
+  EMISSION+=atelier_sun68*window55.w*(ALBEDO*vec3(.36,.173,.079)*t68.x+vec3(.28,.132,.061)*t68.y);
  }
 }
