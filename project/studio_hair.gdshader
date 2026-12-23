@@ -14,17 +14,27 @@ uniform vec3 guide[66];
 uniform vec4 garment;
 uniform mat4 head_in_chest;
 uniform mat4 chest_pose;
-// Same four guide reads as #62, now also returning the exact segment
-// derivative and cross-lane delta. No texture fetch or extra mesh pass.
+// Interpolate guide displacements and their derivatives together. Endpoints
+// extrapolate along the terminal segment and never cross into the next lane.
+vec3 curve73(int i,int seg,float v,out vec3 slope){
+ vec3 a=guide[i],b=guide[i+1];
+ vec3 m0=seg==0?b-a:.5*(b-guide[i-1]);
+ vec3 m1=seg==4?b-a:.5*(guide[i+2]-a);
+ vec3 c=3.*(b-a)-2.*m0-m1;
+ vec3 d=m0+m1-2.*(b-a);
+ slope=m0+v*(2.*c+3.*v*d);
+ return a+v*(m0+v*(c+v*d));
+}
 vec3 strand63(float lane,float row,out vec3 du,out vec3 dl){
- float segment=min(4.,floor(row));
- int a=int(floor(lane))*6+int(segment);
- float v=row-segment;float w=fract(lane);
- // Soft transition between adjacent lateral guides.
+ int seg=min(4,int(floor(row)));
+ int a=int(floor(lane))*6+seg;
+ float v=row-float(seg),w=fract(lane);
+ vec3 da,db;
+ vec3 first=curve73(a,seg,v,da);
+ vec3 second=curve73(a+6,seg,v,db);
+ dl=(second-first)*(6.*w*(1.-w));
  w=w*w*(3.-2.*w);
- vec3 a0=guide[a],a1=guide[a+1],b0=guide[a+6],b1=guide[a+7];
- vec3 first=mix(a0,a1,v),second=mix(b0,b1,v);
- du=5.*mix(a1-a0,b1-b0,w);dl=(second-first)*(6.*fract(lane)*(1.-fract(lane)));
+ du=5.*mix(da,db,w);
  return mix(first,second,w);
 }
 
@@ -77,14 +87,23 @@ void vertex(){
   vec3 deriv_u,deriv_lane;
   vec3 raw=strand63(lane,u*5.,deriv_u,deriv_lane);
   float mask=smoothstep(.0,.24,u);
-  p+=raw*mask;
+  // Spread the loose ends and bias each lock by its stable atlas key.
+  float bundle=fract(UV2.x)-.5;
+  float loose=tail?.65:(front?.30:1.);
+  float fan=loose*(.054*VERTEX.x+.012*bundle);
+  float depth=loose*(.011+.012*bundle)*(front?-1.:1.);
+  vec3 volume=vec3(fan,0.,-depth);
+  float fullness=f*(1.55-.85*u);
+  p+=raw*mask+volume*fullness;
   float nu=clamp(u/.24,0.,1.);
   delta_u=deriv_u*mask+raw*(6.*nu*(1.-nu)/.24);
   delta_u+=6.*u*(1.-u)*vec3(VERTEX.x*width*density*.62,length_delta*scale,0.);
+  delta_u+=volume*(6.*u*(1.-u)*(1.55-.85*u)-.85*f);
   float sx=clamp((abs(VERTEX.x)-.072)/.038,0.,1.);
   float d_lane_x=front?.999*6.*sx*(1.-sx)/.038:
    ((3.+VERTEX.x*18.>0. && 3.+VERTEX.x*18.<5.999)?18.:0.);
   if(!tail)delta_x=mask*deriv_lane*d_lane_x;
+  delta_x.x+=.054*loose*fullness;
   if(zone==2 && style!=2){
    float hood=smoothstep(.15,.18,garment.x);
    p.z-=hood*.014*(1.-smoothstep(1.39,1.47,base))*(1.-smoothstep(.0,.24,1.38-base));
@@ -137,17 +156,19 @@ void fragment(){
  // Fiber atlas: bundled pigment (R), signed cross-fibre slope (G), shaft
  // thickness (B). One mip-filtered fetch, fixed to the authored lock coordinates.
  vec3 fiber=texture(fibers,vec2(UV.x*.38+seed,UV.y),atelier_texture_bias).rgb;
- shaft_mask=fiber.b;
- shift_mask=fiber.g-.5;
+ // Pigment and cuticle variation stay glued to the lock through motion.
+ float ribbon=sin(17.*UV.x+12.*seed+1.6*sin(5.*UV.y+seed*6.));
+ shaft_mask=fiber.b*(1.+.18*ribbon);
+ shift_mask=fiber.g-.5+.38*(seed-.5)+.22*ribbon;
  vec3 natural=OUTPUT_IS_SRGB?vec3(.365,.244,.193):vec3(.110,.048,.031);
  vec3 base_dye=natural*tint;
  if(style==0 && min(tint.r,min(tint.g,tint.b))<.998)base_dye=tint*.78;
  vec3 color=mix(base_dye,tips*.62,locks.w*gradient);
- float shadow=1.-(.14+locks.z)*(1.-smoothstep(.0,.36,UV.y));
- ALBEDO=color*shadow*(.87+.22*seed)*(.52+.96*fiber.r);
+ float shadow=1.-(.205+locks.z)*(1.-smoothstep(.0,.36,UV.y));
+ ALBEDO=color*shadow*(.84+.34*seed)*(.40+1.26*fiber.r)*(1.+.075*ribbon);
  ALBEDO*=mix(vec3(.955,.94,.93),vec3(1.055,1.035,1.015),fiber.b);
  if(UV2.x>5.)ALBEDO=vec3(.065,.033,.039);
- NORMAL=normalize(NORMAL+.29*(fiber.g-.5)*TANGENT);
+ NORMAL=normalize(NORMAL+.34*(fiber.g-.5)*TANGENT);
  if(room_rim54>.001 && UV2.x<5.){
   vec3 n=normalize(NORMAL);
   vec3 envelope=normalize(mix(outer_lock_n55,n,.24));
@@ -160,7 +181,7 @@ void fragment(){
   sheen*=sheen; sheen*=sheen; sheen*=sheen;
   vec3 body=ALBEDO*(vec3(.18,.115,.095)+vec3(.99,.53,.27)*t.x);
   float mask_f=.39+.61*fiber.b;
-  vec3 shaft=vec3(.40,.158,.061)*t.z*sheen*(.35+.65*fiber.r);
+  vec3 shaft=vec3(.48,.195,.078)*t.z*sheen*(.35+.65*fiber.r);
   vec3 edge=vec3(1.12,.501,.177)*t.y;
   EMISSION=room_rim54*window55.w*(body+mask_f*(shaft+edge));
  }
@@ -182,6 +203,6 @@ void light(){
  float primary=pow(max(0.,1.-a*a),37.);
  float secondary=pow(max(0.,1.-b*b),12.);
  DIFFUSE_LIGHT+=ALBEDO*LIGHT_COLOR*ATTENUATION*(nl*.87+.13)/PI;
- SPECULAR_LIGHT+=LIGHT_COLOR*ATTENUATION*nl*(.056*primary+
-  vec3(.042,.029,.019)*secondary)*(.49+.94*shaft_mask);
+ SPECULAR_LIGHT+=LIGHT_COLOR*ATTENUATION*nl*(.079*primary+
+  vec3(.056,.036,.023)*secondary)*(.49+.94*shaft_mask);
 }

@@ -17,6 +17,9 @@ var shifts=PackedVector3Array()
 var segment_lengths=PackedFloat64Array()
 var restoring_gains=PackedFloat64Array()
 var guide_radii=PackedFloat64Array()
+var retention=PackedFloat32Array()
+var frame_origin=Vector3.ZERO
+var last_origin=Vector3.ZERO
 var accumulator=0.
 var last_head=Transform3D.IDENTITY
 var last_chest=Transform3D.IDENTITY
@@ -42,7 +45,7 @@ func install(rig,mat):
  head_bind=rig.get_bone_global_rest(head_index).affine_inverse()
  chest_bind=rig.get_bone_global_rest(chest_index).affine_inverse()
  for buffer in [points,previous,rest,shifts]:buffer.resize(COUNT)
- segment_lengths.resize(COUNT);restoring_gains.resize(COUNT);guide_radii.resize(COUNT)
+ retention.resize(COUNT);segment_lengths.resize(COUNT);restoring_gains.resize(COUNT);guide_radii.resize(COUNT)
 
 func configure(state):
  # Style, body fit and collars are the only inputs used to rebuild guides.
@@ -51,7 +54,7 @@ func configure(state):
  for key in FIT_KEYS:sig.append(int(state.get(key,0)))
  if sig==last_fit_input:return
  last_fit_input=sig
- if style!=state.hair:ready=false
+ ready=false # new guide lengths must not inherit old velocities
  var old_fit=fit
  style=state.hair
  material.set_shader_parameter("style",style)
@@ -119,8 +122,14 @@ func configure(state):
    if row>0:
     segment_lengths[index]=rest[index].distance_to(rest[index-1])
     var rate=(135. if front else STIFFNESS[style])/length_scale
-    restoring_gains[index]=rate*(1.+1.8/row)
-    guide_radii[index]=(.008 if front else .014)*row*length_scale
+    # Outer locks are freer than the centre. Stable differences per bundle,
+    # independent of frame rate, with shorter styles kept close to the head.
+    var freedom:float=(.46 if outer else .22) if front else absf(spread)
+    var flex:float=[1.,1.16,.45,.95,.12][style]
+    var variation:float=sin(2.4*lane+.7)*.09
+    restoring_gains[index]=rate*(1.+2.8/row)*(1.+variation-.19*freedom-.29*u*flex)
+    retention[index]=clampf(.855+.065*u*flex+.018*freedom-.023*variation-(.026 if front else 0.),.82,.946)
+    guide_radii[index]=(.008 if front else .014)*row*length_scale*(1.+u*flex*(.24+.26*freedom))
 
 # Conservative depth envelope in the bind pose of Chest, in metres.
 # The same profiles in the vertex shader catch gaps between guides.
@@ -141,7 +150,10 @@ func resolve(p:Vector3,front:bool):
  if abs(p.z-z)>.00001:contacts+=1
  return p
 
-func advance(head:Transform3D,chest:Transform3D):
+func advance(head:Transform3D,chest:Transform3D,origin:=Vector3.ZERO):
+ # Damping relative to the translating body avoids wind at constant speed.
+ var travel=origin-frame_origin
+ frame_origin=origin
  var local=chest.affine_inverse()
  for lane in LANES:
   var first=lane*ROWS
@@ -151,12 +163,18 @@ func advance(head:Transform3D,chest:Transform3D):
    var i=first+row
    var target=head*rest[i]
    var p=points[i]
-   var velocity=(p-previous[i])*(.873 if front else .905)
+   var velocity=travel+(p-previous[i]-travel)*retention[i]
    previous[i]=p
-   var restoring=(target-p)*restoring_gains[i]
+   var parent_offset=points[i-1]-head*rest[i-1]
+   var restoring=(target-p+parent_offset*.27)*restoring_gains[i]
    p+=velocity+(restoring+Vector3.DOWN*1.8)*STEP*STEP
    # Limit strain during fast swipes. Keep the roots rigid.
-   p=target+(p-target).limit_length(guide_radii[i])
+   var offset=p-target
+   var radius=guide_radii[i]
+   var distance=offset.length()
+   if distance>radius*.78:
+    var excess=distance-radius*.78
+    p=target+offset*((radius*.78+excess/(1.+excess/(radius*.22)))/distance)
    var axis=p-points[i-1]
    if axis.length_squared()>.0000001:
     p=p.lerp(points[i-1]+axis.normalized()*segment_lengths[i],.84)
@@ -181,11 +199,14 @@ func update(rig,spin,dt,simulate:=true):
  if _diagnostic_rigid:
   _diagnostic_rigid=false
   ready=false # resume from this current pose rather than an old world-space spring
- var turn=Transform3D(Basis(Vector3.UP,spin),Vector3.ZERO)
+ var origin:Vector3=rig.global_position if rig.is_inside_tree() else Vector3.ZERO
+ origin.y=0.
+ var turn=Transform3D(Basis(Vector3.UP,spin),origin*.61)
  var head=turn*head_pose
  var chest=turn*chest_pose
  contacts=0
- if not ready or dt>.15:
+ if not ready or dt>.15 or last_origin.distance_squared_to(turn.origin)>.0625:
+  frame_origin=turn.origin
   for i in COUNT:
    points[i]=head*rest[i]
    previous[i]=points[i]
@@ -193,13 +214,14 @@ func update(rig,spin,dt,simulate:=true):
   last_chest=chest
   accumulator=0.
   ready=true
-  advance(head,chest)
+  advance(head,chest,turn.origin)
  else:
   accumulator+=dt
   while accumulator>=STEP:
    accumulator-=STEP
    var t=clamp(1.-accumulator/dt,0.,1.)
-   advance(last_head.interpolate_with(head,t),last_chest.interpolate_with(chest,t))
+   advance(last_head.interpolate_with(head,t),last_chest.interpolate_with(chest,t),last_origin.lerp(turn.origin,t))
+ last_origin=turn.origin
  last_head=head
  last_chest=chest
  # Predict the remainder of this render frame without advancing the

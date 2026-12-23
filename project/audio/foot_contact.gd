@@ -16,6 +16,10 @@ var _rug: MeshInstance3D
 var _feet := PackedInt32Array([-1, -1])
 var _inverse_rest := [Basis.IDENTITY,Basis.IDENTITY]
 var last_side := -1
+var _since71:=1.
+var _speed71:=0.
+var _interval71:=1./60.
+var _landing71:=Vector2.ZERO
 
 func bind(apartment, director) -> void:
     roam = apartment
@@ -35,6 +39,7 @@ func reset() -> void:
     stance_armed[1] = false
     _last_y = Vector2(INF,INF)
     last_side = -1
+    _landing71=Vector2.ZERO
 
 func surface_at(world_point: Vector3) -> String:
     # _rug may swap its actual mesh between daytime and sunset. Test footprint
@@ -67,10 +72,13 @@ func _fallback_point(side: int, shoe: int) -> Vector3:
     return ankle + Vector3(lowest.x, lowest.y * scale_y, lowest.z)
 
 func step(actual_velocity: Vector3, _dt: float, suppressed: bool) -> void:
+    _since71=minf(1.,_since71+maxf(.0,_dt))
     if suppressed or not is_instance_valid(roam) or audio == null or actual_velocity.length_squared() < MIN_MOTION_MPS * MIN_MOTION_MPS:
         reset()
         return
     var stage = roam.stage
+    _speed71=actual_velocity.length()
+    _interval71=maxf(.001,_dt)
     var shoe: int = stage.visible_footwear()
     if shoe != _shoe:
         _shoe = shoe
@@ -93,6 +101,8 @@ func observe(side: int, p: Vector3, confidence: float, shoe: int) -> void:
     var y := p.y
     var prev := _last_y[side]
     _last_y[side] = y
+    if is_finite(prev):
+        _landing71[side]=maxf((prev-y)/_interval71,_landing71[side]*exp(-_interval71*16.))
     if y >= LIFT_M or (confidence >= 0. and confidence < .28 and y >= SHUFFLE_LIFT_M):
         stance_armed[side] = true
     if not stance_armed[side] or y > CONTACT_M or y > prev + .001:
@@ -102,4 +112,10 @@ func observe(side: int, p: Vector3, confidence: float, shoe: int) -> void:
     # the source performer's recorded stance weight rises. Geometry owns impact.
     stance_armed[side] = false
     last_side = side
-    audio.footstep(surface_at(p),"bare" if shoe == 0 else "shoe",p)
+    var style:="bare" if shoe==0 else "shoe"
+    if audio.has_method("footfall71"):
+        audio.footfall71(surface_at(p),style,p,_speed71,_landing71[side],_since71)
+        _since71=0.
+    else:
+        audio.footstep(surface_at(p),style,p)
+    _landing71[side]=0.

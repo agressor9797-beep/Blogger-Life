@@ -14,6 +14,8 @@ var context:="title"
 var return_from:=""
 var owns_pause=false
 var desk_time:=0.0
+var pending70:=""
+var delay70:=0.
 var eat_time:=0.0
 var yawn_time:=10.0
 var is_backgrounded:=false
@@ -93,6 +95,7 @@ func _play():
   director.set_scene("editor")
 
 func bind_room(roam):
+ pending70=""
  active_room=roam
  context="world"
  director.bind_room(roam)
@@ -225,19 +228,47 @@ func cue_world(id:String):
  director.event_at(id,game.stage.pivot.global_position+Vector3.UP*.8)
 
 func pose_changed(old:String,next:String):
- if old in ["desk","rest"] and next not in ["desk","rest"]:cue_world("chair_up")
- if next in ["desk","rest"] and old not in ["desk","rest"]:cue_world("chair_sit")
- if next=="bed":cue_world("cloth")
+ pending70=""
+ if old=="desk":cue_world("chair_up")
+ if old=="rest":cue("sheets")
+ if old=="toilet" and next.is_empty():cue("flush")
+ match next:
+  "desk":pending70="chair_sit";desk_time=.33
+  "rest":pending70="duvet";delay70=.38
+  "bed_enter":pending70="duvet"
+  "bed_exit":pending70="sheets"
+  "shower":cue("spray")
+  "closet":pending70="hanger";delay70=.22
  if next=="fridge":eat_time=.36
 
 func _process(delta):
  if game==null or context!="world" or owns_pause or is_backgrounded or not is_instance_valid(game.roam) or game.roam.suspended:return
  var pose:String=game.last_pose
- if pose=="desk":
+ var acts=game.roam.career_actions
+ # Consume only the current pose's cue, so interruption cancels pending sounds.
+ if not pending70.is_empty() and acts!=null:
+  var ready:=false
+  match pose:
+   "bed_enter":
+    if acts.bed_motion.phase==pose:
+     ready=acts.bed_motion.progress>=(.39 if pending70=="duvet" else .70)
+   "bed_exit":ready=acts.bed_motion.phase==pose and acts.bed_motion.progress<=.86
+   "desk":ready=acts.desk_motion.active() and acts.desk_motion.progress>=.76
+   "rest","closet":
+    delay70-=delta
+    ready=delay70<=0.
+  if ready:
+   cue(pending70)
+   pending70="linen" if pose=="bed_enter" and pending70=="duvet" else ""
+ if pose=="desk" and acts!=null and acts.desk_motion.ready():
   desk_time-=delta
   if desk_time<=0.0:
-   cue_world("key" if randf()<.82 else "mouse")
-   desk_time=randf_range(.27,.79) if game.life.is_busy() else randf_range(.85,1.65)
+   if game.life.is_busy() and randf()<.72:
+    cue("typing")
+    desk_time=randf_range(1.02,1.74)
+   else:
+    cue("key" if randf()<.65 else "mouse")
+    desk_time=randf_range(.53,1.39)
  else:desk_time=.33
  if pose=="fridge":
   eat_time-=delta

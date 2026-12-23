@@ -9,7 +9,10 @@ const MUSIC := {
 const MIX := {"master":"Master","music":"Music","ambient":"Ambience","foley":"SFX","ui":"UI"}
 const DEFAULTS := {"master":.91,"music":.56,"ambient":.78,"foley":.84,"ui":.65}
 # gain before bus, concurrent priority, minimum repeat interval in seconds
+const COUNTS70 := {"duvet":1,"sheets":1,"linen":1,"spray":1,"flush":1,"hanger":1,"typing":5}
 const FX := {
+ "duvet":[-2.,2,.45],"sheets":[-2.,2,.45],"linen":[-7.,2,.45],
+ "spray":[-3.,2,1.],"flush":[-4.,2,1.],"hanger":[-2.,1,.35],"typing":[-5.,1,.53],
  "cloth":[-7.,0,.18],"key":[-7.,0,.055],"mouse":[-5.,0,.06],
  "chair_sit":[-2.,2,.1],"chair_up":[-2.,2,.10],"eat":[-2.,1,.19],"yawn":[-4.,2,.80],
  "closet_open":[-1.,2,.12],"closet_close":[-1.,2,.12],"fridge_open":[-1.,2,.12],"fridge_close":[-1.,2,.12],
@@ -166,7 +169,11 @@ func set_paused(on:bool)->void:
  _hold_voices()
 
 func _hold_voices()->void:
- for v in space:v.stream_paused=sleeping or paused_world
+ for v in space:
+  v.stream_paused=sleeping or paused_world
+  # AudioStreamPlayer3D queues play until the physics tick. Cancel a pending
+  # onset that has no active playback to pause yet.
+  if (sleeping or paused_world) and v.playing and not v.stream_paused:v.stop()
  for v in plane:v.stream_paused=sleeping or (paused_world and v.bus!=&"UI")
  for p in music:p.stream_paused=sleeping
 
@@ -261,7 +268,31 @@ func _clip(stem:String)->AudioStream:
  if sound:samples[stem]=sound
  return sound
 
+var step_bags71:Dictionary={}
+var recent71:Dictionary={}
+func _step_pick71(id:String)->int:
+ var bag:Array=step_bags71.get(id,[])
+ var last:Array=recent71.get(id,[])
+ if bag.is_empty():
+  bag=[1,2,3,4,5]
+  step_bags71[id]=bag
+ # Five distinct takes in each bag. Exclude both recent takes at the seam.
+ var choices:=0
+ var pick:=0
+ for i in bag.size():
+  if bag[i] in last:continue
+  choices+=1
+  if rng.randi_range(1,choices)==1:pick=i
+ var take:int=bag.pop_at(pick)
+ last.append(take)
+ if last.size()>2:last.pop_front()
+ recent71[id]=last
+ previous_variant[id]=take
+ return take
+
 func _variant(id:String,n:int)->int:
+ if n==5 and id.begins_with("step_"):return _step_pick71(id)
+ if n<=1:return 1
  var prev:=int(previous_variant.get(id,0))
  var choice:=rng.randi_range(1,n) if prev<=0 else (posmod(prev-1+rng.randi_range(1,n-1),n)+1)
  previous_variant[id]=choice
@@ -289,15 +320,20 @@ func _fire(stem:String,n:int,at:Vector3,flat:bool,ui:bool,gain:float,importance:
  v.bus=&"UI" if ui else &"SFX"
  v.set_meta("importance",importance);v.set_meta("started",Time.get_ticks_msec())
  v.pitch_scale=rng.randf_range(.986,1.014) if flat else rng.randf_range(.955,1.045)
+ if stem.begins_with("step_"):v.pitch_scale=rng.randf_range(.979,1.021)
  v.volume_db=gain+rng.randf_range(-.8,.4)
  v.stream=clip;v.stream_paused=false;v.play()
 
 func _event_point(id:String)->Vector3:
  var r:=_roam()
  if not is_instance_valid(r):return Vector3.ZERO
+ if id=="spray":return r.to_global(Vector3(4.32,1.44,1.97))
+ if id=="flush":return r.to_global(Vector3(3.013,.55,3.53))
+ if id in ["duvet","sheets","linen"]:return r.to_global(Vector3(-3.06,.72,-.84))
+ if id=="hanger":return r.to_global(Vector3(-3.81,1.42,1.17))
  if id.begins_with("fridge"):return r.to_global(Vector3(2.93,1.02,-1.69))
  if id.begins_with("closet"):return r.to_global(Vector3(-3.80,1.08,1.15))
- if id in ["key","mouse","pc_on","record_start","record_end"]:return r.to_global(Vector3(-.25,.84,-1.46))
+ if id in ["typing","key","mouse","pc_on","record_start","record_end"]:return r.to_global(Vector3(-.25,.84,-1.46))
  var body:Node3D=r.get("body") as Node3D
  if is_instance_valid(body):return body.global_position+Vector3.UP*(1.56 if id=="yawn" or id=="eat" else .80)
  return r.to_global(Vector3.ZERO)
@@ -313,14 +349,19 @@ func event_at(id:String,at:Vector3)->void:
  last_event[id]=now
  # Dress can take place inside the separate fitting room, which has no roamer.
  var flat:bool=id in FX_2D or (id=="dress" and context=="editor")
- _fire(id,3,at,flat,id=="ui",float(info[0]),int(info[1]))
+ _fire(id,int(COUNTS70.get(id,3)),at,flat,id=="ui",float(info[0]),int(info[1]))
 
 func footstep(surface:String,footwear:String,at:Vector3)->void:
+ footfall71(surface,footwear,at,1.,.35)
+
+func footfall71(surface:String,footwear:String,at:Vector3,speed:float,impact:float,interval:float=1.)->void:
  if not (surface in ["wood","carpet","tile"]) or not (footwear in ["bare","shoe"]):return
  if paused_world or sleeping or not context in ["day","night"] or not is_instance_valid(_roam()):return
- _fire("step_"+surface+"_"+footwear,4,at,false,false,-1. if surface!="carpet" else -2.,2)
+ var energy:=.64*smoothstep(.15,1.3,speed)+.36*smoothstep(.035,.67,impact)
+ var gain:=lerpf(-6.,-.7,energy)-9.*(1.-smoothstep(.07,.23,interval))
+ _fire("step_"+surface+"_"+footwear,5,at,false,false,gain,2)
  # Subordinate textile movement; follows real contact events, never an idle timer.
  cloth_in-=1
  if cloth_in<=0:
   cloth_in=rng.randi_range(5,8)
-  _fire("cloth",3,at+Vector3.UP*.78,false,false,-15.,0)
+  _fire("cloth",3,at+Vector3.UP*.78,false,false,gain-16.,0)
