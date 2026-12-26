@@ -1,0 +1,63 @@
+name: Verify and attach Atelier GPU 90
+on:
+  push:
+    branches: [distribution/atelier90]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify Android and attach to draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cat part-* > Atelier-GPU-90.apk
+          sha256sum -c SHA256.txt
+          gh release upload atelier-v0.9.51-gpu90 Atelier-GPU-90.apk GPU90-Update.zip
+      - name: Verify full sources and include Blender originals
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh release download atelier-v0.9.50-ultra89 -p 'Atelier-Ultra-89-Source.zip' -O base.zip
+          echo 'a7a64a01b1bc70fc95862ee49101bcedb4bec0f0524d2cac2d98e1e0426f8442  base.zip' | sha256sum -c -
+          unzip -q base.zip
+          mv Atelier-Ultra-89 Atelier-GPU-90
+          unzip -q GPU90-Update.zip -d update
+          cp -r update/project/. Atelier-GPU-90/project/
+          cp -r update/qa Atelier-GPU-90/qa/gpu90
+          cp update/GPU90.patch Atelier-GPU-90/
+          cp update/README.md Atelier-GPU-90/README-GPU90-RU.md
+          cp SHA256.txt Atelier-GPU-90/SHA256-90.txt
+          cp release90.md Atelier-GPU-90/README.md
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path("Atelier-GPU-90/project")
+          assert {str(f.relative_to(p)):hashlib.sha256(f.read_bytes()).hexdigest() for f in p.rglob("*") if f.is_file()}==json.load(open("project90.json"))
+          assert len(list(p.parent.rglob("*.blend")))==17
+          print("Verified 1060 Godot files and 17 Blender originals")
+          PY
+          zip -q -1 -r Atelier-GPU-90-Source.zip Atelier-GPU-90
+          unzip -tq Atelier-GPU-90-Source.zip
+          sha256sum Atelier-GPU-90-Source.zip
+          gh release upload atelier-v0.9.51-gpu90 Atelier-GPU-90-Source.zip
+      - name: Publish verified Godot source branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git init -q -b source/0.9.51-gpu90 src
+          cp -r Atelier-GPU-90/{project,README.md,README-GPU90-RU.md,ASSET-LICENSES.md,SHA256-90.txt,core,licenses,tools,tests} src/
+          mkdir src/qa
+          cp -r update/qa src/qa/gpu90
+          cd src
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git add -f .
+          test "$(git ls-files project | wc -l)" -eq 1060
+          git -c user.name='Atelier' -c user.email='agressor9797-beep@users.noreply.github.com' commit -qm 'Atelier GPU 90: Godot 4.5.1 project, motion and rendering optimizations'
+          git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/source/0.9.51-gpu90
