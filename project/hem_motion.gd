@@ -1,4 +1,5 @@
 extends RefCounted
+var core85=ClassDB.instantiate("Motion85") if ClassDB.class_exists("Motion85") and not "--script85" in OS.get_cmdline_user_args() else null
 
 # One coupled ring per Muse skirt. Components are radial travel (m),
 # twist (radians) and lift (m). All forces are evaluated in pivot space.
@@ -68,12 +69,18 @@ func step(stage,dt:float):
   # Compute velocities together so the seam has no preferred direction.
   var count:=ceili(dt*120.)
   var h:=dt/count
-  for sub in count:
-   for i in N:
-    var lap:=folds[(i+1)%N]+folds[(i+N-1)%N]-2.*folds[i]
-    speeds[i]+=((goals[i]-folds[i])*stiffness[i]+lap*77.-speeds[i]*11.8)*h
-   for i in N:
-    folds[i]=(folds[i]+speeds[i]*h).clamp(Vector3(-.018,-.22,-.007),Vector3(.073,.22,.043))
+  if core85!=null:
+   var result=core85.pleats(folds,speeds,goals,stiffness,count,h)
+   if result.is_empty():core85=null
+   else:
+    folds=result[0];speeds=result[1]
+  if core85==null:
+   for sub in count:
+    for i in N:
+     var lap:=folds[(i+1)%N]+folds[(i+N-1)%N]-2.*folds[i]
+     speeds[i]+=((goals[i]-folds[i])*stiffness[i]+lap*77.-speeds[i]*11.8)*h
+    for i in N:
+     folds[i]=(folds[i]+speeds[i]*h).clamp(Vector3(-.018,-.22,-.007),Vector3(.073,.22,.043))
  previous=pos;last_spin=yaw
  thigh_params[0]=l
  thigh_params[1]=left

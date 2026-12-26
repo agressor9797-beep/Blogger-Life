@@ -110,16 +110,28 @@ func support(stage):
 const FINGER_NAMES=["Thumb","Index","Middle","Ring","Little"]
 const FLEX=[.84,1.14,.62]
 const THUMB_FLEX=[.65,.88,.52]
-var finger_keys:Array[String]=[]
+# Per-rig bindings, in the same L/R, digit, segment order as the model.
+var finger_ids:=PackedInt32Array()
+var finger_axes:=PackedVector3Array()
+var finger_rest:Array[Quaternion]=[]
+var arm_ids:=PackedInt32Array()
+var bound_rig_id:=0
 
 func arm(stage,s,t,clearance,breath,move):
- if finger_keys.is_empty():
+ if stage.rig.get_instance_id()!=bound_rig_id:
+  bound_rig_id=stage.rig.get_instance_id()
+  arm_ids.clear();finger_ids.clear();finger_axes.clear();finger_rest.clear()
   for suffix in [".L",".R"]:
+   for bone in ["UpperArm","LowerArm","Elbow","Hand"]:
+    arm_ids.append(stage.rig.find_bone(bone+suffix))
    for digit in FINGER_NAMES:
     for joint in 3:
-     finger_keys.append(digit+str(joint+1)+suffix)
+     var id:int=stage.rig.find_bone(digit+str(joint+1)+suffix)
+     finger_ids.append(id)
+     finger_axes.append((stage.rig.get_bone_global_rest(id).basis.inverse()*Vector3.BACK).normalized())
+     finger_rest.append(stage.rig.get_bone_rest(id).basis.get_rotation_quaternion())
  var finger_index:=0 if s==1 else 15
- var side=".L" if s==1 else ".R"
+ var arm_base:=0 if s==1 else 4
  var reach=phone if s==-1 else 0.
  var brush=tidy if s==1 else 0.
  var stroke=sin((t-6.)*2.65)
@@ -144,17 +156,17 @@ func arm(stage,s,t,clearance,breath,move):
   elbow=elbow.slerp(raised.inverse()*fore,reach)
   wrist=wrist.slerp(fore.inverse()*grip,reach)
  var rig=stage.rig
- stage.apply_joint_rotation(rig.find_bone("UpperArm"+side),upper)
- stage.apply_joint_rotation(rig.find_bone("LowerArm"+side),elbow)
- stage.apply_joint_rotation(rig.find_bone("Elbow"+side),Basis.IDENTITY.slerp(elbow,.5))
- stage.apply_joint_rotation(rig.find_bone("Hand"+side),wrist)
+ stage.apply_joint_rotation(arm_ids[arm_base+0],upper)
+ stage.apply_joint_rotation(arm_ids[arm_base+1],elbow)
+ stage.apply_joint_rotation(arm_ids[arm_base+2],Basis.IDENTITY.slerp(elbow,.5))
+ stage.apply_joint_rotation(arm_ids[arm_base+3],wrist)
  var curl=.143+.022*sin(1.53*t+s)-.065*brush
  for finger in FINGER_NAMES:
-  var amount=curl+free*.027*sin(t*1.12+s+curl*12.)
+  var amount:float
   if finger=="Thumb":amount=.39*curl+reach*(.32+.23*tap)
-  else:amount=lerpf(amount,.06 if finger!="Little" else .21,reach)
+  else:amount=lerpf(curl+free*.027*sin(t*1.12+s+curl*12.),.06 if finger!="Little" else .21,reach)
   var flex=FLEX if finger!="Thumb" else THUMB_FLEX
   for segment in 3:
-   stage.pose(finger_keys[finger_index],Vector3.BACK,-s*amount*flex[segment])
+   rig.set_bone_pose_rotation(finger_ids[finger_index],finger_rest[finger_index]*Quaternion(finger_axes[finger_index],-s*amount*flex[segment]))
    finger_index+=1
   curl+=.036

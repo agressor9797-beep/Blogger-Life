@@ -44,6 +44,10 @@ var batch=preload("res://batch_assets.gd").new()
 var _bath_towel=preload("res://career/bath_towel.gd").new()
 var towel_visible:=false
 const WardrobeMigration=preload("res://career/wardrobe_migration61.gd")
+var neck85:int
+var head85:int
+var chest85:int
+var hips85:int
 func _ready():
  # Keep the ProjectSettings name for old user:// saves, not as the visible title.
  get_window().title="Blogger Life Atelier"
@@ -64,6 +68,10 @@ func _ready():
  var model=load("res://data/one.glb").instantiate()
  pivot.add_child(model)
  rig=model.find_child("Skeleton3D",true,false)
+ neck85=rig.find_bone("Neck")
+ head85=rig.find_bone("Head")
+ chest85=rig.find_bone("Chest")
+ hips85=rig.find_bone("Hips")
  for m in model.find_children("*","MeshInstance3D",true,false):
   var key=str(m.name)
   parts[key]=m
@@ -259,7 +267,7 @@ func follow_focus(head,chest,breath):
  orient(chest,Vector3(lift,.21*chest_focus*free,0.))
  var turn=(head_focus.x-.21*chest_focus)*free
  var tilt=(head_focus.y-lift)*free
- orient(rig.find_bone("Neck"),Vector3(.34*tilt,.37*turn,-.055*turn))
+ orient(neck85,Vector3(.34*tilt,.37*turn,-.055*turn))
  orient(head,Vector3(.66*tilt,.63*turn,-.09*turn))
 
 func animate(dt):
@@ -281,12 +289,12 @@ func animate(dt):
  stance(t,breath,move)
  update_focus(dt)
  pose("Jaw",Vector3.RIGHT,.017*expression.weights.x+.122*expression.mouth_open)
- var head=rig.find_bone("Head")
+ var head=head85
  var nod=-.018*living.walk.stride*living.walk.weight+.31*living.attention+.14*living.tidy+.021*sin(t*1.26)+.046*expression.weights.y-.03*expression.weights.z
  var yaw=.56*living.walk.pelvis+living.walk.look*living.walk.weight-.19*living.attention+.24*living.tidy+.012*sin(t*.83)
  apply_joint_rotation(head,Basis.from_euler(Vector3(nod,yaw,.022*sin(t*.71)+.04*expression.weights.w)))
  pose("Chest",Vector3.RIGHT,-.005*breath+living.walk.lean*living.walk.weight)
- var chest=rig.find_bone("Chest")
+ var chest=chest85
  rig.set_bone_pose_rotation(chest,rig.get_bone_pose_rotation(chest)*Quaternion(Vector3.UP,.034*sin(.49*t+.3)*(1.-.70*living.walk.weight)-1.44*living.walk.pelvis+.022*living.walk.shoulder+living.walk.chest_turn*living.walk.weight))
  if living.walk.data_pose:
   mocap.apply(self)
@@ -295,7 +303,7 @@ func animate(dt):
  follow_focus(head,chest,breath)
  garment_clearance.apply(self)
  if not diagnostic_no_morph_writes50 and (living.walk.weight>0. or morphs.moving):
-  morphs.step_inertia(dt,rig.get_bone_pose_position(rig.find_bone("Hips")).y,living.walk.weight)
+  morphs.step_inertia(dt,rig.get_bone_pose_position(hips85).y,living.walk.weight)
  hem.step(self,dt)
  knit84.step(self,dt)
  living.device.follow(rig,living.phone)

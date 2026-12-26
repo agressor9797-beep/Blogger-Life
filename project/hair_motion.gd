@@ -1,4 +1,5 @@
 extends RefCounted
+var core85=ClassDB.instantiate("Motion85") if ClassDB.class_exists("Motion85") and not "--script85" in OS.get_cmdline_user_args() else null
 
 # Seven guides across the back and an inner/outer pair at each temple.
 # Store particles in world space so turning the model produces real inertia.
@@ -162,6 +163,9 @@ func configure(state,pink_hood_active:bool=false):
     else:
      flare[index]=0.
 
+ if core85!=null:
+  core85.setup_hair(rest,segment_lengths,restoring_gains,guide_radii,retention,flare)
+
 # Conservative depth envelope in the bind pose of Chest, in metres.
 # The same profiles in the vertex shader catch gaps between guides.
 func resolve(p:Vector3,front:bool) -> Vector3:
@@ -206,6 +210,12 @@ func advance(head:Transform3D,chest:Transform3D,origin:=Vector3.ZERO) -> void:
  sweep=lerpf(sweep,omega*omega,1.-exp(-STEP*14.))
  var outward:Vector3=head.basis*Vector3(0.,.042,-.174)*sweep
  var local:=chest.affine_inverse()
+ if core85!=null:
+  var frame=core85.guides(points,previous,head,chest,local,travel,outward,fit,pink_hood_depth,active_lanes,-1.,shifts)
+  if not frame.is_empty():
+   points=frame[0];previous=frame[1];contacts+=frame[2]
+   return
+  core85=null
  for lane in active_lanes:
   var first:int=lane*ROWS
   var preceding_target:Vector3=head*rest[first]
@@ -288,28 +298,32 @@ func update(rig:Skeleton3D,spin:float,dt:float,simulate:=true) -> void:
  var inverse:=head.affine_inverse()
  var local:=chest.affine_inverse()
  var interpolation:float=accumulator/STEP
- for lane in active_lanes:
-  var first:=lane*ROWS
-  var front:=lane>=FRONT and lane<OUTER
-  for i in range(first+1,first+ROWS):
-   var predicted:=points[i]+(points[i]-previous[i])*interpolation
-   var relative:=local*predicted
-   if (relative.z<front_limit if front else relative.z>back_limit):
-    relative=resolve(relative,front)
-   var visible:=chest*relative
-   shifts[i]=inverse*visible-rest[i]
- # Keep the sheet continuous across the back: bound shear around each
- # layer's centre before interpolation; the garment shader runs afterwards.
- if active_lanes==LANES:
-  for row in range(1,ROWS):
-   for layer in 2:
-    var start:=layer*OUTER*ROWS+row
-    var center:=shifts[start+3*ROWS]
-    for lane in 7:
-     if lane==3:continue
-     var i:=start+lane*ROWS
-     var diff:=shifts[i]-center
-     shifts[i]=center+diff*.42+diff.limit_length(.006*row)*.58
+ if core85!=null:
+  var frame=core85.guides(points,previous,inverse,chest,local,Vector3.ZERO,Vector3.ZERO,fit,pink_hood_depth,active_lanes,interpolation,shifts)
+  shifts=frame[0];contacts+=frame[1]
+ else:
+  for lane in active_lanes:
+   var first:=lane*ROWS
+   var front:=lane>=FRONT and lane<OUTER
+   for i in range(first+1,first+ROWS):
+    var predicted:=points[i]+(points[i]-previous[i])*interpolation
+    var relative:=local*predicted
+    if (relative.z<front_limit if front else relative.z>back_limit):
+     relative=resolve(relative,front)
+    var visible:=chest*relative
+    shifts[i]=inverse*visible-rest[i]
+  # Keep the sheet continuous across the back: bound shear around each
+  # layer's centre before interpolation; the garment shader runs afterwards.
+  if active_lanes==LANES:
+   for row in range(1,ROWS):
+    for layer in 2:
+     var start:=layer*OUTER*ROWS+row
+     var center:=shifts[start+3*ROWS]
+     for lane in 7:
+      if lane==3:continue
+      var i:=start+lane*ROWS
+      var diff:=shifts[i]-center
+      shifts[i]=center+diff*.42+diff.limit_length(.006*row)*.58
  material.set_shader_parameter("guide",shifts)
  material.set_shader_parameter("head_in_chest",chest_pose.affine_inverse()*head_pose)
  material.set_shader_parameter("chest_pose",chest_pose)

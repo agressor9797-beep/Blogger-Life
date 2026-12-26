@@ -1,0 +1,14 @@
+Initialize godot-rust (API v4.5.stable.official, runtime v4.5.1.stable.official, safeguards balanced)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+engine 30 physics 60 profile { "fps": 30, "scale": 0.95, "shadows": 1, "textures": 1, "lighting": 1, "aa": 1, "detail": 1, "adaptive_30": true, "diagnostics_enabled": false }
+30 physics n=720 p50=306 p95=694 p99=2235 max=5233
+minute n=24 p50=227 p95=723 p99=878 max=878
+normal n=696 p50=15 p95=33 p99=89 max=7419
+time 26.1501186666671 min 506 idle idle pos (0.38, 0.0, 1.02)
+60 physics n=1440 p50=227 p95=449 p99=796 max=2920
+minute n=24 p50=209 p95=336 p99=366 max=366
+normal n=1416 p50=14 p95=25 p99=90 max=396
+time 51.1501186666657 min 531 idle idle pos (0.38, 0.0, 1.02)
+walk walk pos (0.770762, 0.001506, 1.345635)
+rest idle pos (1.197927, 0.001582, 1.701606) elapsed 3.99999999999977

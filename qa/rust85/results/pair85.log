@@ -1,0 +1,7 @@
+Initialize godot-rust (API v4.5.stable.official, runtime v4.5.1.stable.official, safeguards balanced)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PAIRS 11250 differing frames 9050 max delta 0.00000001707143
+us p50 146 p95 378
+us p50 20 p95 41
+backend <Motion85#-9223372011202411147>

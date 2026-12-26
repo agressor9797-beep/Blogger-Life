@@ -1,4 +1,5 @@
 extends RefCounted
+var core85=ClassDB.instantiate("Motion85") if ClassDB.class_exists("Motion85") and not "--script85" in OS.get_cmdline_user_args() else null
 
 # Torso hem, hood bag, left and right forearm, then left and right hem.
 # Track accelerations in world space so uniform travel produces no drag.
@@ -74,18 +75,24 @@ func step(stage,dt:float):
   var omega:=clampf(angle_difference(last_angle,yaw)/dt,-7.,7.)
   var drag:=1.-exp(-dt*17.)
   var gain:=1. if name=="PinkCozyHoodie" else (.87 if name=="Cloud" else .68)
-  for i in 6:
-   var dv:=((anchors[i]-last[i])/dt-velocity[i])*drag
-   velocity[i]+=dv
-   var force:=(-dv/dt).limit_length(16.)*gain*(.5 if i==1 else (.34 if i==2 or i==3 else .46))
-   var velocity_i:=speed[i]
-   var offset_i:=offset[i]
-   var spring:=float(K[i])
-   for j in n:
-    velocity_i+=(force-offset_i*spring-velocity_i*14.)*h
-    offset_i+=velocity_i*h
-   speed[i]=velocity_i
-   offset[i]=offset_i.limit_length(.028 if i==1 else (.018 if i==2 or i==3 else .04))
+  if core85!=null:
+   var result=core85.fabric(anchors,last,velocity,speed,offset,dt,drag,gain)
+   if result.is_empty():core85=null
+   else:
+    velocity=result[0];speed=result[1];offset=result[2]
+  if core85==null:
+   for i in 6:
+    var dv:=((anchors[i]-last[i])/dt-velocity[i])*drag
+    velocity[i]+=dv
+    var force:=(-dv/dt).limit_length(16.)*gain*(.5 if i==1 else (.34 if i==2 or i==3 else .46))
+    var velocity_i:=speed[i]
+    var offset_i:=offset[i]
+    var spring:=float(K[i])
+    for j in n:
+     velocity_i+=(force-offset_i*spring-velocity_i*14.)*h
+     offset_i+=velocity_i*h
+    speed[i]=velocity_i
+    offset[i]=offset_i.limit_length(.028 if i==1 else (.018 if i==2 or i==3 else .04))
   for j in n:
    twist_speed+=((-omega*.024*gain-twist)*120.-twist_speed*13.)*h
    twist=clampf(twist+twist_speed*h,-.17,.17)

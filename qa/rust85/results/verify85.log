@@ -1,0 +1,18 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS create user://qa_rust85_migration cash 100000 minute 488
+Initialize godot-rust (API v4.5.stable.official, runtime v4.5.1.stable.official, safeguards balanced)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS upgrade user://qa_rust85_migration cash 100023 minute 488
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS readback user://qa_rust85_migration cash 100023 minute 488
+matched assets/knit84.gd
+matched assets/stage.gd
+matched assets/hem_motion.gd
+matched assets/living.gd
+matched assets/hair_motion.gd
+matched lib/arm64-v8a/libatelier85.aarch64-linux-android.so
+matched lib/armeabi-v7a/libatelier85.armv7-linux-androideabi.so
+1c089b0d6e2c1c8233a46e7ebc195547c6003905957e58d543e0c9b8ebe1ed7b  ../shared/downloads/Atelier-85-Rust-Core.apk
