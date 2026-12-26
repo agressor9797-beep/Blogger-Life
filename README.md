@@ -1,11 +1,13 @@
-## Blogger Life Atelier №90 GPU · 0.9.51-gpu90
+Blogger Life Atelier №91 · One
 
-[Скачать APK](https://github.com/agressor9797-beep/Blogger-Life/releases/download/atelier-v0.9.51-gpu90/Atelier-GPU-90.apk) · [Полные исходники Godot и Blender](https://github.com/agressor9797-beep/Blogger-Life/releases/download/atelier-v0.9.51-gpu90/Atelier-GPU-90-Source.zip)
+Обновлены кожа, глаза, веки, брови и ресницы One. Добавлены контактные тени от волос и восьми предметов одежды. В комплекте Hair 2.1 с новой геометрией «Серен», движением прядей при поворотах и учётом положения рук. Сохранены настройки графики №90 GPU и расчёт движения в GDScript.
 
-Тестовая сборка Android на основе №89 Ultra. Убраны невидимые наружные грани квартиры, заранее рассчитаны угловые коэффициенты света от окон. Упрощены расчёты бликов волос и чтение текстур одежды. Динамические тени и физика One сохранены.
+**Android · ARM64 и ARMv7**. Устанавливается отдельно от №90 как Atelier One 91. Для переноса прогресса сохраните код в настройках старой версии, импортируйте его в №91 и проверьте результат перед удалением старой игры.
 
-**Устанавливается отдельно от №89.** Перенесите прогресс кодом через настройки и проверьте его перед удалением предыдущей версии. ARM64 и ARMv7, тестовая подпись v2/v3, пакет com.bloggerlife.atelier.gpu90.test, versionCode 94.
+Godot 4.5.1, тестовая подпись v2/v3, версия 0.9.52-one91, versionCode 95, пакет com.bloggerlife.atelier.one91.test.
 
-В Godot 4.5.1 на Linux проверены 24 пары кадров. В контрольном ракурсе у входа число видимых примитивов снизилось на 3,8%. Проверены 878 записей APK. Фактический FPS и установка на телефоне пока не проверены. Для сравнения используйте «100% · 60 с» при одинаковом сглаживании.
+Проверены подпись, выравнивание APK, целостность ресурсов, старт и повторная загрузка в Godot на Linux. На Android запуск и FPS пока не проверялись.
 
-SHA-256 APK `5291e7e7427079852ae683041178eec2ae56010d89f3893cb9eb814fa16f0f67`
+[Исходники проекта](https://github.com/agressor9797-beep/Blogger-Life/tree/source/0.9.52-one91) · [Скачать APK](https://github.com/agressor9797-beep/Blogger-Life/releases/download/atelier-v0.9.52-one91/Atelier-One-91.apk) · [Полный архив с Blender](https://github.com/agressor9797-beep/Blogger-Life/releases/download/atelier-v0.9.52-one91/Atelier-One-91-Source.zip)
+
+SHA-256 APK `1904639eb31f787eab3050a5f9cae1cd6b673da6f33347802ddbe9e5a6f3c5ad`

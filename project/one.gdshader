@@ -31,6 +31,11 @@ uniform vec4 garment;
 uniform float pink_hood_depth=0.;
 uniform mat4 head_in_chest;
 uniform mat4 chest_pose;
+#include "res://lock_shadow91.gdshaderinc"
+uniform sampler2D wardrobe91:filter_nearest,repeat_disable;
+uniform bool body_table91=false;
+uniform vec4 outfit91a;
+uniform vec4 outfit91b;
 varying vec3 pos;
 float bell(float x){return exp(-x*x);}
 
@@ -68,6 +73,17 @@ vec3 garment_contact(vec3 p,bool front){
 
 void vertex(){
  pos=VERTEX;
+ contact91=0.;
+ if(kind==0 || kind==2)contact91=lock_shadow91(VERTEX);
+ // Only the skinned body receives the two four-channel tables. Shoes,
+ // portrait and extra foot meshes have different vertex numbering.
+ if(body_table91){
+  ivec2 at=ivec2(VERTEX_ID%256,VERTEX_ID/256);
+  vec4 a=texelFetch(wardrobe91,at,0);
+  at.y+=textureSize(wardrobe91,0).y/2;
+  vec4 b=texelFetch(wardrobe91,at,0);
+  contact91=min(1.25,contact91+.87*max(dot(a,outfit91a),dot(b,outfit91b)));
+ }
  if(kind==1){
   bool extra=UV2.x>1.;
   float y=extra?pos.y:UV2.y;
@@ -116,9 +132,53 @@ vec3 sample_face(vec2 p,vec2 fallback,vec2 ddx,vec2 ddy){
  vec2 uv=texture(eye_uv,(p+vec2(100.5,-9.5))/vec2(200.,80.)).rg;
  return textureGrad(tex,uv.x<.05?fallback:uv,ddx,ddy).rgb;
 }
-vec3 expression_color(vec3 base,vec2 p,vec2 original,vec2 ddx,vec2 ddy){
+// All eye detail is anchored in neutral facial millimetres. Fade subpixel
+// strokes before their spacing drops below one display pixel.
+float lash91(vec2 p,vec2 root,vec2 axis,float width,float aa){
+ vec2 d=p-root;
+ float t=clamp(dot(d,axis)/dot(axis,axis),0.,1.);
+ vec2 curve=axis*t+vec2(-.38,-.72)*(4.*t*(1.-t));
+ float r=width*(1.-.94*t);
+ return (1.-smoothstep(max(.0,r-aa),r+aa,length(d-curve)))*(1.-t*t);
+}
+float lashes91(vec2 p,float blink,float pixel){
+ float aa=clamp(.65*pixel,.25,.95);
+ float value=0.;
+ // Six tapered fans along the existing upper lash line. The outer
+ // corners stay anchored as the arc sweeps down during a blink.
+ for(int i=0;i<6;i++){
+  float f=float(i)/5.;
+  float x=54.+f*23.+.52*sin(float(i)*2.6);
+  float d=(x-55.6)/30.8;
+  float arch=sqrt(max(.0,1.-d*d));
+  float y=mix(42.4+16.1*arch+.5*d,43.4-9.4*arch+1.6*d,blink);
+  // Blend from the painted edge to the mobile lid, never below it.
+  y+=smoothstep(.0,.22,blink)*(1.-blink)*(2.1+1.1*arch+1.5*d);
+  vec2 axis=vec2(2.7+f*7.2,mix(10.2-2.7*f,-3.6+f*2.,smoothstep(.30,.86,blink)));
+  value=max(value,lash91(p,vec2(x,y),axis,.63+.35*f,aa));
+ }
+ return value;
+}
+vec3 brows91(vec3 base,vec2 p,float pixel){
+ // Follow the painted arch, retaining the original outline and symmetry.
+ float s=(p.x-23.)/61.;
+ float y=p.y-(80.8-.005*(p.x-48.)*(p.x-48.));
+ float hair=smoothstep(.0,.15,s)*(1.-smoothstep(.72,1.04,s));
+ float stroke=p.x*3.5-y*mix(1.05,5.4,s)+1.2*sin(1.62*p.x+.32*y);
+ float comb=sin(stroke)+.44*sin(stroke*1.41+1.3);
+ float pigment=1.-smoothstep(.24,.50,base.g);
+ float edge=1.-smoothstep(2.2,4.6,abs(y));
+ float clarity=1.-smoothstep(.47,1.08,pixel);
+ vec3 dye=base*vec3(.69,.81,.97)+vec3(.027,.020,.017);
+ dye+=vec3(.112,.081,.066)*(1.-hair);
+ dye*=1.+clarity*(.093*comb+.076*sin(y*3.-p.x*.37));
+ return mix(base,dye,pigment*edge);
+}
+vec3 expression_color(vec3 base,vec2 p,vec2 original,vec2 ddx,vec2 ddy,vec2 facing){
  float x=abs(p.x);
  float y=p.y;
+ float pixel91=clamp(fwidth(p.y),.15,5.);
+ if(y>73. && y<88. && x>20. && x<88.)return brows91(base,vec2(x,y),pixel91);
  if(y>15. && y<72. && x>12. && x<96.){
   float d=(x-50.)/31.;
   float blink=look.z;
@@ -130,44 +190,51 @@ vec3 expression_color(vec3 base,vec2 p,vec2 original,vec2 ddx,vec2 ddy){
   float sy=y;
   vec2 q=p;
   vec3 color=base;
-  float inside=1.-smoothstep(.82,1.,length(vec2(d,(sy-41.)/13.)));
+  float inside=1.-smoothstep(.81,1.,length(vec2((x-51.)/30.,(sy-43.)/17.)));
   vec2 moved=q-look.xy*inside;
   vec3 shifted=sample_face(moved,original,ddx,ddy);
   color=mix(color,shifted,inside*smoothstep(.01,.2,length(look.xy)));
 
   // Catchlights follow the pupil and close with the lid.
-  vec2 pupil=vec2(abs(moved.x)-48.,moved.y-40.);
+  vec2 pupil=vec2(abs(moved.x)-48.,moved.y-42.);
   float opening=inside*(1.-smoothstep(.15,.83,blink));
   float iris_mask=opening*(1.-smoothstep(12.,16.,length(pupil)));
   vec2 glint=vec2(pupil.x*sign(p.x),pupil.y);
-  // Soft rectangular sky reflection, filtered as the face recedes.
-  float pixel65=clamp(fwidth(p.y),.4,4.);
-  vec2 pane65=abs(glint-vec2(-4.3,3.8));
-  float reflection=.93*(1.-smoothstep(.64,2.2+pixel65*.38,length(pane65*vec2(.88,1.))));
-  reflection+=.18*bell(length(pane65)/3.7);
-  reflection+=.48*(1.-smoothstep(.15,1.35,length(glint-vec2(4.,-2.))));
+  // The atlas already has a large studio catchlight. Keep it and
+  // separate the pupil, shaded upper iris and translucent lower arc.
   float radius=length(pupil);
-  float limbus=smoothstep(8.5,11.8,radius)*(1.-smoothstep(11.8,14.,radius));
-  color*=1.-.26*opening*limbus;
-  color+=vec3(.11,.076,.042)*iris_mask*bell((radius-8.)/2.5)*smoothstep(0.,6.,-pupil.y);
-  // Radial detail follows the painted pupil, with a smooth fade at gameplay scale.
-  float ring65=iris_mask*smoothstep(4.,7.,radius)*(1.-smoothstep(10.,13.,radius));
-  float strand65=0.;
-  if(ring65>.001 && pixel65<1.8){
-   float angle65=atan(pupil.y,pupil.x);
-   strand65=(.5*sin(29.*angle65+radius*.33)+.5*sin(43.*angle65-radius*.17))*(1.-smoothstep(.55,1.8,pixel65));
+  float lower91=smoothstep(-1.,10.,-pupil.y);
+  float ring91=smoothstep(4.2,6.6,radius)*(1.-smoothstep(12.,15.,radius));
+  float ink91=1.-smoothstep(.58,.90,color.g);
+  float limbus91=smoothstep(10.,13.,radius)*(1.-smoothstep(13.6,16.,radius));
+  float spoke=0.;
+  if(ring91>.01 && pixel91<1.){
+   float theta=atan(pupil.y,pupil.x);
+   spoke=(sin(32.*theta+.55*radius)+.58*sin(53.*theta-.3*radius))*(1.-smoothstep(.38,1.,pixel91));
   }
-  color*=1.-.17*iris_mask*smoothstep(-1.,8.,pupil.y);
-  color+=ring65*mix(vec3(.092,.055,.022),iris*.115,.54)*(.75+.28*strand65);
-  color*=1.-.30*iris_mask*(1.-smoothstep(3.2,5.6,radius));
-  color+=iris_mask*(vec3(.086,.048,.024)*bell((pupil.y+6.)/3.)+.10*iris*bell((radius-10.)/1.5)*smoothstep(1.,8.,-pupil.y));
+  float shade91=.33*smoothstep(-2.,10.,pupil.y)+.41*limbus91+.33*(1.-smoothstep(4.,6.,radius));
+  color*=1.-iris_mask*ink91*shade91;
+  color+=iris_mask*ring91*vec3(.136,.082,.041)*(.51+.49*lower91+.24*spoke);
+  color+=iris_mask*vec3(.15,.115,.065)*bell((radius-10.)/1.3)*lower91;
+  // Offset the small secondary reflection with corneal orientation,
+  // independent of the iris texture. Keep the primary painted spot.
+  vec2 dome=glint+clamp(facing,vec2(-.8),vec2(.8))*2.2;
+  float reflection=.20*bell(length(glint-vec2(-4.3,3.8))/3.2);
+  reflection+=.29*bell(length((dome-vec2(5.,-6.))*vec2(.6,1.))/1.25);
   // Preserve luminance of the authored amber gradient when choosing a new hue.
   if(min(iris.r,min(iris.g,iris.b))<.99){
    float level65=dot(color,vec3(.45,.44,.11));
    vec3 dye65=iris/max(.01,max(iris.r,max(iris.g,iris.b)));
    color=mix(color,level65*(.22+1.23*dye65),opening*(1.-smoothstep(13.,17.,radius)));
   }
-  color+=iris_mask*vec3(.98,.96,.89)*reflection;
+  // Cool corneal reflection above a warmer iris, masked by the eyelid.
+  color+=iris_mask*(vec3(.94,.97,1.)*reflection+vec3(.045,.065,.102)*bell((pupil.y-5.)/3.5));
+  float rim91=bell((length(dome)-11.1)/.92)*smoothstep(3.,9.,-dome.y);
+  color+=iris_mask*rim91*vec3(.11,.14,.16);
+  color*=1.-.23*opening*smoothstep(42.,54.,sy);
+  // Occlusion at the upper lid, soft wet edge at the lower waterline.
+  float water91=bell((y-(27.+.015*(x-53.)*(x-53.)))/.62);
+  color+=vec3(.11,.091,.080)*water91*bell((x-54.)/17.)*(1.-blink);
   float liner=1.-smoothstep(.3,1.5,abs(sy-(51.-7.*d*d+1.6*d)));
   color=mix(color,vec3(.031,.009,.007),liner*coverage*.10*(1.-blink));
   // Bounds measured in the original face UV lookup, not a circle chosen
@@ -187,14 +254,18 @@ vec3 expression_color(vec3 base,vec2 p,vec2 original,vec2 ddx,vec2 ddy){
    // Source sampling *on* the upper edge creates brown vertical lash streaks.
    vec3 skin_top=sample_face(vec2(p.x,69.),original,ddx,ddy);
    vec3 skin_bottom=sample_face(vec2(p.x,18.),original,ddx,ddy);
-   float upper_fill=smoothstep(upper-aa,upper+aa,y)*(1.-smoothstep(roof+2.,roof+7.,y));
+   float upper_fill=smoothstep(upper-aa,upper+aa,y)*(1.-smoothstep(roof+4.,roof+9.,y));
    float lower_fill=(1.-smoothstep(lower-aa,lower+aa,y))*smoothstep(floor_y-5.,floor_y-1.,y);
-   float strength=smoothstep(.002,.20,blink)*(1.-smoothstep(.95,1.08,abs(ed)));
+   float strength=smoothstep(.002,.20,blink)*(1.-smoothstep(.966,1.07,abs(ed)));
    vec3 lid=mix(skin_bottom,skin_top,smoothstep(floor_y,roof,y));
    float subtone=1.-.08*(1.-smoothstep(0.,5.,abs(y-upper)));
    color=mix(color,lid*subtone,strength*max(upper_fill,lower_fill));
    float lash=(1.-smoothstep(.16,1.0+aa,abs(y-upper)))*smoothstep(.0,.48,arch);
    color=mix(color,vec3(.09,.036,.022),lash*strength*.85);
+  }
+  if(x>50. && y>19. && pixel91<1.55){
+   float lash=lashes91(vec2(x,y),blink,pixel91);
+   color=mix(color,vec3(.053,.020,.027),lash*.86*(1.-smoothstep(.58,1.55,pixel91)));
   }
   return mix(base,color,zone);
  }
@@ -215,7 +286,7 @@ void fragment(){
   c*=vec3(1.+.014*joint,1.-.028*joint,1.-.021*joint);
  }
  vec2 atlas_dx=dFdx(UV),atlas_dy=dFdy(UV);
- if(portrait && pos.z>.04)c=expression_color(c,UV2,UV,atlas_dx,atlas_dy);
+ if(portrait && pos.z>.04)c=expression_color(c,UV2,UV,atlas_dx,atlas_dy,NORMAL.xy);
  vec3 k=tint;
  if(kind==1){
   // Suppress desaturated streaks baked into the rear UV islands.
@@ -264,8 +335,11 @@ void fragment(){
   c=mix(c,vec3(.86,.344,.355),.69*lower65);
   c*=1.-.29*bell(p.x/16.)*bell(seam65/.92);
   c+=vec3(.15,.11,.095)*bell((seam65+3.3)/.93)*bell((p.x-5.)/5.);
-  float brow=bell((p.y-70.+.007*(p.x-47.)*(p.x-47.))/5.)*bell((p.x-48.)/29.);
-  c*=1.-brow*.24;
+  // Temper the baked pink blush without recolouring the lip or eye.
+  float soft91=flush65*smoothstep(.13,.33,c.r-c.g);
+  c=mix(c,vec3(c.r,.52*c.r+.48*c.g,.36*c.r+.64*c.b),.47*soft91);
+  float hairline91=smoothstep(78.,139.,p.y)+.81*smoothstep(72.,108.,p.x)*smoothstep(5.,57.,p.y);
+  c*=1.-.112*min(1.,hairline91);
  }else if(kind==0 && abs(pos.x)>.64){
   vec2 q=vec2(abs(pos.x),-pos.z)*1000.;
   float t=length((q-vec2(719.,43.))/vec2(7.,4.5));
@@ -303,7 +377,8 @@ void fragment(){
  SPECULAR=kind>=2?.16:(kind==1?.135:.285+.22*lip+.14*nail);
  NORMAL_MAP=texture(norm,UV,atelier_texture_bias).rgb;
  if(kind==1 && UV2.x>1.)NORMAL_MAP_DEPTH=0.;
- ROUGHNESS=clamp(texture(roughmap,UV,atelier_texture_bias).g,kind>=2?.72:(kind==1?.67:.51),.95);
+ float rough91=texture(roughmap,UV,atelier_texture_bias).g;
+ ROUGHNESS=clamp(rough91,kind>=2?.72:(kind==1?.67:.51),.95);
  if(kind==2 || kind==3){
   // UV-locked jersey loops and a broader diagonal weave on running shorts.
   vec2 threads66=UV*(kind==2?vec2(355.,276.):vec2(215.,162.));
@@ -329,7 +404,7 @@ void fragment(){
    tzone=.65*bell(f.x/18.)*bell((f.y-18.)/30.)+.40*bell(f.x/42.)*bell((f.y-76.)/19.);
    eye=(1.-smoothstep(.78,1.,length((f-vec2(49.,41.))/vec2(34.,13.))))*(1.-look.z);
   }
-  float local=texture(roughmap,UV,atelier_texture_bias).g;
+  float local=rough91;
   // Fine pore slopes carry no screen-space noise. The rest-space atlas is
   // mipmapped, vanishes naturally at a distance and excludes eyes and hosiery.
   vec3 detail=texture(dermis,UV*(portrait?8.:18.),atelier_texture_bias).rgb;
@@ -351,17 +426,31 @@ void fragment(){
   float fade65=portrait?1.:smoothstep(.11,.29,UV2.y);
   float sky65=clamp(.52+.48*dot(NORMAL,VIEW_MATRIX[1].xyz),0.,1.);
   EMISSION+=ALBEDO*vec3(.169,.128,.116)*bare*fade65*(1.-cavity)*(.54+.46*sky65);
-  SPECULAR*=1.-.19*cavity*bare;
+  // Soft reflected light at grazing angles. Keep skin hue under changing
+  // exposure and avoid boosting painted facial details or covered legs.
+  float wrap91=1.-smoothstep(.12,.84,dot(normalize(NORMAL),VIEW));
+  EMISSION+=ALBEDO*vec3(.112,.075,.069)*bare*wrap91*(1.-cavity)*fade65;
+  NORMAL_MAP_DEPTH*=1.-bare*(portrait?.37:.25);
+  SPECULAR*=1.-.26*cavity*bare;
   NORMAL_MAP_DEPTH*=1.-.27*eye;
   // Subtle warmth in lit skin, with low energy transport only at soft edges.
   // Keep ligature, iris and stocking regions out of that response.
   float tissue=(1.-eye)*(1.-lip)*(1.-nail)*(1.-hose.r);
   float grazing=pow(1.-clamp(dot(normalize(NORMAL),VIEW),0.,1.),2.);
   ALBEDO*=vec3(1.+.018*tissue*grazing,1.-.016*tissue*grazing,1.-.023*tissue*grazing);
+  if(portrait){
+   float lid91=smoothstep(.05,.8,look.z)*(1.-smoothstep(.9,1.19,length((f-vec2(55.,44.))/vec2(33.,21.))));
+   NORMAL_MAP_DEPTH*=1.-lid91;
+   float softlid=lid91*smoothstep(33.,49.,f.y);
+   EMISSION+=ALBEDO*softlid*.15;
+   AO=mix(AO,1.,softlid);
+   NORMAL=normalize(mix(NORMAL,VIEW,.57*softlid));
+  }
   if(room_rim54>.001){
    EMISSION+=room_rim54*tissue*skin_window55(ALBEDO,NORMAL,VIEW,VIEW_MATRIX[1].xyz,window55);
   }
  }
+ ALBEDO*=1.-contact91*vec3(.185,.215,.228);
  ROUGHNESS=mix(ROUGHNESS,.42,nail);
  ROUGHNESS=mix(ROUGHNESS,.32,lip);
  SPECULAR=mix(SPECULAR,.26,max(lip,nail));

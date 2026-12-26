@@ -204,6 +204,7 @@ func apply():
  rehearsal62.dress(self)
  pinkcozy.dress(self)
  kittydreams.dress(self)
+ hair_motion.bind_shadows91(self)
 const SOLE_GEOMETRY=preload("res://sole_profiles.gd")
 var mocap=preload("res://captured_gait.gd").new()
 var joints={}

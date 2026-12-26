@@ -1,0 +1,16 @@
+Initialize godot-rust (API v4.5.stable.official, runtime v4.5.1.stable.official, safeguards balanced)
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+POSE (0.0, 0.002702, 0.0) (1.0, 1.0, 1.0) 0 0 2
+FRAME face 23
+FRAME side 23
+FRAME blue 23
+FRAME blink 23
+FRAME half 23
+FRAME deep 23
+FRAME shirt 23
+FRAME pink 19
+FRAME bun 23

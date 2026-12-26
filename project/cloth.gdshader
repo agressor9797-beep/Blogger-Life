@@ -39,6 +39,7 @@ uniform sampler2D swatch:repeat_enable,filter_linear_mipmap_anisotropic;
 #include "res://sunset_rim54.gdshaderinc"
 global uniform float atelier_sun68;
 varying float fold;
+#include "res://lock_shadow91.gdshaderinc"
 void vertex(){
  window55=vec4(0.);
  if(atelier_sun68>.001)window55=sample_window55((MODEL_MATRIX*vec4(VERTEX,1.)).xyz,mat3(VIEW_MATRIX));
@@ -91,6 +92,7 @@ void vertex(){
   fold=stress*(.68*sin(phase)+.32*sin(phase*1.72+.8));
   VERTEX+=NORMAL*(fold*(cut==4?.0014:.0026)+stress*.0028);
  }
+ contact91=lock_shadow91(VERTEX);
 }
 void fragment(){
  if(!FRONT_FACING) NORMAL=-NORMAL;
@@ -239,4 +241,5 @@ void fragment(){
   vec3 t68=light_terms55(normalize(NORMAL),VIEW,window55.xyz);
   EMISSION+=atelier_sun68*window55.w*(ALBEDO*vec3(.36,.173,.079)*t68.x+vec3(.28,.132,.061)*t68.y);
  }
+ ALBEDO*=1.-.23*contact91;
 }

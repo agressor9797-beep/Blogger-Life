@@ -10,9 +10,11 @@ uniform float roughness;
 uniform float metallic;
 uniform float metallic_specular;
 uniform bool vertex_color_use_as_albedo;
+#include "res://lock_shadow91.gdshaderinc"
 void vertex(){
  vec3 coord=texelFetch(pattern84,ivec2(VERTEX_ID%256,VERTEX_ID/256),0).rgb;
  knit84(VERTEX,NORMAL,TANGENT,BINORMAL,vec3((coord.x-.5)*1.2,coord.y+.65,(coord.z-.5)*.5));
+ contact91=lock_shadow91(VERTEX);
 }
 void fragment(){
  if(!FRONT_FACING)NORMAL=-NORMAL;
@@ -24,4 +26,5 @@ void fragment(){
  AO=orm.r;
  NORMAL_MAP=texture(normal_texture,UV).rgb;
  NORMAL_MAP_DEPTH=normal_scale;
+ ALBEDO*=1.-.23*contact91;
 }
