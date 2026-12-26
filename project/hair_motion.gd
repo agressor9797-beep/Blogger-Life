@@ -7,6 +7,8 @@ extends RefCounted
 const OUTER=11
 const LANES=18
 var active_lanes:=OUTER
+var front_limit:float=1.
+var back_limit:float=-1.
 var sweep:=0.
 var previous_axis:=Vector3.BACK
 var flare:=PackedFloat32Array()
@@ -90,6 +92,10 @@ func configure(state,pink_hood_active:bool=false):
  if fit!=old_fit:ready=false
  material.set_shader_parameter("garment",fit)
  pink_hood_depth=(.181+.022*clampf((float(state.weight)-38.)/62.,0.,1.)) if pink_hood_active else 0.
+ # Conservative bounds of all contact surfaces, including the raised hood.
+ front_limit=maxf(maxf(fit.y,.026)+.011,.067+maxf(0.,fit.z-.21))
+ front_limit=maxf(front_limit,.086+.8*(pink_hood_depth-.181))+.00001
+ back_limit=-maxf(maxf(maxf(fit.w,fit.x)+.014,.132),pink_hood_depth+.006)-.00001
  material.set_shader_parameter("pink_hood_depth",pink_hood_depth)
  for lane in active_lanes:
   var front=lane>=FRONT and lane<OUTER
@@ -160,11 +166,17 @@ func configure(state,pink_hood_active:bool=false):
 # The same profiles in the vertex shader catch gaps between guides.
 func resolve(p:Vector3,front:bool) -> Vector3:
  var y:=p.y
- var width:=1.-smoothstep(fit.z-.015,fit.z+.046,absf(p.x))
+ # Outside this band every collision weight is zero.
+ if y<=.98 or y>=1.47:return p
+ var x:=absf(p.x)
+ if x>=fit.z+.046 and (pink_hood_depth<=0. or x>=.15):return p
+ var width:=1.-smoothstep(fit.z-.015,fit.z+.046,x)
  var active:=width*smoothstep(.98,1.09,y)*(1.-smoothstep(1.39,1.47,y))
  var z:=p.z
  # A soft shoulder cap prevents lateral strands from entering sleeves.
- var shoulder:=smoothstep(.085,.15,absf(p.x))*width*smoothstep(1.235,1.34,y)*(1.-smoothstep(1.365,1.43,y))
+ var shoulder:=0.
+ if x>.085 and y>1.235 and y<1.43:
+  shoulder=smoothstep(.085,.15,x)*width*smoothstep(1.235,1.34,y)*(1.-smoothstep(1.365,1.43,y))
  if front:
   var boundary:=lerpf(fit.y,.026,smoothstep(1.265,1.408,y))
   boundary*=1.-.52*smoothstep(.105,.18,absf(p.x))
@@ -173,11 +185,10 @@ func resolve(p:Vector3,front:bool) -> Vector3:
   var depth:=lerpf(fit.w,fit.x,smoothstep(1.15,1.29,y))-.05*smoothstep(1.36,1.46,y)
   p.z=lerpf(z,minf(z,-maxf(depth+.014,shoulder*.132)),active)
  if pink_hood_depth>0.:
-  var x:=absf(p.x)
-  if front:
+  if front and x>.075 and x<.15 and y>1.30 and y<1.44:
    var collar:=smoothstep(.075,.098,x)*(1.-smoothstep(.12,.15,x))*smoothstep(1.30,1.34,y)*(1.-smoothstep(1.40,1.44,y))
    p.z+=collar*maxf(0.,(.086+.8*(pink_hood_depth-.181))-p.z)
-  else:
+  elif not front and x<.115 and y>1.17 and y<1.40:
    var hood:= (1.-smoothstep(.065,.115,x))*smoothstep(1.17,1.22,y)*(1.-smoothstep(1.34,1.40,y))
    p.z-=hood*maxf(0.,p.z+pink_hood_depth+.006)
  if absf(p.z-z)>.00001:contacts+=1
@@ -200,13 +211,13 @@ func advance(head:Transform3D,chest:Transform3D,origin:=Vector3.ZERO) -> void:
   var preceding_target:Vector3=head*rest[first]
   points[first]=preceding_target
   var front:bool=lane>=FRONT and lane<OUTER
-  for row in range(1,ROWS):
-   var i:int=first+row
+  var parent:=points[first]
+  for i in range(first+1,first+ROWS):
    var target:=head*rest[i]
    var p:=points[i]
    var velocity:=travel+(p-previous[i]-travel)*retention[i]
    previous[i]=p
-   var parent_offset:=points[i-1]-preceding_target
+   var parent_offset:=parent-preceding_target
    preceding_target=target
    var restoring:=(target-p+parent_offset*.27)*restoring_gains[i]
    p+=velocity+(restoring+Vector3.DOWN*1.8+outward*flare[i])*STEP*STEP
@@ -217,13 +228,17 @@ func advance(head:Transform3D,chest:Transform3D,origin:=Vector3.ZERO) -> void:
    if distance>radius*.78:
     var excess:=distance-radius*.78
     p=target+offset*((radius*.78+excess/(1.+excess/(radius*.22)))/distance)
-   var axis:=p-points[i-1]
+   var axis:=p-parent
    if axis.length_squared()>.0000001:
-    p=p.lerp(points[i-1]+axis.normalized()*segment_lengths[i],.84)
-   var corrected:=chest*resolve(local*p,front)
+    p=p.lerp(parent+axis.normalized()*segment_lengths[i],.84)
+   var relative:=local*p
+   if (relative.z<front_limit if front else relative.z>back_limit):
+    relative=resolve(relative,front)
+   var corrected:=chest*relative
    if corrected.distance_squared_to(p)>.000001:
     previous[i]=previous[i].lerp(corrected,.28)
    points[i]=corrected
+   parent=corrected
 
 func update(rig:Skeleton3D,spin:float,dt:float,simulate:=true) -> void:
  var head_pose:=rig.get_bone_global_pose(head_index)*head_bind
@@ -274,20 +289,25 @@ func update(rig:Skeleton3D,spin:float,dt:float,simulate:=true) -> void:
  var local:=chest.affine_inverse()
  var interpolation:float=accumulator/STEP
  for lane in active_lanes:
-  shifts[lane*ROWS]=Vector3.ZERO
-  for row in range(1,ROWS):
-   var i:int=lane*ROWS+row
+  var first:=lane*ROWS
+  var front:=lane>=FRONT and lane<OUTER
+  for i in range(first+1,first+ROWS):
    var predicted:=points[i]+(points[i]-previous[i])*interpolation
-   var visible:=chest*resolve(local*predicted,lane>=FRONT and lane<OUTER)
+   var relative:=local*predicted
+   if (relative.z<front_limit if front else relative.z>back_limit):
+    relative=resolve(relative,front)
+   var visible:=chest*relative
    shifts[i]=inverse*visible-rest[i]
  # Keep the sheet continuous across the back: bound shear around each
  # layer's centre before interpolation; the garment shader runs afterwards.
  if active_lanes==LANES:
   for row in range(1,ROWS):
-   for lane in 7:
-    for base in [0,OUTER]:
-     var i:int=(base+lane)*ROWS+row
-     var center:Vector3=shifts[(base+3)*ROWS+row]
+   for layer in 2:
+    var start:=layer*OUTER*ROWS+row
+    var center:=shifts[start+3*ROWS]
+    for lane in 7:
+     if lane==3:continue
+     var i:=start+lane*ROWS
      var diff:=shifts[i]-center
      shifts[i]=center+diff*.42+diff.limit_length(.006*row)*.58
  material.set_shader_parameter("guide",shifts)

@@ -107,7 +107,18 @@ func support(stage):
   stage.pose("Knee"+side,Vector3.RIGHT,.5*flex)
   stage.apply_joint_rotation(rig.find_bone("Foot"+side),(thigh_world*shin).inverse()*Basis(Vector3.UP,walk.twist[leg])*Basis(Vector3.RIGHT,walk.pitch[leg]))
 
+const FINGER_NAMES=["Thumb","Index","Middle","Ring","Little"]
+const FLEX=[.84,1.14,.62]
+const THUMB_FLEX=[.65,.88,.52]
+var finger_keys:Array[String]=[]
+
 func arm(stage,s,t,clearance,breath,move):
+ if finger_keys.is_empty():
+  for suffix in [".L",".R"]:
+   for digit in FINGER_NAMES:
+    for joint in 3:
+     finger_keys.append(digit+str(joint+1)+suffix)
+ var finger_index:=0 if s==1 else 15
  var side=".L" if s==1 else ".R"
  var reach=phone if s==-1 else 0.
  var brush=tidy if s==1 else 0.
@@ -138,11 +149,12 @@ func arm(stage,s,t,clearance,breath,move):
  stage.apply_joint_rotation(rig.find_bone("Elbow"+side),Basis.IDENTITY.slerp(elbow,.5))
  stage.apply_joint_rotation(rig.find_bone("Hand"+side),wrist)
  var curl=.143+.022*sin(1.53*t+s)-.065*brush
- for finger in ["Thumb","Index","Middle","Ring","Little"]:
+ for finger in FINGER_NAMES:
   var amount=curl+free*.027*sin(t*1.12+s+curl*12.)
   if finger=="Thumb":amount=.39*curl+reach*(.32+.23*tap)
   else:amount=lerpf(amount,.06 if finger!="Little" else .21,reach)
-  var flex=[.84,1.14,.62] if finger!="Thumb" else [.65,.88,.52]
+  var flex=FLEX if finger!="Thumb" else THUMB_FLEX
   for segment in 3:
-   stage.pose(finger+str(segment+1)+side,Vector3.BACK,-s*amount*flex[segment])
+   stage.pose(finger_keys[finger_index],Vector3.BACK,-s*amount*flex[segment])
+   finger_index+=1
   curl+=.036

@@ -270,8 +270,9 @@ func animate(dt):
  var phase=fposmod(t*1.49+.19*sin(.62*t),TAU)/TAU
  var breath=-1.+2.*smoothstep(0.,.39,phase)*(1.-smoothstep(.39,.94,phase))
  var move=sin(t*1.32)
- living.walk.rocker_shoe=visible_footwear()
- living.walk.ground_clearance=.115+(-.0005 if visible_footwear()==0 else .0026)
+ var footwear=visible_footwear()
+ living.walk.rocker_shoe=footwear
+ living.walk.ground_clearance=.115+(-.0005 if footwear==0 else .0026)
  living.walk.advance(self,dt)
  var delta=angle-spin
  spin+=delta*(1.-exp(-10.*dt))

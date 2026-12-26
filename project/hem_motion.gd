@@ -8,6 +8,9 @@ var speeds:=PackedVector3Array()
 var goals:=PackedVector3Array()
 var directions:=PackedVector2Array()
 var stiffness:=PackedFloat32Array()
+var blend:=PackedFloat64Array()
+var fan_factor:=PackedFloat64Array()
+var thigh_params:=PackedVector3Array()
 var active:=false
 var last_spin:=0.
 var previous:=Vector3.ZERO
@@ -19,10 +22,13 @@ var radius:=.093
 var ids:=PackedInt32Array()
 
 func _init():
+ thigh_params.resize(4)
  folds.resize(N);speeds.resize(N);goals.resize(N)
  for i in N:
   var a:=TAU*i/N
   directions.append(Vector2(sin(a),cos(a)))
+  blend.append(smoothstep(-.4,.4,directions[i].x))
+  fan_factor.append(.00125+.00022*cos(6.*TAU*i/N))
   stiffness.append(104.+16.*sin(3.*a+.4)+9.*cos(7.*a))
 
 func step(stage,dt:float):
@@ -53,9 +59,9 @@ func step(stage,dt:float):
   var swing:=Vector2(inertia.x,inertia.z)*.0042
   for i in N:
    var dir:=directions[i]
-   var thigh:=right.lerp(left,smoothstep(-.4,.4,dir.x))
+   var thigh:=right.lerp(left,blend[i])
    var push:=maxf(0.,dir.dot(Vector2(thigh.x,thigh.z))-.018)
-   var fan:=omega*omega*(.00125+.00022*cos(6.*TAU*i/N))
+   var fan:=omega*omega*fan_factor[i]
    var radial:=fan+dir.dot(swing)+.18*push
    var twist:float=-omega*.027+Vector2(dir.y,-dir.x).dot(swing)*2.1
    goals[i]=Vector3(radial,twist,maxf(0.,radial)*.55+.05*push+.00085*inertia.y)
@@ -69,7 +75,12 @@ func step(stage,dt:float):
    for i in N:
     folds[i]=(folds[i]+speeds[i]*h).clamp(Vector3(-.018,-.22,-.007),Vector3(.073,.22,.043))
  previous=pos;last_spin=yaw
+ thigh_params[0]=l
+ thigh_params[1]=left
+ thigh_params[2]=r
+ thigh_params[3]=right
+ var pelvis_params:=Vector4(hip.x,hip.y,hip.z,radius)
  for mat in stage.skirt_materials:
   mat.set_shader_parameter("pleats83",folds)
-  mat.set_shader_parameter("pelvis83",Vector4(hip.x,hip.y,hip.z,radius))
-  mat.set_shader_parameter("thigh83",PackedVector3Array([l,left,r,right]))
+  mat.set_shader_parameter("pelvis83",pelvis_params)
+  mat.set_shader_parameter("thigh83",thigh_params)

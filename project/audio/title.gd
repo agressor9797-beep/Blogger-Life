@@ -70,11 +70,32 @@ class Sleeve extends Control:
 		_lozenge(Vector2(62,34),7,10,CHROME.MINT)
 		_line(Vector2(42,121),Vector2(42,184),CHROME.CORAL,3)
 
+# The opaque sleeve covers the viewport. Only restore a flag we changed.
+var _covered_viewport: Viewport
+
+func _sync_cover() -> void:
+	if is_visible_in_tree():
+		var vp := get_viewport()
+		if not vp.disable_3d:
+			_covered_viewport = vp
+			vp.disable_3d = true
+	else:
+		_restore_viewport()
+
+func _restore_viewport() -> void:
+	if is_instance_valid(_covered_viewport):
+		_covered_viewport.disable_3d = false
+	_covered_viewport = null
+
+func _exit_tree() -> void:
+	_restore_viewport()
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
+	visibility_changed.connect(_sync_cover)
 	var bg := ColorRect.new()
 	bg.color = ATELIER.DEEP
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE

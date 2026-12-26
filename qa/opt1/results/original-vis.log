@@ -1,0 +1,21 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _get_gl_image_and_format (drivers/gles3/storage/texture_storage.cpp:751)
+     GDScript backtrace (most recent call first):
+         [0] run (/workspace/Motion84/Update/qa/title.gd:10)
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _get_gl_image_and_format (drivers/gles3/storage/texture_storage.cpp:751)
+     GDScript backtrace (most recent call first):
+         [0] run (/workspace/Motion84/Update/qa/title.gd:10)
+WARNING: Image format ETC2_RGB8 not supported by hardware, converting to RGBA8.
+     at: _get_gl_image_and_format (drivers/gles3/storage/texture_storage.cpp:751)
+     GDScript backtrace (most recent call first):
+         [0] run (/workspace/Motion84/Update/qa/title.gd:10)
+title disabled=false calls=32
+editor disabled=false calls=32
+again disabled=false calls=32
+cleanup disabled=false
