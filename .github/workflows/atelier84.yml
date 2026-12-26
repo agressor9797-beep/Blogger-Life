@@ -1,0 +1,40 @@
+name: Attach verified Atelier 84 files
+on:
+  push:
+    branches: [distribution/atelier84]
+permissions:
+  contents: write
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0468ea62cf4a74d68837918d92b18844e82e624d
+          path: source
+          persist-credentials: false
+      - name: Verify the build and attach it to the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cat apk-part-* > Atelier-Motion-84.apk
+          sha256sum -c source/SHA256-84.txt
+          gh release upload atelier-v0.9.45-motion84 Atelier-Motion-84.apk
+          gh release download atelier-v0.9.42-mirror81 -p 'Atelier-Mirror-81-Source.zip' -O base.zip
+          echo 'be2265714be38e74a5c1e5f9a2010040e9b9aa0ea3b008fc61a87b025e77380d  base.zip' | sha256sum -c -
+          cp -r source/project clean
+          mkdir -p update/qa
+          cp -r source/qa/motion84 update/qa/
+          cp source/README.md source/README-MOTION84-RU.md source/SHA256-84.txt update/
+          python3 pack.py
+          python3 - <<'PY'
+          import hashlib,zipfile,json
+          with zipfile.ZipFile("Atelier-Motion-84-Source.zip") as z:
+              assert {n:hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist()} == json.load(open("expected.json"))
+          PY
+          sha256sum Atelier-Motion-84-Source.zip
+          gh release upload atelier-v0.9.45-motion84 Atelier-Motion-84-Source.zip
