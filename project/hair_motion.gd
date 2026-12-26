@@ -2,7 +2,14 @@ extends RefCounted
 
 # Seven guides across the back and an inner/outer pair at each temple.
 # Store particles in world space so turning the model produces real inertia.
-const LANES=11
+# First 11 lanes retain the authored layout. Lanes 11..17 are the loose
+# outer layer. Short styles use only the original set.
+const OUTER=11
+const LANES=18
+var active_lanes:=OUTER
+var sweep:=0.
+var previous_axis:=Vector3.BACK
+var flare:=PackedFloat32Array()
 const ROWS=6
 const COUNT=LANES*ROWS
 const STEP=1./90.
@@ -31,6 +38,8 @@ var head_bind:Transform3D
 var chest_bind:Transform3D
 var material:ShaderMaterial
 var fit:=Vector4.ZERO
+# Couture hood contact, active only for the isolated Pink Cozy look.
+var pink_hood_depth:=0.0
 var contacts:=0
 var length_scale:=1.
 
@@ -45,18 +54,21 @@ func install(rig,mat):
  head_bind=rig.get_bone_global_rest(head_index).affine_inverse()
  chest_bind=rig.get_bone_global_rest(chest_index).affine_inverse()
  for buffer in [points,previous,rest,shifts]:buffer.resize(COUNT)
+ flare.resize(COUNT)
  retention.resize(COUNT);segment_lengths.resize(COUNT);restoring_gains.resize(COUNT);guide_radii.resize(COUNT)
 
-func configure(state):
+func configure(state,pink_hood_active:bool=false):
  # Style, body fit and collars are the only inputs used to rebuild guides.
  # Color or another editor edit must not do the same preparation again.
  var sig=PackedInt32Array()
  for key in FIT_KEYS:sig.append(int(state.get(key,0)))
+ sig.append(int(pink_hood_active))
  if sig==last_fit_input:return
  last_fit_input=sig
  ready=false # new guide lengths must not inherit old velocities
  var old_fit=fit
  style=state.hair
+ active_lanes=LANES if style in [0,1,3] else OUTER
  material.set_shader_parameter("style",style)
  var factor=[1.,.75,.31,1.,.16][style]
  length_scale=(1.+(state.length-65)*.0046)*[1.,1.14,.46,1.08,.32][style]
@@ -77,11 +89,13 @@ func configure(state):
  if state.vest==2:fit+=Vector4(.012,.014,.014,.012)
  if fit!=old_fit:ready=false
  material.set_shader_parameter("garment",fit)
- for lane in LANES:
-  var front=lane>=FRONT
+ pink_hood_depth=(.181+.022*clampf((float(state.weight)-38.)/62.,0.,1.)) if pink_hood_active else 0.
+ material.set_shader_parameter("pink_hood_depth",pink_hood_depth)
+ for lane in active_lanes:
+  var front=lane>=FRONT and lane<OUTER
   var side=-1. if lane<9 else 1.
   var outer=lane==7 or lane==10
-  var spread=(lane-3)/3.
+  var spread=(lane%OUTER-3)/3.
   for row in ROWS:
    var u=row/5.
    var y=1.49-u*(.186 if front else .38)
@@ -131,6 +145,17 @@ func configure(state):
     retention[index]=clampf(.855+.065*u*flex+.018*freedom-.023*variation-(.026 if front else 0.),.82,.946)
     guide_radii[index]=(.008 if front else .014)*row*length_scale*(1.+u*flex*(.24+.26*freedom))
 
+    if active_lanes==LANES:
+     var loose:=lane>=OUTER
+     var gain:float=(.22 if front else (1. if loose else .64))*smoothstep(.05,1.,u)
+     # Keep roots stiff. Free ends carry angular momentum for longer.
+     retention[index]=minf(.962,retention[index]+gain*(.029-.008*variation))
+     restoring_gains[index]*=1.-gain*(.38+.12*variation)
+     guide_radii[index]*=1.+gain*(1.55 if style!=1 else 1.18)
+     flare[index]=0. if front else gain*(.79+.21*freedom)
+    else:
+     flare[index]=0.
+
 # Conservative depth envelope in the bind pose of Chest, in metres.
 # The same profiles in the vertex shader catch gaps between guides.
 func resolve(p:Vector3,front:bool) -> Vector3:
@@ -147,6 +172,14 @@ func resolve(p:Vector3,front:bool) -> Vector3:
  else:
   var depth:=lerpf(fit.w,fit.x,smoothstep(1.15,1.29,y))-.05*smoothstep(1.36,1.46,y)
   p.z=lerpf(z,minf(z,-maxf(depth+.014,shoulder*.132)),active)
+ if pink_hood_depth>0.:
+  var x:=absf(p.x)
+  if front:
+   var collar:=smoothstep(.075,.098,x)*(1.-smoothstep(.12,.15,x))*smoothstep(1.30,1.34,y)*(1.-smoothstep(1.40,1.44,y))
+   p.z+=collar*maxf(0.,(.086+.8*(pink_hood_depth-.181))-p.z)
+  else:
+   var hood:= (1.-smoothstep(.065,.115,x))*smoothstep(1.17,1.22,y)*(1.-smoothstep(1.34,1.40,y))
+   p.z-=hood*maxf(0.,p.z+pink_hood_depth+.006)
  if absf(p.z-z)>.00001:contacts+=1
  return p
 
@@ -154,12 +187,19 @@ func advance(head:Transform3D,chest:Transform3D,origin:=Vector3.ZERO) -> void:
  # Damping relative to the translating body avoids wind at constant speed.
  var travel:Vector3=origin-frame_origin
  frame_origin=origin
+ # Low-pass the angular speed of the actual head including torso motion.
+ # A bounded outward force rounds the arc, even through a yaw wrap.
+ var axis_z:=head.basis.z
+ var omega:=minf(8.,axis_z.distance_to(previous_axis)/STEP)
+ previous_axis=axis_z
+ sweep=lerpf(sweep,omega*omega,1.-exp(-STEP*14.))
+ var outward:Vector3=head.basis*Vector3(0.,.042,-.174)*sweep
  var local:=chest.affine_inverse()
- for lane in LANES:
+ for lane in active_lanes:
   var first:int=lane*ROWS
   var preceding_target:Vector3=head*rest[first]
   points[first]=preceding_target
-  var front:bool=lane>=FRONT
+  var front:bool=lane>=FRONT and lane<OUTER
   for row in range(1,ROWS):
    var i:int=first+row
    var target:=head*rest[i]
@@ -169,7 +209,7 @@ func advance(head:Transform3D,chest:Transform3D,origin:=Vector3.ZERO) -> void:
    var parent_offset:=points[i-1]-preceding_target
    preceding_target=target
    var restoring:=(target-p+parent_offset*.27)*restoring_gains[i]
-   p+=velocity+(restoring+Vector3.DOWN*1.8)*STEP*STEP
+   p+=velocity+(restoring+Vector3.DOWN*1.8+outward*flare[i])*STEP*STEP
    # Limit strain during fast swipes. Keep the roots rigid.
    var offset:=p-target
    var radius:=guide_radii[i]
@@ -208,6 +248,8 @@ func update(rig:Skeleton3D,spin:float,dt:float,simulate:=true) -> void:
  var chest:=turn*chest_pose
  contacts=0
  if not ready or dt>.15 or last_origin.distance_squared_to(turn.origin)>.0625:
+  sweep=0.
+  previous_axis=head.basis.z
   frame_origin=turn.origin
   for i in COUNT:
    points[i]=head*rest[i]
@@ -231,13 +273,23 @@ func update(rig:Skeleton3D,spin:float,dt:float,simulate:=true) -> void:
  var inverse:=head.affine_inverse()
  var local:=chest.affine_inverse()
  var interpolation:float=accumulator/STEP
- for lane in LANES:
+ for lane in active_lanes:
   shifts[lane*ROWS]=Vector3.ZERO
   for row in range(1,ROWS):
    var i:int=lane*ROWS+row
    var predicted:=points[i]+(points[i]-previous[i])*interpolation
-   var visible:=chest*resolve(local*predicted,lane>=FRONT)
+   var visible:=chest*resolve(local*predicted,lane>=FRONT and lane<OUTER)
    shifts[i]=inverse*visible-rest[i]
+ # Keep the sheet continuous across the back: bound shear around each
+ # layer's centre before interpolation; the garment shader runs afterwards.
+ if active_lanes==LANES:
+  for row in range(1,ROWS):
+   for lane in 7:
+    for base in [0,OUTER]:
+     var i:int=(base+lane)*ROWS+row
+     var center:Vector3=shifts[(base+3)*ROWS+row]
+     var diff:=shifts[i]-center
+     shifts[i]=center+diff*.42+diff.limit_length(.006*row)*.58
  material.set_shader_parameter("guide",shifts)
  material.set_shader_parameter("head_in_chest",chest_pose.affine_inverse()*head_pose)
  material.set_shader_parameter("chest_pose",chest_pose)

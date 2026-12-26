@@ -22,11 +22,18 @@ void fragment(){
  if(hosiery_mode!=0){
   // Bare toes share the leg textile; nail highlights should not shine through it.
   // Original UV.y stores bind-space height exactly, including the ankle seam.
-  vec3 layer=hose_layer(vec3(0.,UV.y,0.));
+  vec3 bind_p=vec3(UV2.x,UV.y,UV2.y);
+  vec3 layer=hosiery_mode==3 ? hose_nylon_layer(bind_p,VERTEX) : hose_layer(vec3(0.,UV.y,0.));
   vec3 covered_skin=tint*mix(skin*(1.-.20*crease),plate,nail*.22);
-  ALBEDO=hose_albedo(covered_skin,layer);
-  ROUGHNESS=.77;
-  SPECULAR=.215;
+  if(hosiery_mode==3){
+   // A continuous soft vamp: no separate toenail albedo or painted toe creases.
+   float reinforcement=smoothstep(.087,.145,bind_p.z);
+   vec3 undertone=tint*skin*(1.-.045*crease);
+   covered_skin=mix(undertone,vec3(dot(undertone,vec3(.30,.58,.12))),.54*reinforcement);
+  }
+  ALBEDO=hose_albedo(covered_skin,layer,clamp(dot(NORMAL,VIEW),0.0,1.0));
+  ROUGHNESS=hosiery_mode==3?(.71+.012*layer.b):.77;
+  SPECULAR=hosiery_mode==3?.218:.215;
  }
  if(room_rim54>.001){
   float exposed=(1.-nail*.66);

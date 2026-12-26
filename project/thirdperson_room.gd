@@ -129,6 +129,11 @@ func _ready() -> void:
 	add_child(_new_sky54)
 	set_sunset_weight54(0.)
 	set_daylight(false)
+	if career_cycle:
+		var mirror=preload("res://data/atelier_mirror/bedroom_mirror.gd").new()
+		mirror.name="BedroomMirror"
+		add_child(mirror)
+		mirror.setup(get_parent())
 
 func _furnished_room() -> void:
 	var room: Node3D = load("res://data/starter.glb").instantiate()

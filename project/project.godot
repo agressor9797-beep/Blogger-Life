@@ -1,7 +1,7 @@
 config_version=5
 [application]
-config/version="0.9.39-ultra73.2"
-config/name="Atelier Ultra 73.2"
+config/version="0.9.45-motion84"
+config/name="Atelier Motion 84"
 config/icon="res://icon.svg"
 config/quit_on_go_back=false
 run/main_scene="res://boot.tscn"
@@ -38,5 +38,5 @@ atelier_texture_bias={
 }
 
 [atelier]
-android/package_id="com.bloggerlife.atelier.ultra732.test"
+android/package_id="com.bloggerlife.atelier.motion84.test"
 diagnostics50/export_variant="gles"

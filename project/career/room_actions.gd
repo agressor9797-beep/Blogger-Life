@@ -6,6 +6,7 @@ const SITES = {
  "bed":[Vector3(-2.51,0,-.23),Vector3(-2.70,1.05,-.27),1.01],
  "fridge":[Vector3(2.93,0,-.97),Vector3(2.93,1.03,-1.30),.96],
  "closet":[Vector3(-3.48,0,1.04),Vector3(-3.80,1.08,1.15),.94],
+ "mirror":[Vector3(-2.12,0,1.52),Vector3(-2.12,1.18,2.31),.72],
  # Stand on the free tile in front of the existing fixtures. Line-of-sight
  # ends on the aisle side, not inside the toilet tank or shower screen.
  "toilet":[Vector3(3.013,0,2.88),Vector3(3.013,1.08,3.18),.73],
@@ -54,6 +55,7 @@ func site(roam)->String:
   if distance>float(row[2])+(.10 if selected==key else 0.) or distance>=closest:continue
   # The Armoire is approached inside the bedroom, never through its partition.
   if key=="closet" and (pos.x< -3.91 or pos.z>1.91):continue
+  if key=="mirror" and (pos.x> -1.55 or pos.z>2.25):continue
   if key=="bed" and (pos.x< -2.80 or pos.z< -1.32):continue
   if key=="desk" and pos.z < -1.38:continue
   if key=="fridge" and pos.z < -1.37:continue

@@ -9,16 +9,17 @@ const StreamWebcam=preload("res://career/stream_webcam57.gd")
 const Phone=preload("res://career/phone.gd")
 const Desktop=preload("res://career/desktop.gd")
 const Closet=preload("res://career/closet.gd")
+const MirrorSalon=preload("res://career/mirror_salon.gd")
 const HomeSkin=preload("res://career/home_skin.gd")
 const HOME_BED=preload("res://data/ui57/home/rest.svg")
 const HOME_FRIDGE=preload("res://data/ui57/home/fridge.svg")
 const FREE=["shirt","Noir","shorts","sneakers"]
-const TITLES={"desk":"Компьютер","fridge":"Холодильник","bed":"Кровать","closet":"Гардероб","toilet":"Туалет","shower":"Душ"}
+const TITLES={"desk":"Компьютер","fridge":"Холодильник","bed":"Кровать","closet":"Гардероб","toilet":"Туалет","shower":"Душ","mirror":"Зеркало"}
 const BATHROOM_ICONS={
  "toilet":preload("res://data/ui57/home/toilet.svg"),
  "shower":preload("res://data/ui57/home/shower.svg"),
 }
-const COST={"rehearsal62":7500,"Haze":950,"Cloud":670,"Rider":1490,"Contour":790,"Muse":970,"Jeans":890,"Riviera":620,"Stride":1450,"Court":1190,"Ivory":840,"Jade":490,"chain":750,"cuff":540,"sportbra":700,"sunvisor":440,"tennisdress":1470,"tights":420,"stockings":470,"linen_top":570,"linen_bottom":440}
+const COST={"kittydreams":4700,"pinkcozy":5000,"rehearsal62":7500,"Haze":950,"Cloud":670,"Rider":1490,"Contour":790,"Muse":970,"Jeans":890,"Riviera":620,"Stride":1450,"Court":1190,"Ivory":840,"Jade":490,"chain":750,"cuff":540,"sportbra":700,"sunvisor":440,"tennisdress":1470,"tights":420,"stockings":470,"linen_top":570,"linen_bottom":440}
 const KIND={"set":"Комплекты","top":"Верх","bottom":"Низ","shoe":"Обувь","outer":"Верхняя одежда","extra":"Аксессуары","dress":"Платья","layers":"Бельё и слои"}
 var life=Life.new()
 var audio_session:Node
@@ -30,6 +31,7 @@ var roam
 var phone
 var pc
 var closet
+var salon
 var overlay:Control
 var sheet:Control
 var stack:VBoxContainer
@@ -53,7 +55,21 @@ var _moderation_dirty:=false
 var _indexed_publications:Array=[]
 var _linked_videos:Dictionary={}
 
+func _install_pinkcozy_glyph():
+ # Some Android system fonts predate Unicode 15. Ship just one original COLR glyph;
+ # other glyphs, Russian text and existing font metrics remain untouched.
+ var heart=load("res://data/pinkcozy/pinkheart.ttf") as Font
+ if not heart:return
+ var probe:=Label.new()
+ var fonts:Array=[ThemeDB.fallback_font,probe.get_theme_font("font","Label"),probe.get_theme_font("font","Button")]
+ probe.free()
+ for font in fonts:
+  if font and heart not in font.fallbacks:
+   var chain:Array[Font]=font.fallbacks.duplicate()
+   chain.push_front(heart);font.fallbacks=chain
+
 func setup(owner):
+ _install_pinkcozy_glyph()
  stage=owner
  channel=Channel.new(life)
  social=Social.new(life)
@@ -63,6 +79,8 @@ func setup(owner):
   if appearance is Dictionary:
    for key in stage.state:
     if appearance.has(key):stage.state[key]=type_convert(appearance[key],typeof(stage.state[key]))
+  stage.state.kittydreams=false
+  stage.state.pinkcozy=false
   stage.state.rehearsal62=false # Committed wardrobe, not the creation portrait, is authoritative.
   stage.apply()
  else:
@@ -73,7 +91,7 @@ func setup(owner):
 
 func boot():
  # One indivisible purchase. No component is listed separately or granted at creation.
- items={"rehearsal62":{"id":"rehearsal62","name":"После репетиции","slot":"rehearsal62","value":true,"type":"set","detail":"Сливовый топ, графитовые легинсы и кроссовки айвори","styles":["sport"],"thumb":"res://data/rehearsal62/preview.jpg"}}
+ items={"kittydreams":{"id":"kittydreams","name":"Kitty Dreams","slot":"kittydreams","value":true,"type":"set","detail":"Укороченный свитшот, розовые брюки с бантом и молочные плюшевые тапочки","styles":["home","casual"],"thumb":"res://data/kitty/preview.jpg"},"pinkcozy":{"id":"pinkcozy","name":"Pink Cozy 🩷","slot":"pinkcozy","value":true,"type":"set","detail":"Худи Silhouette с мягкой талией и полупрозрачные чёрные колготки","styles":["casual","home"],"thumb":"res://data/pinkcozy/preview.jpg"},"rehearsal62":{"id":"rehearsal62","name":"После репетиции","slot":"rehearsal62","value":true,"type":"set","detail":"Сливовый топ, графитовые легинсы и кроссовки айвори","styles":["sport"],"thumb":"res://data/rehearsal62/preview.jpg"}}
  items.merge(stage.panel.lookbook.items.duplicate(true),false)
  for row in [["tights","Колготки","hosiery",1,"res://data/hosiery/tights.svg"],["stockings","Чулки","hosiery",2,"res://data/hosiery/stockings.svg"],["linen_top","Мягкий бра","satin_top",true,"res://data/rehearsal62/linen_top63.png"],["linen_bottom","Комплект Iris · низ","satin_bottom",true,"res://data/rehearsal62/linen_bottom63.png"]]:
   items[row[0]]={"id":row[0],"name":row[1],"slot":row[2],"value":row[3],"thumb":row[4],"type":"layers","styles":["home"]}
@@ -89,7 +107,7 @@ func is_created()->bool:
  return bool(life.s.profile.get("created",false))
 
 func apply_starter():
- stage.state.merge({"rehearsal62":false,"vest":2,"denims":2,"foot":2,"satin_top":false,"satin_bottom":false,"rider":false,"belt":false,"chain":false,"watch":false,"hosiery":0,"batch_top":"","batch_bottom":"","batch_outer":"","batch_extra":""},true)
+ stage.state.merge({"kittydreams":false,"pinkcozy":false,"rehearsal62":false,"vest":2,"denims":2,"foot":2,"satin_top":false,"satin_bottom":false,"rider":false,"belt":false,"chain":false,"watch":false,"hosiery":0,"batch_top":"","batch_bottom":"","batch_outer":"","batch_extra":""},true)
  stage.apply()
 
 func persist_appearance()->bool:
@@ -128,7 +146,7 @@ func confirm_creation():
    b.pressed.connect(_select_start_mode.bind(pair[0]))
   var detail:=HomeSkin.label("Карьера: доход от выпусков, рекламы и заказов. Песочница: большой тестовый бюджет. В обоих режимах доступны все действия.",16,HomeSkin.MUTED)
   detail.custom_minimum_size.x=495;detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;options.add_child(detail)
-  var after:=HomeSkin.label("После старта лицо, волосы и телосложение фиксируются. Одежду можно менять в шкафу.",15,HomeSkin.MUTED)
+  var after:=HomeSkin.label("После старта лицо и телосложение фиксируются. Причёску меняй у зеркала, одежду — в шкафу.",15,HomeSkin.MUTED)
   after.custom_minimum_size.x=495;after.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;options.add_child(after)
   start_dialog.get_ok_button().disabled=true
  start_dialog.ok_button_text="Выбери режим" if not start_warn.is_empty() else "Вернуться"
@@ -162,6 +180,10 @@ func _finish_creation():
  if start_mode63 not in ["career","sandbox"]:return
  _retire_dialog()
  stage.state.name=start_warn
+ # A creator-look file is not proof of purchase. New careers always start without Kitty.
+ if stage.state.get("kittydreams",false):
+  stage.state.kittydreams=false
+  stage.apply()
  if not life.create_profile63(start_mode63,stage.state,{"owned":FREE.duplicate(),"wear":stage.panel.lookbook.snapshot()}):
   OS.alert("Не удалось записать сохранение. Освободи место и попробуй снова.","Сохранение")
   return
@@ -189,6 +211,8 @@ func open_world():
  pc.food_requested.connect(open_phone.bind("food"))
  closet=Closet.new();overlay_layer.add_child(closet);closet.setup(self)
  closet.dismissed.connect(_closet_closed)
+ salon=MirrorSalon.new();overlay_layer.add_child(salon);salon.setup(self)
+ salon.dismissed.connect(_sync_input)
  overlay=Control.new();overlay_layer.add_child(overlay)
  overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);overlay.mouse_filter=Control.MOUSE_FILTER_STOP
  overlay.hide()
@@ -235,7 +259,8 @@ func _closet_pose_active()->bool:
 func save_wear(dress_after_shower: bool=false)->bool:
  # Towel and outfit commit in one transaction. Other save paths do not
  # clear shower clothes and can never silently dress the character.
- if stage.state.get("rehearsal62",false) and "rehearsal62" not in life.s.wardrobe.get("owned",[]):return false
+ for id in ["kittydreams","pinkcozy","rehearsal62"]:
+  if stage.state.get(id,false) and id not in life.s.wardrobe.get("owned",[]):return false
  var old:Variant=life.s.wardrobe.get("wear",{})
  var changing: bool=dress_after_shower and towel_mode() and is_instance_valid(closet) and closet.visible
  life.s.wardrobe.wear=stage.panel.lookbook.snapshot()
@@ -256,7 +281,8 @@ func apply_saved_wear():
  if wear is Dictionary:
   for k in stage.panel.lookbook.snapshot():
    if wear.has(k):stage.state[k]=type_convert(wear[k],typeof(stage.state[k]))
- stage.state.rehearsal62=(wear is Dictionary and wear.get("rehearsal62",false)==true and "rehearsal62" in life.s.wardrobe.get("owned",[]))
+ for id in ["kittydreams","pinkcozy","rehearsal62"]:
+  stage.state[id]=(wear is Dictionary and wear.get(id,false)==true and id in life.s.wardrobe.get("owned",[]))
  stage.apply()
  apply_towel_mode()
 
@@ -309,6 +335,10 @@ func use_nearby():
    _set_pose("closet")
    closet.open_closet()
    roam.hud.career_context(_context())
+  "mirror":
+   if not is_instance_valid(roam) or roam.career_actions.site(roam)!="mirror":return
+   sound("ui")
+   salon.open()
   "bed","fridge":
    show_room_menu(nearby)
    if nearby=="fridge":sound("fridge_open",true)
@@ -317,7 +347,7 @@ func use_nearby():
  _sync_input()
 
 func open_phone(app:String="home"):
- if not is_instance_valid(phone) or overlay.visible or closet.visible or not bed_phase.is_empty() or _closet_pose_active():return
+ if not is_instance_valid(phone) or overlay.visible or closet.visible or (is_instance_valid(salon) and salon.visible) or not bed_phase.is_empty() or _closet_pose_active():return
  if pc.visible:
   pc.close_panel()
  _sync_phone_messages(true)
@@ -325,7 +355,7 @@ func open_phone(app:String="home"):
  sound("ui")
  _sync_input()
 func is_modal()->bool:
- return is_instance_valid(overlay) and (overlay.visible or phone.visible or pc.visible or closet.visible)
+ return is_instance_valid(overlay) and (overlay.visible or phone.visible or pc.visible or closet.visible or (is_instance_valid(salon) and salon.visible))
 
 func _sync_input():
  if not is_instance_valid(roam):return
@@ -336,7 +366,8 @@ func _sync_input():
 
 func go_back():
  if not is_instance_valid(roam):return
- if closet.visible:closet.close_closet(false)
+ if is_instance_valid(salon) and salon.visible:salon.cancel()
+ elif closet.visible:closet.close_closet(false)
  elif phone.visible:phone.close_phone()
  elif pc.visible:pc.close_panel()
  elif is_instance_valid(overlay) and overlay.visible:close_sheet()
@@ -357,7 +388,7 @@ func _process(delta):
  if is_instance_valid(roam) and is_instance_valid(roam.diagnostics) and (roam.diagnostics.active() or roam.diagnostics.is_open()):return
  _update_stream_camera(delta)
  if not is_instance_valid(roam) or roam.suspended:return
- if stage.graphics.is_menu_open() or roam.hud.controls_open():return
+ if stage.graphics.is_menu_open() or roam.hud.controls_open() or (is_instance_valid(salon) and salon.visible):return
  if last_pose=="closet_exit" and roam.career_actions.wardrobe_phase_done():
   _set_pose("")
   _sync_input()

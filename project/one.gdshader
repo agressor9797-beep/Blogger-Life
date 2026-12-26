@@ -28,6 +28,7 @@ uniform int style;
 uniform float length_delta;
 uniform vec3 guide[66];
 uniform vec4 garment;
+uniform float pink_hood_depth=0.;
 uniform mat4 head_in_chest;
 uniform mat4 chest_pose;
 varying vec3 pos;
@@ -51,6 +52,16 @@ vec3 garment_contact(vec3 p,bool front){
  }else{
   float depth=mix(garment.w,garment.x,smoothstep(1.15,1.29,y))-.05*smoothstep(1.36,1.46,y);
   p.z=mix(p.z,min(p.z,-max(depth+.008,shoulder*.128)),active_area);
+ }
+ if(pink_hood_depth>0.){
+  float x=abs(p.x);
+  if(front){
+   float collar=smoothstep(.075,.098,x)*(1.-smoothstep(.12,.15,x))*smoothstep(1.30,1.34,y)*(1.-smoothstep(1.40,1.44,y));
+   p.z+=collar*max(0.,(.086+.8*(pink_hood_depth-.181))-p.z);
+  }else{
+   float hood=(1.-smoothstep(.065,.115,x))*smoothstep(1.17,1.22,y)*(1.-smoothstep(1.34,1.40,y));
+   p.z-=hood*max(0.,p.z+pink_hood_depth+.006);
+  }
  }
  return p;
 }
@@ -277,8 +288,9 @@ void fragment(){
  if(under_coat && UV2.y>1.19 && UV2.x>.147 && UV2.x<.545) {if(kind==2) discard; c=vec3(.019,.017,.024);}
  vec3 hose=vec3(0.0);
  if(kind==0 && !portrait && hosiery_mode!=0 && UV2.y<1.055){
-  hose=hose_layer(vec3(UV2.x,UV2.y,COLOR.r-.5));
-  c=hose_albedo(c,hose);
+  vec3 bind_p=vec3(UV2.x,UV2.y,COLOR.r-.5);
+  hose=hosiery_mode==3 ? hose_nylon_layer(bind_p,VERTEX) : hose_layer(bind_p);
+  c=hose_albedo(c,hose,clamp(dot(NORMAL,VIEW),0.0,1.0));
  }
  ALBEDO=c;
  // The old white shoe boosted baked normals to 112%: leather pores read as gravel.
@@ -353,7 +365,8 @@ void fragment(){
  ROUGHNESS=mix(ROUGHNESS,.42,nail);
  ROUGHNESS=mix(ROUGHNESS,.32,lip);
  SPECULAR=mix(SPECULAR,.26,max(lip,nail));
- ROUGHNESS=mix(ROUGHNESS,.77,hose.r);
- SPECULAR=mix(SPECULAR,.215,hose.r);
+ // Broad, quiet nylon highlights instead of skin gloss; unchanged for earlier garments.
+ ROUGHNESS=mix(ROUGHNESS,hosiery_mode==3?(.71+.012*hose.b):.77,hose.r);
+ SPECULAR=mix(SPECULAR,hosiery_mode==3?.218:.215,hose.r);
  NORMAL_MAP_DEPTH*=1.-.34*hose.r;
 }

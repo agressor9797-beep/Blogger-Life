@@ -232,7 +232,7 @@ func _restore_draft():
  # Only copy typed, known creator values. Ownership and the quality setting are not a draft.
  var copy:Dictionary=rec.appearance
  for k in state:
-  if k=="quality" or not copy.has(k):continue
+  if k in ["quality","kittydreams"] or not copy.has(k):continue # A draft cannot grant a shop purchase.
   if typeof(state[k])==TYPE_INT and typeof(copy[k]) in [TYPE_INT,TYPE_FLOAT]:
    state[k]=int(copy[k])
   elif typeof(copy[k])==typeof(state[k]):state[k]=copy[k]

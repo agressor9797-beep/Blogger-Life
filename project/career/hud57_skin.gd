@@ -11,11 +11,11 @@ const MINT := preload("res://data/ui57/chrome/mint.svg")
 const ICE := preload("res://data/ui57/chrome/hygiene.svg")
 const STICK := preload("res://data/ui57/chrome/stick.svg")
 const THUMB := preload("res://data/ui57/chrome/thumb.svg")
-const ART_IDS := ["weather_day","weather_night","energy","croissant","wallet","audience","settings","phone","computer","fridge","bed","closet","notification","hygiene"]
+const ART_IDS := ["weather_day","weather_night","energy","croissant","wallet","audience","settings","phone","computer","fridge","bed","closet","notification","hygiene","mirror"]
 const INK := Color("#fff4dd")
 const SOFT := Color("#eee5fa")
 const ACCENT := Color("#8df4dc")
-const CONTACT := {"Компьютер":"computer", "Холодильник":"fridge", "Кровать":"bed", "Гардероб":"closet", "Туалет":"hygiene", "Душ":"hygiene"}
+const CONTACT := {"Компьютер":"computer", "Холодильник":"fridge", "Кровать":"bed", "Гардероб":"closet", "Туалет":"hygiene", "Душ":"hygiene","Зеркало":"mirror"}
 
 var clock_text := ""
 var day_index := 1

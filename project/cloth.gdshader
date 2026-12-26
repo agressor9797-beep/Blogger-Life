@@ -12,7 +12,26 @@ uniform sampler2D arm_map:repeat_enable,filter_linear_mipmap;
 uniform int surface_kind;
 uniform int cut;
 uniform bool footwear=false;
-uniform vec3 hem_motion;
+#include "res://knit84.gdshaderinc"
+uniform vec3 pleats83[24];
+uniform vec4 pelvis83;
+uniform vec3 thigh83[4];
+
+// Clearance outside both thigh sections at the height of this vertex.
+vec2 clear83(vec3 p,vec3 start,vec3 axis,float radius){
+ float u=clamp((start.y-p.y)/max(.10,-axis.y),0.,.86);
+ vec2 d=p.xz-start.xz-u*axis.xz;
+ float gap=length(d);
+ float push=max(0.,radius*(1.08-.20*u)+.007-gap);
+ return d*(min(.065,push)/max(gap,.001));
+}
+vec3 tilt83(vec3 v,vec2 radial,float angle){
+ float along=dot(v.xz,radial);
+ float c=cos(angle),s=sin(angle);
+ v.xz+=radial*(along*(c-1.)-s*v.y);
+ v.y=c*v.y+s*along;
+ return v;
+}
 uniform int cloth_profile=0;
 uniform vec2 material_scale=vec2(1.);
 uniform sampler2D swatch:repeat_enable,filter_linear_mipmap_anisotropic;
@@ -35,17 +54,32 @@ void vertex(){
   VERTEX.y-=rear*zone*.0028;
  }
  if(cut==1){
-  float free_edge=1.-smoothstep(.704,.966,y);
-  float theta=hem_motion.x*free_edge;
+  // UV2.y is bind height on every surface, including the trim.
+  // Posed azimuth keeps the inside, hem and outer panels registered.
+  float t=clamp((.974-y)/.27,0.,1.);
+  float free_edge=t*t*(2.-t);
+  vec2 rel=VERTEX.xz-pelvis83.xz;
+  float az=fract(atan(rel.x,rel.y*1.28)/6.28318530718)*24.;
+  int i=min(23,int(floor(az)));
+  vec3 m=mix(pleats83[i],pleats83[(i+1)%24],fract(az));
+  float theta=m.y*free_edge;
   float c=cos(theta),s=sin(theta);
   mat2 r=mat2(vec2(c,-s),vec2(s,c));
-  VERTEX.xz=r*VERTEX.xz;
+  vec2 radial=normalize(r*rel+vec2(.000001));
+  VERTEX.xz=pelvis83.xz+r*rel+radial*m.x*free_edge;
+  VERTEX.y+=free_edge*m.z;
+  vec2 a=clear83(VERTEX,thigh83[0],thigh83[1],pelvis83.w);
+  vec2 b=clear83(VERTEX,thigh83[2],thigh83[3],pelvis83.w);
+  VERTEX.xz+=smoothstep(.03,.59,t)*(a+b);
+  float bend=m.x*(4.*t-3.*t*t)/.27;
   NORMAL.xz=r*NORMAL.xz;
   TANGENT.xz=r*TANGENT.xz;
   BINORMAL.xz=r*BINORMAL.xz;
-  VERTEX.xz+=free_edge*(vec2(hem_motion.y,0.)+VERTEX.xz*hem_motion.z*4.);
-  VERTEX.y+=free_edge*hem_motion.z*.45;
+  NORMAL=tilt83(NORMAL,radial,bend);
+  TANGENT=tilt83(TANGENT,radial,bend);
+  BINORMAL=tilt83(BINORMAL,radial,bend);
  }else if(cut>1){
+  if(fit84>0)knit84(VERTEX,NORMAL,TANGENT,BINORMAL,vec3(x,y,VERTEX.z-back84.z));
   // Folds concentrate at the elbow, waistband and bent knee.
   float sleeve=smoothstep(.155,.24,abs(x));
   float waist=1.-smoothstep(.015,.104,abs(y-1.10));

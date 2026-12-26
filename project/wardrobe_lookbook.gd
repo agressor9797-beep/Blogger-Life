@@ -4,7 +4,7 @@ extends RefCounted
 const WardrobeMigration=preload("res://career/wardrobe_migration61.gd")
 const SAVE="user://atelier-looks-v1.json"
 const SLOTS=["batch_top","batch_bottom","batch_outer","batch_extra"]
-const KEYS=["rehearsal62","vest","denims","foot","rider","belt","chain","watch","hosiery","hosiery_color","satin_top","satin_bottom","linen","color","trouser","trainer","leather","strap","top","bottom","shoe"]
+const KEYS=["kittydreams","pinkcozy","rehearsal62","vest","denims","foot","rider","belt","chain","watch","hosiery","hosiery_color","satin_top","satin_bottom","linen","color","trouser","trainer","leather","strap","top","bottom","shoe"]
 const STYLES={"all":"Все стили","casual":"Повседневная","sport":"Спортивная","home":"Домашняя","business":"Деловая","evening":"Вечерняя","outerwear":"Верхняя одежда","accessories":"Аксессуары"}
 const TYPES={"all":"Все предметы","top":"Верх","bottom":"Низ","outer":"Верхний слой","dress":"Платья","shoe":"Обувь","extra":"Аксессуары"}
 # title, setting, value, actual rendered catalog image, style tags, item type
@@ -143,6 +143,9 @@ func rows()->Array:
 const COVERED_BY_REHEARSAL=["vest","denims","foot","rider","belt","hosiery","satin_top","satin_bottom","batch_top","batch_bottom","batch_outer"]
 
 func equipped(s,v):
+ # A visible overlay may retain a paid underlying look to restore when removed.
+ if s.get("kittydreams",false) and (v.slot in COVERED_BY_REHEARSAL or v.slot in ["pinkcozy","rehearsal62","watch","chain"]):return false
+ if s.get("pinkcozy",false) and (v.slot in COVERED_BY_REHEARSAL or v.slot in ["rehearsal62","watch","chain"]):return false
  if s.get("rehearsal62",false) and v.slot in COVERED_BY_REHEARSAL:return false
  return s.get(v.slot)==v.value
 
@@ -150,6 +153,8 @@ func conflicts(k):
  var s=ui.state
  return (k in ["vest","rider"] and (s.get("batch_top","")!="" or s.get("batch_outer","")!="")) or (k in ["denims","belt"] and (s.get("batch_bottom","")!="" or s.get("batch_top","")=="tennisdress"))
 func clear_new():
+ ui.state["kittydreams"]=false
+ ui.state["pinkcozy"]=false
  ui.state["rehearsal62"]=false
  for k in SLOTS:
   if ui.state.has(k):ui.state[k]=""
@@ -166,6 +171,17 @@ func apply_item(s,v):
  var k=v.slot
  var id=v.id
  if not s.has(k):return false
+ # Preserve the exact under-look (including either already-owned older set).
+ # Accepting, removing, previewing and cancelling use the ordinary lookbook snapshots.
+ if k=="kittydreams":
+  s[k]=true
+  return true
+ if k in COVERED_BY_REHEARSAL or k in ["pinkcozy","rehearsal62","watch","chain"]:s["kittydreams"]=false
+ # Pink Cozy is a reversible overlay, including when the old look was a paid set.
+ if k=="pinkcozy":
+  s[k]=true
+  return true
+ if k in COVERED_BY_REHEARSAL or k in ["rehearsal62","watch","chain"]:s["pinkcozy"]=false
  if k=="rehearsal62":
   s[k]=true
   return true
@@ -320,6 +336,8 @@ func apply_slot(i):
  if i not in range(4) or looks[i]==null:return
  var valid=snapshot()
  ui.checkpoint()
+ ui.state["kittydreams"]=false
+ ui.state["pinkcozy"]=false
  ui.state["rehearsal62"]=false # Old saved looks predate the full outfit.
  for k in looks[i].wear:
   if valid.has(k):

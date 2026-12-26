@@ -16,7 +16,7 @@ func prefetch():
   requested=ResourceLoader.load_threaded_request(FITTED,"MeshLibrary",false)==OK
 
 func dress(stage):
- var active:bool=stage.state.get("rehearsal62",false) and not stage.towel_visible
+ var active:bool=stage.state.get("rehearsal62",false) and not stage.state.get("pinkcozy",false) and not stage.towel_visible and not stage.kittydreams.is_active(stage)
  if active and not attempted:
   attempted=true
   if not install(stage):

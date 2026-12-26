@@ -50,7 +50,7 @@ func configure(game,offer:Dictionary)->bool:
 	var candidate:=original.duplicate(true)
 	var was_covered:bool=stage.towel_visible
 	var pivot_transform:Transform3D=stage.pivot.transform
-	candidate.merge({"rehearsal62":false,"vest":2,"denims":2,"foot":2,"satin_top":false,"satin_bottom":false,"rider":false,"belt":false,"chain":false,"watch":false,"hosiery":0,"batch_top":"","batch_bottom":"","batch_outer":"","batch_extra":""},true)
+	candidate.merge({"kittydreams":false,"pinkcozy":false,"rehearsal62":false,"vest":2,"denims":2,"foot":2,"satin_top":false,"satin_bottom":false,"rider":false,"belt":false,"chain":false,"watch":false,"hosiery":0,"batch_top":"","batch_bottom":"","batch_outer":"","batch_extra":""},true)
 	if str(offer.id)=="linen_top":candidate.vest=0
 	if str(offer.id)=="linen_bottom":candidate.denims=0
 	# Accessories worn on the hands/neck keep their real attachment and scale.

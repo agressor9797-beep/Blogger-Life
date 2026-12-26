@@ -94,7 +94,8 @@ static func plain_tree(v: Variant) -> bool:
 static func appearance(v: Variant) -> bool:
 	if not v is Dictionary:return false
 	if not WardrobeMigration.valid_legacy_flag(v):return false
-	if v.has("rehearsal62") and not v.rehearsal62 is bool:return false
+	for set_id in ["rehearsal62","pinkcozy","kittydreams"]:
+		if v.has(set_id) and not v[set_id] is bool:return false
 	if v.has("name") and (not v.name is String or v.name.length()>28):return false
 	for key in v:
 		if APPEARANCE_LIMITS.has(key) and not integer(v[key],0,APPEARANCE_LIMITS[key]):return false
@@ -143,7 +144,8 @@ static func state_is_portable(s: Dictionary) -> bool:
 	if not form is Dictionary:return false
 	if not form.get("title","") is String or not form.get("cover","") is String:return false
 	if not s.wardrobe.get("owned",[]) is Array:return false
-	if s.wardrobe.get("wear",{}).get("rehearsal62",false) and "rehearsal62" not in s.wardrobe.owned:return false
+	for set_id in ["rehearsal62","pinkcozy","kittydreams"]:
+		if s.wardrobe.get("wear",{}).get(set_id,false) and set_id not in s.wardrobe.owned:return false
 	for item in s.wardrobe.get("owned",[]):
 		if not item is String:return false
 	for row in s.deliveries:

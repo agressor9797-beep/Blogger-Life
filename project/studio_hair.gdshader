@@ -10,8 +10,9 @@ uniform float density;
 uniform float face_width;
 uniform int style;
 uniform float length_delta;
-uniform vec3 guide[66];
+uniform vec3 guide[108];
 uniform vec4 garment;
+uniform float pink_hood_depth=0.;
 uniform mat4 head_in_chest;
 uniform mat4 chest_pose;
 // Interpolate guide displacements and their derivatives together. Endpoints
@@ -58,6 +59,16 @@ vec3 garment_contact(vec3 p,bool front){
   float outer=limit-.5*(separation+sqrt(separation*separation+.00042));
   p.z=mix(p.z,outer,active_area);
  }
+ if(pink_hood_depth>0.){
+  float x=abs(p.x);
+  if(front){
+   float collar=smoothstep(.075,.098,x)*(1.-smoothstep(.12,.15,x))*smoothstep(1.30,1.34,y)*(1.-smoothstep(1.40,1.44,y));
+   p.z+=collar*max(0.,(.086+.8*(pink_hood_depth-.181))-p.z);
+  }else{
+   float hood=(1.-smoothstep(.065,.115,x))*smoothstep(1.17,1.22,y)*(1.-smoothstep(1.34,1.40,y));
+   p.z-=hood*max(0.,p.z+pink_hood_depth+.006);
+  }
+ }
  return p;
 }
 
@@ -86,6 +97,16 @@ void vertex(){
   p.y+=length_delta*f*scale;
   vec3 deriv_u,deriv_lane;
   vec3 raw=strand63(lane,u*5.,deriv_u,deriv_lane);
+  // UV2.x is constant across each authored ribbon. Mixing derivatives
+  // with the same weight preserves shading as the outer layer separates.
+  if(!front && (style==0 || style==1 || style==3)){
+   vec3 fly_u,fly_x;
+   vec3 fly=strand63(11.+lane,u*5.,fly_u,fly_x);
+   float weight82=smoothstep(.19,.97,fract(UV2.x));
+   raw=mix(raw,fly,weight82);
+   deriv_u=mix(deriv_u,fly_u,weight82);
+   deriv_lane=mix(deriv_lane,fly_x,weight82);
+  }
   float mask=smoothstep(.0,.24,u);
   // Spread the loose ends and bias each lock by its stable atlas key.
   float bundle=fract(UV2.x)-.5;

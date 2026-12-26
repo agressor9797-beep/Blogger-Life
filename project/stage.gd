@@ -8,6 +8,7 @@ var mats={}
 var time=0.
 var living=preload("res://living.gd").new()
 var hem=preload("res://hem_motion.gd").new()
+var knit84=preload("res://knit84.gd").new()
 var skirt_materials=[]
 var angle=-.12
 var spin=-.12
@@ -36,6 +37,8 @@ var diagnostic_no_morph_writes50:=false
 var graphics=preload("res://graphics49.gd").new()
 var morphs=preload("res://morphs.gd").new()
 var garment_clearance=preload("res://garment_clearance.gd").new()
+var kittydreams=preload("res://kitty_dreams.gd").new()
+var pinkcozy=preload("res://pinkcozy.gd").new()
 var rehearsal62=preload("res://rehearsal62.gd").new()
 var batch=preload("res://batch_assets.gd").new()
 var _bath_towel=preload("res://career/bath_towel.gd").new()
@@ -45,7 +48,7 @@ func _ready():
  # Keep the ProjectSettings name for old user:// saves, not as the visible title.
  get_window().title="Blogger Life Atelier"
  batch.defaults(state)
- state.merge({"rehearsal62":false,"vest":0,"denims":0,"foot":0,"rider":false,"belt":false,"satin_top":false,"satin_bottom":false,"linen":1,"leather":0,"strap":0,"hosiery":0,"hosiery_color":0})
+ state.merge({"kittydreams":false,"pinkcozy":false,"rehearsal62":false,"vest":0,"denims":0,"foot":0,"rider":false,"belt":false,"satin_top":false,"satin_bottom":false,"linen":1,"leather":0,"strap":0,"hosiery":0,"hosiery_color":0})
  morphs.setup(state)
  for arg in OS.get_cmdline_user_args():
   if arg.begins_with("capture="):shot=arg.trim_prefix("capture=")
@@ -140,7 +143,8 @@ func lighting():
   l.shadow_bias=.080
   l.shadow_normal_bias=1.35
 func visible_footwear() -> int:
- if towel_visible:return 0
+ if kittydreams.is_active(self):return 5
+ if towel_visible or state.get("pinkcozy",false):return 0 # Footed tights, not a shoe: use the existing bare sole calibration.
  if state.get("rehearsal62",false):return 2
  return int(state.foot)
 
@@ -150,13 +154,14 @@ func set_towel_mode(covered: bool) -> void:
  apply()
 
 func apply():
+ kittydreams.prepare(self)
  morphs.apply(state,rig)
  dress()
  batch.dress(self)
  preload("res://sewn_linen.gd").layers(self)
  state.hair=clampi(state.hair,0,4)
  styles.select(state.hair)
- hair_motion.configure(state)
+ hair_motion.configure(state,bool(state.get("pinkcozy",false)) and not kittydreams.is_active(self) and not towel_visible)
  # The chain is modelled in body space before its chest attachment.
  necklace.scale=Vector3(1.+.001*(state.shoulder-44),1.,1.+.0014*(state.weight-38)+.0023*(state.chest-50))
  necklace.visible=state.chain
@@ -184,6 +189,8 @@ func apply():
  mats.body[0].set_shader_parameter("bath_towel_cover",towel_visible)
  _bath_towel.apply(self,towel_visible)
  rehearsal62.dress(self)
+ pinkcozy.dress(self)
+ kittydreams.dress(self)
 const SOLE_GEOMETRY=preload("res://sole_profiles.gd")
 var mocap=preload("res://captured_gait.gd").new()
 var joints={}
@@ -288,9 +295,8 @@ func animate(dt):
  garment_clearance.apply(self)
  if not diagnostic_no_morph_writes50 and (living.walk.weight>0. or morphs.moving):
   morphs.step_inertia(dt,rig.get_bone_pose_position(rig.find_bone("Hips")).y,living.walk.weight)
- var motion=hem.step(dt,spin,living.shift,parts.Muse.visible)
- if parts.Muse.visible:
-  for mat in skirt_materials:mat.set_shader_parameter("hem_motion",motion)
+ hem.step(self,dt)
+ knit84.step(self,dt)
  living.device.follow(rig,living.phone)
  hair_motion.update(rig,spin,dt,not diagnostic_no_hair50)
  morphs.feet.drive_toes(self)
@@ -384,6 +390,9 @@ func install_kit():
    mat.set_shader_parameter("cut",style)
    mat.set_shader_parameter("footwear",key in ["Stride","Court"])
    if key=="Muse":skirt_materials.append(mat)
+   if key in ["Haze","Cloud"]:
+    knit84.mats[key].append(mat)
+    mat.set_shader_parameter("fit84",1 if key=="Haze" else 2)
    mat.set_shader_parameter("textile",7 if key=="Cloud" else 5 if label=="Blue canvas" else 6 if label=="Modal rib" else 4 if label=="Stretch denim" else 1 if label.begins_with("02") else (2 if label.begins_with("03") else (3 if key=="Noir" else 0)))
    var fabric="cotton_jersey"
    if label.begins_with("02") or label=="Stretch denim":fabric="denim_fabric"
