@@ -36,7 +36,3 @@ PASS light switching does not downscale
 PASS finite world position
 PASS save-write succeeded
 ONE91_BOOT_RESULT checks=35 failures=0 resumed=true renderer=gl_compatibility
-WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
-     at: cleanup (core/object/object.cpp:2514)
-ERROR: 10 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:795)

@@ -10,7 +10,7 @@ package: name='com.bloggerlife.atelier.one91.test' versionCode='95' versionName=
 application-label:'Atelier One 91'
 native-code: 'arm64-v8a' 'armeabi-v7a'
 880 entries. Invalid: [] Missing from index: set()
-1904639eb31f787eab3050a5f9cae1cd6b673da6f33347802ddbe9e5a6f3c5ad  Atelier-One-91.apk
+8e8448e6838a668fec460cf3d859f912155c1652af0d4775e205a825a221d598  Atelier-One-91.apk
 const BUILD_REVISION := "91-ONE"
 ONE91_BOOT_RESULT checks=42 failures=0 resumed=false renderer=gl_compatibility
 ONE91_BOOT_RESULT checks=35 failures=0 resumed=true renderer=gl_compatibility

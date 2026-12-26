@@ -10,4 +10,4 @@ Godot 4.5.1, тестовая подпись v2/v3, версия 0.9.52-one91, v
 
 [Исходники проекта](https://github.com/agressor9797-beep/Blogger-Life/tree/source/0.9.52-one91) · [Скачать APK](https://github.com/agressor9797-beep/Blogger-Life/releases/download/atelier-v0.9.52-one91/Atelier-One-91.apk) · [Полный архив с Blender](https://github.com/agressor9797-beep/Blogger-Life/releases/download/atelier-v0.9.52-one91/Atelier-One-91-Source.zip)
 
-SHA-256 APK `1904639eb31f787eab3050a5f9cae1cd6b673da6f33347802ddbe9e5a6f3c5ad`
+SHA-256 APK `8e8448e6838a668fec460cf3d859f912155c1652af0d4775e205a825a221d598`
