@@ -1,0 +1,63 @@
+name: Verify and attach Atelier Ultra 89
+on:
+  push:
+    branches: [distribution/atelier89]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify Android and attach to draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cat part-* > Atelier-Ultra-89.apk
+          sha256sum -c SHA256.txt
+          gh release upload atelier-v0.9.50-ultra89 Atelier-Ultra-89.apk Ultra89-Update.zip
+      - name: Verify full sources and include Blender originals
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh release download atelier-v0.9.48-light87 -p 'Atelier-Light-87-Source.zip' -O base.zip
+          echo '02a069d0169a355ce049a986a326c94ac46a7f640cd377b48b8ab53a90bb34ec  base.zip' | sha256sum -c -
+          unzip -q base.zip
+          mv Atelier-Light-87 Atelier-Ultra-89
+          unzip -q Ultra89-Update.zip -d update
+          cp -r update/project/. Atelier-Ultra-89/project/
+          cp -r update/qa Atelier-Ultra-89/qa/ultra89
+          cp update/Ultra89.patch Atelier-Ultra-89/
+          cp update/README.md Atelier-Ultra-89/README-ULTRA89-RU.md
+          cp SHA256.txt Atelier-Ultra-89/SHA256-89.txt
+          cp release89.md Atelier-Ultra-89/README.md
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path("Atelier-Ultra-89/project")
+          assert {str(f.relative_to(p)):hashlib.sha256(f.read_bytes()).hexdigest() for f in p.rglob("*") if f.is_file()}==json.load(open("project89.json"))
+          assert len(list(p.parent.rglob("*.blend")))==17
+          print("Verified 1060 Godot files and 17 Blender originals")
+          PY
+          zip -q -1 -r Atelier-Ultra-89-Source.zip Atelier-Ultra-89
+          unzip -tq Atelier-Ultra-89-Source.zip
+          sha256sum Atelier-Ultra-89-Source.zip
+          gh release upload atelier-v0.9.50-ultra89 Atelier-Ultra-89-Source.zip
+      - name: Publish verified Godot source branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git init -q -b source/0.9.50-ultra89 src
+          cp -r Atelier-Ultra-89/{project,README.md,README-ULTRA89-RU.md,ASSET-LICENSES.md,SHA256-89.txt,core,licenses,tools,tests} src/
+          mkdir src/qa
+          cp -r update/qa src/qa/ultra89
+          cd src
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git add -f .
+          test "$(git ls-files project | wc -l)" -eq 1060
+          git -c user.name='Atelier' -c user.email='agressor9797-beep@users.noreply.github.com' commit -qm 'Atelier Ultra 89: Godot 4.5.1 project, motion and rendering optimizations'
+          git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/source/0.9.50-ultra89
