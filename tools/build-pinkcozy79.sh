@@ -1,0 +1,33 @@
+#!/bin/sh
+# Build the isolated OpenGL ES 73 test package; no deployment.
+set -eu
+[ "$#" -eq 1 ] || { echo "Usage: $0 SOURCE_ROOT" >&2; exit 64; }
+BASE=$(cd "$1" && pwd)
+G=${GODOT:-godot}
+BT=${ANDROID_BUILD_TOOLS:-"${ANDROID_HOME:?}/build-tools/35.0.0"}
+: "${KEYSTORE:?}" "${KEY_ALIAS:?}" "${KS_PASS_FILE:?}"
+mkdir -p "${OUT_DIR:-$BASE/build-pinkcozy79}"; OUT=$(cd "${OUT_DIR:-$BASE/build-pinkcozy79}" && pwd)
+case "$("$G" --version)" in 4.5.1.stable.official.*) ;; *) echo 'Use official Godot 4.5.1' >&2; exit 1 ;; esac
+umask 077
+TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+checked() {
+ log=$1; shift
+ if ! "$G" "$@" >"$log" 2>&1; then cat "$log"; return 1; fi
+ cat "$log"
+ if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$log"; then echo 'Godot reported errors; rejecting APK.' >&2; return 1; fi
+}
+checked "$TMP/import.log" --headless --path "$BASE/project" --editor --import --quit
+checked "$TMP/export.log" --headless --path "$BASE/project" --export-release "AtelierPinkCozy79" "$TMP/unsigned.apk"
+python3 "$BASE/tools/pinkcozy79/normalize_package.py" "$TMP/unsigned.apk" "$TMP/normalized.apk"
+truncate -s 0 "$TMP/unsigned.apk"
+"$BT/zipalign" -P 16 -f 4 "$TMP/normalized.apk" "$TMP/aligned.apk"
+truncate -s 0 "$TMP/normalized.apk"
+set --
+if [ -n "${KEY_PASS_FILE:-}" ] && [ "$KEY_PASS_FILE" != "$KS_PASS_FILE" ]; then set -- --key-pass "file:$KEY_PASS_FILE"; fi
+APK="$OUT/Atelier-PinkCozy-79.apk"
+"$BT/apksigner" sign "$@" --min-sdk-version 24 --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" --ks-pass "file:$KS_PASS_FILE" --out "$TMP/signed.apk" "$TMP/aligned.apk"
+"$BT/apksigner" verify --min-sdk-version 23 --verbose "$TMP/signed.apk"
+"$BT/zipalign" -P 16 -c 4 "$TMP/signed.apk"
+mv "$TMP/signed.apk" "$APK"
+sha256sum "$APK"
+python3 "$BASE/tools/verify_sparse.py" "$APK"

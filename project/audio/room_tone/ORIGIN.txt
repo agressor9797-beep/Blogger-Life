@@ -1,0 +1,5 @@
+Blogger Life Atelier: room tone, appliances, cars, birds, quiet building foley.
+Original synthesis for this game, released under CC0 1.0 Universal.
+No field recordings, commercial samples, third-party loops or recognisable melodies.
+Full reproducible source: tools/audio57_ambience.py in the full source distribution.
+13 mono Ogg Vorbis files, 24 kHz. Window / appliances / moving cars localised in engine.

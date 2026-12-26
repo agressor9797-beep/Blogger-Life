@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+<title>Лента · фотоистория</title>
+<defs>
+<linearGradient id="back" x1="0" y1="0" x2=".84" y2="1"><stop offset="0" stop-color="#6caa9e"/><stop offset=".55" stop-color="#427d87"/><stop offset="1" stop-color="#2f4465"/></linearGradient>
+<linearGradient id="paper" x1="0" y1="0" x2=".72" y2="1"><stop offset="0" stop-color="#fff0d4"/><stop offset="1" stop-color="#e9c9b8"/></linearGradient>
+<linearGradient id="scene" x1="0" y1="0" x2=".78" y2="1"><stop offset="0" stop-color="#bfdfef"/><stop offset=".63" stop-color="#c2b9ec"/><stop offset="1" stop-color="#f4beb6"/></linearGradient>
+<linearGradient id="prior" x1="0" y1="0" x2=".78" y2="1"><stop offset="0" stop-color="#d9c6f3"/><stop offset="1" stop-color="#9576bb"/></linearGradient>
+</defs>
+<rect width="192" height="192" rx="22" fill="url(#back)"/>
+<circle cx="95" cy="97" r="71" fill="none" stroke="#bce9da" stroke-width="1.25" opacity=".24"/>
+<circle cx="95" cy="97" r="78" fill="none" stroke="#bce9da" stroke-width="1.05" opacity=".16"/>
+<path d="M24 142q2.1 6.5 8.4 8.2-6.3 1.5-8.4 8.2-1.8-6.7-8.3-8.2 6.5-1.7 8.3-8.2Z" fill="#fff0c7" opacity=".86"/>
+<g transform="rotate(11 99 90)">
+ <rect x="64" y="30" width="88" height="113" rx="10" fill="#2a3c61" opacity=".54"/>
+ <rect x="63" y="26" width="88" height="113" rx="10" fill="url(#prior)" stroke="#e5d6f1" stroke-width="1.5"/>
+ <rect x="72" y="35" width="70" height="78" rx="5" fill="#8078ab"/>
+ <circle cx="121" cy="58" r="11" fill="#f5cfa5"/>
+ <path d="m72 92 20-20 13 13 12-9 25 19v13q0 5-5 5H77q-5 0-5-5Z" fill="#65679b"/>
+</g>
+<g transform="rotate(-11 84 100)">
+ <rect x="39" y="50" width="99" height="116" rx="10" fill="#245265" opacity=".78"/>
+ <rect x="37" y="45" width="99" height="116" rx="10" fill="url(#paper)" stroke="#fff0dd" stroke-width="1.7"/>
+ <rect x="46" y="54" width="81" height="81" rx="6" fill="url(#scene)"/>
+ <circle cx="105" cy="73" r="10.5" fill="#ffeeaa"/>
+ <path d="M46 111 64 88l17 16 17-20 29 25v20q0 6-6 6H52q-6 0-6-6Z" fill="#8f82bd"/>
+ <path d="m46 119 22-12 15 6 14-13 13 6 17-1v24q0 6-6 6H52q-6 0-6-6Z" fill="#78acae"/>
+ <path d="M46 127q13-9 32-6 20 3 28 0 10-3 21 3v5q0 6-6 6H52q-6 0-6-6Z" fill="#4e8f9b"/>
+ <path d="M50 147h36" fill="none" stroke="#b08b99" stroke-width="3" stroke-linecap="round"/>
+</g>
+<path d="M147 146q9-9 23-10-6 10-20 14m-3 8q9 2 17 10-13 1-20-6" fill="#b5ecda" opacity=".8"/>
+<path d="M140 172q3-14 11-24" fill="none" stroke="#dbf6e7" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>
+</svg>

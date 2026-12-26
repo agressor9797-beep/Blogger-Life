@@ -1,0 +1,30 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS: live career boot, apartment phone and closet
+PASS: single SKU
+PASS: exact name, category, price, not granted
+PASS: new career doesn't load the garment
+PASS: insufficient funds leave wallet and ledger intact
+PASS: shop name resolves true pink-heart glyph locally (no tofu)
+PASS: real shop preview uses the new skinned garment with all 13 body shapes
+PASS: preview includes One, not a floating icon
+PASS: shop preview rotates
+PASS: preview restores complete prior appearance without spending
+PASS: normal confirmation offers purchase
+PASS: one confirmation debits 5000 only once
+PASS: buying alone doesn't change the outfit
+PASS: repeat purchase rejected
+PASS: closet equip: mesh present; no shoes; barefoot sole profile
+PASS: same sheer nylon finish covers whole legs and toes
+PASS: shares One's live original skeleton
+PASS: cancel closet try-on restores old layers
+PASS: accept persists equipped set
+PASS: disk reload preserves purchase and equip
+PASS: save is portable
+PASS: bathtowel correctly overrides set
+PASS: after towel set is restored
+PASS: take off recovers complete old look, retaining ownership
+PASS: pre-update save with no new key is unaltered
+PASS: unpaid owned-look mutation cannot commit
+PASS: portable import rejects unpaid overlay
+PINK_COZY_SHOP: 27/27

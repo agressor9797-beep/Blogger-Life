@@ -1,0 +1,41 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS: live career boot, apartment phone and closet
+PASS: single indivisible store SKU
+PASS: brand/category, Russian description, price exact
+PASS: real approved Godot V4 thumbnail at 280x420
+PASS: unpaid garment not preloaded/granted at creation
+PASS: not in unpaid closet
+PASS: 4699 cannot buy
+PASS: native fitting opens
+PASS: live 3D fitting KittySweatshirt
+PASS: live 3D fitting KittyPants
+PASS: live 3D fitting KittySlippers
+PASS: preview rotates
+PASS: unpaid fitting rolls back skin/state, no cash changes
+PASS: normal purchase-confirmation enabled at exactly 4700
+PASS: one confirmation charges exactly 4700 once
+PASS: purchase alone does not equip; no duplicate debit
+PASS: three real pieces / dedicated slipper sole / bare foot underneath
+PASS: old tights not visible through pajamas
+PASS: KittySweatshirt shares live original One skeleton
+PASS: KittyPants shares live original One skeleton
+PASS: KittySlippers shares live original One skeleton
+PASS: closet cancel restores entire prior outfit
+PASS: saving the closet persists outfit
+PASS: disk cold reload preserves balance and single ownership
+PASS: legitimate save remains portable
+PASS: towel replaces outfit and sole
+PASS: after shower all three parts and sole return
+PASS: taking it off restores starter layers; license retained
+PASS: #79 wear without new key resets Kitty, leaves old appearance
+PASS: only visible set is Kitty over owned rehearsal62
+PASS: removing Kitty recovers previous paid rehearsal62
+PASS: choosing rehearsal62 replaces Kitty
+PASS: only visible set is Kitty over owned pinkcozy
+PASS: removing Kitty recovers previous paid pinkcozy
+PASS: choosing pinkcozy replaces Kitty
+PASS: unpaid equip cannot commit
+PASS: portable import rejects unowned outfit
+PASS: portable import rejects wrong bool type
+KITTY_DREAMS_SHOP80 38/38
