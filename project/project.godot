@@ -1,0 +1,42 @@
+config_version=5
+[application]
+config/version="0.9.50-ultra89"
+config/name="Atelier Motion 84 Opt"
+config/icon="res://icon.svg"
+config/quit_on_go_back=false
+run/main_scene="res://boot.tscn"
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=0
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+anti_aliasing/quality/msaa_3d=1
+textures/default_filters/use_nearest_mipmap_filter=false
+textures/vram_compression/import_etc2_astc=true
+
+[shader_globals]
+atelier_sun68={
+"type": "float",
+"value": 0.0
+}
+atelier_lift68={
+"type": "vec2",
+"value": Vector2(0,0)
+}
+atelier_steps68={
+"type": "vec4",
+"value": Vector4(99,99,99,99)
+}
+
+atelier_texture_bias={
+"type": "float",
+"value": 0.0
+}
+
+[atelier]
+android/package_id="com.bloggerlife.atelier.ultra89.test"
+diagnostics50/export_variant="gles"

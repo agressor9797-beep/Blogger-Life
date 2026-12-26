@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="216" viewBox="0 0 384 216">
+  <title>Эфир · рамка виртуальной камеры</title>
+  <rect x="7.5" y="7.5" width="369" height="201" rx="14" fill="none" stroke="#1b152c" stroke-width="2.1" stroke-opacity=".62"/>
+  <rect x="7.5" y="7.5" width="369" height="201" rx="14" fill="none" stroke="#e0bff8" stroke-width=".8" stroke-opacity=".57"/>
+  <path d="M8 32V22q0-14 14-14h14m312 0h14q14 0 14 14v10M8 184v10q0 14 14 14h14m312 0h14q14 0 14-14v-10"
+    fill="none" stroke="#251931" stroke-width="3.6" stroke-opacity=".75" stroke-linecap="round"/>
+  <path d="M8 32V22q0-14 14-14h14m312 0h14q14 0 14 14v10"
+    fill="none" stroke="#ead1ff" stroke-width="1.75" stroke-opacity=".86" stroke-linecap="round"/>
+  <path d="M8 184v10q0 14 14 14h14m312 0h14q14 0 14-14v-10"
+    fill="none" stroke="#a5efdb" stroke-width="1.75" stroke-opacity=".84" stroke-linecap="round"/>
+  <path d="M42 8h7m293 0h-7" fill="none" stroke="#dfb5f6" stroke-width="1.25" stroke-opacity=".48" stroke-linecap="round"/>
+</svg>

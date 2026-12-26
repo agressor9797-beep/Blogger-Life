@@ -1,0 +1,15 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+package: name='com.bloggerlife.atelier.ultra89.test' versionCode='93' versionName='0.9.50-ultra89' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+sdkVersion:'24'
+native-code: 'arm64-v8a' 'armeabi-v7a'
+878 entries. Invalid: [] Missing from index: set()
+ULTRA89_BOOT_RESULT checks=42 failures=0 resumed=false renderer=gl_compatibility
+ULTRA89_BOOT_RESULT checks=35 failures=0 resumed=true renderer=gl_compatibility
+73bdd38e024a52ada8ca76ac289bb13bb95df1d32c34603daebe3d8fa8459e9f  /dev/shm/Atelier-Ultra-89.apk

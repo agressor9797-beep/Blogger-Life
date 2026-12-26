@@ -1,0 +1,49 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS legacy Ultra fixture written
+PASS unregistered Rust class before boot
+PASS inactive extension descriptor
+PASS 89 version metadata
+PASS preserved Godot save namespace
+PASS separate Android package metadata
+PASS actual boot.tscn entry point
+PASS boot transitioned to studio.tscn
+PASS Ultra fixed 100% after migration/reload
+PASS actual viewport scale 100% in editor
+PASS all Ultra art settings preserved
+PASS native migration saved
+PASS career initialized
+PASS title displayed
+PASS title suppresses hidden 3D
+PASS Rust class absent after studio load
+PASS all three simulations using GDScript fallback
+PASS expected save state
+PASS title play opens editor
+PASS editor restores 3D rendering
+PASS One skeleton loaded
+PASS approved outfits present in catalog
+PASS creator confirmation opened
+PASS sandbox selector present
+PASS apartment entered
+PASS world context with 3D
+PASS phone and desktop loaded
+PASS wardrobe and mirror salon loaded
+PASS all motion backends remain script in world
+PASS Ultra reselect in apartment
+PASS governor cannot lower Ultra during gameplay
+PASS native restored after diagnostic override
+PASS native-only diagnostics
+PASS native test profile clean and fixed
+PASS optimized light path active
+PASS native reference lighting accessible
+PASS optimized lighting restored
+PASS light values and masks restored after A/B
+PASS light switching does not downscale
+PASS joystick walking moves One
+PASS finite world position
+PASS save-write succeeded
+ULTRA89_BOOT_RESULT checks=42 failures=0 resumed=false renderer=gl_compatibility
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2514)
+ERROR: 14 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:795)
