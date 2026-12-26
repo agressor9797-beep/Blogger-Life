@@ -1,0 +1,37 @@
+name: Verify and attach Atelier One 91
+on:
+  push:
+    branches: [distribution/atelier91]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 54585636e1f5d4ca6540e6265772395958ce9847
+          path: src
+          persist-credentials: false
+      - name: Check APK and prepare complete source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat part-* > Atelier-One-91.apk
+          sha256sum -c src/SHA256-91.txt
+          unzip -tq Atelier-One-91.apk
+          gh release download atelier-v0.9.51-gpu90 -p 'Atelier-GPU-90-Source.zip' -O base.zip
+          echo '0cbe8cd903059a669e83b7fb24454144e1d858de168e6c3623e5c5a5ba103d39  base.zip' | sha256sum -c -
+          python3 pack.py
+          sha256sum Atelier-One-91.apk Atelier-One-91-Source.zip
+      - name: Attach verified files to the One 91 draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GITHUB_REPOSITORY/releases/498200853 --jq .draft)" = true
+          gh release upload atelier-v0.9.52-one91 Atelier-One-91.apk Atelier-One-91-Source.zip
