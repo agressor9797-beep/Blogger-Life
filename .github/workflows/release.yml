@@ -1,0 +1,24 @@
+name: Publish Rust Core 85
+on:
+  push:
+    branches: [distribution/rust85]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          ref: 0ad0fdb892aecf7fc5953fa66158909d55ea96dd
+          path: source
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat apk-part-* > Atelier-85-Rust-Core.apk
+          echo '1c089b0d6e2c1c8233a46e7ebc195547c6003905957e58d543e0c9b8ebe1ed7b  Atelier-85-Rust-Core.apk' | sha256sum -c -
+          gh release download atelier-v0.9.45-motion84-opt3 -p Atelier-Motion-84-Opt3-Source.zip -O base.zip
+          echo '62cd3bade131995c3f67071762f847e90584e1e2c3b60a71ddba30d4a4608f2c  base.zip' | sha256sum -c -
+          python3 pack.py
+          gh release upload atelier-v0.9.46-rust85 Atelier-85-Rust-Core.apk Atelier-85-Rust-Core-Source.zip
