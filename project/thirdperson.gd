@@ -10,6 +10,7 @@ var _clock_target:=Vector3.ZERO # dawn, gold, night
 var _clock_now:=Vector3.ZERO
 var _clock_tick:=0.
 func career_pose(id:String):
+ _present_idle()
  if career_actions!=null:
   career_actions.pose(id)
   # Continuing a saved sleep may render before the first physics tick.
@@ -172,6 +173,7 @@ func orbit_by(p:Vector2):
  yaw=wrapf(yaw-p.x*.0053,-PI,PI)
  pitch=clampf(pitch+p.y*.0036,PITCH_MIN,PITCH_MAX)
 func on_background():
+ _idle_dt=0.
  if is_instance_valid(diagnostics):diagnostics.interrupt("focus_lost")
  suspended=true;drive=Vector3.ZERO;desired=Vector3.ZERO;body.velocity=Vector3.ZERO;hud.clear_input()
 func on_foreground():
@@ -286,6 +288,20 @@ func contacts68():
  var gap_b:float=b.y-soles.surface_at(b.x,b.z)-soles.depth(shoe,1)*stage.pivot.scale.y
  RenderingServer.global_shader_parameter_set("atelier_lift68",Vector2(smoothstep(.018,.115,gap_a),smoothstep(.018,.115,gap_b)))
  RenderingServer.global_shader_parameter_set("atelier_steps68",Vector4(a.x,a.z,b.x,b.z))
+# Multiple fixed ticks can precede one draw. Keep the motor at 60 Hz,
+# but only present a settled standing pose once per rendered frame.
+var _idle_dt:=0.0
+func _present_idle():
+ if _idle_dt<=0.:return
+ var elapsed:=_idle_dt
+ _idle_dt=0.
+ if leaving or suspended:return
+ stage.animate(elapsed)
+ contacts68()
+
+func _process(_delta):
+ _present_idle()
+
 func _physics_process(dt):
  if leaving or suspended:return
  var testing=is_instance_valid(diagnostics) and diagnostics.active()
@@ -297,6 +313,8 @@ func _physics_process(dt):
  var keys=Vector2.ZERO if menu_open else Vector2(key_axis(KEY_A,KEY_D,KEY_LEFT,KEY_RIGHT),key_axis(KEY_W,KEY_S,KEY_UP,KEY_DOWN))
  s=(s+keys).limit_length(1.)
  if testing:s=diagnostics.movement_input()
+ var batch_idle:bool=not testing and not legacy_gait and career_actions!=null and not menu_open and not career_actions.posing() and s==Vector2.ZERO and drive==Vector3.ZERO and not motion.active and body.is_on_floor()
+ if not batch_idle:_present_idle()
  # One sampled intent, independent of the visible pose, previous shoulder,
  # active capture and wall resolution. Diagnostic routes remain world-relative.
  desired=Vector3(s.x,0.,s.y).rotated(Vector3.UP,0. if testing else movement_yaw())
@@ -326,8 +344,14 @@ func _physics_process(dt):
  stage.angle=facing;stage.spin=facing
  if legacy_gait:walk.sync_pose(body.position,facing,actual,dt)
  else:motion.sync_physical(body.position,facing,actual,dt)
- stage.animate(dt)
- contacts68()
+ if batch_idle and actual==Vector3.ZERO and not motion.active:
+  # Bound integration steps even when Android is far behind.
+  if _idle_dt+dt>.050001:_present_idle()
+  _idle_dt+=dt
+ else:
+  _present_idle()
+  stage.animate(dt)
+  contacts68()
  if testing and career_actions!=null:
   # Disposable benchmark route: no work, needs, autosaves, proximity UI or clock.
   if room.is_inside_tree():room.set_actor_position(body.position)

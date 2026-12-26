@@ -20,6 +20,7 @@ var _ignore_until := 0
 var _sum_us := 0
 var _n := 0
 var _late := 0
+var _hitches := 0
 var _outlier_streak := 0
 var _slow_windows := 0
 var _severe_windows := 0
@@ -47,6 +48,7 @@ func _clear_window() -> void:
 	_n = 0
 	_sum_us = 0
 	_late = 0
+	_hitches = 0
 
 func discontinuity(now_us: int) -> void:
 	_previous_us = -1
@@ -73,6 +75,10 @@ func sample(now_us: int) -> bool:
 		# One isolated input/resource/GC hitch shouldn't reduce image quality.
 		# Consecutive long frames do represent sustained overload.
 		if _outlier_streak == 1:
+			# One isolated hitch does not justify a downgrade. A recurring
+			# hitch also must not look like spare capacity for a resize.
+			_hitches += 1
+			_healthy_us = 0
 			return false
 		dt = mini(dt, LONG_US)
 	else:
@@ -86,8 +92,9 @@ func sample(now_us: int) -> bool:
 	var mean_us := float(_sum_us) / float(_n)
 	var late_ratio := float(_late) / float(_n)
 	var elapsed := _sum_us
+	var hitches := _hitches
 	_clear_window()
-	if mean_us > 34_600.0 or late_ratio > 0.20:
+	if mean_us > 34_600.0 or late_ratio > 0.20 or hitches >= 3:
 		_slow_windows += 1
 		_severe_windows = _severe_windows + 1 if mean_us >= SEVERE_US and late_ratio >= 0.80 else 0
 		_healthy_us = 0
@@ -104,11 +111,11 @@ func sample(now_us: int) -> bool:
 		# Only the already-authorized 3D resolution changes, never art controls.
 		var drop := 2 if _tiers == ULTRA_TIERS and _severe_windows >= 2 else 1
 		tier = maxi(0, tier - drop)
-	elif mean_us <= 33_900.0 and late_ratio <= 0.10:
+	elif mean_us <= 33_900.0 and late_ratio <= 0.10 and hitches == 0:
 		_slow_windows = 0
 		_severe_windows = 0
 		_healthy_us += elapsed
-		if _healthy_us < 8_000_000 or now_us < _raise_after_us or tier >= _tiers.size() - 1:
+		if _healthy_us < 12_000_000 or now_us < _raise_after_us or tier >= _tiers.size() - 1:
 			return false
 		# At the 30-FPS cap there is no directly observable GPU headroom.
 		# A single cautious quality probe, with increasing backoff after failed probes.

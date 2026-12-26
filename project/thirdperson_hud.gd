@@ -143,7 +143,19 @@ func career_status(line:String,clock_line:String):
 func career_snapshot(clock_text:String,day_index:int,period:String,cash:int,satiety:int,energy:int,subscribers:int,activity:String,hygiene:int=90):
  if hud_skin57!=null and hud_skin57.snapshot(clock_text,day_index,period,cash,satiety,energy,subscribers,activity,hygiene):queue_redraw()
 
+# Drawing and touch hit testing use the same inset in one frame.
+var _inset_frame:=-1
+var _inset_size:=Vector2.ZERO
+var _inset:=Vector2.ZERO
 func gutter()->Vector2:
+ if OS.get_name()!="Android":return Vector2.ZERO
+ var frame:=Engine.get_process_frames()
+ if frame!=_inset_frame or size!=_inset_size:
+  _inset_frame=frame
+  _inset_size=size
+  _inset=_read_gutter()
+ return _inset
+func _read_gutter()->Vector2:
  # The project expands the design viewport on wider displays. Map native
  # cutout insets to canvas coordinates (fullscreen, landscape).
  var safe=DisplayServer.get_display_safe_area()
@@ -154,7 +166,8 @@ func gutter()->Vector2:
   return Vector2(clampf(left,0.,size.x*.16),clampf(margin,0.,size.y*.12))
  return Vector2.ZERO
 func stick_center()->Vector2:
- return Vector2(114.,size.y-104.)+Vector2(gutter().x,-gutter().y)
+ var g:=gutter()
+ return Vector2(114.,size.y-104.)+Vector2(g.x,-g.y)
 func layout():
  var g=gutter()
  exit_button.size=Vector2(146,56);exit_button.position=Vector2(size.x-166-g.x,16+g.y)

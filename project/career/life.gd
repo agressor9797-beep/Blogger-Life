@@ -112,9 +112,45 @@ func condition_factor() -> float:
 	var f := clampf(float(s.satiety) / 65.0, 0.0, 1.0)
 	return 0.40 + 0.38 * e + 0.22 * f
 
+# One writer per live profile. The worker owns a deep copy and never accesses
+# live gameplay objects. Explicit transactions remain synchronous barriers.
+var background_autosave := false
+var _writer: Variant = null
+var _task_id := -1
+
+func finish_autosave(wait: bool = true) -> void:
+	if _task_id < 0:return
+	if not wait and not WorkerThreadPool.is_task_completed(_task_id):return
+	WorkerThreadPool.wait_for_task_completion(_task_id)
+	_task_id = -1
+	if _writer._revision == _revision + 1:
+		_revision = _writer._revision
+		_loaded_slot = _writer._loaded_slot
+		_last_save_minute = _writer._last_save_minute
+	else:
+		last_error = _writer.last_error
+		_retry_after_seconds = 12.0
+	_writer = null
+
+func _queue_checkpoint() -> void:
+	if _task_id >= 0:return
+	_writer = get_script().new()
+	_writer.s = s.duplicate(true)
+	_writer.save_path = save_path
+	_writer._carry = _carry
+	_writer._revision = _revision
+	_writer._loaded_slot = _loaded_slot
+	_task_id = WorkerThreadPool.add_task(Callable(_writer,"save_game"),false,"Career checkpoint")
+	if _task_id < 0:
+		_writer = null
+		save_game()
+	else:
+		_since_save_seconds = 0.0
+
 func tick(real_delta: float, stop_at_activity_end: bool = false) -> void:
 	if _portable_import_pending or not s.profile.get("created", false) or not is_finite(real_delta) or real_delta <= 0.0:
 		return
+	finish_autosave(false)
 	_since_save_seconds += real_delta
 	_retry_after_seconds = maxf(0.0, _retry_after_seconds - real_delta)
 	var remaining := real_delta
@@ -144,7 +180,10 @@ func tick(real_delta: float, stop_at_activity_end: bool = false) -> void:
 			_carry = maxf(0.0, _carry - float(elapsed))
 			advance_minutes(elapsed)
 	if autosave and _retry_after_seconds <= 0.0 and (_completed_since_save or (_since_save_seconds >= 12.0 and int(s.minute) > _last_save_minute)):
-		save_game()
+		if background_autosave and not _completed_since_save:
+			_queue_checkpoint()
+		else:
+			save_game()
 
 func is_working() -> bool:
 	var work = s.career.get("work", {})
@@ -568,6 +607,7 @@ func _decode_snapshot(encoded: PackedByteArray) -> Dictionary:
 	return result
 
 func save_game() -> bool:
+	finish_autosave()
 	# The app can deliver background/close notifications before a scene reload.
 	# Never let the pre-import model overwrite the successfully restored slot.
 	if _portable_import_pending:return _no("Перезапусти игру, чтобы загрузить перенесённое сохранение.")
@@ -642,6 +682,7 @@ func inspect_portable_save(text: String) -> Dictionary:
 		"clock":format_clock(int(state.minute)),"cash":int(state.cash)}}
 
 func import_portable_save(text: String, confirm_replace: bool=false) -> Dictionary:
+	finish_autosave()
 	if _portable_import_pending:return PortableSave.failure("Перенос уже выполнен. Перезапусти игру.")
 	var result:=_portable_snapshot(text)
 	if not result.ok:return result
@@ -695,6 +736,7 @@ func portable_code_from_backup(encoded: PackedByteArray) -> Dictionary:
 	return PortableSave.encode(encoded)
 
 func load_game() -> bool:
+	finish_autosave()
 	var a := _read_snapshot(save_path + ".a")
 	var b := _read_snapshot(save_path + ".b")
 	if a.is_empty() and b.is_empty():

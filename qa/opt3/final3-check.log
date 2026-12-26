@@ -1,0 +1,7 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+checkpoint us p50 741 p95 1866 max 2055 bytes 79184
+PASS snapshot, explicit save, reload, failed write
+room clips 13
+preloaded res://audio/music/day_02.ogg
+PASS music rollover

@@ -123,6 +123,8 @@ func set_scene(value:String)->void:
  if not MUSIC.has(next):return
  if not initialized:setup(get_parent())
  if next==context:return
+ queued_song=null
+ queued_context=""
  context=next
  _update_room()
  _switch_music()
@@ -197,6 +199,9 @@ func shutdown()->void:
  flush_levels()
  initialized=false
  context=""
+ if queued_path!="":ResourceLoader.load_threaded_get(queued_path)
+ queued_path=""
+ queued_song=null
  set_process(false)
  if is_instance_valid(environment):environment.set_active(false)
  for pool in [music,plane,space]:
@@ -221,12 +226,32 @@ func _pick_track()->String:
   if name_!=prev or options.size()==1:alternatives.append(name_)
  return str(alternatives[rng.randi_range(0,alternatives.size()-1)])
 
+var queued_path:=""
+var queued_context:=""
+var queued_song:AudioStream
+
+func _prime_next()->void:
+ if queued_path!="" or queued_song!=null:return
+ var path:="res://audio/music/"+_pick_track()+".ogg"
+ if ResourceLoader.load_threaded_request(path,"AudioStream")==OK:
+  queued_path=path
+  queued_context=context
+
+func _poll_song()->void:
+ if queued_path=="":return
+ if ResourceLoader.load_threaded_get_status(queued_path)==ResourceLoader.THREAD_LOAD_IN_PROGRESS:return
+ var song:=ResourceLoader.load_threaded_get(queued_path) as AudioStream
+ if queued_context==context:queued_song=song
+ queued_path=""
+
 func _switch_music()->void:
  var stem:=_pick_track()
  var path:="res://audio/music/"+stem+".ogg"
  if not ResourceLoader.exists(path):
   _warn_once(path);next_check=2.;return
- var resource:=load(path) as AudioStream
+ var resource:=queued_song
+ queued_song=null
+ if not resource or resource.resource_path!=path:resource=load(path) as AudioStream
  if not resource:return
  if resource is AudioStreamOggVorbis:resource.loop=false
  var dest:=1-focus
@@ -256,9 +281,12 @@ func _process(dt:float)->void:
  next_check-=dt
  if next_check<=0.:
   next_check=.17
+  _poll_song()
   var active:=music[focus]
-  if (not active.playing or (active.stream and active.stream.get_length()-active.get_playback_position()<=FADE)) and fade_age>=FADE:
-   _switch_music()
+  var remaining:=active.stream.get_length()-active.get_playback_position() if active.stream else INF
+  if fade_age>=FADE and (not active.playing or remaining<=FADE+6.):
+   _prime_next()
+   if (not active.playing or remaining<=FADE) and queued_path=="":_switch_music()
 
 func _clip(stem:String)->AudioStream:
  if samples.has(stem):return samples[stem] as AudioStream

@@ -129,6 +129,28 @@ func _variant(id:String)->int:
  last[id]=x
  return x
 
+# Warm one transient at a time in the background. Keep only the nine
+# variants already used by the room cache. Never wait during a playback tick.
+var pending_clip := ""
+var warm_queue := ["birds_1","car_1","birds_2","car_2","birds_3","car_3","house_1","house_2","house_3"]
+
+func _warm_step() -> void:
+ if pending_clip!="":
+  var path:=BASE+pending_clip+".ogg"
+  if ResourceLoader.load_threaded_get_status(path)==ResourceLoader.THREAD_LOAD_IN_PROGRESS:return
+  var clip:=ResourceLoader.load_threaded_get(path) as AudioStream
+  if clip:memory[pending_clip]=clip
+  pending_clip=""
+ if not warm_queue.is_empty():
+  var stem:String=warm_queue.pop_front()
+  if not memory.has(stem) and ResourceLoader.load_threaded_request(BASE+stem+".ogg","AudioStream")==OK:
+   pending_clip=stem
+
+func _exit_tree()->void:
+ if pending_clip!="":
+  ResourceLoader.load_threaded_get(BASE+pending_clip+".ogg")
+  pending_clip=""
+
 func _spot(id:String)->void:
  var p:AudioStreamPlayer3D=spots[id]
  match id:
@@ -142,7 +164,10 @@ func _spot(id:String)->void:
   "house":
    p.position=PIPES if rng.randf()>.5 else FRIDGE
  var stem: String=("birds" if id=="bird" else id)+"_"+str(_variant(id))
- p.stream=_get_clip(stem)
+ if not memory.has(stem):
+  timers[id]=.25
+  return
+ p.stream=memory[stem]
  if p.stream:
   p.pitch_scale=rng.randf_range(.965,1.035)
   p.play()
@@ -150,6 +175,7 @@ func _spot(id:String)->void:
 
 func _process(dt:float)->void:
  # 12.5 Hz is sufficient for a diffuse car heard through a shut window.
+ if pending_clip!="" or not warm_queue.is_empty():_warm_step()
  low_tick+=dt
  if low_tick<.08:return
  var step:=low_tick;low_tick=0.

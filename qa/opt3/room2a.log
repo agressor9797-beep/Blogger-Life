@@ -1,0 +1,13 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+engine 30 physics 60 profile { "fps": 30, "scale": 0.95, "shadows": 1, "textures": 1, "lighting": 1, "aa": 1, "detail": 1, "adaptive_30": true, "diagnostics_enabled": false }
+30 physics n=720 p50=721 p95=1095 p99=1491 max=3149
+minute n=24 p50=221 p95=322 p99=516 max=516
+normal n=696 p50=17 p95=33 p99=86 max=414
+time 26.1501096666665 min 506 idle idle pos (0.38, 0.0, 1.02)
+60 physics n=1440 p50=378 p95=660 p99=1156 max=4626
+minute n=24 p50=227 p95=298 p99=351 max=351
+normal n=1416 p50=15 p95=31 p99=85 max=628
+time 51.150109666665 min 531 idle idle pos (0.38, 0.0, 1.02)
+walk walk pos (0.770762, 0.001506, 1.345635)
+rest idle pos (1.197927, 0.001582, 1.701606) elapsed 3.99999999999977

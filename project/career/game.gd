@@ -73,6 +73,7 @@ func setup(owner):
  stage=owner
  channel=Channel.new(life)
  social=Social.new(life)
+ life.background_autosave=true
  life.minute_hook=_on_career_minute
  if life.load_game() and is_created():
   var appearance:Variant=life.s.profile.get("appearance",{})
@@ -977,4 +978,5 @@ func _notification(what):
  if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_WM_CLOSE_REQUEST] and is_created():
   life.save_game()
 func _exit_tree():
+ life.finish_autosave()
  if channel!=null:life.minute_hook=Callable()
