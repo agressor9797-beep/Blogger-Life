@@ -1,0 +1,28 @@
+name: Attach verified Motion 84 Opt3
+on:
+  push:
+    branches: [distribution/atelier84-opt3]
+permissions:
+  contents: write
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: 5ca317a2f49ec4a286e53d6548b4318b9117721a
+          path: source
+          persist-credentials: false
+      - name: Verify and upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat apk-part-* > Atelier-Motion-84-Opt3.apk
+          sha256sum -c source/SHA256-84-Opt3.txt
+          gh release download atelier-v0.9.45-motion84-opt1 -p Atelier-Motion-84-Opt1-Source.zip -O base.zip
+          echo 'aa0128557ea6d06e5c3b85b5330852a4be4ee6fb6f82ce90b09918a540846bfa  base.zip' | sha256sum -c -
+          python3 pack.py
+          gh release upload atelier-v0.9.45-motion84-opt3 Atelier-Motion-84-Opt3.apk Atelier-Motion-84-Opt3-Source.zip
