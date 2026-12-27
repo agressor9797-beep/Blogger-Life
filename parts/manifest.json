@@ -1,0 +1,69 @@
+[
+  {
+    "target": "Blogger-Life-96-Ivory-Win64.zip",
+    "size": 95307172,
+    "sha256": "008ff2d828aaa1951fb529144dce4b509fb2395c201a4d67c038a153ddbd3cfc",
+    "parts": [
+      {
+        "name": "win64.part000",
+        "sha": "dc63ea48d657df38fdab1847876e613019c15f75",
+        "size": 10485760,
+        "sha256": "10c202014e0226db33dec74f8378781272ebb96144845f4249fcd7e7701a088f"
+      },
+      {
+        "name": "win64.part001",
+        "sha": "9f72ee98df3dd3ef11fd488cc8e167b286528bc5",
+        "size": 10485760,
+        "sha256": "c2c8dc0f0923a3695c08d1404efa838da470a4ec4694ea98d24d81ccb96e378d"
+      },
+      {
+        "name": "win64.part002",
+        "sha": "cee08a1cb9ea7e424e509b705e78d54375f678bf",
+        "size": 10485760,
+        "sha256": "6e32eda3810addf0727922e516058ba32af35f2fd05efa0d6b3ed7404a27f4db"
+      },
+      {
+        "name": "win64.part003",
+        "sha": "17a619bfea4875d058bae1a496ef71f4f7dbcb3e",
+        "size": 10485760,
+        "sha256": "2866ae4f29d8a9dd5d2b5a665256510840632e52bd5502f58953a2deb229874d"
+      },
+      {
+        "name": "win64.part004",
+        "sha": "05e73bba271d414674b5355d0e42694958005b41",
+        "size": 10485760,
+        "sha256": "2e0229ca6aa8bd2f34f55c979febdc9408995ea4b88bdb208f49d9d4a8b59d80"
+      },
+      {
+        "name": "win64.part005",
+        "sha": "d7450b80269eadcab7855f73e2d03a7d396f4aca",
+        "size": 10485760,
+        "sha256": "ddde200e22a5b8524b458e9fcf0eb36bf0b5995dd6e38a0d38cd2e749f738381"
+      },
+      {
+        "name": "win64.part006",
+        "sha": "5da93d9bc3b431427ba4f2e0ded1a33b1f7e8239",
+        "size": 10485760,
+        "sha256": "a0ad534635fde270a319f649393fb72cf7c03794bdf3e053463af81c28976505"
+      },
+      {
+        "name": "win64.part007",
+        "sha": "6130ad3af1f7aeabef549172a5245599f5762f48",
+        "size": 10485760,
+        "sha256": "6e6a0a99c4272219f7c464d9e39144939b2a0c43cade1adbb0f28692b2b52cd4"
+      },
+      {
+        "name": "win64.part008",
+        "sha": "47b8b258ee61775bf71df8821672ba0d73d9c51b",
+        "size": 10485760,
+        "sha256": "9ea1d9ab47af8ef8e0d8bb25985f1ca9da93da4ac7e86b21f177cb145aca0b9a"
+      },
+      {
+        "name": "win64.part009",
+        "sha": "7a35874c8226ef680c55183201d0d16cacd4e8cb",
+        "size": 935332,
+        "sha256": "ddd6c05b7922cae04c46fa6b42f36d90a802b0c42a84b5c7e2d7cb0a3fa779cd"
+      }
+    ]
+  }
+]
