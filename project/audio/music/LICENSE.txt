@@ -1,0 +1,3 @@
+Atelier Sessions — original interactive game soundtrack for Blogger Life Atelier, build 57.
+The eight Ogg tracks in this directory, the original scores, synthesis source, verification script and MIDI exchange masters under tools/audio57_music/ may be used, edited, redistributed and published with source, commercially or otherwise. To the extent possible under law, copyright and related rights in these original works are waived under CC0 1.0 Universal. License text: res://CC0.txt ; https://creativecommons.org/publicdomain/zero/1.0/
+No third-party songs, samples, recordings, loops, soundfonts or MIDI sequences are incorporated. In-game attribution is appreciated but not required.

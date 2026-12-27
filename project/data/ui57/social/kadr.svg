@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+<title>Кадр · длинные видео</title>
+<defs>
+<linearGradient id="case" x1="0" y1="0" x2=".76" y2="1"><stop offset="0" stop-color="#b6c1ff"/><stop offset=".50" stop-color="#7281e4"/><stop offset="1" stop-color="#49469d"/></linearGradient>
+<linearGradient id="metal" x1="0" y1="0" x2=".73" y2="1"><stop offset="0" stop-color="#e4e6ff"/><stop offset=".50" stop-color="#a8adf8"/><stop offset="1" stop-color="#656ec2"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#564f91"/><stop offset="1" stop-color="#292748"/></linearGradient>
+<linearGradient id="ivory" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff5da"/><stop offset="1" stop-color="#efb9a2"/></linearGradient>
+</defs>
+<rect x="10" y="13" width="104" height="103" rx="28" fill="#12112b" opacity=".23"/>
+<rect x="8" y="7" width="105" height="105" rx="28" fill="url(#case)" stroke="#fff4e7" stroke-opacity=".43" stroke-width="1.5"/>
+<path d="M25 14Q13 19 13 40" fill="none" stroke="#fff4e7" opacity=".36" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="62" cy="94" rx="37" ry="7" fill="#2b2350" opacity=".19"/>
+<rect x="23" y="36" width="75" height="55" rx="12" fill="#35346e"/>
+<rect x="21" y="31" width="75" height="55" rx="12" fill="url(#metal)" stroke="#d4d7ff" stroke-width="1.7"/>
+<rect x="29" y="39" width="59" height="39" rx="7.5" fill="url(#glass)" stroke="#757cbb" stroke-width="1.65"/>
+<path d="M32 44h7m-6 0v7m51-7h-7m7 0v7M33 73h7m-7 0v-7m51 7h-7m7 0v-7" fill="none" stroke="#a8b7fd" stroke-opacity=".80" stroke-linecap="round" stroke-width="1.9"/>
+<path d="M50 49q0-2.5 2.7-1.1l17.8 9.5q2.9 1.7 0 3.5l-17.8 10Q50 72 50 69Z" fill="#231f46" opacity=".7"/>
+<path d="M50 46q0-2.5 2.7-1.1l17.8 9.5q2.9 1.7 0 3.5l-17.8 10Q50 69 50 66Z" fill="url(#ivory)" stroke="#ffe8cf" stroke-width="1.4"/>
+<path d="M28 34q2-1 8-1h30" fill="none" stroke="#fff5ea" opacity=".7" stroke-width="2.1" stroke-linecap="round"/>
+<path d="M51 92h15" stroke="#bcead7" stroke-width="3.1" stroke-linecap="round"/>
+</svg>

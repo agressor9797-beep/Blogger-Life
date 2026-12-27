@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <title>Сообщения</title>
+  <defs>
+    <linearGradient id="case" x1="0" y1="0" x2=".73" y2="1">
+      <stop offset="0" stop-color="#b6bcff"/>
+      <stop offset=".48" stop-color="#786fe0"/>
+      <stop offset="1" stop-color="#4c398f"/>
+    </linearGradient>
+    <linearGradient id="reply" x1="0" y1="0" x2=".69" y2="1">
+      <stop offset="0" stop-color="#f0d7ff"/>
+      <stop offset=".52" stop-color="#bd92f4"/>
+      <stop offset="1" stop-color="#9059ce"/>
+    </linearGradient>
+    <linearGradient id="speech" x1="0" y1="0" x2=".68" y2="1">
+      <stop offset="0" stop-color="#dbfff3"/>
+      <stop offset=".49" stop-color="#a1f7e0"/>
+      <stop offset="1" stop-color="#55ccbe"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="13" width="104" height="103" rx="28" fill="#140f2a" opacity=".23"/>
+  <rect x="8" y="7" width="105" height="105" rx="28" fill="url(#case)" stroke="#fff4e7" stroke-opacity=".43" stroke-width="1.5"/>
+  <path d="M25 14Q13 19 13 40" fill="none" stroke="#fff4e7" opacity=".36" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="62" cy="94" rx="37" ry="7" fill="#2a164b" opacity=".19"/>
+  <path d="M59 49h26q13 0 13 13v13q0 12-13 12h-2l2 8q.4 2-1.6 1.1L71 88H59q-13 0-13-13V62q0-13 13-13Z" fill="#352266" opacity=".67"/>
+  <path d="M59 45h26q13 0 13 13v13q0 12-13 12h-2l2 8q.4 2-1.6 1.1L71 84H59q-13 0-13-13V58q0-13 13-13Z" fill="url(#reply)" stroke="#e1befa" stroke-width="1.55"/>
+  <path d="M67 70h17" fill="none" stroke="#7144a6" stroke-width="4" stroke-linecap="round" opacity=".69"/>
+  <path d="M39 32h32q14 0 14 14v15q0 14-14 14H44l-13 9q-2.1 1-1.5-1.1l2-9q-10-3-10-13V46q0-14 17.5-14Z" fill="#273562" opacity=".7"/>
+  <path d="M39 28h32q14 0 14 14v15q0 14-14 14H44l-13 9q-2.1 1-1.5-1.1l2-9q-10-3-10-13V42q0-14 17.5-14Z" fill="url(#speech)" stroke="#aff9e8" stroke-width="1.7" stroke-linejoin="round"/>
+  <path d="M28 42q0-8 9-9h29" fill="none" stroke="#effff6" stroke-width="2.8" stroke-linecap="round" opacity=".86"/>
+  <circle cx="39" cy="50.5" r="4.65" fill="#365775"/>
+  <circle cx="53.5" cy="50.5" r="4.65" fill="#365775"/>
+  <circle cx="68" cy="50.5" r="4.65" fill="#365775"/>
+  <path d="M91.5 24.5q1.2 5.3 6.7 6.5-5.5 1.3-6.7 6.9-1.3-5.6-6.9-6.9 5.6-1.2 6.9-6.5Z" fill="#fff1cd"/>
+</svg>

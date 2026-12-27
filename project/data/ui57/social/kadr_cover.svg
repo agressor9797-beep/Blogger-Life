@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+<title>Кадр · монтаж и длинное видео</title>
+<defs>
+<linearGradient id="back" x1="0" y1="0" x2=".83" y2="1"><stop offset="0" stop-color="#5165a9"/><stop offset=".50" stop-color="#343268"/><stop offset="1" stop-color="#211a40"/></linearGradient>
+<linearGradient id="frame" x1="0" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#c5c6fd"/><stop offset="1" stop-color="#6962b5"/></linearGradient>
+<linearGradient id="sky" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#6b70bc"/><stop offset=".6" stop-color="#b58ccc"/><stop offset="1" stop-color="#f6adad"/></linearGradient>
+<linearGradient id="yellow" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff5d6"/><stop offset="1" stop-color="#ffc38d"/></linearGradient>
+</defs>
+<rect width="192" height="192" rx="22" fill="url(#back)"/>
+<path d="M7 139Q85 114 185 128M9 150Q89 123 188 140M13 163Q96 140 189 154M29 175Q115 158 183 164" fill="none" stroke="#8289d4" stroke-width="1.1" opacity=".21"/>
+<circle cx="27" cy="31" r="2" fill="#baf4e3" opacity=".83"/><circle cx="168" cy="21" r="1.7" fill="#f3d9bb" opacity=".72"/>
+<path d="M154 168h14m-7-7v14" fill="none" stroke="#a9acfb" stroke-width="2.1" stroke-linecap="round" opacity=".47"/>
+<rect x="25" y="46" width="146" height="112" rx="13" fill="#1e1b45" opacity=".78"/>
+<rect x="22" y="39" width="146" height="112" rx="13" fill="url(#frame)" stroke="#c2c7fa" stroke-width="1.65"/>
+<rect x="28" y="45" width="134" height="69" rx="8" fill="url(#sky)"/>
+<circle cx="136" cy="67" r="12" fill="#ffd7b3" opacity=".88"/>
+<path d="M28 103 58 76 74 87 90 77l26 22 17-11 29 15v4q0 7-7 7H35q-7 0-7-7Z" fill="#6a5ca5"/>
+<path d="M28 105 53 93 71 103 94 99l29 7 28-12 11 8v5q0 7-7 7H35q-7 0-7-7Z" fill="#4a5695"/>
+<path d="M36 58v-5h12m106 5v-5h-12M36 101v5h12m106-5v5h-12" fill="none" stroke="#e6daff" stroke-width="1.7" stroke-linecap="round" opacity=".86"/>
+<circle cx="95" cy="80" r="18" fill="#2c2653" opacity=".73" stroke="#d7ccfa" stroke-width="1.2"/>
+<path d="M90 73q0-2 2-1l11 6q2 1 0 2.4l-11 6.5q-2 1-2-1Z" fill="url(#yellow)"/>
+<rect x="28" y="119" width="134" height="26" rx="6" fill="#3b376e"/>
+<rect x="34" y="124" width="31" height="6" rx="2.4" fill="#93b9f4"/><rect x="67" y="124" width="47" height="6" rx="2.4" fill="#c19cf1"/><rect x="116" y="124" width="40" height="6" rx="2.4" fill="#e0b5d8"/>
+<rect x="34" y="134" width="55" height="5" rx="2" fill="#71c7b9"/><rect x="92" y="134" width="39" height="5" rx="2" fill="#a5d8d1"/>
+<path d="M93 120v23" stroke="#fff1d2" stroke-width="2.1"/>
+</svg>

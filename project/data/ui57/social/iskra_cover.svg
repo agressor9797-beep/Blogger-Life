@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+<title>Искра · вертикальный клип</title>
+<defs>
+<linearGradient id="back" x1="0" y1="0" x2=".82" y2="1"><stop offset="0" stop-color="#a76472"/><stop offset=".52" stop-color="#744568"/><stop offset="1" stop-color="#422746"/></linearGradient>
+<linearGradient id="metal" x1="0" y1="0" x2=".76" y2="1"><stop offset="0" stop-color="#ffe4c5"/><stop offset=".6" stop-color="#ffc395"/><stop offset="1" stop-color="#d2829b"/></linearGradient>
+<linearGradient id="poster" x1="0" y1="0" x2=".74" y2="1"><stop offset="0" stop-color="#c46793"/><stop offset=".57" stop-color="#f48c85"/><stop offset="1" stop-color="#fccc86"/></linearGradient>
+<linearGradient id="spark" x1="0" y1="0" x2=".72" y2="1"><stop offset="0" stop-color="#fff4c9"/><stop offset=".5" stop-color="#ffe1a3"/><stop offset="1" stop-color="#ffab70"/></linearGradient>
+</defs>
+<rect width="192" height="192" rx="22" fill="url(#back)"/>
+<path d="M12 85 175 21M7 123l179-69M13 156l175-69M28 180l154-59" fill="none" stroke="#f5b0a7" stroke-width="2" opacity=".19"/>
+<path d="M27 48q1.6 6.9 8.6 8.3-7 1.5-8.6 8.3-1.6-6.8-8.4-8.3 6.8-1.4 8.4-8.3Zm135 69q2.1 8.7 11 10.5-8.9 2.1-11 10.5-2-8.4-11-10.5 9-1.8 11-10.5Z" fill="#f8c7a2"/>
+<g transform="rotate(13 64 105)">
+ <rect x="34" y="51" width="60" height="105" rx="11" fill="#251a3e" opacity=".43"/>
+ <rect x="34" y="46" width="60" height="105" rx="11" fill="#9774b0" stroke="#d1a2c6" stroke-width="1.5"/>
+ <rect x="40" y="53" width="48" height="90" rx="7" fill="#725886"/>
+ <path d="m44 115 33-38m-32 58 35-39" stroke="#be93be" stroke-width="2" opacity=".44"/>
+</g>
+<g transform="rotate(-12 105 94)">
+ <rect x="74" y="33" width="69" height="129" rx="13" fill="#352043"/>
+ <rect x="73" y="27" width="69" height="129" rx="13" fill="url(#metal)" stroke="#ffe0bd" stroke-width="1.8"/>
+ <rect x="79" y="33" width="57" height="117" rx="9" fill="url(#poster)"/>
+ <path d="M84 131q25-13 47 0" fill="none" stroke="#ffd4a6" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+ <path d="M107 53q3.7 19 21 24-17.3 5.3-21 25.3-4.1-20-21-25.3 16.9-5 21-24Z" fill="url(#spark)" stroke="#fff0c1" stroke-width="1.5"/>
+ <path d="M106 58q.1 11-5.3 16L90 77" fill="none" stroke="#fff6d8" stroke-width="2.8" stroke-linecap="round"/>
+ <path d="M99 143h14" fill="none" stroke="#fff0ce" stroke-width="2.6" stroke-linecap="round"/>
+</g>
+<path d="m150 50 11-6m-9 16 15-2m-9 24 11 3M41 157l-9 6m14 2-4 9" fill="none" stroke="#ffe0c0" stroke-width="2.5" stroke-linecap="round" opacity=".83"/>
+</svg>

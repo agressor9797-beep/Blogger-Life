@@ -1,0 +1,9 @@
+Passage des Ormes / Переулок вязов, graphics pass 2
+The 3D street, its architecture, detailed bays, awnings, balcony railings, street
+trees, luminaires, roof profiles, clock pavilion, colours and all mesh data were
+created for Blogger Life Atelier. No external photos, meshes, branded game assets
+or textures were used in this component. The prior CC0 HDRI remains credited in
+the inherited source archive; it is not sampled by the new window.
+Source: tools/build_quartier.py. Rebuild with stock Python 3. Flat/perspective
+integration is in city_portal.gd and starter.gdshader. City geometry lives in its
+own 3D world, separate from the actor, interactables, walk navigation and shadows.

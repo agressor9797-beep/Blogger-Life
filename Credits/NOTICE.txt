@@ -1,0 +1,9 @@
+Blogger Life Atelier 0.6.6
+Персонаж One — адаптация модели Anime Girl Casual Outfit | Stylized 3D Character, автор agra_aoe (AoG.01). Источник: https://sketchfab.com/3d-models/anime-girl-casual-outfit-stylized-3d-character-c9e4a8b3ebdc4677b8ef25a7d59cf038 ; Creative Commons Attribution 4.0 International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/ . Изменения: адаптация сетки и текстур, риг, морфы, одежда и материалы для Atelier.
+Godot Engine — см. Godot.txt.
+
+Движения One при ходьбе: Female 1 Walking, Open Motion Project, Advanced Computing Center for the Arts and Design (ACCAD), The Ohio State University.
+https://accad.ohio-state.edu/research/motion-lab/mocap-system-and-data
+Лицензия на движения: Creative Commons Attribution 3.0 Unported (CC BY 3.0), https://creativecommons.org/licenses/by/3.0/
+Использованы Female1_B03_Walk1, Female1_B01_StandToWalk, Female1_B02_WalkToStandT2, Female1_B09_WalkTurnLeft90 и Female1_B12_WalkTurnRight90.
+Изменения: выбраны фрагменты, пересчитаны вращения под скелет One, убран перенос/поворот корня, сглажены шум и шов цикла. Подготовлены зеркальные фазы старта/остановки. В игре шаг масштабируется под маршрут и пропорции, а положение ног корректируется по полу. Лицензия на данные движения не является лицензией на модель One. Университет не утверждал и не рекламирует игру.

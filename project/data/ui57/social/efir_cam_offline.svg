@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="216" viewBox="0 0 384 216">
+  <title>Эфир · виртуальная камера выключена</title>
+  <defs>
+    <linearGradient id="stage" x1="0" y1="0" x2=".82" y2="1">
+      <stop offset="0" stop-color="#392d4f"/>
+      <stop offset=".50" stop-color="#29233e"/>
+      <stop offset="1" stop-color="#201b33"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".49" cy=".45" r=".55">
+      <stop offset="0" stop-color="#8f63a6" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#483454" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="body" x1="0" y1="0" x2=".75" y2="1">
+      <stop offset="0" stop-color="#ddc3ef"/>
+      <stop offset=".52" stop-color="#ac8bcd"/>
+      <stop offset="1" stop-color="#71578f"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2=".79" y2="1">
+      <stop offset="0" stop-color="#5a5a84"/>
+      <stop offset="1" stop-color="#37314f"/>
+    </linearGradient>
+  </defs>
+  <rect width="384" height="216" rx="16" fill="url(#stage)"/>
+  <rect width="384" height="216" rx="16" fill="url(#glow)"/>
+  <rect x="1" y="1" width="382" height="214" rx="15" fill="none" stroke="#9e79ba" stroke-width="1.25" stroke-opacity=".50"/>
+  <circle cx="192" cy="99" r="44" fill="none" stroke="#e3b8f5" stroke-opacity=".23" stroke-width="1.1"/>
+  <circle cx="192" cy="99" r="54" fill="none" stroke="#d4ace7" stroke-opacity=".13" stroke-width="1.1"/>
+  <path d="M36 144h62m-54 9h41m201-9h62m-49 9h42" fill="none" stroke="#9ec9cb" stroke-width="1.3" stroke-opacity=".23" stroke-linecap="round"/>
+  <path d="M127 76v10m-5-5h10m127-11v8m-4-4h8" fill="none" stroke="#e1c4f1" stroke-width="1.3" stroke-opacity=".39" stroke-linecap="round"/>
+  <ellipse cx="192" cy="133" rx="33" ry="5.5" fill="#171429" opacity=".54"/>
+  <path d="M186 112h12v13l7 3v3h-26v-3l7-3Z" fill="#654b80" stroke="#8f74a9" stroke-width="1.1"/>
+  <path d="M165 85l2-8q.6-2 3.8-2h10q2.2 0 3.7 2l2 4h29q6 0 6 6v22q0 6-6 6h-46q-6 0-6-6V87q0-1.6 1.5-2Z" fill="#352b4c"/>
+  <path d="M165 81l2-8q.6-2 3.8-2h10q2.2 0 3.7 2l2 4h29q6 0 6 6v22q0 6-6 6h-46q-6 0-6-6V83q0-1.6 1.5-2Z" fill="url(#body)" stroke="#d9bce9" stroke-width="1.4"/>
+  <rect x="168" y="83" width="49" height="22" rx="4" fill="url(#glass)" stroke="#8b78b0" stroke-width="1.13"/>
+  <circle cx="193" cy="94" r="9" fill="#342b4c" stroke="#b09bcb" stroke-width="1.2"/>
+  <circle cx="193" cy="94" r="5.15" fill="#71688d"/>
+  <circle cx="191.65" cy="92.4" r="1.7" fill="#cddfe9" opacity=".7"/>
+  <path d="m166 116 52-45" fill="none" stroke="#29233c" stroke-width="7.1" stroke-linecap="round"/>
+  <path d="m166 116 52-45" fill="none" stroke="#a7e8d8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M183 157h18" fill="none" stroke="#bfa9da" stroke-opacity=".46" stroke-width="2" stroke-linecap="round"/>
+</svg>
