@@ -1,0 +1,38 @@
+name: Verify and attach Living One 92
+on:
+  push:
+    branches: [distribution/atelier92]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 2eae4b907418e90d184233429d60be60614fb279
+          path: src
+          persist-credentials: false
+      - name: Verify the signed APK and prepare the complete archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download atelier-v0.9.52-one91 -p Atelier-One-91.apk
+          python3 restore92.py Atelier-One-91.apk Atelier-Living-92.apk
+          sha256sum -c src/SHA256-92.txt
+          unzip -tq Atelier-Living-92.apk
+          gh release download atelier-v0.9.52-one91 -p Atelier-One-91-Source.zip -O base.zip
+          echo 'bff071a0d7194003078f16fc676d50b2fe3edd07826a68961abdf8ee498676f6  base.zip' | sha256sum -c -
+          python3 pack.py
+          sha256sum Atelier-Living-92.apk Atelier-Living-92-Source.zip
+      - name: Attach verified files to the Living One 92 draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GITHUB_REPOSITORY/releases/499038412 --jq .draft)" = true
+          gh release upload atelier-v0.9.53-living92 Atelier-Living-92.apk Atelier-Living-92-Source.zip
