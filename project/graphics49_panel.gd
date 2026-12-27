@@ -2,7 +2,7 @@ extends Control
 ## Solid, readable overlay. Ordinary Godot buttons are usable by both touch and mouse.
 const ATELIER := preload("res://ui57_system_theme.gd")
 const GRID := [
-	["fps","Частота кадров",["30 к/с","60 к/с"]],
+	["fps","Частота кадров",["30 к/с","60 к/с","90 к/с","120 к/с","144 к/с"]],
 	["scale","Фиксированное 3D",["50%","55%","60%","65%","70%","80%","85%","95%","100%","110%"]],
 	["adaptive_30","Адаптивное 3D в квартире",["Выкл.","Авто 50–65% · 30 к/с"]],
 	["shadows","Тени",["Выкл.","Обычные","Дальние","Расширенные"]],
@@ -10,7 +10,9 @@ const GRID := [
 	["lighting","Освещение",["Два источника","Мягкое","Полное"]],
 	["aa","Сглаживание",["Выкл.","MSAA 2×","MSAA 4×"]],
 	["detail","Дальность деталей",["Ближняя","Средняя","Дальняя","Максимум"]],
-	["diagnostics_enabled","Диагностика Android",["Выкл. полностью","Доступна в квартире"]],
+	["indirect","Непрямое освещение",["Выкл.","Контактные тени","Тени и отражённый свет"]],
+	["bloom","Свечение бликов",["Выкл.","Вкл."]],
+	["diagnostics_enabled","Диагностика",["Выкл. полностью","Доступна в квартире"]],
 ]
 var graphics
 var card := Panel.new()
@@ -33,10 +35,10 @@ func _ready() -> void:
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	add_child(card)
-	card.size=Vector2(706,626)
+	card.size=Vector2(706,696)
 	card.add_theme_stylebox_override("panel",ATELIER.card())
 	ATELIER.rule(card,Vector2(29,0),62,true)
-	var heading := _label("Графика",29,22,400,40,29,ATELIER.PAPER)
+	var heading := _label("Графика   ·   "+("Forward+" if graphics.forward else "OpenGL"),29,22,500,40,29,ATELIER.PAPER)
 	heading.add_theme_font_override("font",ATELIER.title_font(heading.get_theme_font("font")))
 	close_button=_button("Готово",553,20,124,47,19)
 	close_button.name="GraphicsDone"
@@ -52,18 +54,18 @@ func _ready() -> void:
 	for i in GRID.size():
 		var entry: Array = GRID[i]
 		if not _show_option(entry[0]):continue
-		var y: float = 192+39*i
-		ATELIER.rule(card,Vector2(29,y+39),332)
+		var y: float = 186+38*i
+		ATELIER.rule(card,Vector2(29,y+38),332)
 		_label(entry[1],31,y,341,41,20,ATELIER.PAPER)
-		var p := _button("",377,y+2,300,37,18)
+		var p := _button("",377,y+2,300,35,18)
 		p.name="GraphicsOption_"+entry[0]
 		p.pressed.connect(_cycle.bind(entry[0]))
 		value_buttons[entry[0]]=p
-	status_line=_label("",29,544,648,28,17,ATELIER.MINT)
-	auto_button=_button("Автоподбор",29,574,211,43,19)
+	status_line=_label("",29,606,648,28,17,ATELIER.MINT)
+	auto_button=_button("Автоподбор",29,642,211,43,19)
 	auto_button.name="GraphicsAutoTune"
 	auto_button.pressed.connect(_auto)
-	_label("Замер в квартире, до 20 секунд.",260,574,417,43,17,ATELIER.MUTED)
+	_label("Замер в квартире, до 20 секунд.",260,642,417,43,17,ATELIER.MUTED)
 	resized.connect(_layout)
 	graphics.changed.connect(refresh)
 	graphics.calibration_status.connect(func(msg: String):status_line.text=msg)
@@ -71,7 +73,7 @@ func _ready() -> void:
 	refresh()
 
 func _layout() -> void:
-	var scale_fit := minf(1.,minf((size.x-36.)/706.,(size.y-24.)/626.))
+	var scale_fit := minf(1.,minf((size.x-36.)/706.,(size.y-24.)/696.))
 	card.scale=Vector2.ONE*scale_fit
 	card.position=(size-card.size*scale_fit)*.5
 
@@ -105,10 +107,13 @@ func refresh() -> void:
 		if key=="adaptive_30" and bool(graphics.values.adaptive_30) and graphics.has_ultra_quality():
 			b.text="Авто 50–100% · 30 к/с    ›"
 		if key=="adaptive_30" and bool(graphics.values.adaptive_30) and int(graphics.values.fps)!=30:
-			b.text="Неактивно при 60 к/с    ›"
+			b.text="Требуется лимит 30 к/с    ›"
 		if key=="scale" and bool(graphics.values.adaptive_30) and int(graphics.values.fps)==30:
 			b.text=str(entry[2][maxi(0,index)])+" (вне авто)    ›"
 		b.disabled=graphics.calibrating
+		if not graphics.forward and key in ["indirect","bloom"]:
+			b.disabled=true
+			b.text="Требуется Forward+"
 	var active := "Свои настройки" if graphics.profile_index==-1 else "Профиль: "+str(graphics.NAMES[graphics.profile_index])
 	if graphics.profile_index==3:
 		active="Ультра · 100% 3D"

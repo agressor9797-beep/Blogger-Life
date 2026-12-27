@@ -236,6 +236,12 @@ func apply_daylight(alpha:float):
  cam.environment.adjustment_contrast=1.038
  cam.environment.adjustment_saturation=.97+.104*sunset_weight54
  cam.environment.adjustment_brightness=1.035
+ var hdr:bool=is_instance_valid(graphics_menu) and graphics_menu.forward
+ if hdr:
+  cam.environment.adjustment_contrast=1.065
+  cam.environment.adjustment_saturation=1.04+.04*sunset_weight54
+  # The tungsten practicals remain visible against the cooler evening fill.
+  cam.environment.ambient_light_color=cam.environment.ambient_light_color.lerp(Color("c9c4dd"),.47*day_tint)
  var morning=[Color("ffe0bc"),Color("cbe4fb"),Color("fff0de"),Color("dfddef")]
  var dusk=[Color("ffcb99"),Color("95b9f1"),Color("85b1ef"),Color("b8a8dc")]
  var sunset=[Color("ffab65"),Color("b1bcf8"),Color("ffbd99"),Color("f1b6ac")]
@@ -257,6 +263,9 @@ func apply_daylight(alpha:float):
    l.basis=Basis.looking_at(Vector3(.85,-.44,-1.),Vector3.UP).slerp(rear64,day_tint)
   var coefficient=1. if not is_instance_valid(graphics_menu) else graphics_menu.light_factor(i,lighting)
   var original=float(studio_lights[i][1]) if not is_instance_valid(graphics_menu) or not graphics_menu.has_method("studio_light_base") else graphics_menu.studio_light_base(i)
+  if hdr:
+   coefficient*=[1.54,1.14,1.23,1.15][i]
+   if i==0:coefficient*=1.+.21*day_tint-.14*sunset_weight54
   l.light_energy=original*lerpf(lerpf(day_gain[i],night_gain[i],day_tint),sun_gain[i],sunset_weight54)*coefficient
   l.visible=coefficient>0.
 func open_diagnostics_panel():

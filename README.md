@@ -1,13 +1,13 @@
-# Blogger Life Atelier №92 · Living One для Windows
+# Blogger Life Atelier №93 · Forward+ для Windows
 
-[Скачать игру для Windows x64](https://github.com/agressor9797-beep/Blogger-Life/releases/download/atelier-v0.9.53-windows92/Blogger-Life-Atelier-92-Windows-x64.zip) · [Полные исходники с Blender](https://github.com/agressor9797-beep/Blogger-Life/releases/download/atelier-v0.9.53-windows92/Blogger-Life-Atelier-92-Windows-Source.zip) · [Ветка ПК-версии](https://github.com/agressor9797-beep/Blogger-Life/tree/source/0.9.53-windows92)
+[Скачать для Windows x64](https://github.com/agressor9797-beep/Blogger-Life/releases/download/atelier-v0.9.54-windows93/Blogger-Life-Atelier-93-Windows-x64.zip) · [Полные исходники с файлами Blender](https://github.com/agressor9797-beep/Blogger-Life/releases/download/atelier-v0.9.54-windows93/Blogger-Life-Atelier-93-Windows-Source.zip) · [Ветка ПК-версии](https://github.com/agressor9797-beep/Blogger-Life/tree/source/0.9.54-windows93)
 
-Для Windows 10 или 11 x64 с драйвером OpenGL 3.3 или новее. Распакуйте ZIP целиком и запустите `BloggerLife.exe` в папке `BloggerLife`. Оставьте `BloggerLife.pck` рядом с EXE.
+В этой версии используется Forward+ с Vulkan. Обновлены освещение студии и квартиры, тени и блики на волосах и глазах One. В режиме «Ультра» в квартире добавлен отражённый свет в экранном пространстве. В настройках можно выбрать лимит от 30 до 144 кадров в секунду.
 
-**Управление** — WASD или стрелки для передвижения, перетаскивание мышью для обзора, колесо для масштаба. E выполняет действие, P открывает смартфон, Esc возвращает назад или открывает меню, F11 переключает полноэкранный режим.
+**Запуск на Windows 10 и 11 x64** — распакуйте ZIP целиком в новую папку и откройте `BloggerLife.exe`. Если Vulkan недоступен или возникли проблемы с графикой, закройте игру и запустите `BloggerLife-OpenGL.cmd`. Сохранения общие с ПК-версией №92.
 
-Перенести прогресс с телефона можно через «Настройки» → «Перенос сохранения». [Инструкция для игрока](https://github.com/agressor9797-beep/Blogger-Life/blob/source/0.9.53-windows92/README-Windows92.md) · [Инструкция по сборке](https://github.com/agressor9797-beep/Blogger-Life/blob/source/0.9.53-windows92/BUILD-Windows92.md) · [Android №92](https://github.com/agressor9797-beep/Blogger-Life/releases/tag/atelier-v0.9.53-living92)
+[Управление и настройки](https://github.com/agressor9797-beep/Blogger-Life/blob/source/0.9.54-windows93/README-Forward93-RU.md) · [Сборка и тестирование](https://github.com/agressor9797-beep/Blogger-Life/blob/source/0.9.54-windows93/BUILD-Forward93.md) · [Предыдущая версия №92](https://github.com/agressor9797-beep/Blogger-Life/releases/tag/atelier-v0.9.53-windows92)
 
-Игровой пакет проверен в Godot 4.5.1 на Linux, включая запуск, повторный вход, рендеринг и управление. При завершении тестов Godot сообщал об оставшихся ресурсах. Сам EXE под Windows пока не запускался. Цифровая подпись издателя отсутствует.
+Игровой пакет прошёл 118 автоматических проверок. Редактор и квартира проверены в Godot 4.5.1 на Linux с программным рендерингом Vulkan и OpenGL. При выходе Godot сообщал об оставшихся ресурсах. Сам EXE под Windows и производительность на видеокартах пока не проверены. Цифровая подпись издателя отсутствует.
 
-SHA-256 архива игры `81f4caa80ba75de06ac8b684d7ef77c6c4a152802720ba0f1019185b01099be7`
+SHA-256 архива игры `d806173830561e133a4d521773233991bdcf792cacc761239c727fa2fa0069ff`

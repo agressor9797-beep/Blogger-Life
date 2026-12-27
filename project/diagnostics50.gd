@@ -5,8 +5,8 @@ const MODES := preload("res://diagnostic_modes50.gd")
 const PLATFORM := preload("res://diagnostics50_android.gd")
 const PANEL := preload("res://diagnostics50_panel.gd")
 const SCHEMA := 2
-const BUILD := 91  # Android One graphics and hair
-const BUILD_REVISION := "92-LIVING"
+const BUILD := 93  # Windows Forward+
+const BUILD_REVISION := "93-FORWARD"
 const SCALE_POLICY := preload("res://adaptive_scale521.gd")
 const LEGACY_SCALES := [1.0, .85, .75, .65, .50]
 const SCALES := [1.0, .85, .75, .65, .60, .55, .50]
@@ -190,7 +190,7 @@ func _light87_target() -> Node:
 	return null
 
 func can_switch_light87() -> bool:
-	return is_instance_valid(_light87_target())
+	return RenderingServer.get_current_rendering_method()=="gl_compatibility" and is_instance_valid(_light87_target())
 
 func optimized_light87() -> bool:
 	var target:=_light87_target()

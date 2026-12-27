@@ -4,17 +4,17 @@ signal closed
 signal changed
 signal calibration_status(message: String)
 const PATH := "user://atelier-graphics.cfg"
-const GRAPHICS_CONFIG_VERSION := 2 # №86: Ultra stays fixed at native resolution
+const GRAPHICS_CONFIG_VERSION := 3
 const NAMES := ["Низкие","Средние","Высокие","Ультра"]
 const SCALES := [.50,.55,.60,.65,.70,.80,.85,.95,1.,1.10]
 const QUALITY := [
-	{"fps":30,"scale":.70,"shadows":0,"textures":0,"lighting":0,"aa":0,"detail":0},
-	{"fps":30,"scale":.95,"shadows":1,"textures":1,"lighting":1,"aa":1,"detail":1},
+	{"fps":60,"scale":.70,"shadows":0,"textures":0,"lighting":0,"aa":0,"detail":0},
+	{"fps":60,"scale":.95,"shadows":1,"textures":1,"lighting":1,"aa":1,"detail":1},
 	{"fps":60,"scale":1.,"shadows":2,"textures":2,"lighting":2,"aa":2,"detail":2},
-	{"fps":30,"scale":1.,"shadows":3,"textures":2,"lighting":2,"aa":2,"detail":3},
+	{"fps":60,"scale":1.,"shadows":3,"textures":2,"lighting":2,"aa":2,"detail":3},
 ]
 const OPTIONS := {
-	"fps":[30,60],"scale":SCALES,"adaptive_30":[false,true],"diagnostics_enabled":[false,true],"shadows":[0,1,2,3],"textures":[0,1,2],
+	"fps":[30,60,90,120,144],"indirect":[0,1,2],"bloom":[false,true],"scale":SCALES,"adaptive_30":[false,true],"diagnostics_enabled":[false,true],"shadows":[0,1,2,3],"textures":[0,1,2],
 	"lighting":[0,1,2],"aa":[0,1,2],"detail":[0,1,2,3],
 }
 const WINDOW := preload("res://graphics49_panel.gd")
@@ -29,6 +29,7 @@ var _adaptive_suspended := false
 var stage
 var values: Dictionary = {}
 var profile_index := 1
+var forward:=RenderingServer.get_current_rendering_method()=="forward_plus"
 var panel
 var calibrating := false
 var storage_error := false
@@ -46,7 +47,7 @@ var _precal_profile := 1
 func setup(host: Node3D, legacy_quality: int) -> void:
 	stage=host
 	_viewport=stage.get_viewport()
-	profile_index=clampi(legacy_quality,0,2)
+	profile_index=2 if forward else clampi(legacy_quality,0,2)
 	values=_preset_values(profile_index)
 	_viewport.size_changed.connect(_adaptive_discontinuity)
 	# Don't let a user's frame cap or custom values contaminate deterministic
@@ -57,20 +58,27 @@ func setup(host: Node3D, legacy_quality: int) -> void:
 			var p := int(file.get_value("graphics","profile",profile_index))
 			if p in [-1,0,1,2,3]:
 				profile_index=p
+				values=_preset_values(p if p>=0 else 1)
 			for key in OPTIONS:
 				var stored: Variant = file.get_value("graphics",key,values[key])
-				if key in ["adaptive_30","diagnostics_enabled"]:
+				if key in ["adaptive_30","diagnostics_enabled","bloom"]:
 					if typeof(stored)==TYPE_BOOL:values[key]=stored
 				elif typeof(stored) in [TYPE_INT,TYPE_FLOAT] and stored in OPTIONS[key]:
 					values[key]=stored
 			# Old Ultra always opted into a governor and started at 85%. Migrate
 			# only the legacy Ultra preset (including custom Ultra with Auto 3D on).
 			# Explicit custom fixed scales remain untouched.
-			var migrated: bool = int(file.get_value("graphics","schema",1))<GRAPHICS_CONFIG_VERSION
-			if profile_index==3 or (migrated and has_ultra_quality() and bool(values.adaptive_30)):
+			var schema:=int(file.get_value("graphics","schema",1))
+			var migrated:=schema<GRAPHICS_CONFIG_VERSION
+			# Preserve manually selected limits. Upgrade only the old built-in
+			# defaults for a desktop preset that previously targeted 30 fps.
+			if migrated and profile_index in [0,1,3] and values.fps==30:
+				values.fps=60
+				values.adaptive_30=false
+			if profile_index==3 or (schema<2 and has_ultra_quality() and bool(values.adaptive_30)):
 				values.scale=1.0
 				values.adaptive_30=false
-				if migrated:persist()
+			if migrated:persist()
 	for n in stage.get_children():
 		if n is DirectionalLight3D:
 			_studio_lights.append(n)
@@ -116,7 +124,9 @@ func is_menu_open() -> bool:
 
 func _preset_values(i: int) -> Dictionary:
 	var built: Dictionary=QUALITY[i].duplicate()
-	built["adaptive_30"]=false if i==3 else bool(values.get("adaptive_30",true))
+	built["adaptive_30"]=false
+	built["indirect"]=[0,0,1,2][i]
+	built["bloom"]=i>=2
 	built["diagnostics_enabled"]=bool(values.get("diagnostics_enabled",false))
 	return built
 
@@ -133,7 +143,7 @@ func set_option(key: String,value: Variant) -> void:
 	if not OPTIONS.has(key) or value not in OPTIONS[key]:return
 	if value==values[key] and not (key=="scale" and bool(values.adaptive_30)):return
 	values[key]=value
-	if key=="scale":values["adaptive_30"]=false # selecting an explicit scale means fixed
+	if key=="scale" or (key=="fps" and value!=30):values["adaptive_30"]=false # selecting an explicit scale means fixed
 	if key=="adaptive_30" and value:values["fps"]=30
 	profile_index=-1
 	for i in QUALITY.size():
@@ -177,6 +187,10 @@ func apply() -> void:
 		_atlas=atlas
 	if is_instance_valid(stage.key_light):
 		stage.key_light.shadow_enabled=shadows>0
+		if forward:
+			stage.key_light.light_angular_distance=[0.,0.,.30,.52][shadows]
+			stage.key_light.shadow_blur=[1.,1.,1.15,1.30][shadows]
+			stage.key_light.directional_shadow_blend_splits=shadows>=2
 		stage.key_light.directional_shadow_max_distance=[9.,9.,10.5,12.][shadows]
 	if is_instance_valid(stage.roam):
 		apply_room(stage.roam.room)
@@ -190,10 +204,43 @@ func apply_studio() -> void:
 	var lighting: int = values.lighting
 	for i in _studio_lights.size():
 		var gain := light_factor(i,lighting)
-		_studio_lights[i].light_energy=_light_energy[i]*gain
+		_studio_lights[i].light_energy=_light_energy[i]*gain*([2.35,1.30,1.90,1.85][i] if forward else 1.)
 		_studio_lights[i].visible=gain>0.
 	if is_instance_valid(stage.camera) and stage.camera.environment:
 		stage.camera.environment.ambient_light_energy=[.60,.52,.52][lighting]
+		apply_environment(stage.camera.environment,false)
+
+# Configure the real camera environment once on entry or settings changes.
+# The separate UI, sky portal and offscreen portraits keep their own passes.
+func apply_environment(env:Environment,apartment:bool) -> void:
+	if not forward or env==null:return
+	var tier:=int(values.indirect)
+	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure=1.13 if apartment else 1.19
+	if not apartment:
+		env.adjustment_enabled=true
+		env.adjustment_contrast=1.065
+		env.adjustment_saturation=1.12
+	env.tonemap_white=4.5
+	env.ssao_enabled=tier>0
+	env.ssao_radius=.48 if apartment else .14
+	env.ssao_intensity=1.32 if apartment else .72
+	env.ssao_power=1.32
+	env.ssao_detail=.42
+	env.ssao_horizon=.08
+	env.ssao_light_affect=.16 if apartment else .08
+	env.ssil_enabled=apartment and tier==2
+	env.ssil_radius=1.45
+	env.ssil_intensity=.42
+	env.ssil_sharpness=.88
+	env.ssil_normal_rejection=.94
+	env.glow_enabled=bool(values.bloom)
+	env.glow_blend_mode=Environment.GLOW_BLEND_MODE_ADDITIVE
+	env.glow_intensity=.19 if apartment else .13
+	env.glow_strength=.86
+	env.glow_hdr_threshold=1.03
+	env.glow_hdr_scale=1.25
+	env.glow_bloom=0.
 
 func studio_light_base(index: int) -> float:
 	return _light_energy[index]
@@ -208,6 +255,7 @@ func light_factor(index: int, tier: int) -> float:
 func apply_room(room: Node3D) -> void:
 	if is_instance_valid(room):
 		room.set_render_quality(int(values.lighting),int(values.detail))
+		if is_instance_valid(stage.roam):apply_environment(stage.roam.cam.environment,true)
 	_last_room=room
 
 # Governor never calls a viewport resize, touches canvas/UI sizing, or changes the walking clock.

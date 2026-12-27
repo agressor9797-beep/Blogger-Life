@@ -13,5 +13,6 @@ void fragment(){
  float ball=length((q-vec2(.074,.083))/vec2(.057,.072));
  float contact=min(heel,ball);
  ALBEDO*=1.-.52*exp(-contact*contact*.75)-.33*exp(-contact*contact*.23);
+ if(!OUTPUT_IS_SRGB)ALBEDO=pow(max(ALBEDO,vec3(.001)),vec3(2.2));
  ALPHA=max(disc,.53*glow+.47*neon);
 }

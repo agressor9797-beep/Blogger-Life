@@ -341,7 +341,10 @@ void light(){
  // The diffuse wrap survives backlighting. Only the specular lobes vanish.
  if(ATTENUATION>0.){
  float nl=max(0.,dot(NORMAL,LIGHT));
- DIFFUSE_LIGHT+=ALBEDO*LIGHT_COLOR*ATTENUATION*(nl*.87+.13)/PI;
+ // Forward+ modulates the diffuse accumulator by linear albedo again.
+ // Lift the fibre midtones without tinting the primary specular lobe.
+ vec3 wrap_dye=OUTPUT_IS_SRGB?ALBEDO:mix(vec3(.57),ALBEDO,.43);
+ DIFFUSE_LIGHT+=wrap_dye*LIGHT_COLOR*ATTENUATION*(nl*.87+.13)/PI;
  if(nl>0.){
  vec3 h=normalize(LIGHT+VIEW);
  // Two broad, slightly offset longitudinal reflection lobes break up a

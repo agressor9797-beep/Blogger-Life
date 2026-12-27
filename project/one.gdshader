@@ -331,8 +331,8 @@ void fragment(){
   float upper65=bell((seam65-1.6-1.4*cupid)/2.65)*span65;
   float lower65=bell((seam65+3.1)/3.25)*bell(p.x/13.7);
   lip=clamp(upper65+lower65,0.,1.);
-  c=mix(c,vec3(.64,.185,.21),.61*upper65);
-  c=mix(c,vec3(.86,.344,.355),.69*lower65);
+  c=mix(c,OUTPUT_IS_SRGB?vec3(.64,.185,.21):vec3(.37,.030,.037),.61*upper65);
+  c=mix(c,OUTPUT_IS_SRGB?vec3(.86,.344,.355):vec3(.71,.096,.104),.69*lower65);
   c*=1.-.29*bell(p.x/16.)*bell(seam65/.92);
   c+=vec3(.15,.11,.095)*bell((seam65+3.3)/.93)*bell((p.x-5.)/5.);
   // Temper the baked pink blush without recolouring the lip or eye.
@@ -403,6 +403,14 @@ void fragment(){
   if(portrait && pos.z>.04){
    tzone=.65*bell(f.x/18.)*bell((f.y-18.)/30.)+.40*bell(f.x/42.)*bell((f.y-76.)/19.);
    eye=(1.-smoothstep(.78,1.,length((f-vec2(49.,41.))/vec2(34.,13.))))*(1.-look.z);
+  }
+  if(!OUTPUT_IS_SRGB){
+   // A narrow reflection from the studio softbox follows the painted pupil.
+   // Mask by lid closure so the reflection never spills onto a blink.
+   vec2 cornea=vec2(abs(UV2.x-look.x),UV2.y-look.y)-vec2(48.,42.);
+   vec2 catchlight=vec2(cornea.x*sign(UV2.x),cornea.y)-vec2(-4.3,3.8);
+   float glint=bell(length(catchlight)/1.94);
+   EMISSION+=eye*(1.-smoothstep(.0,.54,look.z))*(vec3(.90,.95,1.)*glint*.56+ALBEDO*.10);
   }
   float local=rough91;
   // Fine pore slopes carry no screen-space noise. The rest-space atlas is
