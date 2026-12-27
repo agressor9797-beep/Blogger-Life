@@ -1,0 +1,72 @@
+PASS Godot 4.5.1
+PASS 96 build metadata
+PASS unchanged data namespace
+PASS desktop renderer retained
+PASS actual main entry
+PASS boot -> studio
+PASS career boot
+PASS audio/title boot
+PASS One original 54-bone rig
+PASS separate paid-entitlement slots
+PASS expected fixture mode
+PASS creator opened
+PASS fresh editor Aster only
+PASS Aster mint creator
+PASS creator confirmation
+PASS actual apartment entered
+PASS world rendering context
+PASS two complete outfit shop SKUs
+PASS Aster and Ivory catalog
+PASS Aster free/owned
+PASS Ivory Russian name and exact price 5000
+PASS two Ivory runtime pieces
+PASS runtime garment mesh IvoryTop
+PASS same skeleton and 13 original body shape keys IvoryTop
+PASS valid finite skin, weights, UV IvoryTop missing 0 invalid 0
+PASS runtime garment mesh IvoryShort
+PASS same skeleton and 13 original body shape keys IvoryShort
+PASS valid finite skin, weights, UV IvoryShort missing 0 invalid 0
+PASS Ivory locked before purchase
+PASS Aster visible; Ivory hidden
+PASS unowned shop fitting renders a private snapshot
+PASS shop fitting contains both Ivory runtime meshes
+PASS shop fitting hides Aster
+PASS shop fitting rotates 45 degrees
+PASS shop fitting leaves character, money and entitlement unchanged
+PASS locked Ivory not selectable in wardrobe
+PASS invalid/free SKU purchase rejected
+PASS rejected purchases cannot debit/unlock
+PASS 4999 cannot purchase at 5000
+PASS 4999 failure atomic
+PASS unowned persistent equip rejected
+PASS unowned preview cannot survive saved-wear restoration
+PASS exact 5000 purchase succeeds
+PASS one atomic 5000 debit + entitlement
+PASS repeat purchase not charged
+PASS payment persisted to checked A/B snapshot
+PASS shop row marked owned
+PASS paid Ivory closet button
+PASS clothed preview shows Ivory only
+PASS cancel Ivory preview restored prior outfit
+PASS dress paid Ivory
+PASS Aster retained and colour preview works
+PASS Aster dye committed
+PASS Ivory switch preserves Aster dye
+PASS toilet still functional
+PASS toilet completes without towel
+PASS shower still functional
+PASS completed shower hides both outfits and sets towel/hygiene
+PASS restore previous outfit after shower available
+PASS towel fitting preview only
+PASS cancel towel preview restores towel without committing
+PASS return previous Ivory outfit restores clothing
+PASS second shower
+PASS dress chosen Ivory and commit towel off
+PASS walking still functions dressed Ivory
+PASS Ivory remains visible after locomotion
+PASS 96 final save
+PASS paid outfit portable export
+PASS portable syntax/schema validated
+PASS new paid transfer imported
+PASS portable preserves paid Ivory + cash
+IVORY96_RESULT checks=71 failures=0 mode=fresh display=headless version=4.5.1-stable (official)

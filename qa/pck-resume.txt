@@ -1,0 +1,33 @@
+PASS Godot 4.5.1
+PASS 96 build metadata
+PASS unchanged data namespace
+PASS desktop renderer retained
+PASS actual main entry
+PASS boot -> studio
+PASS career boot
+PASS audio/title boot
+PASS One original 54-bone rig
+PASS separate paid-entitlement slots
+PASS expected fixture mode
+PASS actual apartment entered
+PASS world rendering context
+PASS two complete outfit shop SKUs
+PASS Aster and Ivory catalog
+PASS Aster free/owned
+PASS Ivory Russian name and exact price 5000
+PASS two Ivory runtime pieces
+PASS runtime garment mesh IvoryTop
+PASS same skeleton and 13 original body shape keys IvoryTop
+PASS valid finite skin, weights, UV IvoryTop missing 0 invalid 0
+PASS runtime garment mesh IvoryShort
+PASS same skeleton and 13 original body shape keys IvoryShort
+PASS valid finite skin, weights, UV IvoryShort missing 0 invalid 0
+PASS paid entitlement loaded after restart
+PASS Ivory is worn after restart
+PASS saved selected outfit + previous dye
+PASS exact balance preserved after restart
+PASS dressed state persisted
+PASS Ivory has closet row
+PASS restart closet Aster preview
+PASS restart cancel restored Ivory
+IVORY96_RESULT checks=32 failures=0 mode=resume96 display=headless version=4.5.1-stable (official)

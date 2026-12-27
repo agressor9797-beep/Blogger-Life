@@ -1,6 +1,6 @@
 config_version=5
 [application]
-config/version="0.9.56-fit95"
+config/version="0.9.57-ivory96"
 config/name="Atelier Motion 84 Opt"
 config/icon="res://icon.svg"
 config/quit_on_go_back=false

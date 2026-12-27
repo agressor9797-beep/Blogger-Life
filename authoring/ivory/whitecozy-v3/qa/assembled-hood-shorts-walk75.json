@@ -1,0 +1,1733 @@
+{
+  "file": "White-Cozy-V3-One95.blend",
+  "body": "^One95 Reference [|] body",
+  "objects": {
+    "WC3 | Hood 02 — brushed inner facing": {
+      "vertices": 1387,
+      "triangles": 2592,
+      "degenerate_triangles": 0,
+      "quad_polygons": 1296,
+      "source_polygons": 1296,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One95 | original skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_Lining · Yarn"
+      ],
+      "uv_layers": [
+        "Tailor UV",
+        "WC3_Grain"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.017999999225139618,
+          0.02800000086426735
+        ],
+        [
+          0.9639999866485596,
+          0.9679999947547913
+        ]
+      ],
+      "p10_p90_density": [
+        1.8567,
+        8.0232
+      ]
+    },
+    "WC3 | Hood 01 — shell • paired crown panels": {
+      "vertices": 1387,
+      "triangles": 2592,
+      "degenerate_triangles": 0,
+      "quad_polygons": 1296,
+      "source_polygons": 1296,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One95 | original skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_Cotton · Yarn"
+      ],
+      "uv_layers": [
+        "Tailor UV",
+        "WC3_Grain"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.017999999225139618,
+          0.02800000086426735
+        ],
+        [
+          0.9639999866485596,
+          0.9679999947547913
+        ]
+      ],
+      "p10_p90_density": [
+        1.8626,
+        7.8699
+      ]
+    },
+    "WC3_Shorts | four-panel performance knit": {
+      "vertices": 4783,
+      "triangles": 9344,
+      "degenerate_triangles": 0,
+      "quad_polygons": 4672,
+      "source_polygons": 4672,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One | original game skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_Knit · Yarn",
+        "WC3_Band · Yarn"
+      ],
+      "uv_layers": [
+        "WC3 Panels",
+        "WC3_Grain"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.024000000208616257,
+          0.03400000184774399
+        ],
+        [
+          0.9760000109672546,
+          0.9629999995231628
+        ]
+      ],
+      "p10_p90_density": [
+        1.248,
+        1.6693
+      ]
+    }
+  },
+  "materials": {
+    "WC3_Lining · Yarn": {
+      "name": "WC3_Lining · Yarn",
+      "images": [
+        {
+          "name": "WC3_Cotton_NormalGL",
+          "packed": true,
+          "size": [
+            512,
+            512
+          ],
+          "external_ok": true,
+          "space": "Non-Color"
+        },
+        {
+          "name": "WC3_Cotton_Roughness",
+          "packed": true,
+          "size": [
+            512,
+            512
+          ],
+          "external_ok": true,
+          "space": "Non-Color"
+        }
+      ],
+      "normal_link": true,
+      "roughness_link": true
+    },
+    "WC3_Cotton · Yarn": {
+      "name": "WC3_Cotton · Yarn",
+      "images": [
+        {
+          "name": "WC3_Cotton_NormalGL",
+          "packed": true,
+          "size": [
+            512,
+            512
+          ],
+          "external_ok": true,
+          "space": "Non-Color"
+        },
+        {
+          "name": "WC3_Cotton_Roughness",
+          "packed": true,
+          "size": [
+            512,
+            512
+          ],
+          "external_ok": true,
+          "space": "Non-Color"
+        }
+      ],
+      "normal_link": true,
+      "roughness_link": true
+    },
+    "WC3_Knit · Yarn": {
+      "name": "WC3_Knit · Yarn",
+      "images": [
+        {
+          "name": "WC3_Knit_NormalGL",
+          "packed": true,
+          "size": [
+            512,
+            512
+          ],
+          "external_ok": true,
+          "space": "Non-Color"
+        },
+        {
+          "name": "WC3_Knit_Roughness",
+          "packed": true,
+          "size": [
+            512,
+            512
+          ],
+          "external_ok": true,
+          "space": "Non-Color"
+        }
+      ],
+      "normal_link": true,
+      "roughness_link": true
+    },
+    "WC3_Band · Yarn": {
+      "name": "WC3_Band · Yarn",
+      "images": [
+        {
+          "name": "WC3_Knit_NormalGL",
+          "packed": true,
+          "size": [
+            512,
+            512
+          ],
+          "external_ok": true,
+          "space": "Non-Color"
+        },
+        {
+          "name": "WC3_Knit_Roughness",
+          "packed": true,
+          "size": [
+            512,
+            512
+          ],
+          "external_ok": true,
+          "space": "Non-Color"
+        }
+      ],
+      "normal_link": true,
+      "roughness_link": true
+    }
+  },
+  "poses": {
+    "1": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "2": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "3": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "4": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "5": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "6": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "7": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "8": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "9": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "10": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "11": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "12": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "13": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "14": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "15": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "16": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "17": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "18": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "19": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "20": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "21": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "22": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "23": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "24": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "25": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "26": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "27": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "28": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "29": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "30": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "31": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "32": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "33": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "34": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "35": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "36": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "37": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "38": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "39": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "40": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "41": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "42": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "43": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "44": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "45": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "46": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "47": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "48": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "49": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "50": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "51": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "52": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "53": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "54": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "55": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "56": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "57": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "58": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "59": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "60": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "61": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "62": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "63": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "64": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "65": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "66": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "67": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "68": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "69": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "70": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "71": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "72": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "73": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "74": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "75": {
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    }
+  }
+}

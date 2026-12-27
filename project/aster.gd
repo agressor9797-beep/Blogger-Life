@@ -35,5 +35,6 @@ func recolor(i):
 func dress(app):
  app.state.aster_color=clampi(int(app.state.aster_color),0,3)
  recolor(app.state.aster_color)
- for part in pieces:part.visible=not app.towel_visible
- app.mats.body[0].set_shader_parameter("aster95",not app.towel_visible)
+ var show_aster:bool=not app.towel_visible and not app.ivory.selected(app)
+ for part in pieces:part.visible=show_aster
+ app.mats.body[0].set_shader_parameter("aster95",show_aster)

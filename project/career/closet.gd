@@ -16,6 +16,7 @@ var restore_button:Button
 var accept_button:Button
 var has_fit:=false
 var dyes:Array[Button]=[]
+var ivory_button:Button
 
 func setup(owner):
  game=owner
@@ -28,10 +29,11 @@ func setup(owner):
  var root:=VBoxContainer.new();panel.add_child(root);root.add_theme_constant_override("separation",9)
  ClosetSkin.header(root,CREST,"АТЕЛЬЕ  /  МОИ ВЕЩИ","Гардероб","Примерка на персонаже",ClosetSkin.LAVENDER)
  ClosetSkin.rule(root)
- root.add_child(ClosetSkin.label("Aster  ·  Спортивный топ и шорты",19,ClosetSkin.INK))
- root.add_child(ClosetSkin.label("Выбери цвет комплекта",16,ClosetSkin.MUTED))
+ root.add_child(ClosetSkin.label("Мои комплекты",19,ClosetSkin.INK))
+ root.add_child(ClosetSkin.label("Выбери образ и примерь его",16,ClosetSkin.MUTED))
  grid=ScrollContainer.new();grid.size_flags_vertical=Control.SIZE_EXPAND_FILL;grid.custom_minimum_size=Vector2(350,112);ClosetSkin.scroll(grid);root.add_child(grid)
  rows=VBoxContainer.new();rows.size_flags_horizontal=Control.SIZE_EXPAND_FILL;rows.add_theme_constant_override("separation",6);grid.add_child(rows)
+ rows.add_child(ClosetSkin.label("Aster  ·  Спортивный топ и шорты",16,ClosetSkin.MUTED))
  for i in 4:
   var choice=_button(rows,game.stage.aster.NAMES[i],_dye.bind(i))
   choice.name="AsterDye"+str(i)
@@ -47,6 +49,9 @@ func setup(owner):
    chip.mouse_filter=Control.MOUSE_FILTER_IGNORE
    chip.color=Color(game.stage.aster.COLORS[i][j])
    chips.add_child(chip)
+ ivory_button=_button(rows,"Айвори  ·  Худи и велосипедки",_choose_ivory)
+ ivory_button.name="IvoryOutfit"
+ ivory_button.hide()
  var fitting:=PanelContainer.new()
  fitting.add_theme_stylebox_override("panel",ClosetSkin.surface(ClosetSkin.WELL,Color("52436e"),16,9.0))
  root.add_child(fitting)
@@ -85,8 +90,8 @@ func open_closet():
  has_fit=false
  base=game.view()
  working=base.duplicate(true)
- detail.text="Aster  ·  "+game.stage.aster.NAMES[working.aster_color]
- status.text="Выбери цвет или верни прежний образ." if game.towel_mode() else "Можно примерить все четыре расцветки."
+ _update_detail()
+ status.text="Выбери комплект или верни прежний образ." if game.towel_mode() else "Примерь любой купленный комплект."
  restore_button.visible=game.towel_mode()
  accept_button.text="Надеть выбранное" if game.towel_mode() else "Сохранить образ"
  accept_button.disabled=game.towel_mode()
@@ -97,18 +102,38 @@ func open_closet():
 
 func _render():
  for i in dyes.size():
-  var active:bool=i==working.aster_color and (not game.towel_mode() or has_fit)
+  var active:bool=working.get("outfit","aster")=="aster" and i==working.aster_color and (not game.towel_mode() or has_fit)
   ClosetSkin.button(dyes[i],"selected" if active else "raised")
   dyes[i].custom_minimum_size.y=54
   dyes[i].text=("✓  " if active else "")+game.stage.aster.NAMES[i]
+ ivory_button.visible=game.owns_clothes("ivory") and game.stage.ivory.ready
+ var active:bool=working.get("outfit","aster")=="ivory" and (not game.towel_mode() or has_fit)
+ ClosetSkin.button(ivory_button,"selected" if active else "raised")
+ ivory_button.custom_minimum_size.y=54
+ ivory_button.text=("✓  " if active else "")+"Айвори  ·  Худи и велосипедки"
+
+func _update_detail():
+ detail.text="Айвори  ·  Худи и велосипедки" if working.get("outfit","aster")=="ivory" else "Aster  ·  "+game.stage.aster.NAMES[working.aster_color]
+
+func _choose_ivory():
+ if not game.owns_clothes("ivory") or not game.stage.ivory.ready:return
+ has_fit=true
+ if game.towel_mode():game.set_wardrobe_preview(true)
+ accept_button.disabled=false
+ working.outfit="ivory"
+ game.preview_appearance(working)
+ _update_detail()
+ status.text="Нажми «Надеть выбранное»." if game.towel_mode() else "Сохрани образ, чтобы оставить комплект."
+ _render()
 
 func _dye(shade:int):
  has_fit=true
  if game.towel_mode():game.set_wardrobe_preview(true)
  accept_button.disabled=false
+ working.outfit="aster"
  working.aster_color=shade
  game.preview_appearance(working)
- detail.text="Aster  ·  "+game.stage.aster.NAMES[shade]
+ _update_detail()
  status.text="Нажми «Надеть выбранное»." if game.towel_mode() else "Сохрани образ, чтобы оставить этот цвет."
  _render()
 
@@ -119,6 +144,7 @@ func _restore_previous() -> void:
  if not game.save_wear(true):
   has_fit=false
   working=base.duplicate(true)
+  _update_detail()
   accept_button.disabled=true
   _render()
   status.text="Комплект не сохранён. Попробуй ещё раз."

@@ -1,0 +1,119 @@
+[
+  {
+    "file": "01-front.png",
+    "pixel_dimensions": [
+      840,
+      1080
+    ],
+    "sha256": "55816a1f0962aa6c72d4354991eace0c515f114269ce7e2e8a3d0f697b82057a",
+    "raw_cycles_sha256": "a2f687b86d0461137b7a99dddec646993f0a315de4101c030f4908824036fa59",
+    "Frame": "11",
+    "Camera": "Lookbook | 01-front",
+    "cycles.ViewLayer.samples": "72",
+    "RenderTime": "00:59.81"
+  },
+  {
+    "file": "02-back.png",
+    "pixel_dimensions": [
+      840,
+      1080
+    ],
+    "sha256": "000aebd03003414409e97ba68b1e9868f81a5c6fdad3d483345a79e4efaf329d",
+    "raw_cycles_sha256": "184f8307d711e661c9fb22c8cbb6cbd3f052246b6f09896a6d85f07476273d3d",
+    "Frame": "11",
+    "Camera": "Lookbook | 02-back",
+    "cycles.ViewLayer.samples": "72",
+    "RenderTime": "01:02.00"
+  },
+  {
+    "file": "03-side.png",
+    "pixel_dimensions": [
+      840,
+      1080
+    ],
+    "sha256": "3c5f3bebbfb5e0d0d0bdaae958729f0fd58d3ec204cb7306e7e51a1677bf1677",
+    "raw_cycles_sha256": "a19fa82c35b5e4a70281b4bc6bfae5fa02a40022008037b36fc022d4eb9ed917",
+    "Frame": "11",
+    "Camera": "Lookbook | 03-side",
+    "cycles.ViewLayer.samples": "72",
+    "RenderTime": "01:01.10"
+  },
+  {
+    "file": "04-45deg.png",
+    "pixel_dimensions": [
+      840,
+      1080
+    ],
+    "sha256": "23080ddbec5c972c5a2d3f7efe0ecb568b7c4c2f97e06ff2419be7ff44b046c1",
+    "raw_cycles_sha256": "282fdd51ef24492fc5338b87f580ff8a347fb797892d7af10e52e71041162d5e",
+    "Frame": "11",
+    "Camera": "Lookbook | 04-45deg",
+    "cycles.ViewLayer.samples": "72",
+    "RenderTime": "00:54.61"
+  },
+  {
+    "file": "05-hood-lining.png",
+    "pixel_dimensions": [
+      960,
+      810
+    ],
+    "sha256": "6049eec54a3d0ed17f2e7967fd8e69dc4ceb2584ee8192eacef967c476fee766",
+    "raw_cycles_sha256": "67c093612124c9e19b417a7a274fe1abc2c2aea672122233eb64a5bb8d921f24",
+    "Frame": "11",
+    "Camera": "Lookbook | 05-hood-lining",
+    "cycles.ViewLayer.samples": "72",
+    "RenderTime": "01:05.74"
+  },
+  {
+    "file": "06-cords-and-yoke.png",
+    "pixel_dimensions": [
+      960,
+      810
+    ],
+    "sha256": "978e8ca8f4cb219625174753d27310378ce1c6794d963e901cfbb07f9c7d50d0",
+    "raw_cycles_sha256": "a3c4766b7f1d459d6f0035b6aabf9428d43cc6e934e00fbf3804e86f64d1d95f",
+    "Frame": "11",
+    "Camera": "Lookbook | 06-cords-and-yoke",
+    "cycles.ViewLayer.samples": "72",
+    "RenderTime": "00:56.03"
+  },
+  {
+    "file": "07-sleeve-and-cuff.png",
+    "pixel_dimensions": [
+      960,
+      810
+    ],
+    "sha256": "9dcfb16aa0dfbc2ae8fc841bebb7af3033042faa80b50b243ff76558f1a59188",
+    "raw_cycles_sha256": "f80161017d81c172aebd6d9e627c7fe07b7d674ce4cb2042acf1042b2cbddaf3",
+    "Frame": "11",
+    "Camera": "Lookbook | 07-sleeve-and-cuff",
+    "cycles.ViewLayer.samples": "72",
+    "RenderTime": "00:53.93"
+  },
+  {
+    "file": "08-waist-finish.png",
+    "pixel_dimensions": [
+      960,
+      810
+    ],
+    "sha256": "b84035f9621e9d4b3c4bf888947c77dd0d22cf1e81aacd18800914b67cea63ca",
+    "raw_cycles_sha256": "b0febae48575719e06a64939db6abe402cbcb727d77a7c1843f3e205e6e24dd2",
+    "Frame": "11",
+    "Camera": "Lookbook | 08-waist-finish",
+    "cycles.ViewLayer.samples": "72",
+    "RenderTime": "00:53.81"
+  },
+  {
+    "file": "09-garment-back.png",
+    "pixel_dimensions": [
+      760,
+      940
+    ],
+    "sha256": "976a1a421ad51dfe800f1160f2fec2c63e38590ad10799a833b326bf4f76a663",
+    "raw_cycles_sha256": "bf9744f25a9a12fa910884a0172afc46233972c2e792ba19fe25785114fb09dd",
+    "Frame": "11",
+    "Camera": "Lookbook | 09-garment-back",
+    "cycles.ViewLayer.samples": "72",
+    "RenderTime": "00:54.99"
+  }
+]

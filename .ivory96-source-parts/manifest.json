@@ -1,0 +1,62 @@
+[
+  {
+    "target": "authoring/ivory/Ivory96-Mobile.blend",
+    "size": 13221771,
+    "sha256": "0ee733cacf2d83de2c8540c00f819b7f3a9fef55d46a0dda1ae954c6ebf04899",
+    "parts": [
+      {
+        "name": "blend0.part000",
+        "sha": "d6c0f62faa36824c02ef8d8eb74fd612692595da",
+        "size": 10485760,
+        "sha256": "cf78a2547eebf2b2b053c50b79ed425f411e7fb3db8de5eb35f5a1a3b3b3c110"
+      },
+      {
+        "name": "blend0.part001",
+        "sha": "ed8024da0858588a1e1c59e2b42ca153c2cef20f",
+        "size": 2736011,
+        "sha256": "834dc06a42f173e117bad6c5eea4995c571da8921007a038a9d50a405e092c1b"
+      }
+    ],
+    "git_sha": "cc1fae6d0581fe1a2bb79f7950c0284683289f1e"
+  },
+  {
+    "target": "authoring/ivory/Ivory96-Mobile-Correctives.blend",
+    "size": 14907208,
+    "sha256": "80e1787a7c49a196aca7772b6364a8a3dccf3417e8a6430330c7950c1bafd854",
+    "parts": [
+      {
+        "name": "blend1.part000",
+        "sha": "92aeba5f6709c8f67d12165d3e749b011878fde1",
+        "size": 10485760,
+        "sha256": "552b8432d69311f751ce8c08c46784b3c9d9674566dfc694e82cfa9f148af465"
+      },
+      {
+        "name": "blend1.part001",
+        "sha": "02ee841b407448887d26f52296a141f55a12aa71",
+        "size": 4421448,
+        "sha256": "4b98abaced66bbb695e9f977e57714fd1e7d3dc93b2e5a3072e8918ec12de4cb"
+      }
+    ],
+    "git_sha": "d5200046c87ad707565b5bee5c112f5e7fd40625"
+  },
+  {
+    "target": "authoring/ivory/whitecozy-v3/assembly/White-Cozy-V3-One95-FairCollar.blend",
+    "size": 13354296,
+    "sha256": "a365016b66d2b62b2e633d0bfc0fc82dbf44b2306a840042ca0a6912a4f251c7",
+    "parts": [
+      {
+        "name": "blend2.part000",
+        "sha": "4953711158d3add8cd77e06042d19ed6b93edd34",
+        "size": 10485760,
+        "sha256": "6a084a09967b2974f28379e18c4fb9096d49ce2643dbb2d126a81ca18d2d9462"
+      },
+      {
+        "name": "blend2.part001",
+        "sha": "bdf8ab09a54a3da6f188c3257a27d5a94d125031",
+        "size": 2868536,
+        "sha256": "6f3f87143a73d6d40811710c11fe12ff8fcaa6d800f58b4a578c4e930c586c56"
+      }
+    ],
+    "git_sha": "d10d0dafa9c9bed8848e37ffb3005de53fafb269"
+  }
+]

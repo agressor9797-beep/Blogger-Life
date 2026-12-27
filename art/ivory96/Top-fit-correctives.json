@@ -1,0 +1,23 @@
+[
+  {
+    "name": "IvoryPoseIdle",
+    "file": "IvoryPoseIdle.bin",
+    "samples": 11,
+    "hits": 0,
+    "max_penetration_mm": 0.0
+  },
+  {
+    "name": "IvoryFitAthletic",
+    "file": "IvoryFitAthletic.bin",
+    "samples": 8,
+    "hits": 18,
+    "max_penetration_mm": 0.0
+  },
+  {
+    "name": "IvoryFitFull",
+    "file": "IvoryFitFull.bin",
+    "samples": 8,
+    "hits": 0,
+    "max_penetration_mm": 0.0
+  }
+]

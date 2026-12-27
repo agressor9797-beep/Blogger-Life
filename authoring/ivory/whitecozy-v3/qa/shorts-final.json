@@ -1,0 +1,958 @@
+{
+  "file": "Shorts-V3-Finished.blend",
+  "body": "original One95 body.bin",
+  "objects": {
+    "WC3_Shorts | four-panel performance knit": {
+      "vertices": 4783,
+      "triangles": 9344,
+      "degenerate_triangles": 0,
+      "quad_polygons": 4672,
+      "source_polygons": 4672,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One | original game skeleton"
+        ]
+      ],
+      "armature": [],
+      "materials": [
+        "WC3_Knit",
+        "WC3_Band"
+      ],
+      "uv_layers": [
+        "WC3 Panels"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.024000000208616257,
+          0.03400000184774399
+        ],
+        [
+          0.9760000109672546,
+          0.9629999995231628
+        ]
+      ],
+      "p10_p90_density": [
+        1.2725,
+        1.5976
+      ]
+    },
+    "WC3_Shorts | folded leg edge -1": {
+      "vertices": 192,
+      "triangles": 256,
+      "degenerate_triangles": 0,
+      "quad_polygons": 128,
+      "source_polygons": 128,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One | original game skeleton"
+        ]
+      ],
+      "armature": [],
+      "materials": [
+        "WC3_Band"
+      ],
+      "uv_layers": [
+        "WC3 Panels"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.004000000189989805
+        ]
+      ],
+      "p10_p90_density": [
+        1.7836,
+        3.2173
+      ]
+    },
+    "WC3_Shorts | folded leg edge 1": {
+      "vertices": 192,
+      "triangles": 256,
+      "degenerate_triangles": 0,
+      "quad_polygons": 128,
+      "source_polygons": 128,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One | original game skeleton"
+        ]
+      ],
+      "armature": [],
+      "materials": [
+        "WC3_Band"
+      ],
+      "uv_layers": [
+        "WC3 Panels"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.004000000189989805
+        ]
+      ],
+      "p10_p90_density": [
+        1.786,
+        3.2173
+      ]
+    },
+    "WC3_Shorts | waist facing turn": {
+      "vertices": 288,
+      "triangles": 384,
+      "degenerate_triangles": 0,
+      "quad_polygons": 192,
+      "source_polygons": 192,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One | original game skeleton"
+        ]
+      ],
+      "armature": [],
+      "materials": [
+        "WC3_Band"
+      ],
+      "uv_layers": [
+        "WC3 Panels"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.004000000189989805
+        ]
+      ],
+      "p10_p90_density": [
+        1.4762,
+        2.9944
+      ]
+    },
+    "WC3_Shorts | flatlock rise front": {
+      "vertices": 72,
+      "triangles": 92,
+      "degenerate_triangles": 0,
+      "quad_polygons": 46,
+      "source_polygons": 46,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One | original game skeleton"
+        ]
+      ],
+      "armature": [],
+      "materials": [
+        "WC3_Thread"
+      ],
+      "uv_layers": [
+        "WC3 Panels"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.9580000042915344
+        ]
+      ],
+      "p10_p90_density": [
+        53.3859,
+        82.551
+      ]
+    },
+    "WC3_Shorts | flatlock rise back": {
+      "vertices": 72,
+      "triangles": 92,
+      "degenerate_triangles": 0,
+      "quad_polygons": 46,
+      "source_polygons": 46,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One | original game skeleton"
+        ]
+      ],
+      "armature": [],
+      "materials": [
+        "WC3_Thread"
+      ],
+      "uv_layers": [
+        "WC3 Panels"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.9580000042915344
+        ]
+      ],
+      "p10_p90_density": [
+        52.4855,
+        68.1359
+      ]
+    },
+    "WC3_Shorts | 40mm waistband flatlock": {
+      "vertices": 480,
+      "triangles": 768,
+      "degenerate_triangles": 0,
+      "quad_polygons": 384,
+      "source_polygons": 384,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One | original game skeleton"
+        ]
+      ],
+      "armature": [],
+      "materials": [
+        "WC3_Thread"
+      ],
+      "uv_layers": [
+        "WC3 trim"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "p10_p90_density": [
+        18.1048,
+        22.4935
+      ]
+    },
+    "WC3_Shorts | leg -1 twin stitch 1": {
+      "vertices": 320,
+      "triangles": 512,
+      "degenerate_triangles": 0,
+      "quad_polygons": 256,
+      "source_polygons": 256,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One | original game skeleton"
+        ]
+      ],
+      "armature": [],
+      "materials": [
+        "WC3_Thread"
+      ],
+      "uv_layers": [
+        "WC3 trim"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "p10_p90_density": [
+        28.3665,
+        32.2881
+      ]
+    },
+    "WC3_Shorts | leg -1 twin stitch 2": {
+      "vertices": 320,
+      "triangles": 512,
+      "degenerate_triangles": 0,
+      "quad_polygons": 256,
+      "source_polygons": 256,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One | original game skeleton"
+        ]
+      ],
+      "armature": [],
+      "materials": [
+        "WC3_Thread"
+      ],
+      "uv_layers": [
+        "WC3 trim"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "p10_p90_density": [
+        36.8492,
+        46.7301
+      ]
+    },
+    "WC3_Shorts | leg 1 twin stitch 1": {
+      "vertices": 320,
+      "triangles": 512,
+      "degenerate_triangles": 0,
+      "quad_polygons": 256,
+      "source_polygons": 256,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One | original game skeleton"
+        ]
+      ],
+      "armature": [],
+      "materials": [
+        "WC3_Thread"
+      ],
+      "uv_layers": [
+        "WC3 trim"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "p10_p90_density": [
+        28.3666,
+        32.322
+      ]
+    },
+    "WC3_Shorts | leg 1 twin stitch 2": {
+      "vertices": 320,
+      "triangles": 512,
+      "degenerate_triangles": 0,
+      "quad_polygons": 256,
+      "source_polygons": 256,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One | original game skeleton"
+        ]
+      ],
+      "armature": [],
+      "materials": [
+        "WC3_Thread"
+      ],
+      "uv_layers": [
+        "WC3 trim"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "p10_p90_density": [
+        36.8322,
+        46.7267
+      ]
+    }
+  },
+  "materials": {
+    "WC3_Knit": {
+      "name": "WC3_Knit",
+      "images": [],
+      "normal_link": false,
+      "roughness_link": false
+    },
+    "WC3_Band": {
+      "name": "WC3_Band",
+      "images": [],
+      "normal_link": false,
+      "roughness_link": false
+    },
+    "WC3_Thread": {
+      "name": "WC3_Thread",
+      "images": [],
+      "normal_link": false,
+      "roughness_link": false
+    }
+  },
+  "poses": {
+    "rest": {
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge -1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | waist facing turn": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise front": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise back": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | 40mm waistband flatlock": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "1": {
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge -1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | waist facing turn": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise front": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise back": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | 40mm waistband flatlock": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "11": {
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge -1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | waist facing turn": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise front": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise back": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | 40mm waistband flatlock": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "25": {
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge -1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | waist facing turn": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise front": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise back": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | 40mm waistband flatlock": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "37": {
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge -1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | waist facing turn": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise front": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise back": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | 40mm waistband flatlock": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "49": {
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge -1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | waist facing turn": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise front": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise back": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | 40mm waistband flatlock": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "61": {
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge -1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | waist facing turn": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise front": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise back": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | 40mm waistband flatlock": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "75": {
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge -1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | waist facing turn": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise front": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise back": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | 40mm waistband flatlock": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    }
+  }
+}

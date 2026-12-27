@@ -1,0 +1,96 @@
+{
+  "IvoryTop": {
+    "vertices": 10946,
+    "triangles": 18390,
+    "pieces": [
+      [
+        "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns",
+        6023,
+        11120
+      ],
+      [
+        "WC3 | Hood LoD1 — Hardware",
+        422,
+        552
+      ],
+      [
+        "WC3 | Hood LoD1 — Fabric and stitching",
+        2268,
+        3750
+      ],
+      [
+        "WC3 | Hood LoD1 — Eyelet bore",
+        52,
+        48
+      ],
+      [
+        "WC3 Hoodie | tonal seam welts",
+        2181,
+        2920
+      ]
+    ],
+    "byte_stride": 116
+  },
+  "IvoryShort": {
+    "vertices": 7822,
+    "triangles": 13240,
+    "pieces": [
+      [
+        "WC3_Shorts | waist facing turn",
+        291,
+        384
+      ],
+      [
+        "WC3_Shorts | leg 1 twin stitch 2",
+        325,
+        512
+      ],
+      [
+        "WC3_Shorts | leg 1 twin stitch 1",
+        325,
+        512
+      ],
+      [
+        "WC3_Shorts | leg -1 twin stitch 2",
+        325,
+        512
+      ],
+      [
+        "WC3_Shorts | leg -1 twin stitch 1",
+        325,
+        512
+      ],
+      [
+        "WC3_Shorts | four-panel performance knit",
+        5212,
+        9344
+      ],
+      [
+        "WC3_Shorts | folded leg edge 1",
+        195,
+        256
+      ],
+      [
+        "WC3_Shorts | folded leg edge -1",
+        195,
+        256
+      ],
+      [
+        "WC3_Shorts | flatlock rise front",
+        72,
+        92
+      ],
+      [
+        "WC3_Shorts | flatlock rise back",
+        72,
+        92
+      ],
+      [
+        "WC3_Shorts | 40mm waistband flatlock",
+        485,
+        768
+      ]
+    ],
+    "byte_stride": 116
+  }
+}

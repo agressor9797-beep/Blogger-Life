@@ -1,0 +1,4224 @@
+[
+  {
+    "label": "idle-0",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 87,
+        "area_pct": 0.5381804264040987,
+        "depth_mm": 10.119211630808422,
+        "worst": [
+          -0.0677080973079988,
+          1.2522557941411925,
+          -0.04508659959833208
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "idle-2",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 87,
+        "area_pct": 0.5383836659476704,
+        "depth_mm": 10.209164227489964,
+        "worst": [
+          -0.06753613128528582,
+          1.2523810304275256,
+          -0.045058622336433186
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "idle-4",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 88,
+        "area_pct": 0.5424252769013479,
+        "depth_mm": 10.303377168384031,
+        "worst": [
+          -0.06737789852067004,
+          1.2525075558024061,
+          -0.04503238726574305
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "idle-6",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 88,
+        "area_pct": 0.5426689746017492,
+        "depth_mm": 10.401157218439039,
+        "worst": [
+          -0.06723119790242468,
+          1.2526360606363334,
+          -0.045007706624133205
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "idle-8",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 88,
+        "area_pct": 0.5429326475466365,
+        "depth_mm": 10.502760604140349,
+        "worst": [
+          -0.06709365296711498,
+          1.2527673681442795,
+          -0.04498440682841063
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "idle-10",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 88,
+        "area_pct": 0.5432145874883528,
+        "depth_mm": 10.607765074382769,
+        "worst": [
+          -0.06696378560496646,
+          1.2529015216214279,
+          -0.04496228524439185
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "idle-12",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 91,
+        "area_pct": 0.556590503340609,
+        "depth_mm": 10.776057140901685,
+        "worst": [
+          -0.05981965593925879,
+          1.2475262797549282,
+          -0.058082610249977
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "forward-0",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 87,
+        "area_pct": 0.5396552390628442,
+        "depth_mm": 10.477227613591822,
+        "worst": [
+          -0.07122098167162998,
+          1.2565542145263293,
+          -0.04601844909848088
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "forward-2",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 30,
+        "area_pct": 0.2011446123872418,
+        "depth_mm": 8.420445607043803,
+        "worst": [
+          -0.0881127953610865,
+          1.2557428374975383,
+          -0.052675072564040575
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "forward-4",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 16,
+        "area_pct": 0.09299745184075495,
+        "depth_mm": 3.8937520585022867,
+        "worst": [
+          -0.1069526717392488,
+          1.2522735249690993,
+          -0.06811181243157674
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "forward-6",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "forward-8",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "forward-10",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "forward-12",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "forward-14",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "forward-16",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "forward-18",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "forward-20",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "forward-22",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "forward-24",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "forward-26",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "forward-28",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "forward-30",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "left-turn-0",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "left-turn-2",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 178,
+        "area_pct": 0.8390816577108241,
+        "depth_mm": 4.457713628653437,
+        "worst": [
+          -0.0014083215843746018,
+          0.7130310124649919,
+          -0.016563320246845547
+        ]
+      }
+    }
+  },
+  {
+    "label": "left-turn-4",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 208,
+        "area_pct": 1.2028644879684405,
+        "depth_mm": 6.159496144391596,
+        "worst": [
+          0.006291708356768604,
+          0.7692314898182215,
+          -0.0038106168091822015
+        ]
+      }
+    }
+  },
+  {
+    "label": "left-turn-6",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 217,
+        "area_pct": 1.3336940460366962,
+        "depth_mm": 6.794823682866991,
+        "worst": [
+          0.007590181082088949,
+          0.7704163020939515,
+          -0.01504400029703805
+        ]
+      }
+    }
+  },
+  {
+    "label": "left-turn-8",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 219,
+        "area_pct": 1.4071103367589495,
+        "depth_mm": 8.336721686646342,
+        "worst": [
+          0.008569264981189739,
+          0.771032115467169,
+          -0.014621429894746341
+        ]
+      }
+    }
+  },
+  {
+    "label": "left-turn-10",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 222,
+        "area_pct": 1.4122758182717698,
+        "depth_mm": 7.885935228841845,
+        "worst": [
+          0.00929906044156672,
+          0.7737970127205078,
+          -0.017290982983534608
+        ]
+      }
+    }
+  },
+  {
+    "label": "left-turn-12",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 222,
+        "area_pct": 1.3220987936345772,
+        "depth_mm": 6.256555589061463,
+        "worst": [
+          0.007306656209106558,
+          0.7773273816037577,
+          -0.01721239697721595
+        ]
+      }
+    }
+  },
+  {
+    "label": "left-turn-14",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 147,
+        "area_pct": 1.0847375434739832,
+        "depth_mm": 4.071987580573477,
+        "worst": [
+          0.0005610500129355208,
+          0.7724150708777114,
+          -0.033530792463224275
+        ]
+      }
+    }
+  },
+  {
+    "label": "left-turn-16",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 36,
+        "area_pct": 0.4282604083299328,
+        "depth_mm": 2.008593864047725,
+        "worst": [
+          0.0006146984045169125,
+          0.7813442724271481,
+          -0.016651174036468135
+        ]
+      }
+    }
+  },
+  {
+    "label": "left-turn-18",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 19,
+        "area_pct": 0.2141480780587995,
+        "depth_mm": 0.8849089203977201,
+        "worst": [
+          -0.00078243347718278,
+          0.7781594758061743,
+          -0.011704712788192916
+        ]
+      }
+    }
+  },
+  {
+    "label": "left-turn-20",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "left-turn-22",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "left-turn-24",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "left-turn-26",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "left-turn-28",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "reverse-turn-0",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "reverse-turn-2",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "reverse-turn-4",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "reverse-turn-6",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "reverse-turn-8",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "reverse-turn-10",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "reverse-turn-12",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "reverse-turn-14",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "reverse-turn-16",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "reverse-turn-18",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "reverse-turn-20",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "reverse-turn-22",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "reverse-turn-24",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "reverse-turn-26",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "reverse-turn-28",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "stop-0",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "stop-2",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "stop-4",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "stop-6",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "stop-8",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "stop-10",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "stop-12",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "stop-14",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "stop-16",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "stop-18",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "stop-20",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "closet-0",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 75,
+        "area_pct": 0.43389359017841317,
+        "depth_mm": 9.94460261426866,
+        "worst": [
+          -0.09504797400930577,
+          1.2554286140870863,
+          -0.057454790212021246
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "closet-10",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 48,
+        "area_pct": 0.23467779440244402,
+        "depth_mm": 4.772274638526142,
+        "worst": [
+          -0.10168299227398242,
+          1.2417426395686575,
+          -0.06370211139007702
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "closet-20",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 36,
+        "area_pct": 0.1754234498386386,
+        "depth_mm": 3.1234447087626904,
+        "worst": [
+          0.15322006833430774,
+          1.2334790845798116,
+          -0.014096642866598818
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "closet-30",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 39,
+        "area_pct": 0.19016205133814781,
+        "depth_mm": 3.7295908259693533,
+        "worst": [
+          0.14187546700802411,
+          1.2317919624544227,
+          -0.014101265091409363
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "closet-40",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 34,
+        "area_pct": 0.1532289453391673,
+        "depth_mm": 4.255038627889007,
+        "worst": [
+          0.1339942511718684,
+          1.226891304609555,
+          -0.025366651446234355
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "closet-50",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 71,
+        "area_pct": 0.36126189916475154,
+        "depth_mm": 5.383988027460873,
+        "worst": [
+          -0.13839329517808693,
+          1.2436726862023975,
+          -0.07078159000375117
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "closet-60",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 69,
+        "area_pct": 0.35466688227315346,
+        "depth_mm": 5.091889761388302,
+        "worst": [
+          -0.14070909278528962,
+          1.2429287193021985,
+          -0.07083217104014812
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "closet-70",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 66,
+        "area_pct": 0.3364384309863618,
+        "depth_mm": 5.1211543614044785,
+        "worst": [
+          -0.14049667629834448,
+          1.2429832568829686,
+          -0.07072615248875519
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "closet-80",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 65,
+        "area_pct": 0.3348232366626474,
+        "depth_mm": 5.482600885443389,
+        "worst": [
+          -0.13998800277078766,
+          1.2435052410142167,
+          -0.07048014530459147
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "closet-90",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 65,
+        "area_pct": 0.3345427060157292,
+        "depth_mm": 5.989409401081502,
+        "worst": [
+          -0.13945333867148765,
+          1.2442651040993837,
+          -0.07019500430826862
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "closet-100",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 66,
+        "area_pct": 0.36196024276362526,
+        "depth_mm": 6.51779375039041,
+        "worst": [
+          -0.13894749441456355,
+          1.245047557348747,
+          -0.06992350837724796
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "closet-110",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 64,
+        "area_pct": 0.3465955299944922,
+        "depth_mm": 7.099540205672383,
+        "worst": [
+          -0.13839468261852406,
+          1.245906277519516,
+          -0.06964051947863525
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "closet-120",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 70,
+        "area_pct": 0.3732476166078758,
+        "depth_mm": 7.6905591413378716,
+        "worst": [
+          -0.13778798132374484,
+          1.2467878385090732,
+          -0.06936574074441472
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "closet_exit-0",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 186,
+        "area_pct": 1.0419960598941198,
+        "depth_mm": 9.15815238840878,
+        "worst": [
+          -0.14538111190130987,
+          1.2468842291685802,
+          -0.060506807661273296
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "closet_exit-10",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 194,
+        "area_pct": 1.2116051305619084,
+        "depth_mm": 9.259523591026664,
+        "worst": [
+          -0.1434463190857451,
+          1.2475676292604383,
+          -0.060653898208950056
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "closet_exit-20",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 204,
+        "area_pct": 1.2727390569915122,
+        "depth_mm": 9.851733222603798,
+        "worst": [
+          0.12848670353575523,
+          1.2163484574567969,
+          0.0010699844387351105
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "closet_exit-30",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 233,
+        "area_pct": 1.4598753997971872,
+        "depth_mm": 10.541556795942597,
+        "worst": [
+          0.07283597592752547,
+          1.1900750584399333,
+          -0.002850411632084656
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "closet_exit-40",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 231,
+        "area_pct": 1.4142984470291915,
+        "depth_mm": 8.9843476889655,
+        "worst": [
+          -0.137930027841487,
+          1.2485395282860787,
+          -0.06187956573032287
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "closet_exit-50",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 114,
+        "area_pct": 0.6013446454200913,
+        "depth_mm": 8.772170869633555,
+        "worst": [
+          -0.13640467247359148,
+          1.2486663432582685,
+          -0.06242962515548265
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "closet_exit-60",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 80,
+        "area_pct": 0.4475952184759414,
+        "depth_mm": 8.545916643925011,
+        "worst": [
+          -0.1351021593965167,
+          1.2487346804134307,
+          -0.06302311986297791
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "closet_exit-70",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 87,
+        "area_pct": 0.4696861179183989,
+        "depth_mm": 8.325367351062596,
+        "worst": [
+          -0.13405244730489269,
+          1.2487564119406163,
+          -0.06364400723618117
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "closet_exit-80",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 113,
+        "area_pct": 0.5482819324559325,
+        "depth_mm": 8.123027859255672,
+        "worst": [
+          -0.13325473924990708,
+          1.2487395016857639,
+          -0.06427364785028561
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "closet_exit-90",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 153,
+        "area_pct": 0.7603676538693123,
+        "depth_mm": 7.873964263126254,
+        "worst": [
+          -0.13253754211742394,
+          1.2487210806998728,
+          -0.0648894784734457
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "desk-0",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 89,
+        "area_pct": 0.49731757202001475,
+        "depth_mm": 7.166524883359671,
+        "worst": [
+          -0.1305047075121079,
+          1.2489306039956554,
+          -0.06630644038085279
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "desk-10",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 74,
+        "area_pct": 0.4073640622533533,
+        "depth_mm": 7.024255464784801,
+        "worst": [
+          -0.12246582213438398,
+          1.2495789379912605,
+          -0.07906017700420667
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "desk-20",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 74,
+        "area_pct": 0.4030776408123521,
+        "depth_mm": 6.8999240174889565,
+        "worst": [
+          -0.10545404078257233,
+          1.2512619242762595,
+          -0.09167253768524271
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "desk-30",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 72,
+        "area_pct": 0.3890255315104154,
+        "depth_mm": 6.790946121327579,
+        "worst": [
+          -0.1494216599537734,
+          1.2479154242643815,
+          -0.02968983919114171
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "desk-40",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 72,
+        "area_pct": 0.3888200159400744,
+        "depth_mm": 6.706286687403917,
+        "worst": [
+          -0.14168670385787657,
+          1.250904865192154,
+          -0.03498320933981609
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "desk-50",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 70,
+        "area_pct": 0.3812942391237312,
+        "depth_mm": 6.646893336437643,
+        "worst": [
+          -0.14131600481323298,
+          1.248408312787153,
+          -0.0512543075582865
+        ]
+      },
+      "Short": {
+        "hits": 145,
+        "area_pct": 0.4358195411448091,
+        "depth_mm": 2.747254010728284,
+        "worst": [
+          -0.033630405362734865,
+          0.7295341894815994,
+          0.04820791035861315
+        ]
+      }
+    }
+  },
+  {
+    "label": "desk-60",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 536,
+        "area_pct": 3.5316569818120134,
+        "depth_mm": 16.37585091521032,
+        "worst": [
+          -0.12593932963567067,
+          1.1918494416428844,
+          0.13217980967117796
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "desk-70",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 147,
+        "area_pct": 0.5301994799930317,
+        "depth_mm": 8.917689061490819,
+        "worst": [
+          -0.141069921448553,
+          1.244461056637487,
+          0.05383298566080776
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "desk-80",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 283,
+        "area_pct": 1.5528322152460308,
+        "depth_mm": 13.398700226389337,
+        "worst": [
+          0.13567098552478274,
+          1.2471463114288925,
+          0.12224289849953976
+        ]
+      },
+      "Short": {
+        "hits": 8,
+        "area_pct": 0.02359192583246922,
+        "depth_mm": 0.6054403614825787,
+        "worst": [
+          0.07522784382359142,
+          0.93428320515886,
+          0.08956978287402506
+        ]
+      }
+    }
+  },
+  {
+    "label": "desk-90",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 523,
+        "area_pct": 3.4242022021675647,
+        "depth_mm": 23.10383424628526,
+        "worst": [
+          0.06256015105217763,
+          1.2416749370367999,
+          0.10794213808333193
+        ]
+      },
+      "Short": {
+        "hits": 20,
+        "area_pct": 0.07451750342787174,
+        "depth_mm": 1.0195797412393404,
+        "worst": [
+          0.07359722692346227,
+          0.9346950814199603,
+          0.08891889892060345
+        ]
+      }
+    }
+  },
+  {
+    "label": "desk-100",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 521,
+        "area_pct": 3.417190235213761,
+        "depth_mm": 22.89418622967787,
+        "worst": [
+          0.0609160870548413,
+          1.242042140222333,
+          0.10816276695368755
+        ]
+      },
+      "Short": {
+        "hits": 20,
+        "area_pct": 0.07451750020682231,
+        "depth_mm": 1.0195802267389809,
+        "worst": [
+          0.07192403659202291,
+          0.934436562277041,
+          0.0889189023679611
+        ]
+      }
+    }
+  },
+  {
+    "label": "desk-110",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 517,
+        "area_pct": 3.3886670621723294,
+        "depth_mm": 22.733572230208665,
+        "worst": [
+          0.059207340351279426,
+          1.2423568162097292,
+          0.1083282610276709
+        ]
+      },
+      "Short": {
+        "hits": 20,
+        "area_pct": 0.07451750669711997,
+        "depth_mm": 1.015716189442628,
+        "worst": [
+          0.0702049496438391,
+          0.9341672205743784,
+          0.0889189002300971
+        ]
+      }
+    }
+  },
+  {
+    "label": "desk-120",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 520,
+        "area_pct": 3.4064528469234823,
+        "depth_mm": 22.646149271167815,
+        "worst": [
+          0.05746184686358067,
+          1.242566844890333,
+          0.10841149890046815
+        ]
+      },
+      "Short": {
+        "hits": 20,
+        "area_pct": 0.07451750729196577,
+        "depth_mm": 1.0157746602317275,
+        "worst": [
+          0.06847232628335376,
+          0.933891974536703,
+          0.08891889645836368
+        ]
+      }
+    }
+  },
+  {
+    "label": "desk-130",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 522,
+        "area_pct": 3.4008299923128766,
+        "depth_mm": 22.623060503974557,
+        "worst": [
+          0.05572434294782582,
+          1.2426427098843633,
+          0.10842282894083087
+        ]
+      },
+      "Short": {
+        "hits": 20,
+        "area_pct": 0.07451750089233812,
+        "depth_mm": 1.015716189442628,
+        "worst": [
+          0.06676205540436347,
+          0.9336164776470849,
+          0.08891888665936208
+        ]
+      }
+    }
+  },
+  {
+    "label": "desk-140",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 524,
+        "area_pct": 3.4069883863865567,
+        "depth_mm": 22.63642245088704,
+        "worst": [
+          0.05405023073900772,
+          1.2425716563294988,
+          0.10839596541385221
+        ]
+      },
+      "Short": {
+        "hits": 20,
+        "area_pct": 0.07451750800053522,
+        "depth_mm": 1.015716189442628,
+        "worst": [
+          0.06511423258618361,
+          0.9333474779179076,
+          0.08891890022207131
+        ]
+      }
+    }
+  },
+  {
+    "label": "desk-150",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 526,
+        "area_pct": 3.4235692293165862,
+        "depth_mm": 22.652653395198286,
+        "worst": [
+          0.05249674741583143,
+          1.2423791438652723,
+          0.10837197253385811
+        ]
+      },
+      "Short": {
+        "hits": 20,
+        "area_pct": 0.07451750654454535,
+        "depth_mm": 1.015716510778475,
+        "worst": [
+          0.06357377944447468,
+          0.933092893936817,
+          0.088918902887787
+        ]
+      }
+    }
+  },
+  {
+    "label": "desk-160",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 527,
+        "area_pct": 3.4256584357880278,
+        "depth_mm": 22.64494789415039,
+        "worst": [
+          0.0511191944186516,
+          1.2421294190026262,
+          0.10838279111300195
+        ]
+      },
+      "Short": {
+        "hits": 20,
+        "area_pct": 0.07451749985071184,
+        "depth_mm": 1.0157162978998713,
+        "worst": [
+          0.06219116519786264,
+          0.9328617634928293,
+          0.08891888681272711
+        ]
+      }
+    }
+  },
+  {
+    "label": "fridge-0",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 80,
+        "area_pct": 0.4386507842217744,
+        "depth_mm": 9.135324391536415,
+        "worst": [
+          -0.1535534413668348,
+          1.2437214689302654,
+          -0.06073443607027877
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "fridge-10",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 44,
+        "area_pct": 0.3197083205233343,
+        "depth_mm": 7.79384933412075,
+        "worst": [
+          -0.1522568995705625,
+          1.2338256904415896,
+          -0.055941959782358205
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "fridge-20",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 207,
+        "area_pct": 1.231037280860421,
+        "depth_mm": 14.076055056648329,
+        "worst": [
+          -0.20782306661222325,
+          1.2126321656692576,
+          0.009885325405804384
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "fridge-30",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 414,
+        "area_pct": 2.2039370808454684,
+        "depth_mm": 19.55821739829844,
+        "worst": [
+          -0.20777889741652691,
+          1.2256490413329946,
+          0.017479295725642125
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "fridge-40",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 448,
+        "area_pct": 2.2357952026448378,
+        "depth_mm": 15.694450761657208,
+        "worst": [
+          -0.20862460229043941,
+          1.2250851525154967,
+          0.017585059030611923
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "fridge-50",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 386,
+        "area_pct": 1.8883866332048307,
+        "depth_mm": 19.142426317557693,
+        "worst": [
+          -0.2065117043850825,
+          1.2411649686851411,
+          0.012200798066082793
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "fridge-60",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 310,
+        "area_pct": 1.698016829955915,
+        "depth_mm": 16.255403665127233,
+        "worst": [
+          -0.16203898836561476,
+          1.2833820273577186,
+          0.010070613899555547
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "fridge-70",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 281,
+        "area_pct": 1.1614486056246143,
+        "depth_mm": 12.899965018732473,
+        "worst": [
+          -0.20145595073564052,
+          1.2839016693371441,
+          0.03482312617951301
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "fridge-80",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 379,
+        "area_pct": 1.7039296602427392,
+        "depth_mm": 14.143335120934353,
+        "worst": [
+          -0.12387504186401922,
+          1.4092367651676492,
+          0.21277373611452075
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "fridge-90",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 399,
+        "area_pct": 1.6874390603515566,
+        "depth_mm": 14.800464501604438,
+        "worst": [
+          -0.19203135668500923,
+          1.3052620257071101,
+          0.025514302359282363
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "fridge-100",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 415,
+        "area_pct": 1.7168897480694494,
+        "depth_mm": 15.456155757419765,
+        "worst": [
+          -0.18666205487395435,
+          1.3046532885327167,
+          0.02050429589581909
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "fridge-110",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 431,
+        "area_pct": 1.725940711570785,
+        "depth_mm": 13.779704342596233,
+        "worst": [
+          -0.17821334352497134,
+          1.3046957323047177,
+          0.0169791739275304
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "fridge-120",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 297,
+        "area_pct": 0.9654294962727924,
+        "depth_mm": 12.28870649356395,
+        "worst": [
+          -0.1414425874679153,
+          1.3518590846693341,
+          0.2565829071236992
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "rest-0",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 34,
+        "area_pct": 0.2217078914084563,
+        "depth_mm": 7.185348425991833,
+        "worst": [
+          -0.0788191690180932,
+          1.2407008918525595,
+          -0.05418537420486514
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "rest-10",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 79,
+        "area_pct": 0.474820174003045,
+        "depth_mm": 9.829673668718897,
+        "worst": [
+          -0.07716035513381317,
+          1.2524270798519355,
+          -0.047283245856395754
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "rest-20",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 98,
+        "area_pct": 0.6050923663370078,
+        "depth_mm": 11.117525429654052,
+        "worst": [
+          -0.07059831769381449,
+          1.2538788222110353,
+          -0.04972334793851094
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "rest-30",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 249,
+        "area_pct": 1.7218295505214982,
+        "depth_mm": 10.982005624100566,
+        "worst": [
+          -0.055980728735994786,
+          1.233806763683258,
+          -0.05457445223224868
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "rest-40",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 555,
+        "area_pct": 3.575721382662977,
+        "depth_mm": 15.58978623825169,
+        "worst": [
+          0.14696501099867654,
+          1.2181208963226329,
+          0.02050137889412249
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "rest-50",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 624,
+        "area_pct": 3.938815434130456,
+        "depth_mm": 18.64046775153838,
+        "worst": [
+          -0.05923128570054632,
+          1.2339639471830026,
+          0.018631275191145973
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "rest-60",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 622,
+        "area_pct": 3.937537826326323,
+        "depth_mm": 18.650094243639614,
+        "worst": [
+          -0.05951378338090464,
+          1.2341236608421666,
+          0.01875249918527517
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "rest-70",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 628,
+        "area_pct": 3.946752723336393,
+        "depth_mm": 18.68778966309037,
+        "worst": [
+          -0.05986281683976505,
+          1.2341224622135707,
+          0.018832838726815924
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "rest-80",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 630,
+        "area_pct": 3.95332580187417,
+        "depth_mm": 18.749744980596006,
+        "worst": [
+          -0.06027601433526798,
+          1.2339915812299684,
+          0.018871576661209463
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "rest-90",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 638,
+        "area_pct": 3.9460810844403094,
+        "depth_mm": 18.948772063595243,
+        "worst": [
+          -0.061194567069311596,
+          1.2335038472923254,
+          0.01884289575594169
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "rest-100",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 641,
+        "area_pct": 3.9650626838901326,
+        "depth_mm": 19.110572982754093,
+        "worst": [
+          -0.061714955384369226,
+          1.2331881977721375,
+          0.01878439660494472
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "rest-110",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 632,
+        "area_pct": 3.918687305233272,
+        "depth_mm": 17.492921249868232,
+        "worst": [
+          0.14139912901303628,
+          1.2372433674593486,
+          0.02701820456421976
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "rest-120",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 634,
+        "area_pct": 3.9317734048906923,
+        "depth_mm": 17.180119732074672,
+        "worst": [
+          0.14098599325903607,
+          1.2366324276785625,
+          0.027104724737808113
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "bed_enter-0",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 263,
+        "area_pct": 1.8650990627631592,
+        "depth_mm": 18.44165154034272,
+        "worst": [
+          -0.056723660587461845,
+          1.2022838929451538,
+          0.06259498432322275
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "bed_enter-10",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 569,
+        "area_pct": 2.862923862312267,
+        "depth_mm": 16.704192821634933,
+        "worst": [
+          -0.058373290129957164,
+          1.2156590077181413,
+          0.07336977278963752
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "bed_enter-20",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 852,
+        "area_pct": 4.508233673381686,
+        "depth_mm": 20.391057361848652,
+        "worst": [
+          0.11975703199736043,
+          0.9822098678477953,
+          0.07613416735288225
+        ]
+      },
+      "Short": {
+        "hits": 85,
+        "area_pct": 0.5325433594455425,
+        "depth_mm": 2.8416106069926172,
+        "worst": [
+          0.16025097350558418,
+          1.0202324152704298,
+          0.061938077211380005
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_enter-30",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 878,
+        "area_pct": 4.39669622643601,
+        "depth_mm": 22.793432231992483,
+        "worst": [
+          0.1099323934922935,
+          0.9862226881219441,
+          0.07419737833558832
+        ]
+      },
+      "Short": {
+        "hits": 86,
+        "area_pct": 0.5761753697645343,
+        "depth_mm": 3.7593184679280967,
+        "worst": [
+          0.16305272593775483,
+          1.0255425202506845,
+          0.04471401125192642
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_enter-40",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 879,
+        "area_pct": 4.396853675258967,
+        "depth_mm": 22.785712499171495,
+        "worst": [
+          0.10921771290116147,
+          0.9862764396330268,
+          0.07421703877939075
+        ]
+      },
+      "Short": {
+        "hits": 86,
+        "area_pct": 0.5892309346661206,
+        "depth_mm": 3.7783880907227285,
+        "worst": [
+          0.14635334538812558,
+          1.019714954675318,
+          0.07522909343242645
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_enter-50",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 876,
+        "area_pct": 4.435516827505186,
+        "depth_mm": 21.788109675981104,
+        "worst": [
+          0.109190147589447,
+          0.985549243267077,
+          0.07537739788341165
+        ]
+      },
+      "Short": {
+        "hits": 85,
+        "area_pct": 0.5585741706659865,
+        "depth_mm": 4.589488846249878,
+        "worst": [
+          0.14961072046397186,
+          0.9864153911194424,
+          0.09040792382348055
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_enter-60",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 671,
+        "area_pct": 2.9512382793561267,
+        "depth_mm": 16.01379015482962,
+        "worst": [
+          -0.0717076804570982,
+          1.2560756690555244,
+          0.04602558326214963
+        ]
+      },
+      "Short": {
+        "hits": 98,
+        "area_pct": 1.038687362359877,
+        "depth_mm": 3.4510747063905,
+        "worst": [
+          -0.029277296078366773,
+          0.8958549010386745,
+          0.15710190179742808
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_enter-70",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 727,
+        "area_pct": 3.316727995015186,
+        "depth_mm": 13.942572142696008,
+        "worst": [
+          -0.04924739660833566,
+          1.1756532620189757,
+          0.13602936734837628
+        ]
+      },
+      "Short": {
+        "hits": 135,
+        "area_pct": 1.2092393461343665,
+        "depth_mm": 5.615829530142946,
+        "worst": [
+          -0.03601580059230906,
+          0.9298249817689461,
+          0.17046928246392334
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_enter-80",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 873,
+        "area_pct": 3.964516564811045,
+        "depth_mm": 15.451522485818714,
+        "worst": [
+          -0.06191924240433473,
+          1.187338462872651,
+          0.12699685205528957
+        ]
+      },
+      "Short": {
+        "hits": 336,
+        "area_pct": 2.7657324183371443,
+        "depth_mm": 5.354932465706952,
+        "worst": [
+          0.02521884045328229,
+          0.9198594638719793,
+          0.14241632584096342
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_enter-90",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 966,
+        "area_pct": 4.332284463145941,
+        "depth_mm": 21.69491894892417,
+        "worst": [
+          -0.1316345853956889,
+          1.2034055033524207,
+          0.03566422330415004
+        ]
+      },
+      "Short": {
+        "hits": 166,
+        "area_pct": 1.2066686826651214,
+        "depth_mm": 2.782447318168124,
+        "worst": [
+          -0.10967775383701762,
+          0.9721743788279663,
+          0.06757304664433386
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_enter-100",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 877,
+        "area_pct": 3.7115912494721703,
+        "depth_mm": 16.02596338489093,
+        "worst": [
+          -0.10321877849754159,
+          0.9602644519580726,
+          0.0378227327796875
+        ]
+      },
+      "Short": {
+        "hits": 58,
+        "area_pct": 1.0053500701195202,
+        "depth_mm": 3.388996730791405,
+        "worst": [
+          -0.13548107342139487,
+          0.9041263628532248,
+          -0.0185507730680951
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_enter-110",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 834,
+        "area_pct": 3.408586180797218,
+        "depth_mm": 13.984065662953071,
+        "worst": [
+          -0.0772256928012523,
+          1.2350112240615962,
+          -0.02795007550403758
+        ]
+      },
+      "Short": {
+        "hits": 235,
+        "area_pct": 2.753390442661004,
+        "depth_mm": 5.301648623571964,
+        "worst": [
+          0.11940810826202683,
+          0.9856413174537538,
+          0.10159035416541941
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_enter-120",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 855,
+        "area_pct": 3.5692254424641336,
+        "depth_mm": 16.433671495178714,
+        "worst": [
+          0.18517536298444,
+          1.2275658707880743,
+          -0.05621864419582824
+        ]
+      },
+      "Short": {
+        "hits": 350,
+        "area_pct": 3.7525087632421696,
+        "depth_mm": 7.760524749755859,
+        "worst": [
+          0.09482762256001254,
+          0.9668849736415296,
+          0.09326293289899197
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_enter-130",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 967,
+        "area_pct": 4.457482510508174,
+        "depth_mm": 19.63573526154505,
+        "worst": [
+          0.17898589542453616,
+          1.2368044299153582,
+          -0.04906202712351649
+        ]
+      },
+      "Short": {
+        "hits": 678,
+        "area_pct": 6.172183016390707,
+        "depth_mm": 6.835324689745903,
+        "worst": [
+          0.16892572525854865,
+          0.9991588699045081,
+          0.14755231989371972
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_enter-140",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 1067,
+        "area_pct": 4.907582076693056,
+        "depth_mm": 18.66441600213875,
+        "worst": [
+          0.1789390024095328,
+          1.222730895865615,
+          -0.02655973689404265
+        ]
+      },
+      "Short": {
+        "hits": 788,
+        "area_pct": 6.986228375902046,
+        "depth_mm": 13.651179120643064,
+        "worst": [
+          0.03819424424077752,
+          0.9707765708496525,
+          0.10099107417950441
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_enter-150",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 845,
+        "area_pct": 4.246680439235431,
+        "depth_mm": 16.566058853641152,
+        "worst": [
+          -0.13827634277393566,
+          0.9398937029906027,
+          0.047936690536195675
+        ]
+      },
+      "Short": {
+        "hits": 824,
+        "area_pct": 6.813241710917889,
+        "depth_mm": 17.31111275148578,
+        "worst": [
+          0.05906775456048432,
+          0.9830563417331031,
+          0.09684121338142526
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_enter-160",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 692,
+        "area_pct": 3.6430972324359914,
+        "depth_mm": 22.09206868428737,
+        "worst": [
+          -0.13861251560978569,
+          1.200076932836591,
+          -0.03970532249800102
+        ]
+      },
+      "Short": {
+        "hits": 681,
+        "area_pct": 5.45904615448415,
+        "depth_mm": 18.490498885512352,
+        "worst": [
+          -0.03650574810926396,
+          0.8296723665821093,
+          0.04846483256226768
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_enter-170",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 565,
+        "area_pct": 3.006013036421056,
+        "depth_mm": 18.043807707726955,
+        "worst": [
+          -0.13984675346886383,
+          1.1980724549455526,
+          -0.04434302840179651
+        ]
+      },
+      "Short": {
+        "hits": 433,
+        "area_pct": 3.542008399271922,
+        "depth_mm": 10.498345167434309,
+        "worst": [
+          0.012467390661127611,
+          0.8671432105586235,
+          0.10130530459516471
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_enter-180",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 688,
+        "area_pct": 3.5287882008026,
+        "depth_mm": 20.687665848527104,
+        "worst": [
+          -0.1363813480095574,
+          1.2451385547281997,
+          -0.049411378861247156
+        ]
+      },
+      "Short": {
+        "hits": 285,
+        "area_pct": 1.7541434119541905,
+        "depth_mm": 10.875148625927977,
+        "worst": [
+          0.03710037869534588,
+          0.8189667632441541,
+          0.08360260475140636
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_enter-190",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 703,
+        "area_pct": 4.494703027728884,
+        "depth_mm": 22.170940414071083,
+        "worst": [
+          -0.13870189509882813,
+          1.240916391641822,
+          -0.057765034100221956
+        ]
+      },
+      "Short": {
+        "hits": 349,
+        "area_pct": 2.0803428309161807,
+        "depth_mm": 9.760093664226588,
+        "worst": [
+          0.04317423651404185,
+          0.8133535720290516,
+          0.08237809012358543
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_enter-200",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 1037,
+        "area_pct": 6.734514315358879,
+        "depth_mm": 21.659519232343882,
+        "worst": [
+          0.09485045366280301,
+          1.2562824881304169,
+          0.06525846182684078
+        ]
+      },
+      "Short": {
+        "hits": 311,
+        "area_pct": 1.8240365658253574,
+        "depth_mm": 9.701501832751092,
+        "worst": [
+          0.04541079647887082,
+          0.8122187366361852,
+          0.08222200569294286
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_enter-210",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 1031,
+        "area_pct": 6.635419680605666,
+        "depth_mm": 24.722605903662043,
+        "worst": [
+          0.09411920619053027,
+          1.2044869982788053,
+          0.06839074237691543
+        ]
+      },
+      "Short": {
+        "hits": 313,
+        "area_pct": 1.8499192139710352,
+        "depth_mm": 9.686128934845328,
+        "worst": [
+          0.04604671873053492,
+          0.8121339703547693,
+          0.0822092056111261
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_enter-220",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 1030,
+        "area_pct": 6.607712082848285,
+        "depth_mm": 25.154661313536053,
+        "worst": [
+          0.09247078074136422,
+          1.2045962717958212,
+          0.06828909919564724
+        ]
+      },
+      "Short": {
+        "hits": 308,
+        "area_pct": 1.813828888049253,
+        "depth_mm": 9.719478497572709,
+        "worst": [
+          0.04465831190528122,
+          0.8123181818313564,
+          0.08223667252267872
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_enter-230",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 1036,
+        "area_pct": 6.67279220772882,
+        "depth_mm": 27.206721522816224,
+        "worst": [
+          0.08742666004355854,
+          1.205549231927022,
+          0.06716092189987499
+        ]
+      },
+      "Short": {
+        "hits": 308,
+        "area_pct": 1.8140149284903675,
+        "depth_mm": 9.807492591789924,
+        "worst": [
+          0.04102646659552798,
+          0.8127884769504892,
+          0.08230821242763926
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed-steady",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 1066,
+        "area_pct": 6.73275907935398,
+        "depth_mm": 22.273703129030764,
+        "worst": [
+          -0.1619251731532521,
+          1.2423566584137677,
+          -0.058430435826873635
+        ]
+      },
+      "Short": {
+        "hits": 308,
+        "area_pct": 1.8004671845778746,
+        "depth_mm": 10.307364452174284,
+        "worst": [
+          0.027418243681423846,
+          0.8115663551002699,
+          0.08729691049986597
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_exit-0",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 1056,
+        "area_pct": 6.711809436971405,
+        "depth_mm": 22.3121001617983,
+        "worst": [
+          -0.16343836310165566,
+          1.2424888979323419,
+          -0.05857615194419579
+        ]
+      },
+      "Short": {
+        "hits": 307,
+        "area_pct": 1.7919812557383554,
+        "depth_mm": 10.365221630351584,
+        "worst": [
+          0.02566540405062112,
+          0.811738561928586,
+          0.08733215503550525
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_exit-12",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 1045,
+        "area_pct": 6.731610455596712,
+        "depth_mm": 22.42708543781191,
+        "worst": [
+          -0.17305098795570226,
+          1.242910218715803,
+          -0.05818068685012948
+        ]
+      },
+      "Short": {
+        "hits": 309,
+        "area_pct": 1.803329517372749,
+        "depth_mm": 10.728579067404098,
+        "worst": [
+          0.01478446968041469,
+          0.8119079286785691,
+          0.08754942582299667
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_exit-24",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 638,
+        "area_pct": 3.583889285267961,
+        "depth_mm": 22.304076701402664,
+        "worst": [
+          -0.1831976493713241,
+          1.2422513827991999,
+          -0.05432911785309411
+        ]
+      },
+      "Short": {
+        "hits": 338,
+        "area_pct": 1.943260679396669,
+        "depth_mm": 11.028796812411201,
+        "worst": [
+          0.003569741419335842,
+          0.8103649126862631,
+          0.08780712461084988
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_exit-36",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 594,
+        "area_pct": 3.1930618721945714,
+        "depth_mm": 23.988984466996044,
+        "worst": [
+          -0.19236965591635866,
+          1.242612730247048,
+          -0.04764007988439834
+        ]
+      },
+      "Short": {
+        "hits": 332,
+        "area_pct": 1.8390453993522515,
+        "depth_mm": 10.5460058330209,
+        "worst": [
+          -0.012968934724626976,
+          0.8077919391099185,
+          0.07980683672519816
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_exit-48",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 1095,
+        "area_pct": 6.206102173004607,
+        "depth_mm": 20.89232997968793,
+        "worst": [
+          -0.2040384138374731,
+          1.2144494152817473,
+          -0.025686287746411376
+        ]
+      },
+      "Short": {
+        "hits": 161,
+        "area_pct": 1.4189263817986766,
+        "depth_mm": 4.357531957793981,
+        "worst": [
+          -0.08009611486128589,
+          0.7761868308949186,
+          0.03624199231099607
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_exit-60",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 1060,
+        "area_pct": 5.97132105157345,
+        "depth_mm": 27.468720567412674,
+        "worst": [
+          -0.20455811398932863,
+          1.2142198936112725,
+          -0.016018803642978457
+        ]
+      },
+      "Short": {
+        "hits": 580,
+        "area_pct": 5.450381861478833,
+        "depth_mm": 13.02497224976662,
+        "worst": [
+          -0.10478915504989351,
+          0.8591426149778416,
+          -0.040923688137860244
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_exit-72",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 1114,
+        "area_pct": 6.094326390348826,
+        "depth_mm": 20.551606525259558,
+        "worst": [
+          -0.2108042570488407,
+          1.1925257836040875,
+          -0.005390320659783316
+        ]
+      },
+      "Short": {
+        "hits": 1194,
+        "area_pct": 11.112487890324738,
+        "depth_mm": 16.48899807332782,
+        "worst": [
+          -0.08363392120587067,
+          0.8939038190696886,
+          -0.0488049937783657
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_exit-84",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 1418,
+        "area_pct": 7.389205558245405,
+        "depth_mm": 17.047948320396245,
+        "worst": [
+          -0.21145412851293718,
+          1.179515452974536,
+          0.04214762095562849
+        ]
+      },
+      "Short": {
+        "hits": 1340,
+        "area_pct": 12.486194070104503,
+        "depth_mm": 22.117328269814607,
+        "worst": [
+          -0.07835422020205567,
+          0.9220707767188298,
+          -0.015453073810314836
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_exit-96",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 989,
+        "area_pct": 4.056114346111258,
+        "depth_mm": 16.15557019249536,
+        "worst": [
+          -0.1796890808714064,
+          0.9482098085026468,
+          0.02721459491843438
+        ]
+      },
+      "Short": {
+        "hits": 827,
+        "area_pct": 8.260429233085766,
+        "depth_mm": 11.094571047578938,
+        "worst": [
+          -0.08686899118604312,
+          0.8914989721785652,
+          0.07181141733929353
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_exit-108",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 784,
+        "area_pct": 3.587439165745079,
+        "depth_mm": 16.992601100355387,
+        "worst": [
+          -0.18000365262892654,
+          0.945483451045806,
+          -0.007747545089455521
+        ]
+      },
+      "Short": {
+        "hits": 288,
+        "area_pct": 3.1964687774119827,
+        "depth_mm": 8.266364352607525,
+        "worst": [
+          0.005173254046720983,
+          0.9741726361727324,
+          0.09961044646726955
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_exit-120",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 950,
+        "area_pct": 4.2153966931847915,
+        "depth_mm": 16.13541302504018,
+        "worst": [
+          0.12091059401184008,
+          1.2233522311951428,
+          -0.05355221588424322
+        ]
+      },
+      "Short": {
+        "hits": 287,
+        "area_pct": 3.211110387427766,
+        "depth_mm": 8.043458496103995,
+        "worst": [
+          -0.0042176278893757,
+          0.9688757234889667,
+          0.10194018386261265
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_exit-132",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 902,
+        "area_pct": 4.152547124648711,
+        "depth_mm": 13.33277439698577,
+        "worst": [
+          -0.1774447539997472,
+          0.9461298793769617,
+          -0.022367087814111918
+        ]
+      },
+      "Short": {
+        "hits": 51,
+        "area_pct": 1.2162242968408985,
+        "depth_mm": 3.08196109108394,
+        "worst": [
+          -0.15005707645687325,
+          0.906382316550006,
+          -0.10007235889305405
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_exit-144",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 1042,
+        "area_pct": 5.136731428798536,
+        "depth_mm": 24.586338264725782,
+        "worst": [
+          -0.20414380570951648,
+          1.2034161988471654,
+          0.029751087445749152
+        ]
+      },
+      "Short": {
+        "hits": 135,
+        "area_pct": 1.0111724783115732,
+        "depth_mm": 3.500905047985725,
+        "worst": [
+          -0.19238498583626598,
+          0.9880085080009311,
+          0.03229609165172061
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_exit-156",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 939,
+        "area_pct": 4.613284478692473,
+        "depth_mm": 19.147778279148042,
+        "worst": [
+          0.11400143586744677,
+          1.2404561249883157,
+          0.005648346740091198
+        ]
+      },
+      "Short": {
+        "hits": 200,
+        "area_pct": 1.8399213196251973,
+        "depth_mm": 3.518128549330868,
+        "worst": [
+          -0.1674353109383968,
+          0.9545550716986249,
+          0.20360176088856108
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_exit-168",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 744,
+        "area_pct": 4.410079845875574,
+        "depth_mm": 15.771709907767217,
+        "worst": [
+          -0.14323820217360717,
+          1.2238006659104828,
+          0.03825767467293097
+        ]
+      },
+      "Short": {
+        "hits": 479,
+        "area_pct": 4.422531828138213,
+        "depth_mm": 5.704762010282138,
+        "worst": [
+          -0.1809113927226524,
+          0.9561574088980774,
+          0.14029846138007498
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_exit-180",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 230,
+        "area_pct": 1.372879997569536,
+        "depth_mm": 11.622118239756674,
+        "worst": [
+          -0.26329178186452706,
+          0.9619392023775858,
+          0.01553020626366175
+        ]
+      },
+      "Short": {
+        "hits": 795,
+        "area_pct": 8.889508784919673,
+        "depth_mm": 14.96559742372483,
+        "worst": [
+          -0.10706382971925803,
+          0.9010447328478801,
+          -0.04903264087376533
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_exit-192",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 244,
+        "area_pct": 1.3778642971890407,
+        "depth_mm": 11.943124933168292,
+        "worst": [
+          -0.2792260850421713,
+          0.9533645457504079,
+          -0.013946407969622765
+        ]
+      },
+      "Short": {
+        "hits": 732,
+        "area_pct": 7.037369401434133,
+        "depth_mm": 14.279134920798242,
+        "worst": [
+          -0.08868076397484932,
+          0.9186087915181124,
+          0.11320592836287072
+        ]
+      }
+    }
+  },
+  {
+    "label": "bed_exit-204",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 78,
+        "area_pct": 0.441312734083812,
+        "depth_mm": 8.436888572759926,
+        "worst": [
+          -0.1465908828644521,
+          1.243879826783757,
+          -0.05759793842753386
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "bed_exit-216",
+    "visible": [
+      true,
+      true
+    ],
+    "results": {
+      "Top": {
+        "hits": 78,
+        "area_pct": 0.44161167579482713,
+        "depth_mm": 8.422511862590909,
+        "worst": [
+          -0.1462237435203844,
+          1.2440778533479389,
+          -0.05717420426632041
+        ]
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0
+      }
+    }
+  },
+  {
+    "label": "after-shower-towel",
+    "visible": [
+      false,
+      false
+    ],
+    "results": {
+      "Top": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0,
+        "hidden": true
+      },
+      "Short": {
+        "hits": 0,
+        "area_pct": 0,
+        "depth_mm": 0,
+        "hidden": true
+      }
+    }
+  }
+]

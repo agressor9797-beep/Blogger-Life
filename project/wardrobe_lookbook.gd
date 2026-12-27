@@ -5,10 +5,15 @@ func setup(owner):
  owner_ref=weakref(owner)
 
 func snapshot():
- return {"aster_color":int(owner_ref.get_ref().state.aster_color)}
+ var state:Dictionary=owner_ref.get_ref().state
+ return {"aster_color":int(state.aster_color),"outfit":str(state.get("outfit","aster"))}
 
-func apply_item(_state,offer):
- return offer.get("id","")=="aster"
+func apply_item(state,offer):
+ var id:String=str(offer.get("id",""))
+ if id not in ["aster","ivory"]:return false
+ if id=="ivory" and not owner_ref.get_ref().stage.ivory.ready:return false
+ state.outfit=id
+ return true
 
 func draw_starter(editor):
  var pane=editor.pane

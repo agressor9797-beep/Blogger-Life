@@ -1,0 +1,1 @@
+b0571d91c256dcd62b1b03c9fceb811f0da03017d76801dafae2dc29a42eaf82  Windows-package/BloggerLife/BloggerLife.pck

@@ -917,7 +917,7 @@ func _gear() -> void:
 
 func _clothing() -> void:
 	var items:Array=clothes_provider.call() if clothes_provider.is_valid() else []
-	_app_intro("clothes","Магазин одежды","Стартовый комплект доступен бесплатно. Цвет меняется в шкафу.")
+	_app_intro("clothes","Магазин одежды","Aster бесплатно; новые комплекты покупаются целиком. Надевай их в гардеробе.")
 	var filters:Array[String]=["Все"]
 	for item in items:
 		var category:=str(item.get("category",""))

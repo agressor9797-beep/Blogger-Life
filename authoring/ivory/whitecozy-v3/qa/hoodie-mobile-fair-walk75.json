@@ -1,0 +1,661 @@
+{
+  "file": "WC3-hoodie-mobile.blend",
+  "body": "original One95 body.bin",
+  "objects": {
+    "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+      "vertices": 5646,
+      "triangles": 11120,
+      "degenerate_triangles": 0,
+      "quad_polygons": 5560,
+      "source_polygons": 5560,
+      "modifiers": [],
+      "armature": [],
+      "materials": [
+        "WC3_Cotton",
+        "WC3_Rib"
+      ],
+      "uv_layers": [
+        "Sewn Panels | fabric grain"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.014999999664723873,
+          0.02500000037252903
+        ],
+        [
+          0.9810000061988831,
+          0.9459999799728394
+        ]
+      ],
+      "p10_p90_density": [
+        0.8794,
+        1.526
+      ]
+    }
+  },
+  "materials": {
+    "WC3_Cotton": {
+      "name": "WC3_Cotton",
+      "images": [],
+      "normal_link": false,
+      "roughness_link": false
+    },
+    "WC3_Rib": {
+      "name": "WC3_Rib",
+      "images": [],
+      "normal_link": false,
+      "roughness_link": false
+    }
+  },
+  "poses": {
+    "rest": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "1": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "2": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "3": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "4": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "5": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "6": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "7": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "8": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "9": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "10": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "11": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "12": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "13": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "14": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "15": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "16": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "17": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "18": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "19": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "20": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "21": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "22": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "23": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "24": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "25": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "26": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "27": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "28": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "29": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "30": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "31": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "32": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "33": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "34": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "35": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "36": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "37": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "38": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "39": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "40": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "41": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "42": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "43": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "44": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "45": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "46": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "47": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "48": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "49": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "50": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "51": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "52": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "53": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "54": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "55": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "56": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "57": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "58": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "59": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "60": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "61": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "62": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "63": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "64": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "65": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "66": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "67": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "68": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "69": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "70": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "71": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "72": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "73": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "74": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "75": {
+      "WC3 | mobile hoodie : shell, cuffs and 1 mm edge turns": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    }
+  }
+}

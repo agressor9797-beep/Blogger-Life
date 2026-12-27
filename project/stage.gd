@@ -15,7 +15,7 @@ var target=1.91
 var aim=.865
 var shot=""
 var expression=preload("res://expression.gd").new()
-var state={"aster_color":0,"hair":0,"skin":0,"eye":0,"hue":0,"tips":1,"roots":0,"ombre":0,"length":65,"volume":40,"density":48,"waist":38,"hip":45,"shoulder":44,"height":52,"weight":38,"muscle":28,"face":45,"eyeSize":52,"lips":50,"nose":42,"chin":45,"name":"Алиса","quality":1}
+var state={"outfit":"aster","aster_color":0,"hair":0,"skin":0,"eye":0,"hue":0,"tips":1,"roots":0,"ombre":0,"length":65,"volume":40,"density":48,"waist":38,"hip":45,"shoulder":44,"height":52,"weight":38,"muscle":28,"face":45,"eyeSize":52,"lips":50,"nose":42,"chin":45,"name":"Алиса","quality":1}
 var colors=["ffffff","19151f","f6ecda","9d9a98","966c57","7d4835","732933","e0a1ae","b9a2c6","96bdd4","757e64"]
 var hairs=["ffffff","241e2a","522d29","964b35","de8740","efc88e","eae0e3","ba5a79","524797"]
 var tones=["ffffff","ffe3cf","f5c2a0","d79773","ab6c4b","73422d"]
@@ -31,6 +31,7 @@ var diagnostic_no_morph_writes50:=false
 var graphics=preload("res://graphics49.gd").new()
 var morphs=preload("res://morphs.gd").new()
 var aster=preload("res://aster.gd").new()
+var ivory=preload("res://ivory.gd").new()
 var garment_clearance=preload("res://garment_clearance.gd").new()
 var _bath_towel=preload("res://career/bath_towel.gd").new()
 var towel_visible:=false
@@ -89,6 +90,7 @@ func _ready():
    mats[key].append(mat)
  morphs.install(parts,mats,expression)
  aster.install(self)
+ ivory.install(self)
  styles.install(parts.hair)
  hair_motion.install(rig,mats.hair[0])
  rig.add_child(living.device)
@@ -166,6 +168,7 @@ func apply():
    mat.set_shader_parameter("density",(state.density-48)*.002)
  mats.body[0].set_shader_parameter("bath_towel_cover",towel_visible)
  aster.dress(self)
+ ivory.dress(self)
  _bath_towel.apply(self,towel_visible)
  hair_motion.bind_shadows91(self)
 const SOLE_GEOMETRY=preload("res://sole_profiles.gd")
@@ -313,6 +316,7 @@ func animate(dt,defer_hair_projection:=false):
  living.device.follow(rig,living.phone)
  hair_motion.update(rig,spin,dt,not diagnostic_no_hair50,defer_hair_projection)
  morphs.feet.drive_toes(self)
+ if not is_instance_valid(roam):ivory.update_pose(self)
  var extra=(1.74+morphs.rise)*pivot.scale.y-1.74
  var wide=smoothstep(1.1,1.8,target)
  camera.size=lerpf(camera.size,target+wide*(.16+max(0.,extra)*1.13),1.-exp(-10.*dt))

@@ -14,16 +14,26 @@ static func clean_wear(appearance:Variant)->bool:
  for key in appearance.keys():
   if key in RETIRED or str(key).begins_with("batch_"):appearance.erase(key)
  appearance.aster_color=shade(appearance)
+ # Purchased wardrobe choices belong to wear, not the editor/profile.
+ appearance.erase("outfit")
  return before!=appearance
 
 static func clean_state(state:Dictionary)->bool:
  var profile=state.get("profile")
  if not profile is Dictionary or not profile.get("created",false):return false
  var appearance=profile.get("appearance",{})
+ if not appearance is Dictionary:appearance={}
  var changed=clean_wear(appearance)
  var wardrobe=state.get("wardrobe",{})
+ if not wardrobe is Dictionary:wardrobe={}
  var wear=wardrobe.get("wear",{})
- var source=wear if wear is Dictionary and wear.has("aster_color") else appearance
- var current={"owned":["aster"],"wear":{"aster_color":shade(source)}}
+ if not wear is Dictionary:wear={}
+ var inventory=wardrobe.get("owned",[])
+ var owned:Array=["aster"]
+ if inventory is Array and "ivory" in inventory:owned.append("ivory")
+ var source=wear if wear.has("aster_color") else appearance
+ var desired:Variant=wear.get("outfit","aster")
+ var outfit:String="ivory" if desired is String and desired=="ivory" and "ivory" in owned else "aster"
+ var current={"owned":owned,"wear":{"aster_color":shade(source),"outfit":outfit}}
  state.wardrobe=current
  return changed or current!=wardrobe

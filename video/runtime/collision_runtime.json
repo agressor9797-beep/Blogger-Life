@@ -1,0 +1,4694 @@
+[
+  {
+    "label": "idle",
+    "k": 0,
+    "yaw": -3.14159265358979,
+    "pos": [
+      0.379999995231628,
+      0.0,
+      1.01999998092651
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 93,
+      "area_pct": 0.5737624113678789,
+      "deep_mm": 11.511847842484713,
+      "worst_bind": [
+        -0.22419753670692444,
+        1.238688588142395,
+        -0.06730203330516815
+      ],
+      "worst_pose": [
+        -0.05926144985937695,
+        1.2480277386784047,
+        -0.057974880815177585
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "idle",
+    "k": 6,
+    "yaw": -3.14159265358979,
+    "pos": [
+      0.379999995231628,
+      0.0,
+      1.01999998092651
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 95,
+      "area_pct": 0.598850549456678,
+      "deep_mm": 11.457857415734907,
+      "worst_bind": [
+        -0.20198951661586761,
+        1.222799301147461,
+        -0.05082971602678299
+      ],
+      "worst_pose": [
+        -0.06607793349071536,
+        1.2539801783985025,
+        -0.04497614062748593
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "idle",
+    "k": 12,
+    "yaw": -3.14159265358979,
+    "pos": [
+      0.379999995231628,
+      0.0,
+      1.01999998092651
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 92,
+      "area_pct": 0.583934612908258,
+      "deep_mm": 11.802275213995017,
+      "worst_bind": [
+        -0.20198951661586761,
+        1.222799301147461,
+        -0.05082971602678299
+      ],
+      "worst_pose": [
+        -0.06578737275396336,
+        1.2544290319435554,
+        -0.044928420334770666
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "idle",
+    "k": 18,
+    "yaw": -3.14159265358979,
+    "pos": [
+      0.379999995231628,
+      0.0,
+      1.01999998092651
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 92,
+      "area_pct": 0.5881645068339256,
+      "deep_mm": 12.119233710109256,
+      "worst_bind": [
+        -0.20198951661586761,
+        1.222799301147461,
+        -0.05082971602678299
+      ],
+      "worst_pose": [
+        -0.06556558182906916,
+        1.2548549256187334,
+        -0.044762501499009066
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "idle",
+    "k": 24,
+    "yaw": -3.14159265358979,
+    "pos": [
+      0.379999995231628,
+      0.0,
+      1.01999998092651
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 93,
+      "area_pct": 0.5944773004188494,
+      "deep_mm": 12.26491702345811,
+      "worst_bind": [
+        -0.20198951661586761,
+        1.222799301147461,
+        -0.05082971602678299
+      ],
+      "worst_pose": [
+        -0.06548983920930793,
+        1.2550903389610206,
+        -0.04447098029727241
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "idle",
+    "k": 30,
+    "yaw": -3.14159265358979,
+    "pos": [
+      0.379999995231628,
+      0.0,
+      1.01999998092651
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 93,
+      "area_pct": 0.5944808488536255,
+      "deep_mm": 12.28157253262907,
+      "worst_bind": [
+        -0.20198951661586761,
+        1.222799301147461,
+        -0.05082971602678299
+      ],
+      "worst_pose": [
+        -0.06549729351181946,
+        1.2551802779343955,
+        -0.04412620243127502
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "idle",
+    "k": 36,
+    "yaw": -3.14159265358979,
+    "pos": [
+      0.379999995231628,
+      0.0,
+      1.01999998092651
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 93,
+      "area_pct": 0.5944097590812716,
+      "deep_mm": 12.274029319087276,
+      "worst_bind": [
+        -0.20198951661586761,
+        1.222799301147461,
+        -0.05082971602678299
+      ],
+      "worst_pose": [
+        -0.06550792739762344,
+        1.25523583196814,
+        -0.04377777887511002
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "idle",
+    "k": 42,
+    "yaw": -3.14159265358979,
+    "pos": [
+      0.379999995231628,
+      0.0,
+      1.01999998092651
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 94,
+      "area_pct": 0.6023394418952129,
+      "deep_mm": 12.246785860952514,
+      "worst_bind": [
+        -0.20198951661586761,
+        1.222799301147461,
+        -0.05082971602678299
+      ],
+      "worst_pose": [
+        -0.06551828002634058,
+        1.2552573203530235,
+        -0.043459746513199636
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "walk_forward",
+    "k": 0,
+    "yaw": -3.14159265358979,
+    "pos": [
+      0.379999995231628,
+      0.00166724761947989,
+      1.01783335208893
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 88,
+      "area_pct": 0.5766822284895974,
+      "deep_mm": 12.07511267875816,
+      "worst_bind": [
+        -0.20198951661586761,
+        1.222799301147461,
+        -0.05082971602678299
+      ],
+      "worst_pose": [
+        -0.0700114134328257,
+        1.2588973503436305,
+        -0.0445010474249308
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "walk_forward",
+    "k": 6,
+    "yaw": -3.14159265358979,
+    "pos": [
+      0.379999995231628,
+      0.00166561966761947,
+      0.95933324098587
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "walk_forward",
+    "k": 12,
+    "yaw": -3.14159265358979,
+    "pos": [
+      0.379999995231628,
+      0.00166567019186914,
+      0.850666522979736
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "walk_forward",
+    "k": 18,
+    "yaw": -3.14159265358979,
+    "pos": [
+      0.379999995231628,
+      0.00166664936114103,
+      0.741066515445709
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "walk_forward",
+    "k": 24,
+    "yaw": -3.14159265358979,
+    "pos": [
+      0.379999995231628,
+      0.00158368609845638,
+      0.631466627120972
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "walk_forward",
+    "k": 30,
+    "yaw": -3.14159265358979,
+    "pos": [
+      0.379999995231628,
+      0.00165073317475617,
+      0.521866738796234
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "walk_forward",
+    "k": 36,
+    "yaw": -3.14159265358979,
+    "pos": [
+      0.379999995231628,
+      0.00166575342882425,
+      0.22960002720356
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "walk_forward",
+    "k": 42,
+    "yaw": -3.14159265358979,
+    "pos": [
+      0.379999995231628,
+      0.00166567764244974,
+      -0.0809333100914955
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "walk_forward",
+    "k": 48,
+    "yaw": -3.14159265358979,
+    "pos": [
+      0.379999995231628,
+      0.00166568055283278,
+      -0.190533295273781
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "walk_forward",
+    "k": 54,
+    "yaw": -3.14159265358979,
+    "pos": [
+      0.379999995231628,
+      0.00166567764244974,
+      -0.300133287906647
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "walk_forward",
+    "k": 60,
+    "yaw": -3.14159265358979,
+    "pos": [
+      0.379999995231628,
+      0.00166568055283278,
+      -0.409733325242996
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "walk_forward",
+    "k": 66,
+    "yaw": -3.14159265358979,
+    "pos": [
+      0.379999995231628,
+      0.00166567764244974,
+      -0.519333362579346
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "walk_forward",
+    "k": 72,
+    "yaw": -3.14159265358979,
+    "pos": [
+      0.379999995231628,
+      0.00166591547895223,
+      -0.628933370113373
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_right_walk",
+    "k": 0,
+    "yaw": 2.92492598692313,
+    "pos": [
+      0.381916970014572,
+      0.00166543154045939,
+      -0.728878915309906
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_right_walk",
+    "k": 6,
+    "yaw": 1.84311215219756,
+    "pos": [
+      0.438299655914307,
+      0.00166583678219467,
+      -0.735849022865295
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_right_walk",
+    "k": 12,
+    "yaw": 1.61152622879284,
+    "pos": [
+      0.546606063842773,
+      0.00166592479217798,
+      -0.735856711864471
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_right_walk",
+    "k": 18,
+    "yaw": 1.5768882419978,
+    "pos": [
+      0.656206011772156,
+      0.0016656742664054,
+      -0.735856711864471
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_right_walk",
+    "k": 24,
+    "yaw": 1.5707963267949,
+    "pos": [
+      0.765805780887604,
+      0.00166591128800064,
+      -0.735856711864471
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_right_walk",
+    "k": 30,
+    "yaw": 1.5707963267949,
+    "pos": [
+      0.875405788421631,
+      0.00166592746973038,
+      -0.735856711864471
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_right_walk",
+    "k": 36,
+    "yaw": 1.5707963267949,
+    "pos": [
+      0.985005617141724,
+      0.00166567915584892,
+      -0.735856711864471
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_right_walk",
+    "k": 42,
+    "yaw": 1.5707963267949,
+    "pos": [
+      1.09460556507111,
+      0.0016659292159602,
+      -0.735856711864471
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_right_walk",
+    "k": 48,
+    "yaw": 1.5707963267949,
+    "pos": [
+      1.20420563220978,
+      0.00166590861044824,
+      -0.735856711864471
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_right_walk",
+    "k": 54,
+    "yaw": 1.5707963267949,
+    "pos": [
+      1.31380569934845,
+      0.00166578695643693,
+      -0.735856711864471
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_right_walk",
+    "k": 60,
+    "yaw": 1.5707963267949,
+    "pos": [
+      1.42340588569641,
+      0.00166578206699342,
+      -0.735856711864471
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_right_walk",
+    "k": 66,
+    "yaw": 1.5707963267949,
+    "pos": [
+      1.53300583362579,
+      0.00166577997151762,
+      -0.735856711864471
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_right_walk",
+    "k": 72,
+    "yaw": 1.5707963267949,
+    "pos": [
+      1.64260578155518,
+      0.00165797211229801,
+      -0.735856711864471
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "reverse_walk",
+    "k": 0,
+    "yaw": 1.35412966012823,
+    "pos": [
+      1.742551445961,
+      0.00165780854877084,
+      -0.733939707279205
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "reverse_walk",
+    "k": 6,
+    "yaw": 0.00323370708087714,
+    "pos": [
+      1.74952912330627,
+      0.00162926863413304,
+      -0.42311704158783
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "reverse_walk",
+    "k": 12,
+    "yaw": 0.0,
+    "pos": [
+      1.74952912330627,
+      0.00154437369201332,
+      -0.29525038599968
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "reverse_walk",
+    "k": 18,
+    "yaw": 0.0,
+    "pos": [
+      1.74952912330627,
+      0.00165777700021863,
+      -0.185650378465652
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "reverse_walk",
+    "k": 24,
+    "yaw": 0.0,
+    "pos": [
+      1.74952912330627,
+      0.00166567694395781,
+      -0.076050378382206
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "reverse_walk",
+    "k": 30,
+    "yaw": 0.0,
+    "pos": [
+      1.74952912330627,
+      0.0016507973195985,
+      0.0335496217012405
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "reverse_walk",
+    "k": 36,
+    "yaw": 0.0,
+    "pos": [
+      1.74952912330627,
+      0.00166591024026275,
+      0.143149614334106
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "reverse_walk",
+    "k": 42,
+    "yaw": 0.0,
+    "pos": [
+      1.74952912330627,
+      0.00166591920424253,
+      0.252749621868134
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "reverse_walk",
+    "k": 48,
+    "yaw": 0.0,
+    "pos": [
+      1.74952912330627,
+      0.00166566588450223,
+      0.362349659204483
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "reverse_walk",
+    "k": 54,
+    "yaw": 0.0,
+    "pos": [
+      1.74952912330627,
+      0.00166566297411919,
+      0.47194966673851
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "reverse_walk",
+    "k": 60,
+    "yaw": 0.0,
+    "pos": [
+      1.74952912330627,
+      0.00166566588450223,
+      0.58154970407486
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "reverse_walk",
+    "k": 66,
+    "yaw": 0.0,
+    "pos": [
+      1.74952912330627,
+      0.00166566297411919,
+      0.691149771213531
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "reverse_walk",
+    "k": 72,
+    "yaw": 0.0,
+    "pos": [
+      1.74952912330627,
+      0.00166566588450223,
+      0.800749838352203
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_left_walk",
+    "k": 0,
+    "yaw": -0.216666666666667,
+    "pos": [
+      1.74761199951172,
+      0.00166543154045939,
+      0.900695443153381
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_left_walk",
+    "k": 6,
+    "yaw": -1.29848050139223,
+    "pos": [
+      1.69122934341431,
+      0.00166560360230505,
+      0.907665550708771
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_left_walk",
+    "k": 12,
+    "yaw": -1.53006642479695,
+    "pos": [
+      1.58292317390442,
+      0.00166566693224013,
+      0.907673239707947
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_left_walk",
+    "k": 18,
+    "yaw": -1.56470441159199,
+    "pos": [
+      1.47332358360291,
+      0.00166566402185708,
+      0.907673239707947
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_left_walk",
+    "k": 24,
+    "yaw": -1.5707963267949,
+    "pos": [
+      1.36372411251068,
+      0.00166566693224013,
+      0.907673239707947
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_left_walk",
+    "k": 30,
+    "yaw": -1.5707963267949,
+    "pos": [
+      1.25412452220917,
+      0.00166566402185708,
+      0.907673239707947
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_left_walk",
+    "k": 36,
+    "yaw": -1.5707963267949,
+    "pos": [
+      1.14452505111694,
+      0.00166566693224013,
+      0.907673239707947
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_left_walk",
+    "k": 42,
+    "yaw": -1.5707963267949,
+    "pos": [
+      1.03492546081543,
+      0.00166566402185708,
+      0.907673239707947
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_left_walk",
+    "k": 48,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.925325572490692,
+      0.00166566693224013,
+      0.907673239707947
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_left_walk",
+    "k": 54,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.596525490283966,
+      0.00154450780246407,
+      0.907673239707947
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_left_walk",
+    "k": 60,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.486925512552261,
+      0.00166581058874726,
+      0.907673239707947
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_left_walk",
+    "k": 66,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.377325505018234,
+      0.00167245441116393,
+      0.907673239707947
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "turn_left_walk",
+    "k": 72,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.267725497484207,
+      0.00167102750856429,
+      0.907673239707947
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "stop",
+    "k": 0,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.161736577749252,
+      0.0016677500680089,
+      0.907673239707947
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "stop",
+    "k": 6,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.139225468039513,
+      0.00147409609053284,
+      0.907673239707947
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "stop",
+    "k": 12,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.139225468039513,
+      0.00147409609053284,
+      0.907673239707947
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "stop",
+    "k": 18,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.139225468039513,
+      0.00147409609053284,
+      0.907673239707947
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "stop",
+    "k": 24,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.139225468039513,
+      0.00147409609053284,
+      0.907673239707947
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "stop",
+    "k": 30,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.139225468039513,
+      0.00147409609053284,
+      0.907673239707947
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 28,
+      "area_pct": 0.155938303547492,
+      "deep_mm": 4.867068841122091,
+      "worst_bind": [
+        -0.22227098047733307,
+        1.2278807163238525,
+        -0.054984383285045624
+      ],
+      "worst_pose": [
+        -0.11465294764792319,
+        1.24514903041483,
+        -0.0558098016742367
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "stop",
+    "k": 36,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.139225468039513,
+      0.00147409609053284,
+      0.907673239707947
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 75,
+      "area_pct": 0.4270285030174341,
+      "deep_mm": 7.2277074214071035,
+      "worst_bind": [
+        -0.21418577432632446,
+        1.2354748249053955,
+        -0.0658126249909401
+      ],
+      "worst_pose": [
+        -0.12618159831288295,
+        1.251178488118648,
+        -0.06661639156488694
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "stop",
+    "k": 42,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.139225468039513,
+      0.00147409609053284,
+      0.907673239707947
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 78,
+      "area_pct": 0.42835485954458435,
+      "deep_mm": 6.9944297429174185,
+      "worst_bind": [
+        -0.21418577432632446,
+        1.2354748249053955,
+        -0.0658126249909401
+      ],
+      "worst_pose": [
+        -0.12816197837984022,
+        1.2500923561122448,
+        -0.06660784215481272
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "desk",
+    "k": 0,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.223977893590927,
+      0.000104283797554672,
+      -0.959999978542328
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 70,
+      "area_pct": 0.3807405610017116,
+      "deep_mm": 6.750246859155595,
+      "worst_bind": [
+        -0.21418577432632446,
+        1.2354748249053955,
+        -0.0658126249909401
+      ],
+      "worst_pose": [
+        -0.1307245875167478,
+        1.2487892627501123,
+        -0.06642220207795316
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "desk",
+    "k": 12,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.223977893590927,
+      0.000104283797554672,
+      -0.959999978542328
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 66,
+      "area_pct": 0.3551048497512739,
+      "deep_mm": 6.7348090233281255,
+      "worst_bind": [
+        -0.21418577432632446,
+        1.2354748249053955,
+        -0.0658126249909401
+      ],
+      "worst_pose": [
+        -0.1340884777614392,
+        1.248420283813598,
+        -0.06613506682082737
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 190,
+      "area_pct": 0.9032900251301781,
+      "deep_mm": 4.358821184723638,
+      "worst_bind": [
+        -0.006309109274297953,
+        0.7539942860603333,
+        -0.01306230016052723
+      ],
+      "worst_pose": [
+        -0.026196636920841187,
+        0.755192592747076,
+        -0.006434326710696953
+      ]
+    }
+  },
+  {
+    "label": "desk",
+    "k": 24,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.223977893590927,
+      0.000104283797554672,
+      -0.959999978542328
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 68,
+      "area_pct": 0.3727094189851219,
+      "deep_mm": 6.914897705428302,
+      "worst_bind": [
+        -0.21418577432632446,
+        1.2354748249053955,
+        -0.0658126249909401
+      ],
+      "worst_pose": [
+        -0.14615544025437424,
+        1.2484885760510598,
+        -0.04235185939784234
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "desk",
+    "k": 36,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.223977893590927,
+      0.000104283797554672,
+      -0.959999978542328
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 68,
+      "area_pct": 0.3721652171796363,
+      "deep_mm": 7.3137042636517435,
+      "worst_bind": [
+        -0.21418577432632446,
+        1.2354748249053955,
+        -0.0658126249909401
+      ],
+      "worst_pose": [
+        -0.15314961165312552,
+        1.2478714645592195,
+        -0.02826763232554706
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "desk",
+    "k": 48,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.223977893590927,
+      0.000104283797554672,
+      -0.959999978542328
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 385,
+      "area_pct": 2.572601559550508,
+      "deep_mm": 14.747763445484452,
+      "worst_bind": [
+        -0.16472110152244568,
+        1.2138447761535645,
+        -0.00012973010598216206
+      ],
+      "worst_pose": [
+        -0.197900708782773,
+        1.204279025184577,
+        0.03579091324404823
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "desk",
+    "k": 60,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.223977893590927,
+      0.000104283797554672,
+      -0.959999978542328
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 313,
+      "area_pct": 2.0663119094191176,
+      "deep_mm": 15.630973116003588,
+      "worst_bind": [
+        -0.27491044998168945,
+        1.237774133682251,
+        -0.021614668890833855
+      ],
+      "worst_pose": [
+        -0.141627012059248,
+        1.2159989897906613,
+        0.10363220689348969
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "desk",
+    "k": 72,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.223977893590927,
+      0.000104283797554672,
+      -0.959999978542328
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 145,
+      "area_pct": 1.143044142851365,
+      "deep_mm": 10.114560849615373,
+      "worst_bind": [
+        0.1674005389213562,
+        1.2646360397338867,
+        0.04135521128773689
+      ],
+      "worst_pose": [
+        0.12839651485891748,
+        1.2290648472680907,
+        0.11700089603200861
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 6,
+      "area_pct": 0.018347976998498845,
+      "deep_mm": 0.3947492330098612,
+      "worst_bind": [
+        0.10544197261333466,
+        0.9078959822654724,
+        0.09782277047634125
+      ],
+      "worst_pose": [
+        0.06600878095502832,
+        0.9325241342493356,
+        0.08988018155889474
+      ]
+    }
+  },
+  {
+    "label": "desk",
+    "k": 84,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.223977893590927,
+      0.000104283797554672,
+      -0.959999978542328
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 522,
+      "area_pct": 3.4040409339223503,
+      "deep_mm": 22.525452921399847,
+      "worst_bind": [
+        0.3093062937259674,
+        1.2619707584381104,
+        -0.0030084101017564535
+      ],
+      "worst_pose": [
+        0.05301695621755044,
+        1.2425541150645636,
+        0.10852646128827455
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 20,
+      "area_pct": 0.0745175578079828,
+      "deep_mm": 1.0157132256267687,
+      "worst_bind": [
+        0.10544197261333466,
+        0.9078959822654724,
+        0.09782277047634125
+      ],
+      "worst_pose": [
+        0.06405058122887579,
+        0.9331720471839012,
+        0.08891894967492378
+      ]
+    }
+  },
+  {
+    "label": "desk",
+    "k": 96,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.223977893590927,
+      0.000104283797554672,
+      -0.959999978542328
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 522,
+      "area_pct": 3.4061625343090576,
+      "deep_mm": 22.45120902080089,
+      "worst_bind": [
+        0.3093062937259674,
+        1.2619707584381104,
+        -0.0030084101017564535
+      ],
+      "worst_pose": [
+        0.05133836886859399,
+        1.2423244797364965,
+        0.10861514473709581
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 20,
+      "area_pct": 0.07451751003325859,
+      "deep_mm": 1.0196367022103914,
+      "worst_bind": [
+        0.10544197261333466,
+        0.9078959822654724,
+        0.09782277047634125
+      ],
+      "worst_pose": [
+        0.06234563353146909,
+        0.9328878182357019,
+        0.08891889851962138
+      ]
+    }
+  },
+  {
+    "label": "desk",
+    "k": 108,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.223977893590927,
+      0.000104283797554672,
+      -0.959999978542328
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 520,
+      "area_pct": 3.4045569193029444,
+      "deep_mm": 22.48549208161421,
+      "worst_bind": [
+        0.3093062937259674,
+        1.2619707584381104,
+        -0.0030084101017564535
+      ],
+      "worst_pose": [
+        0.0499347260577722,
+        1.2419295545726305,
+        0.10858008362040564
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 20,
+      "area_pct": 0.07451750819625583,
+      "deep_mm": 1.019636721423467,
+      "worst_bind": [
+        0.10544197261333466,
+        0.9078959822654724,
+        0.09782277047634125
+      ],
+      "worst_pose": [
+        0.06093978227844014,
+        0.9326505885814673,
+        0.08891890257303071
+      ]
+    }
+  },
+  {
+    "label": "desk",
+    "k": 120,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.223977893590927,
+      0.000104283797554672,
+      -0.959999978542328
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 518,
+      "area_pct": 3.396227489697906,
+      "deep_mm": 22.624220320722088,
+      "worst_bind": [
+        0.3093062937259674,
+        1.2619707584381104,
+        -0.0030084101017564535
+      ],
+      "worst_pose": [
+        0.04883659242466155,
+        1.24140621886079,
+        0.10842574500048495
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 20,
+      "area_pct": 0.07451751072550065,
+      "deep_mm": 1.0196367456956068,
+      "worst_bind": [
+        0.10544197261333466,
+        0.9078959822654724,
+        0.09782277047634125
+      ],
+      "worst_pose": [
+        0.05986553269305086,
+        0.9324676054887535,
+        0.08891889852394297
+      ]
+    }
+  },
+  {
+    "label": "desk",
+    "k": 132,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.223977893590927,
+      0.000104283797554672,
+      -0.959999978542328
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 525,
+      "area_pct": 3.4451139716945556,
+      "deep_mm": 22.804104548413306,
+      "worst_bind": [
+        0.3093062937259674,
+        1.2619707584381104,
+        -0.0030084101017564535
+      ],
+      "worst_pose": [
+        0.047834081097720096,
+        1.2407956692217712,
+        0.10822537660985285
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 20,
+      "area_pct": 0.07451750095469968,
+      "deep_mm": 1.0157747664720773,
+      "worst_bind": [
+        0.10544197261333466,
+        0.9078959822654724,
+        0.09782277047634125
+      ],
+      "worst_pose": [
+        0.05889381856183111,
+        0.9323007695897022,
+        0.08891890174153581
+      ]
+    }
+  },
+  {
+    "label": "desk",
+    "k": 144,
+    "yaw": -1.5707963267949,
+    "pos": [
+      0.223977893590927,
+      0.000104283797554672,
+      -0.959999978542328
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 523,
+      "area_pct": 3.4300043649804537,
+      "deep_mm": 22.952090424951166,
+      "worst_bind": [
+        0.3093062937259674,
+        1.2619707584381104,
+        -0.0030084101017564535
+      ],
+      "worst_pose": [
+        0.04693915516986331,
+        1.2401812482816812,
+        0.10806644952811113
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 20,
+      "area_pct": 0.07451750135625608,
+      "deep_mm": 1.0157162977861844,
+      "worst_bind": [
+        0.10544197261333466,
+        0.9078959822654724,
+        0.09782277047634125
+      ],
+      "worst_pose": [
+        0.058014732775598085,
+        0.9321488333568803,
+        0.08891889323165476
+      ]
+    }
+  },
+  {
+    "label": "fridge",
+    "k": 0,
+    "yaw": -1.5707963267949,
+    "pos": [
+      2.9300000667572,
+      0.0,
+      -0.970000028610229
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 62,
+      "area_pct": 0.35283803354375387,
+      "deep_mm": 5.924660188611597,
+      "worst_bind": [
+        -0.21418577432632446,
+        1.2354748249053955,
+        -0.0658126249909401
+      ],
+      "worst_pose": [
+        -0.15903180562015864,
+        1.2401950127611903,
+        -0.06059339702129894
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "fridge",
+    "k": 12,
+    "yaw": -1.5707963267949,
+    "pos": [
+      2.9300000667572,
+      0.0,
+      -0.970000028610229
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 249,
+      "area_pct": 1.4122731117893979,
+      "deep_mm": 15.973052242770791,
+      "worst_bind": [
+        -0.15871918201446533,
+        1.2185581922531128,
+        0.033494044095277786
+      ],
+      "worst_pose": [
+        -0.2007704842115116,
+        1.204212740278669,
+        0.03413498475166537
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "fridge",
+    "k": 24,
+    "yaw": -1.5707963267949,
+    "pos": [
+      2.9300000667572,
+      0.0,
+      -0.970000028610229
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 438,
+      "area_pct": 2.197064227733303,
+      "deep_mm": 20.566035667457072,
+      "worst_bind": [
+        -0.17929422855377197,
+        1.2808157205581665,
+        0.039491113275289536
+      ],
+      "worst_pose": [
+        -0.19367807034735937,
+        1.2815029625016505,
+        0.020033240604650494
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "fridge",
+    "k": 36,
+    "yaw": -1.5707963267949,
+    "pos": [
+      2.9300000667572,
+      0.0,
+      -0.970000028610229
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 390,
+      "area_pct": 1.787595423908513,
+      "deep_mm": 15.863177774008363,
+      "worst_bind": [
+        -0.29969125986099243,
+        1.3056390285491943,
+        0.004633021540939808
+      ],
+      "worst_pose": [
+        -0.1296184445908086,
+        1.2629495800700097,
+        0.055180926243013614
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "fridge",
+    "k": 48,
+    "yaw": -1.5707963267949,
+    "pos": [
+      2.9300000667572,
+      0.0,
+      -0.970000028610229
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 304,
+      "area_pct": 1.3576807737386114,
+      "deep_mm": 10.948208742775023,
+      "worst_bind": [
+        -0.23884250223636627,
+        1.315941333770752,
+        0.011975363828241825
+      ],
+      "worst_pose": [
+        -0.1449084879264071,
+        1.301345651057756,
+        0.018678330955796994
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "fridge",
+    "k": 60,
+    "yaw": -1.5707963267949,
+    "pos": [
+      2.9300000667572,
+      0.0,
+      -0.970000028610229
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 289,
+      "area_pct": 0.9496009011088996,
+      "deep_mm": 12.038016226142645,
+      "worst_bind": [
+        -0.5629184246063232,
+        1.2808960676193237,
+        -0.07271288335323334
+      ],
+      "worst_pose": [
+        -0.13724449297126123,
+        1.3720686256998456,
+        0.2414816159148355
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "rest",
+    "k": 0,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "rest",
+    "k": 12,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 81,
+      "area_pct": 0.4870867262222831,
+      "deep_mm": 9.916676697685034,
+      "worst_bind": [
+        -0.20198951661586761,
+        1.222799301147461,
+        -0.05082971602678299
+      ],
+      "worst_pose": [
+        -0.07662606445297364,
+        1.2525175549518006,
+        -0.047139080220080634
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "rest",
+    "k": 24,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 120,
+      "area_pct": 0.7085071479508777,
+      "deep_mm": 11.76165639571991,
+      "worst_bind": [
+        -0.20198951661586761,
+        1.222799301147461,
+        -0.05082971602678299
+      ],
+      "worst_pose": [
+        -0.06893853271424723,
+        1.25454542162714,
+        -0.05261761831047825
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "rest",
+    "k": 36,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 503,
+      "area_pct": 3.209644437479441,
+      "deep_mm": 13.598919060314074,
+      "worst_bind": [
+        0.48342594504356384,
+        1.2621574401855469,
+        -0.08971671760082245
+      ],
+      "worst_pose": [
+        0.15680232060191657,
+        1.0197108117465201,
+        0.03374363219039428
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "rest",
+    "k": 48,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 622,
+      "area_pct": 3.9377240969690015,
+      "deep_mm": 18.63953943393426,
+      "worst_bind": [
+        -0.2893159091472626,
+        1.2601139545440674,
+        -0.0011142510920763016
+      ],
+      "worst_pose": [
+        -0.05941870817777966,
+        1.2340938295266808,
+        0.01873410775764283
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "rest",
+    "k": 60,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 628,
+      "area_pct": 3.948614096108664,
+      "deep_mm": 18.67600143305026,
+      "worst_bind": [
+        -0.2893159091472626,
+        1.2601139545440674,
+        -0.0011142510920763016
+      ],
+      "worst_pose": [
+        -0.05982340615422802,
+        1.2341260386086939,
+        0.018836374759021966
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "bed_enter",
+    "k": 0,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 76,
+      "area_pct": 0.48325310019149204,
+      "deep_mm": 11.210231459699571,
+      "worst_bind": [
+        -0.22419753670692444,
+        1.238688588142395,
+        -0.06730203330516815
+      ],
+      "worst_pose": [
+        -0.06295667495514627,
+        1.2493666760672766,
+        -0.05675619000381782
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "bed_enter",
+    "k": 12,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 257,
+      "area_pct": 1.6722906808677513,
+      "deep_mm": 15.295748260541586,
+      "worst_bind": [
+        -0.27491044998168945,
+        1.237774133682251,
+        -0.021614668890833855
+      ],
+      "worst_pose": [
+        -0.06436725356111796,
+        1.2215678074672578,
+        -0.012829754246016052
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  },
+  {
+    "label": "bed_enter",
+    "k": 24,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 910,
+      "area_pct": 4.6908250058042205,
+      "deep_mm": 22.48073188820854,
+      "worst_bind": [
+        -0.5533969402313232,
+        1.2684907913208008,
+        -0.06246952340006828
+      ],
+      "worst_pose": [
+        -0.043469624333140326,
+        0.9815086663323426,
+        0.07259901017661516
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 206,
+      "area_pct": 1.0907347318860485,
+      "deep_mm": 6.237231194972992,
+      "worst_bind": [
+        -0.004567957017570734,
+        0.770369827747345,
+        -0.015491003170609474
+      ],
+      "worst_pose": [
+        0.023638436017594362,
+        0.7656758619600309,
+        0.013909574322291686
+      ]
+    }
+  },
+  {
+    "label": "bed_enter",
+    "k": 36,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 988,
+      "area_pct": 5.391124754569782,
+      "deep_mm": 17.95786445735814,
+      "worst_bind": [
+        0.3093062937259674,
+        1.2619707584381104,
+        -0.0030084101017564535
+      ],
+      "worst_pose": [
+        0.13632045177769894,
+        1.217467565329191,
+        0.02057736514037857
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 226,
+      "area_pct": 1.3135771110059788,
+      "deep_mm": 7.500176725443453,
+      "worst_bind": [
+        -0.0017789918929338455,
+        0.783053457736969,
+        -0.018693752586841583
+      ],
+      "worst_pose": [
+        0.03344194115136904,
+        0.7862666362209029,
+        0.01215713293496754
+      ]
+    }
+  },
+  {
+    "label": "bed_enter",
+    "k": 48,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 865,
+      "area_pct": 4.355952378003202,
+      "deep_mm": 22.151898709125817,
+      "worst_bind": [
+        0.5525854825973511,
+        1.2712993621826172,
+        -0.050751350820064545
+      ],
+      "worst_pose": [
+        0.11259025521851898,
+        0.9868454090800609,
+        0.07458238346820435
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 85,
+      "area_pct": 0.5620621136378582,
+      "deep_mm": 4.637458216166124,
+      "worst_bind": [
+        0.1166933923959732,
+        0.9906035661697388,
+        0.09041128307580948
+      ],
+      "worst_pose": [
+        0.15349439627711237,
+        0.9861706685683287,
+        0.09039858651146007
+      ]
+    }
+  },
+  {
+    "label": "bed_enter",
+    "k": 60,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 794,
+      "area_pct": 4.162888231368505,
+      "deep_mm": 17.714952467940748,
+      "worst_bind": [
+        0.3170275092124939,
+        1.2514102458953857,
+        -0.013304292224347591
+      ],
+      "worst_pose": [
+        0.12407826641211747,
+        1.1872175622418646,
+        -0.024999538171314856
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 31,
+      "area_pct": 0.4785324552101289,
+      "deep_mm": 2.3312837286084687,
+      "worst_bind": [
+        0.16856597363948822,
+        0.918890655040741,
+        0.008360845036804676
+      ],
+      "worst_pose": [
+        0.20713603730769997,
+        0.9196285188413224,
+        0.009586215175622408
+      ]
+    }
+  },
+  {
+    "label": "bed_enter",
+    "k": 72,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 662,
+      "area_pct": 2.9156612829063238,
+      "deep_mm": 16.153405653312802,
+      "worst_bind": [
+        -0.2364742010831833,
+        1.2576597929000854,
+        -0.0757015123963356
+      ],
+      "worst_pose": [
+        -0.06783241346390485,
+        1.2558351094667295,
+        0.04733712490741998
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 82,
+      "area_pct": 0.9580654820771939,
+      "deep_mm": 4.9930640088859946,
+      "worst_bind": [
+        -0.06511690467596054,
+        0.8128945827484131,
+        0.09623129665851593
+      ],
+      "worst_pose": [
+        -0.028223219262507874,
+        0.8983974036205583,
+        0.14919032359874526
+      ]
+    }
+  },
+  {
+    "label": "bed_enter",
+    "k": 84,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 862,
+      "area_pct": 3.9126630376745637,
+      "deep_mm": 15.06476037320681,
+      "worst_bind": [
+        -0.3509443402290344,
+        1.278918743133545,
+        -0.001236554584465921
+      ],
+      "worst_pose": [
+        -0.05823113473180285,
+        1.186567348055065,
+        0.12865960856313924
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 320,
+      "area_pct": 2.602494438369326,
+      "deep_mm": 5.819828889798373,
+      "worst_bind": [
+        -0.06687667965888977,
+        0.7869023680686951,
+        0.09744241088628769
+      ],
+      "worst_pose": [
+        -0.033779204264527,
+        0.9508259613075817,
+        0.16677729002790467
+      ]
+    }
+  },
+  {
+    "label": "bed_enter",
+    "k": 96,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 989,
+      "area_pct": 4.328991808624909,
+      "deep_mm": 28.09497867929167,
+      "worst_bind": [
+        -0.16472110152244568,
+        1.2138447761535645,
+        -0.00012973010598216206
+      ],
+      "worst_pose": [
+        -0.13190833352225914,
+        1.2067914411353649,
+        0.019019850808650745
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 170,
+      "area_pct": 1.106804361115507,
+      "deep_mm": 4.294467478757724,
+      "worst_bind": [
+        -0.14515800774097443,
+        0.9915800094604492,
+        0.0515897162258625
+      ],
+      "worst_pose": [
+        -0.11224523156963935,
+        0.9791998399352245,
+        0.051478920463472966
+      ]
+    }
+  },
+  {
+    "label": "bed_enter",
+    "k": 108,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 863,
+      "area_pct": 3.452562064662226,
+      "deep_mm": 13.946863997261971,
+      "worst_bind": [
+        -0.15990614891052246,
+        1.1009790897369385,
+        -0.017148887738585472
+      ],
+      "worst_pose": [
+        -0.1297593505148958,
+        1.091840760071287,
+        -0.017454907905584193
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 90,
+      "area_pct": 1.4144883145690779,
+      "deep_mm": 3.2830158597789705,
+      "worst_bind": [
+        -0.15261292457580566,
+        0.9190613031387329,
+        -0.05461622029542923
+      ],
+      "worst_pose": [
+        -0.11964838261690963,
+        0.8965554660320684,
+        -0.04868350383616411
+      ]
+    }
+  },
+  {
+    "label": "bed_enter",
+    "k": 120,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 801,
+      "area_pct": 3.320006594238592,
+      "deep_mm": 14.094576879870147,
+      "worst_bind": [
+        0.1702657788991928,
+        1.2217535972595215,
+        -0.05731690675020218
+      ],
+      "worst_pose": [
+        0.18683690683295545,
+        1.225791175854918,
+        -0.05642084644016964
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 283,
+      "area_pct": 3.1239500965143843,
+      "deep_mm": 8.388191105041187,
+      "worst_bind": [
+        0.04733332246541977,
+        0.854902446269989,
+        0.09670042991638184
+      ],
+      "worst_pose": [
+        0.08149800367026801,
+        0.9748335025086604,
+        0.09840422241052275
+      ]
+    }
+  },
+  {
+    "label": "bed_enter",
+    "k": 132,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 939,
+      "area_pct": 4.187671641424551,
+      "deep_mm": 16.11629883700516,
+      "worst_bind": [
+        0.1712902933359146,
+        1.2209264039993286,
+        -0.05206969380378723
+      ],
+      "worst_pose": [
+        0.1801823844785137,
+        1.2345280256163864,
+        -0.04922097736290576
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 606,
+      "area_pct": 5.541220248889557,
+      "deep_mm": 4.443439043825492,
+      "worst_bind": [
+        0.09846092015504837,
+        0.9897015690803528,
+        0.09852219372987747
+      ],
+      "worst_pose": [
+        0.12936930870748864,
+        0.9850916199409163,
+        0.09851852413514114
+      ]
+    }
+  },
+  {
+    "label": "bed_enter",
+    "k": 144,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 1066,
+      "area_pct": 4.872545001707908,
+      "deep_mm": 17.669536482571857,
+      "worst_bind": [
+        0.16761724650859833,
+        1.2067594528198242,
+        -0.030577415600419044
+      ],
+      "worst_pose": [
+        0.1795938882147258,
+        1.2220237882481033,
+        -0.02671109958109203
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 777,
+      "area_pct": 6.565224454443645,
+      "deep_mm": 7.538848905824125,
+      "worst_bind": [
+        0.0664857029914856,
+        0.8448998332023621,
+        0.09758133441209793
+      ],
+      "worst_pose": [
+        0.09443428032563689,
+        1.0031389069589585,
+        0.08932465079279318
+      ]
+    }
+  },
+  {
+    "label": "bed_enter",
+    "k": 156,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 787,
+      "area_pct": 4.053375743836382,
+      "deep_mm": 16.314462176524103,
+      "worst_bind": [
+        -0.553871750831604,
+        1.2837735414505005,
+        -0.03169871121644974
+      ],
+      "worst_pose": [
+        -0.1346314460948649,
+        0.9377359919414978,
+        0.047380735940346724
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 801,
+      "area_pct": 6.494519927316077,
+      "deep_mm": 15.995709371054545,
+      "worst_bind": [
+        0.03082938678562641,
+        0.8449077606201172,
+        0.09466006606817245
+      ],
+      "worst_pose": [
+        0.05736422651019282,
+        0.9803175966802231,
+        0.09904749922783464
+      ]
+    }
+  },
+  {
+    "label": "bed_enter",
+    "k": 168,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 650,
+      "area_pct": 3.37457156547477,
+      "deep_mm": 26.043733931146562,
+      "worst_bind": [
+        -0.16862179338932037,
+        1.2132989168167114,
+        -0.013425909914076328
+      ],
+      "worst_pose": [
+        -0.1396519550536304,
+        1.1995331935215852,
+        -0.04112109172512547
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 654,
+      "area_pct": 5.310618634153342,
+      "deep_mm": 14.608775032684207,
+      "worst_bind": [
+        -0.002566360170021653,
+        0.7927613854408264,
+        -0.07100332528352737
+      ],
+      "worst_pose": [
+        -0.017682274989294377,
+        0.8257539893058894,
+        0.04585905031567468
+      ]
+    }
+  },
+  {
+    "label": "bed_enter",
+    "k": 180,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 532,
+      "area_pct": 2.84278821257983,
+      "deep_mm": 13.616629687021486,
+      "worst_bind": [
+        -0.17255645990371704,
+        1.218790888786316,
+        -0.0005825587431900203
+      ],
+      "worst_pose": [
+        -0.13787687008778018,
+        1.2178182313211354,
+        -0.0399346329681328
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 288,
+      "area_pct": 2.0600849583466028,
+      "deep_mm": 12.860143833677284,
+      "worst_bind": [
+        0.0052529373206198215,
+        0.7867946624755859,
+        0.06954892724752426
+      ],
+      "worst_pose": [
+        0.02315813784165873,
+        0.8474789603555263,
+        0.1045628290587559
+      ]
+    }
+  },
+  {
+    "label": "bed_enter",
+    "k": 192,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 698,
+      "area_pct": 3.551295505263478,
+      "deep_mm": 20.51431400468573,
+      "worst_bind": [
+        -0.18521565198898315,
+        1.2297840118408203,
+        0.01052065845578909
+      ],
+      "worst_pose": [
+        -0.1382575014504115,
+        1.2459301956256001,
+        -0.0493542516796861
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 286,
+      "area_pct": 1.7530180140272016,
+      "deep_mm": 10.918854954070412,
+      "worst_bind": [
+        0.00307269929908216,
+        0.7855589985847473,
+        0.05028830096125603
+      ],
+      "worst_pose": [
+        0.03507252071679487,
+        0.8192241812880251,
+        0.0836339886606065
+      ]
+    }
+  },
+  {
+    "label": "bed_enter",
+    "k": 204,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 694,
+      "area_pct": 4.7183721546466995,
+      "deep_mm": 21.08634531032294,
+      "worst_bind": [
+        -0.18521565198898315,
+        1.2297840118408203,
+        0.01052065845578909
+      ],
+      "worst_pose": [
+        -0.14122290895123213,
+        1.2417007247232856,
+        -0.0579818502539049
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 343,
+      "area_pct": 2.00973373038081,
+      "deep_mm": 9.77685526595451,
+      "worst_bind": [
+        0.00307269929908216,
+        0.7855589985847473,
+        0.05028830096125603
+      ],
+      "worst_pose": [
+        0.04091586484270947,
+        0.8134597831682057,
+        0.08240903707737532
+      ]
+    }
+  },
+  {
+    "label": "bed_enter",
+    "k": 216,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 1034,
+      "area_pct": 6.66349617155137,
+      "deep_mm": 22.554918909463595,
+      "worst_bind": [
+        0.345329225063324,
+        1.2485432624816895,
+        -0.028026798740029335
+      ],
+      "worst_pose": [
+        0.09194047059215028,
+        1.217839779660734,
+        0.07560207833275481
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 316,
+      "area_pct": 1.8241291670319164,
+      "deep_mm": 9.757146588526666,
+      "worst_bind": [
+        0.00307269929908216,
+        0.7855589985847473,
+        0.05028830096125603
+      ],
+      "worst_pose": [
+        0.043103495915368446,
+        0.8125221621513272,
+        0.08226790073698519
+      ]
+    }
+  },
+  {
+    "label": "bed_enter",
+    "k": 228,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 1029,
+      "area_pct": 6.647462053787634,
+      "deep_mm": 21.795185678911366,
+      "worst_bind": [
+        0.345329225063324,
+        1.2485432624816895,
+        -0.028026798740029335
+      ],
+      "worst_pose": [
+        0.09317299353813162,
+        1.2172242388720216,
+        0.07622262940591612
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 317,
+      "area_pct": 1.8326724334195452,
+      "deep_mm": 9.74082439643098,
+      "worst_bind": [
+        0.00307269929908216,
+        0.7855589985847473,
+        0.05028830096125603
+      ],
+      "worst_pose": [
+        0.04377755533039818,
+        0.812434410354725,
+        0.08225474824509994
+      ]
+    }
+  },
+  {
+    "label": "bed",
+    "k": 1,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 1031,
+      "area_pct": 6.617399155066808,
+      "deep_mm": 25.685731924568245,
+      "worst_bind": [
+        0.3440999388694763,
+        1.247374415397644,
+        -0.04209531098604202
+      ],
+      "worst_pose": [
+        0.09314481164541528,
+        1.20488275905345,
+        0.06802767272677672
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 308,
+      "area_pct": 1.8178568094203433,
+      "deep_mm": 11.272676776570734,
+      "worst_bind": [
+        0.00307269929908216,
+        0.7855589985847473,
+        0.05028830096125603
+      ],
+      "worst_pose": [
+        0.05412401744568374,
+        0.8056862019752351,
+        0.0776241771719421
+      ]
+    }
+  },
+  {
+    "label": "bed_exit",
+    "k": 0,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 1027,
+      "area_pct": 6.635003417227639,
+      "deep_mm": 24.786666564068582,
+      "worst_bind": [
+        0.3440999388694763,
+        1.247374415397644,
+        -0.04209531098604202
+      ],
+      "worst_pose": [
+        0.09404139713447619,
+        1.2045796671601345,
+        0.06832827113280293
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 308,
+      "area_pct": 1.8178476875945537,
+      "deep_mm": 11.270903887634631,
+      "worst_bind": [
+        0.00307269929908216,
+        0.7855589985847473,
+        0.05028830096125603
+      ],
+      "worst_pose": [
+        0.05418118685048281,
+        0.8056785194938357,
+        0.07762297397151559
+      ]
+    }
+  },
+  {
+    "label": "bed_exit",
+    "k": 12,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 1034,
+      "area_pct": 6.602554042230306,
+      "deep_mm": 24.052385457252967,
+      "worst_bind": [
+        0.3440999388694763,
+        1.247374415397644,
+        -0.04209531098604202
+      ],
+      "worst_pose": [
+        0.09363055078770766,
+        1.2037742411320393,
+        0.06840551407411367
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 301,
+      "area_pct": 1.7604035290446602,
+      "deep_mm": 9.471577122411645,
+      "worst_bind": [
+        0.004129850771278143,
+        0.7863022089004517,
+        0.059934087097644806
+      ],
+      "worst_pose": [
+        0.05346095459501874,
+        0.8085431258797254,
+        0.08676455715891387
+      ]
+    }
+  },
+  {
+    "label": "bed_exit",
+    "k": 24,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 597,
+      "area_pct": 3.548430762828494,
+      "deep_mm": 21.61783305928111,
+      "worst_bind": [
+        -0.18521565198898315,
+        1.2297840118408203,
+        0.01052065845578909
+      ],
+      "worst_pose": [
+        -0.1435118048663846,
+        1.2404587528739757,
+        -0.05475621641988078
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 329,
+      "area_pct": 1.9002386042421209,
+      "deep_mm": 9.583662686779348,
+      "worst_bind": [
+        0.004129850771278143,
+        0.7863022089004517,
+        0.059934087097644806
+      ],
+      "worst_pose": [
+        0.04880694474011781,
+        0.8091803344533682,
+        0.08687682474478126
+      ]
+    }
+  },
+  {
+    "label": "bed_exit",
+    "k": 36,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 599,
+      "area_pct": 3.198161608966036,
+      "deep_mm": 23.830051766708493,
+      "worst_bind": [
+        -0.18521565198898315,
+        1.2297840118408203,
+        0.01052065845578909
+      ],
+      "worst_pose": [
+        -0.1497794652271516,
+        1.243156797861413,
+        -0.04776790055824514
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 331,
+      "area_pct": 1.8880030022569576,
+      "deep_mm": 9.741927056893473,
+      "worst_bind": [
+        0.00307269929908216,
+        0.7855589985847473,
+        0.05028830096125603
+      ],
+      "worst_pose": [
+        0.0362420817841994,
+        0.8091668304549794,
+        0.07889306232509376
+      ]
+    }
+  },
+  {
+    "label": "bed_exit",
+    "k": 48,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 698,
+      "area_pct": 3.7355781542048696,
+      "deep_mm": 24.80541728436947,
+      "worst_bind": [
+        -0.18521565198898315,
+        1.2297840118408203,
+        0.01052065845578909
+      ],
+      "worst_pose": [
+        -0.1555454090991485,
+        1.2451865500881063,
+        -0.03279575183197954
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 228,
+      "area_pct": 1.2489467166443122,
+      "deep_mm": 4.870361437497195,
+      "worst_bind": [
+        -0.00652447110041976,
+        0.7213310599327087,
+        -0.012443777173757553
+      ],
+      "worst_pose": [
+        0.03745269411582934,
+        0.7649544143949245,
+        0.10083274589438972
+      ]
+    }
+  },
+  {
+    "label": "bed_exit",
+    "k": 60,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 1112,
+      "area_pct": 6.056789899249646,
+      "deep_mm": 25.569957215338945,
+      "worst_bind": [
+        -0.17255645990371704,
+        1.218790888786316,
+        -0.0005825587431900203
+      ],
+      "worst_pose": [
+        -0.16488724479442637,
+        1.2180223021493672,
+        -0.024065879232272457
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 84,
+      "area_pct": 0.924329308122484,
+      "deep_mm": 2.493641477485653,
+      "worst_bind": [
+        0.11691279709339142,
+        0.9739435911178589,
+        0.09542679786682129
+      ],
+      "worst_pose": [
+        0.12094561103812615,
+        0.9711831509462661,
+        0.09515040729053212
+      ]
+    }
+  },
+  {
+    "label": "bed_exit",
+    "k": 72,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 1196,
+      "area_pct": 6.229347675165763,
+      "deep_mm": 22.422966547310352,
+      "worst_bind": [
+        -0.16472110152244568,
+        1.2138447761535645,
+        -0.00012973010598216206
+      ],
+      "worst_pose": [
+        -0.18030973142190204,
+        1.1938755769378864,
+        -0.011503649708248019
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 842,
+      "area_pct": 7.700569399574254,
+      "deep_mm": 9.984160424210131,
+      "worst_bind": [
+        0.007374900858849287,
+        0.8129454851150513,
+        -0.10472894459962845
+      ],
+      "worst_pose": [
+        -0.05835856259179454,
+        0.8392147963862624,
+        -0.044940470987970396
+      ]
+    }
+  },
+  {
+    "label": "bed_exit",
+    "k": 84,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 838,
+      "area_pct": 4.543235650405473,
+      "deep_mm": 16.636890619338374,
+      "worst_bind": [
+        -0.31311482191085815,
+        1.320732593536377,
+        -0.001349151018075645
+      ],
+      "worst_pose": [
+        -0.2086758449274036,
+        1.1897736386901525,
+        0.040806333094955544
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 1176,
+      "area_pct": 12.202910515714132,
+      "deep_mm": 21.564723690971732,
+      "worst_bind": [
+        0.002562848152592778,
+        0.7927605509757996,
+        -0.07100369781255722
+      ],
+      "worst_pose": [
+        -0.056454681208084695,
+        0.9262020383492311,
+        -0.018847401984493264
+      ]
+    }
+  },
+  {
+    "label": "bed_exit",
+    "k": 96,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 818,
+      "area_pct": 3.6694355369034786,
+      "deep_mm": 12.513343441241886,
+      "worst_bind": [
+        -0.09699391573667526,
+        1.173474907875061,
+        0.11969343572854996
+      ],
+      "worst_pose": [
+        -0.13595507754591177,
+        1.1506849188211217,
+        0.12241823152145945
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 991,
+      "area_pct": 10.067137484371667,
+      "deep_mm": 24.716182226256933,
+      "worst_bind": [
+        -0.007464349269866943,
+        0.7979484796524048,
+        0.08144300431013107
+      ],
+      "worst_pose": [
+        -0.03345229919344721,
+        0.9732555057781854,
+        0.08820842280260176
+      ]
+    }
+  },
+  {
+    "label": "bed_exit",
+    "k": 108,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 568,
+      "area_pct": 2.413358705140778,
+      "deep_mm": 12.792762136086822,
+      "worst_bind": [
+        -0.5635948181152344,
+        1.3043036460876465,
+        -0.10672944039106369
+      ],
+      "worst_pose": [
+        -0.22689096508222237,
+        0.9188185393229685,
+        -0.06571833246648251
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 375,
+      "area_pct": 3.5814554481633127,
+      "deep_mm": 15.953060938045382,
+      "worst_bind": [
+        0.03082938678562641,
+        0.8449077606201172,
+        0.09466006606817245
+      ],
+      "worst_pose": [
+        -0.009691843918311864,
+        0.9690396730765339,
+        0.09728278907669333
+      ]
+    }
+  },
+  {
+    "label": "bed_exit",
+    "k": 120,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 618,
+      "area_pct": 2.628279222011302,
+      "deep_mm": 13.120276620611548,
+      "worst_bind": [
+        -0.5444604754447937,
+        1.268574595451355,
+        -0.03843844681978226
+      ],
+      "worst_pose": [
+        -0.1705211208172949,
+        0.9463887699953764,
+        -0.030821431383060392
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 293,
+      "area_pct": 3.323576204874041,
+      "deep_mm": 6.255495813206835,
+      "worst_bind": [
+        0.03906864672899246,
+        0.8449055552482605,
+        0.09537563472986221
+      ],
+      "worst_pose": [
+        0.0005280792560078213,
+        0.9679301872539102,
+        0.1035041982910002
+      ]
+    }
+  },
+  {
+    "label": "bed_exit",
+    "k": 132,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 629,
+      "area_pct": 2.61364373979633,
+      "deep_mm": 13.332104193978012,
+      "worst_bind": [
+        -0.2831437587738037,
+        1.2396974563598633,
+        -0.05230911076068878
+      ],
+      "worst_pose": [
+        -0.13235997052476087,
+        1.204485141036831,
+        -0.033211319232524385
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 127,
+      "area_pct": 1.679148489005956,
+      "deep_mm": 2.6637453393050237,
+      "worst_bind": [
+        -0.11631418764591217,
+        0.9298763871192932,
+        -0.08729986101388931
+      ],
+      "worst_pose": [
+        -0.16114308254166573,
+        0.9104351895772549,
+        -0.08809716420189255
+      ]
+    }
+  },
+  {
+    "label": "bed_exit",
+    "k": 144,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 795,
+      "area_pct": 3.3955910823692252,
+      "deep_mm": 16.77050803846214,
+      "worst_bind": [
+        -0.16862179338932037,
+        1.2132989168167114,
+        -0.013425909914076328
+      ],
+      "worst_pose": [
+        -0.2007646610233436,
+        1.2130745876900506,
+        0.011551483444923146
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 106,
+      "area_pct": 1.446970391889036,
+      "deep_mm": 3.6376404091242875,
+      "worst_bind": [
+        -0.1572715789079666,
+        0.9628369808197021,
+        0.023623108863830566
+      ],
+      "worst_pose": [
+        -0.1994290737477744,
+        0.9600271730065885,
+        0.02161367229508795
+      ]
+    }
+  },
+  {
+    "label": "bed_exit",
+    "k": 156,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 770,
+      "area_pct": 3.6540714834258865,
+      "deep_mm": 16.318218724336475,
+      "worst_bind": [
+        -0.341214120388031,
+        1.2781981229782104,
+        -0.0004151653847657144
+      ],
+      "worst_pose": [
+        -0.13681256538010028,
+        1.1897795091692864,
+        0.11668865377558178
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 150,
+      "area_pct": 1.3430678798546078,
+      "deep_mm": 3.4307765890844166,
+      "worst_bind": [
+        -0.15626290440559387,
+        0.8019154071807861,
+        0.0718277245759964
+      ],
+      "worst_pose": [
+        -0.2037577780777205,
+        0.9449283503987371,
+        0.14817961520063694
+      ]
+    }
+  },
+  {
+    "label": "bed_exit",
+    "k": 168,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 898,
+      "area_pct": 4.398588583190528,
+      "deep_mm": 16.627553554599217,
+      "worst_bind": [
+        -0.17996278405189514,
+        1.262393832206726,
+        0.03127335011959076
+      ],
+      "worst_pose": [
+        -0.2031154339478266,
+        1.2561123054352779,
+        0.07927982917040968
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 460,
+      "area_pct": 3.655223028369239,
+      "deep_mm": 6.368980419210857,
+      "worst_bind": [
+        -0.04743925482034683,
+        0.8549064993858337,
+        0.09659682959318161
+      ],
+      "worst_pose": [
+        -0.09257733088510788,
+        0.9742287980616762,
+        0.10031952163761991
+      ]
+    }
+  },
+  {
+    "label": "bed_exit",
+    "k": 180,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 718,
+      "area_pct": 4.556145416434701,
+      "deep_mm": 17.656008260928502,
+      "worst_bind": [
+        0.1683889925479889,
+        1.2335715293884277,
+        0.026134753599762917
+      ],
+      "worst_pose": [
+        0.12555531715728344,
+        1.2215483758859644,
+        0.046342589080938947
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 792,
+      "area_pct": 6.195581320627172,
+      "deep_mm": 8.63662688061595,
+      "worst_bind": [
+        0.004074899945408106,
+        0.7855573892593384,
+        -0.04774878919124603
+      ],
+      "worst_pose": [
+        0.0024821472040431392,
+        0.8298870386774237,
+        0.08560042492375303
+      ]
+    }
+  },
+  {
+    "label": "bed_exit",
+    "k": 192,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 415,
+      "area_pct": 2.0470958429282478,
+      "deep_mm": 11.837059872050304,
+      "worst_bind": [
+        0.562853217124939,
+        1.2825721502304077,
+        -0.05210152268409729
+      ],
+      "worst_pose": [
+        0.11034065120255557,
+        0.9540123666689526,
+        0.07514983969700692
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 412,
+      "area_pct": 3.4817218391757936,
+      "deep_mm": 4.187098344118567,
+      "worst_bind": [
+        0.125031515955925,
+        0.9912062287330627,
+        0.08426953107118607
+      ],
+      "worst_pose": [
+        0.08188133661477735,
+        0.9764125978591236,
+        0.08414013035582407
+      ]
+    }
+  },
+  {
+    "label": "bed_exit",
+    "k": 204,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 173,
+      "area_pct": 0.7081156308546092,
+      "deep_mm": 9.244346874766052,
+      "worst_bind": [
+        -0.6067363023757935,
+        1.2894707918167114,
+        -0.051961127668619156
+      ],
+      "worst_pose": [
+        -0.28451315712998126,
+        0.9063355191370192,
+        0.03827743042004034
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 1107,
+      "area_pct": 9.196863417825822,
+      "deep_mm": 16.03107142727822,
+      "worst_bind": [
+        0.03082938678562641,
+        0.8449077606201172,
+        0.09466006606817245
+      ],
+      "worst_pose": [
+        -0.023991238880951938,
+        0.9717206037347451,
+        0.10069041666625558
+      ]
+    }
+  },
+  {
+    "label": "bed_exit",
+    "k": 216,
+    "yaw": -1.5707963267949,
+    "pos": [
+      -2.49338388442993,
+      0.000104283797554672,
+      -0.230000004172325
+    ],
+    "visible": [
+      true,
+      true
+    ],
+    "IvoryTop": {
+      "hit_tri": 67,
+      "area_pct": 0.36554917932428155,
+      "deep_mm": 6.762009346857667,
+      "worst_bind": [
+        -0.21418577432632446,
+        1.2354748249053955,
+        -0.0658126249909401
+      ],
+      "worst_pose": [
+        -0.15510651892420474,
+        1.2414076208536733,
+        -0.06223175855020052
+      ]
+    },
+    "IvoryShort": {
+      "hit_tri": 0,
+      "area_pct": 0.0,
+      "deep_mm": 0,
+      "worst_bind": null,
+      "worst_pose": null
+    }
+  }
+]

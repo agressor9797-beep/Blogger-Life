@@ -73,7 +73,10 @@ func setup(owner):
  social.advance(int(life.s.minute))
 
 func boot():
- items={"aster":{"id":"aster","name":"Aster","slot":"aster_color","type":"set","value":0,"detail":"Топ и шорты · 4 цвета","thumb":""}}
+ items={
+  "aster":{"id":"aster","name":"Aster","slot":"aster_color","type":"set","value":0,"detail":"Топ и шорты · 4 цвета","thumb":"","price":0},
+  "ivory":{"id":"ivory","name":"Айвори","slot":"outfit","type":"set","value":"ivory","detail":"Худи и велосипедки · Комплект целиком","thumb":"res://data/ivory96/catalog.png","price":Life.IVORY_PRICE}
+ }
  if is_created():apply_saved_wear()
  if "--legacy56" in OS.get_cmdline_user_args():
   if is_created():call_deferred("open_world")
@@ -87,6 +90,7 @@ func is_created()->bool:
 
 func apply_starter():
  stage.state.aster_color=0
+ stage.state.outfit="aster"
  stage.apply()
 
 func persist_appearance()->bool:
@@ -149,6 +153,7 @@ func _finish_creation():
  if start_mode63 not in ["career","sandbox"]:return
  _retire_dialog()
  stage.state.name=start_warn
+ stage.state.outfit="aster"
  if not life.create_profile63(start_mode63,stage.state,{"owned":FREE.duplicate(),"wear":stage.panel.lookbook.snapshot()}):
   OS.alert("Не удалось записать сохранение. Освободи место и попробуй снова.","Сохранение")
   return
@@ -205,7 +210,9 @@ func view():
  return stage.state.duplicate(true)
 
 func preview_appearance(candidate:Dictionary):
- stage.state.merge(candidate,true)
+ var appearance:Dictionary=candidate.duplicate(true)
+ if not owns_clothes(str(appearance.get("outfit",stage.state.outfit))):appearance.outfit="aster"
+ stage.state.merge(appearance,true)
  stage.apply()
 
 func sound(id:String,positioned:bool=false):
@@ -225,6 +232,8 @@ func save_wear(dress_after_shower: bool=false)->bool:
  # Towel and outfit commit in one transaction. Other save paths do not
  # clear shower clothes and can never silently dress the character.
  var old:Variant=life.s.wardrobe.get("wear",{})
+ var selected:String=str(stage.state.get("outfit","aster"))
+ if not owns_clothes(selected) or (selected=="ivory" and not stage.ivory.ready):return false
  var changing: bool=dress_after_shower and towel_mode() and is_instance_valid(closet) and closet.visible
  life.s.wardrobe.wear=stage.panel.lookbook.snapshot()
  if changing:life.s["towel_mode"]=false
@@ -241,9 +250,11 @@ func save_wear(dress_after_shower: bool=false)->bool:
 
 func apply_saved_wear():
  var wear:Variant=life.s.wardrobe.get("wear",{})
+ stage.state.outfit="aster"
  if wear is Dictionary:
   for k in stage.panel.lookbook.snapshot():
    if wear.has(k):stage.state[k]=type_convert(wear[k],typeof(stage.state[k]))
+ if not owns_clothes(str(stage.state.outfit)) or (stage.state.outfit=="ivory" and not stage.ivory.ready):stage.state.outfit="aster"
  stage.apply()
  apply_towel_mode()
 
@@ -251,19 +262,24 @@ func shop_clothes()->Array:
  return _clothes(false)
 
 func _clothes(owned_only:bool)->Array:
- var owned:Array=life.s.wardrobe.get("owned",FREE)
  var list:Array=[]
  for id in items:
-  var have:bool=id in owned or id in FREE
+  if id=="ivory" and not stage.ivory.ready:continue
+  var have:bool=owns_clothes(id)
   if owned_only and not have:continue
   var q:Dictionary=items[id]
   var texture:Texture2D
   if not str(q.thumb).is_empty() and ResourceLoader.exists(q.thumb):texture=load(q.thumb)
-  list.append({"id":id,"name":q.name,"category":KIND.get(q.type,q.type),"detail":q.get("detail",""),"price":0,"owned":have,"texture":texture,"slot":q.slot,"value":q.value,"type":q.type})
+  list.append({"id":id,"name":q.name,"category":KIND.get(q.type,q.type),"detail":q.get("detail",""),"price":int(q.price),"owned":have,"texture":texture,"slot":q.slot,"value":q.value,"type":q.type})
  return list
 
+func owns_clothes(id:String)->bool:
+ return life.owns_clothes(id)
+
 func buy_clothes(id:String)->Dictionary:
- return {"ok":false,"message":"Уже в шкафу" if id=="aster" else "Вещь не найдена"}
+ if id=="ivory" and not stage.ivory.ready:return {"ok":false,"message":"Комплект недоступен"}
+ if not life.buy_clothes(id):return {"ok":false,"message":life.last_error}
+ return {"ok":true,"message":"Айвори добавлен в гардероб"}
 
 func update_nearby(id:String):
  nearby=id

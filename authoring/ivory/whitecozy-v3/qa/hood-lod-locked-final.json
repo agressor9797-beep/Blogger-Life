@@ -1,0 +1,306 @@
+{
+  "file": "Hood-trims-One95-FairCollar-LOD1.blend",
+  "body": "original One95 body.bin",
+  "objects": {
+    "WC3 | Hood LoD1 — Fabric and stitching": {
+      "vertices": 1997,
+      "triangles": 3750,
+      "degenerate_triangles": 0,
+      "quad_polygons": 1854,
+      "source_polygons": 1866,
+      "modifiers": [],
+      "armature": [],
+      "materials": [
+        "WC3_Cotton",
+        "WC3_Lining",
+        "WC3_casing_thread",
+        "WC3_braid"
+      ],
+      "uv_layers": [
+        "Tailor UV"
+      ],
+      "uv_zero_tri": 42,
+      "uv_range": [
+        [
+          0.009999999776482582,
+          0.009999999776482582
+        ],
+        [
+          0.9900000095367432,
+          0.9900000095367432
+        ]
+      ],
+      "p10_p90_density": [
+        2.5768,
+        28.3292
+      ]
+    },
+    "WC3 | Hood LoD1 — Hardware": {
+      "vertices": 312,
+      "triangles": 552,
+      "degenerate_triangles": 0,
+      "quad_polygons": 252,
+      "source_polygons": 264,
+      "modifiers": [],
+      "armature": [],
+      "materials": [
+        "WC3_eyelet",
+        "WC3_aglet"
+      ],
+      "uv_layers": [
+        "Tailor UV"
+      ],
+      "uv_zero_tri": 48,
+      "uv_range": [
+        [
+          0.009999999776482582,
+          0.009999999776482582
+        ],
+        [
+          0.9900000095367432,
+          0.9900000095367432
+        ]
+      ],
+      "p10_p90_density": [
+        81.8033,
+        447.8453
+      ]
+    },
+    "WC3 | Hood LoD1 — Eyelet bore": {
+      "vertices": 48,
+      "triangles": 48,
+      "degenerate_triangles": 0,
+      "quad_polygons": 24,
+      "source_polygons": 24,
+      "modifiers": [],
+      "armature": [],
+      "materials": [
+        "WC3_eyelet_shadow"
+      ],
+      "uv_layers": [
+        "Tailor UV"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.009999999776482582,
+          0.009999999776482582
+        ],
+        [
+          0.9900000095367432,
+          0.9900000095367432
+        ]
+      ],
+      "p10_p90_density": [
+        161.3424,
+        905.8212
+      ]
+    }
+  },
+  "materials": {
+    "WC3_Cotton": {
+      "name": "WC3_Cotton",
+      "images": [],
+      "normal_link": false,
+      "roughness_link": false
+    },
+    "WC3_Lining": {
+      "name": "WC3_Lining",
+      "images": [],
+      "normal_link": false,
+      "roughness_link": false
+    },
+    "WC3_casing_thread": {
+      "name": "WC3_casing_thread",
+      "images": [],
+      "normal_link": false,
+      "roughness_link": false
+    },
+    "WC3_braid": {
+      "name": "WC3_braid",
+      "images": [],
+      "normal_link": false,
+      "roughness_link": false
+    },
+    "WC3_eyelet": {
+      "name": "WC3_eyelet",
+      "images": [],
+      "normal_link": false,
+      "roughness_link": false
+    },
+    "WC3_aglet": {
+      "name": "WC3_aglet",
+      "images": [],
+      "normal_link": false,
+      "roughness_link": false
+    },
+    "WC3_eyelet_shadow": {
+      "name": "WC3_eyelet_shadow",
+      "images": [],
+      "normal_link": false,
+      "roughness_link": false
+    }
+  },
+  "poses": {
+    "rest": {
+      "WC3 | Hood LoD1 — Fabric and stitching": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood LoD1 — Hardware": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood LoD1 — Eyelet bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "1": {
+      "WC3 | Hood LoD1 — Fabric and stitching": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood LoD1 — Hardware": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood LoD1 — Eyelet bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "11": {
+      "WC3 | Hood LoD1 — Fabric and stitching": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood LoD1 — Hardware": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood LoD1 — Eyelet bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "25": {
+      "WC3 | Hood LoD1 — Fabric and stitching": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood LoD1 — Hardware": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood LoD1 — Eyelet bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "37": {
+      "WC3 | Hood LoD1 — Fabric and stitching": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood LoD1 — Hardware": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood LoD1 — Eyelet bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "49": {
+      "WC3 | Hood LoD1 — Fabric and stitching": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood LoD1 — Hardware": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood LoD1 — Eyelet bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "61": {
+      "WC3 | Hood LoD1 — Fabric and stitching": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood LoD1 — Hardware": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood LoD1 — Eyelet bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "75": {
+      "WC3 | Hood LoD1 — Fabric and stitching": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood LoD1 — Hardware": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood LoD1 — Eyelet bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    }
+  }
+}

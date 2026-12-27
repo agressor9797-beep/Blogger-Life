@@ -45,7 +45,9 @@ const GEAR := {
 var s: Dictionary
 var minute_hook: Callable
 const ASTER_SAVE := "user://atelier_life95"
-var save_path := ASTER_SAVE
+const IVORY_SAVE := "user://atelier_life96"
+const IVORY_PRICE := 5000
+var save_path := IVORY_SAVE
 var last_error := ""
 var real_seconds_per_game_hour := REAL_SECONDS_PER_GAME_HOUR
 var autosave := true
@@ -84,6 +86,10 @@ func create_profile63(mode:String,appearance:Dictionary,wardrobe:Dictionary) -> 
 	s.profile={"created":true,"appearance":appearance.duplicate(true),"economy63":mode,
 		"guide63":true,"debut63":false}
 	s.wardrobe=wardrobe.duplicate(true)
+	# A new profile receives only the free starter outfit.
+	s.wardrobe.owned=["aster"]
+	if s.wardrobe.get("wear",{}) is Dictionary:s.wardrobe.wear["outfit"]="aster"
+	WardrobeMigration.clean_state(s)
 	if not save_game():
 		s=previous
 		return false
@@ -280,6 +286,31 @@ func _post(amount: int, label: String) -> void:
 	s.cash = int(s.cash) + amount
 	s.ledger.append({"at":int(s.minute), "amount":amount, "label":label, "balance":int(s.cash)})
 	_trim_front(s.ledger, 240)
+
+func owns_clothes(id:String) -> bool:
+	if id=="aster":return true
+	var owned:Variant=s.get("wardrobe",{}).get("owned",[])
+	return id=="ivory" and owned is Array and id in owned
+
+func buy_clothes(id:String) -> bool:
+	# Atomic entitlement and ledger debit; no repeated charge or silent free unlock.
+	if _portable_import_pending or not s.profile.get("created",false):
+		return _no("Сначала создай персонажа.")
+	if id not in ["aster","ivory"]:return _no("Вещь не найдена")
+	if owns_clothes(id):return _no("Уже в шкафу")
+	if int(s.cash)<IVORY_PRICE:return _no("Недостаточно денег.")
+	finish_autosave()
+	var previous:Dictionary=s.duplicate(true)
+	WardrobeMigration.clean_state(s)
+	if not spend(IVORY_PRICE,"Одежда · Айвори"):return false
+	s.wardrobe.owned.append(id)
+	_notice_at("Комплект «Айвори» добавлен в гардероб.",int(s.minute))
+	if autosave and not save_game():
+		s=previous
+		return false
+	sound_event.emit("purchase")
+	last_error=""
+	return true
 
 func spend(amount: int, label: String) -> bool:
 	if amount <= 0:
@@ -739,6 +770,10 @@ func portable_code_from_backup(encoded: PackedByteArray) -> Dictionary:
 func load_game() -> bool:
 	finish_autosave()
 	var source:=save_path
+	# The new slots are independent; never overwrite a №95/№56 checkpoint.
+	# Old versions cannot silently remove a paid Ivory entitlement from №96.
+	if source==IVORY_SAVE and not FileAccess.file_exists(source+".a") and not FileAccess.file_exists(source+".b"):
+		source=ASTER_SAVE
 	if source==ASTER_SAVE and not FileAccess.file_exists(source+".a") and not FileAccess.file_exists(source+".b"):
 		source="user://atelier_life56"
 	var a := _read_snapshot(source + ".a")

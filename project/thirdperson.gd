@@ -308,6 +308,7 @@ func _present_idle():
  _idle_dt=0.
  if leaving or suspended:return
  stage.animate(elapsed,true)
+ stage.ivory.update_pose(stage,career_actions)
  contacts68()
 
 # Normally process runs after all fixed ticks. Pre-draw also covers a
@@ -371,11 +372,13 @@ func _physics_process(dt):
   stage.animate(dt,true)
   contacts68()
  if testing and career_actions!=null:
+  stage.ivory.update_pose(stage)
   # Disposable benchmark route: no work, needs, autosaves, proximity UI or clock.
   if room.is_inside_tree():room.set_actor_position(body.position)
   return
  if career_actions!=null:
   career_actions.step(self,dt)
+  if not batch_idle:stage.ivory.update_pose(stage,career_actions)
   if is_instance_valid(career_game.audio_session):career_game.audio_session.on_step(actual,dt,menu_open or career_actions.posing() or leaving)
   if room.is_inside_tree():room.set_actor_position(stage.pivot.position if career_actions.posing() else body.position)
   var near_key:String=career_actions.site(self)
@@ -385,6 +388,7 @@ func _physics_process(dt):
   _step_career_clock(dt)
   if not testing:update_camera(dt,true)
   return
+ stage.ivory.update_pose(stage)
  if room.is_inside_tree():room.set_actor_position(body.position)
  var d=Vector2(body.position.x-desk_point.x,body.position.z-desk_point.z)
  # One may operate the desk only from its front, within reach. Hysteresis

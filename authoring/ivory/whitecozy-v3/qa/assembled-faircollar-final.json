@@ -1,0 +1,2839 @@
+{
+  "file": "White-Cozy-V3-One95-FairCollar.blend",
+  "body": "^One95 Reference [|] body",
+  "objects": {
+    "WC3 Hoodie | tonal seam welts": {
+      "vertices": 1510,
+      "triangles": 2920,
+      "degenerate_triangles": 0,
+      "quad_polygons": 1460,
+      "source_polygons": 1460,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One95 | original skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_Thread"
+      ],
+      "uv_layers": []
+    },
+    "WC3 Hoodie | Cloud cotton shell and cuffs": {
+      "vertices": 42012,
+      "triangles": 84032,
+      "degenerate_triangles": 0,
+      "quad_polygons": 42016,
+      "source_polygons": 42016,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One95 | original skeleton"
+        ],
+        [
+          "SUBSURF",
+          "Pattern retopology | smoothing at render"
+        ],
+        [
+          "SOLIDIFY",
+          "Double-turn edges | 1.15 mm cotton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_Cotton · Yarn",
+        "WC3_Rib · Yarn"
+      ],
+      "uv_layers": [
+        "Sewn Panels | fabric grain",
+        "WC3_Grain"
+      ],
+      "uv_zero_tri": 704,
+      "uv_range": [
+        [
+          0.014999999664723873,
+          0.02500000037252903
+        ],
+        [
+          0.9810000061988831,
+          0.9399999976158142
+        ]
+      ],
+      "p10_p90_density": [
+        0.8913,
+        1.5403
+      ]
+    },
+    "WC3 | Hood 101 R — crimp": {
+      "vertices": 30,
+      "triangles": 56,
+      "degenerate_triangles": 0,
+      "quad_polygons": 20,
+      "source_polygons": 22,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One95 | original skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_eyelet"
+      ],
+      "uv_layers": [
+        "Tailor UV"
+      ],
+      "uv_zero_tri": 16,
+      "uv_range": [
+        [
+          0.009999999776482582,
+          0.009999999776482582
+        ],
+        [
+          0.9900000095367432,
+          0.9900000095367432
+        ]
+      ],
+      "p10_p90_density": [
+        426.9793,
+        450.9071
+      ]
+    },
+    "WC3 | Hood 101 L — crimp": {
+      "vertices": 30,
+      "triangles": 56,
+      "degenerate_triangles": 0,
+      "quad_polygons": 20,
+      "source_polygons": 22,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One95 | original skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_eyelet"
+      ],
+      "uv_layers": [
+        "Tailor UV"
+      ],
+      "uv_zero_tri": 16,
+      "uv_range": [
+        [
+          0.009999999776482582,
+          0.009999999776482582
+        ],
+        [
+          0.9900000095367432,
+          0.9900000095367432
+        ]
+      ],
+      "p10_p90_density": [
+        426.9896,
+        450.8926
+      ]
+    },
+    "WC3 | Hood 100 R — crimp": {
+      "vertices": 30,
+      "triangles": 56,
+      "degenerate_triangles": 0,
+      "quad_polygons": 20,
+      "source_polygons": 22,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One95 | original skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_eyelet"
+      ],
+      "uv_layers": [
+        "Tailor UV"
+      ],
+      "uv_zero_tri": 16,
+      "uv_range": [
+        [
+          0.009999999776482582,
+          0.009999999776482582
+        ],
+        [
+          0.9900000095367432,
+          0.9900000095367432
+        ]
+      ],
+      "p10_p90_density": [
+        427.0062,
+        450.9054
+      ]
+    },
+    "WC3 | Hood 100 L — crimp": {
+      "vertices": 30,
+      "triangles": 56,
+      "degenerate_triangles": 0,
+      "quad_polygons": 20,
+      "source_polygons": 22,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One95 | original skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_eyelet"
+      ],
+      "uv_layers": [
+        "Tailor UV"
+      ],
+      "uv_zero_tri": 16,
+      "uv_range": [
+        [
+          0.009999999776482582,
+          0.009999999776482582
+        ],
+        [
+          0.9900000095367432,
+          0.9900000095367432
+        ]
+      ],
+      "p10_p90_density": [
+        427.0177,
+        450.9019
+      ]
+    },
+    "WC3 | Hood 09 R — tipped lace": {
+      "vertices": 60,
+      "triangles": 116,
+      "degenerate_triangles": 0,
+      "quad_polygons": 50,
+      "source_polygons": 52,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One95 | original skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_aglet"
+      ],
+      "uv_layers": [
+        "Tailor UV"
+      ],
+      "uv_zero_tri": 16,
+      "uv_range": [
+        [
+          0.009999999776482582,
+          0.009999999776482582
+        ],
+        [
+          0.9900000095367432,
+          0.9900000095367432
+        ]
+      ],
+      "p10_p90_density": [
+        59.9976,
+        197.326
+      ]
+    },
+    "WC3 | Hood 09 L — tipped lace": {
+      "vertices": 60,
+      "triangles": 116,
+      "degenerate_triangles": 0,
+      "quad_polygons": 50,
+      "source_polygons": 52,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One95 | original skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_aglet"
+      ],
+      "uv_layers": [
+        "Tailor UV"
+      ],
+      "uv_zero_tri": 16,
+      "uv_range": [
+        [
+          0.009999999776482582,
+          0.009999999776482582
+        ],
+        [
+          0.9900000095367432,
+          0.9900000095367432
+        ]
+      ],
+      "p10_p90_density": [
+        59.9978,
+        197.3291
+      ]
+    },
+    "WC3 | Hood 08 R — plaited cord": {
+      "vertices": 312,
+      "triangles": 620,
+      "degenerate_triangles": 0,
+      "quad_polygons": 304,
+      "source_polygons": 306,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One95 | original skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_braid"
+      ],
+      "uv_layers": [
+        "Tailor UV"
+      ],
+      "uv_zero_tri": 12,
+      "uv_range": [
+        [
+          0.009999999776482582,
+          0.009999999776482582
+        ],
+        [
+          0.9900000095367432,
+          0.9900000095367432
+        ]
+      ],
+      "p10_p90_density": [
+        23.1337,
+        24.6439
+      ]
+    },
+    "WC3 | Hood 08 L — plaited cord": {
+      "vertices": 312,
+      "triangles": 620,
+      "degenerate_triangles": 0,
+      "quad_polygons": 304,
+      "source_polygons": 306,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One95 | original skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_braid"
+      ],
+      "uv_layers": [
+        "Tailor UV"
+      ],
+      "uv_zero_tri": 12,
+      "uv_range": [
+        [
+          0.009999999776482582,
+          0.009999999776482582
+        ],
+        [
+          0.9900000095367432,
+          0.9900000095367432
+        ]
+      ],
+      "p10_p90_density": [
+        22.4806,
+        24.067
+      ]
+    },
+    "WC3 | Hood 07 R — recessed bore": {
+      "vertices": 40,
+      "triangles": 40,
+      "degenerate_triangles": 0,
+      "quad_polygons": 20,
+      "source_polygons": 20,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One95 | original skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_eyelet_shadow"
+      ],
+      "uv_layers": [
+        "Tailor UV"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.009999999776482582,
+          0.009999999776482582
+        ],
+        [
+          0.9900000095367432,
+          0.9900000095367432
+        ]
+      ],
+      "p10_p90_density": [
+        158.9703,
+        892.461
+      ]
+    },
+    "WC3 | Hood 07 L — recessed bore": {
+      "vertices": 40,
+      "triangles": 40,
+      "degenerate_triangles": 0,
+      "quad_polygons": 20,
+      "source_polygons": 20,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One95 | original skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_eyelet_shadow"
+      ],
+      "uv_layers": [
+        "Tailor UV"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.009999999776482582,
+          0.009999999776482582
+        ],
+        [
+          0.9900000095367432,
+          0.9900000095367432
+        ]
+      ],
+      "p10_p90_density": [
+        158.971,
+        892.9621
+      ]
+    },
+    "WC3 | Hood 06 R — antique nickel eyelet": {
+      "vertices": 168,
+      "triangles": 288,
+      "degenerate_triangles": 0,
+      "quad_polygons": 144,
+      "source_polygons": 144,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One95 | original skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_eyelet"
+      ],
+      "uv_layers": [
+        "Tailor UV"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.009999999776482582,
+          0.009999999776482582
+        ],
+        [
+          0.9900000095367432,
+          0.9900000095367432
+        ]
+      ],
+      "p10_p90_density": [
+        80.4452,
+        137.4201
+      ]
+    },
+    "WC3 | Hood 06 L — antique nickel eyelet": {
+      "vertices": 168,
+      "triangles": 288,
+      "degenerate_triangles": 0,
+      "quad_polygons": 144,
+      "source_polygons": 144,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One95 | original skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_eyelet"
+      ],
+      "uv_layers": [
+        "Tailor UV"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.009999999776482582,
+          0.009999999776482582
+        ],
+        [
+          0.9900000095367432,
+          0.9900000095367432
+        ]
+      ],
+      "p10_p90_density": [
+        80.4442,
+        137.4193
+      ]
+    },
+    "WC3 | Hood 051 — centre back topstitch": {
+      "vertices": 145,
+      "triangles": 286,
+      "degenerate_triangles": 0,
+      "quad_polygons": 140,
+      "source_polygons": 142,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One95 | original skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_casing_thread"
+      ],
+      "uv_layers": [
+        "Tailor UV"
+      ],
+      "uv_zero_tri": 6,
+      "uv_range": [
+        [
+          0.009999999776482582,
+          0.009999999776482582
+        ],
+        [
+          0.9900000095367432,
+          0.9900000095367432
+        ]
+      ],
+      "p10_p90_density": [
+        35.8728,
+        123.1468
+      ]
+    },
+    "WC3 | Hood 050 — centre back topstitch": {
+      "vertices": 145,
+      "triangles": 286,
+      "degenerate_triangles": 0,
+      "quad_polygons": 140,
+      "source_polygons": 142,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One95 | original skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_casing_thread"
+      ],
+      "uv_layers": [
+        "Tailor UV"
+      ],
+      "uv_zero_tri": 6,
+      "uv_range": [
+        [
+          0.009999999776482582,
+          0.009999999776482582
+        ],
+        [
+          0.9900000095367432,
+          0.9900000095367432
+        ]
+      ],
+      "p10_p90_density": [
+        35.8791,
+        123.1365
+      ]
+    },
+    "WC3 | Hood 04 — casing stitch": {
+      "vertices": 605,
+      "triangles": 1206,
+      "degenerate_triangles": 0,
+      "quad_polygons": 600,
+      "source_polygons": 602,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One95 | original skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_casing_thread"
+      ],
+      "uv_layers": [
+        "Tailor UV"
+      ],
+      "uv_zero_tri": 6,
+      "uv_range": [
+        [
+          0.009999999776482582,
+          0.009999999776482582
+        ],
+        [
+          0.9900000095367432,
+          0.9900000095367432
+        ]
+      ],
+      "p10_p90_density": [
+        21.4703,
+        29.033
+      ]
+    },
+    "WC3 | Hood 03 — enclosed rim": {
+      "vertices": 824,
+      "triangles": 1644,
+      "degenerate_triangles": 0,
+      "quad_polygons": 816,
+      "source_polygons": 818,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One95 | original skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_Cotton · Yarn"
+      ],
+      "uv_layers": [
+        "Tailor UV",
+        "WC3_Grain"
+      ],
+      "uv_zero_tri": 12,
+      "uv_range": [
+        [
+          0.009999999776482582,
+          0.009999999776482582
+        ],
+        [
+          0.9900000095367432,
+          0.9900000095367432
+        ]
+      ],
+      "p10_p90_density": [
+        10.8477,
+        15.2558
+      ]
+    },
+    "WC3 | Hood 02 — brushed inner facing": {
+      "vertices": 1387,
+      "triangles": 2592,
+      "degenerate_triangles": 0,
+      "quad_polygons": 1296,
+      "source_polygons": 1296,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One95 | original skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_Lining · Yarn"
+      ],
+      "uv_layers": [
+        "Tailor UV",
+        "WC3_Grain"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.017999999225139618,
+          0.02800000086426735
+        ],
+        [
+          0.9639999866485596,
+          0.9679999947547913
+        ]
+      ],
+      "p10_p90_density": [
+        1.8836,
+        8.1743
+      ]
+    },
+    "WC3 | Hood 01 — shell • paired crown panels": {
+      "vertices": 1387,
+      "triangles": 2592,
+      "degenerate_triangles": 0,
+      "quad_polygons": 1296,
+      "source_polygons": 1296,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One95 | original skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_Cotton · Yarn"
+      ],
+      "uv_layers": [
+        "Tailor UV",
+        "WC3_Grain"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.017999999225139618,
+          0.02800000086426735
+        ],
+        [
+          0.9639999866485596,
+          0.9679999947547913
+        ]
+      ],
+      "p10_p90_density": [
+        1.8855,
+        7.797
+      ]
+    },
+    "WC3_Shorts | waist facing turn": {
+      "vertices": 288,
+      "triangles": 384,
+      "degenerate_triangles": 0,
+      "quad_polygons": 192,
+      "source_polygons": 192,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One | original game skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_Band · Yarn"
+      ],
+      "uv_layers": [
+        "WC3 Panels",
+        "WC3_Grain"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.004000000189989805
+        ]
+      ],
+      "p10_p90_density": [
+        1.4762,
+        2.9944
+      ]
+    },
+    "WC3_Shorts | leg 1 twin stitch 2": {
+      "vertices": 320,
+      "triangles": 512,
+      "degenerate_triangles": 0,
+      "quad_polygons": 256,
+      "source_polygons": 256,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One | original game skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_Thread.001"
+      ],
+      "uv_layers": [
+        "WC3 trim"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "p10_p90_density": [
+        36.8325,
+        46.7267
+      ]
+    },
+    "WC3_Shorts | leg 1 twin stitch 1": {
+      "vertices": 320,
+      "triangles": 512,
+      "degenerate_triangles": 0,
+      "quad_polygons": 256,
+      "source_polygons": 256,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One | original game skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_Thread.001"
+      ],
+      "uv_layers": [
+        "WC3 trim"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "p10_p90_density": [
+        28.3666,
+        32.3218
+      ]
+    },
+    "WC3_Shorts | leg -1 twin stitch 2": {
+      "vertices": 320,
+      "triangles": 512,
+      "degenerate_triangles": 0,
+      "quad_polygons": 256,
+      "source_polygons": 256,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One | original game skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_Thread.001"
+      ],
+      "uv_layers": [
+        "WC3 trim"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "p10_p90_density": [
+        36.849,
+        46.7301
+      ]
+    },
+    "WC3_Shorts | leg -1 twin stitch 1": {
+      "vertices": 320,
+      "triangles": 512,
+      "degenerate_triangles": 0,
+      "quad_polygons": 256,
+      "source_polygons": 256,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One | original game skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_Thread.001"
+      ],
+      "uv_layers": [
+        "WC3 trim"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "p10_p90_density": [
+        28.3665,
+        32.2881
+      ]
+    },
+    "WC3_Shorts | four-panel performance knit": {
+      "vertices": 4783,
+      "triangles": 9344,
+      "degenerate_triangles": 0,
+      "quad_polygons": 4672,
+      "source_polygons": 4672,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One | original game skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_Knit · Yarn",
+        "WC3_Band · Yarn"
+      ],
+      "uv_layers": [
+        "WC3 Panels",
+        "WC3_Grain"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.024000000208616257,
+          0.03400000184774399
+        ],
+        [
+          0.9760000109672546,
+          0.9629999995231628
+        ]
+      ],
+      "p10_p90_density": [
+        1.2725,
+        1.5976
+      ]
+    },
+    "WC3_Shorts | folded leg edge 1": {
+      "vertices": 192,
+      "triangles": 256,
+      "degenerate_triangles": 0,
+      "quad_polygons": 128,
+      "source_polygons": 128,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One | original game skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_Band · Yarn"
+      ],
+      "uv_layers": [
+        "WC3 Panels",
+        "WC3_Grain"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.004000000189989805
+        ]
+      ],
+      "p10_p90_density": [
+        1.7861,
+        3.2173
+      ]
+    },
+    "WC3_Shorts | folded leg edge -1": {
+      "vertices": 192,
+      "triangles": 256,
+      "degenerate_triangles": 0,
+      "quad_polygons": 128,
+      "source_polygons": 128,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One | original game skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_Band · Yarn"
+      ],
+      "uv_layers": [
+        "WC3 Panels",
+        "WC3_Grain"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.004000000189989805
+        ]
+      ],
+      "p10_p90_density": [
+        1.7836,
+        3.2173
+      ]
+    },
+    "WC3_Shorts | flatlock rise front": {
+      "vertices": 72,
+      "triangles": 92,
+      "degenerate_triangles": 0,
+      "quad_polygons": 46,
+      "source_polygons": 46,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One | original game skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_Thread.001"
+      ],
+      "uv_layers": [
+        "WC3 Panels"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.9580000042915344
+        ]
+      ],
+      "p10_p90_density": [
+        53.3857,
+        82.5509
+      ]
+    },
+    "WC3_Shorts | flatlock rise back": {
+      "vertices": 72,
+      "triangles": 92,
+      "degenerate_triangles": 0,
+      "quad_polygons": 46,
+      "source_polygons": 46,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One | original game skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_Thread.001"
+      ],
+      "uv_layers": [
+        "WC3 Panels"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.9580000042915344
+        ]
+      ],
+      "p10_p90_density": [
+        52.4855,
+        68.1359
+      ]
+    },
+    "WC3_Shorts | 40mm waistband flatlock": {
+      "vertices": 480,
+      "triangles": 768,
+      "degenerate_triangles": 0,
+      "quad_polygons": 384,
+      "source_polygons": 384,
+      "modifiers": [
+        [
+          "ARMATURE",
+          "One | original game skeleton"
+        ]
+      ],
+      "armature": [
+        "One | Aster fitting"
+      ],
+      "materials": [
+        "WC3_Thread.001"
+      ],
+      "uv_layers": [
+        "WC3 trim"
+      ],
+      "uv_zero_tri": 0,
+      "uv_range": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "p10_p90_density": [
+        18.1048,
+        22.4935
+      ]
+    }
+  },
+  "materials": {
+    "WC3_Thread": {
+      "name": "WC3_Thread",
+      "images": [],
+      "normal_link": false,
+      "roughness_link": false
+    },
+    "WC3_Cotton · Yarn": {
+      "name": "WC3_Cotton · Yarn",
+      "images": [
+        {
+          "name": "WC3_Cotton_NormalGL",
+          "packed": true,
+          "size": [
+            512,
+            512
+          ],
+          "external_ok": true,
+          "space": "Non-Color"
+        },
+        {
+          "name": "WC3_Cotton_Roughness",
+          "packed": true,
+          "size": [
+            512,
+            512
+          ],
+          "external_ok": true,
+          "space": "Non-Color"
+        }
+      ],
+      "normal_link": true,
+      "roughness_link": true
+    },
+    "WC3_Rib · Yarn": {
+      "name": "WC3_Rib · Yarn",
+      "images": [
+        {
+          "name": "WC3_Cotton_NormalGL",
+          "packed": true,
+          "size": [
+            512,
+            512
+          ],
+          "external_ok": true,
+          "space": "Non-Color"
+        },
+        {
+          "name": "WC3_Cotton_Roughness",
+          "packed": true,
+          "size": [
+            512,
+            512
+          ],
+          "external_ok": true,
+          "space": "Non-Color"
+        }
+      ],
+      "normal_link": true,
+      "roughness_link": true
+    },
+    "WC3_eyelet": {
+      "name": "WC3_eyelet",
+      "images": [],
+      "normal_link": false,
+      "roughness_link": false
+    },
+    "WC3_aglet": {
+      "name": "WC3_aglet",
+      "images": [],
+      "normal_link": false,
+      "roughness_link": false
+    },
+    "WC3_braid": {
+      "name": "WC3_braid",
+      "images": [],
+      "normal_link": false,
+      "roughness_link": false
+    },
+    "WC3_eyelet_shadow": {
+      "name": "WC3_eyelet_shadow",
+      "images": [],
+      "normal_link": false,
+      "roughness_link": false
+    },
+    "WC3_casing_thread": {
+      "name": "WC3_casing_thread",
+      "images": [],
+      "normal_link": false,
+      "roughness_link": false
+    },
+    "WC3_Lining · Yarn": {
+      "name": "WC3_Lining · Yarn",
+      "images": [
+        {
+          "name": "WC3_Cotton_NormalGL",
+          "packed": true,
+          "size": [
+            512,
+            512
+          ],
+          "external_ok": true,
+          "space": "Non-Color"
+        },
+        {
+          "name": "WC3_Cotton_Roughness",
+          "packed": true,
+          "size": [
+            512,
+            512
+          ],
+          "external_ok": true,
+          "space": "Non-Color"
+        }
+      ],
+      "normal_link": true,
+      "roughness_link": true
+    },
+    "WC3_Band · Yarn": {
+      "name": "WC3_Band · Yarn",
+      "images": [
+        {
+          "name": "WC3_Knit_NormalGL",
+          "packed": true,
+          "size": [
+            512,
+            512
+          ],
+          "external_ok": true,
+          "space": "Non-Color"
+        },
+        {
+          "name": "WC3_Knit_Roughness",
+          "packed": true,
+          "size": [
+            512,
+            512
+          ],
+          "external_ok": true,
+          "space": "Non-Color"
+        }
+      ],
+      "normal_link": true,
+      "roughness_link": true
+    },
+    "WC3_Thread.001": {
+      "name": "WC3_Thread.001",
+      "images": [],
+      "normal_link": false,
+      "roughness_link": false
+    },
+    "WC3_Knit · Yarn": {
+      "name": "WC3_Knit · Yarn",
+      "images": [
+        {
+          "name": "WC3_Knit_NormalGL",
+          "packed": true,
+          "size": [
+            512,
+            512
+          ],
+          "external_ok": true,
+          "space": "Non-Color"
+        },
+        {
+          "name": "WC3_Knit_Roughness",
+          "packed": true,
+          "size": [
+            512,
+            512
+          ],
+          "external_ok": true,
+          "space": "Non-Color"
+        }
+      ],
+      "normal_link": true,
+      "roughness_link": true
+    }
+  },
+  "poses": {
+    "rest": {
+      "WC3 Hoodie | tonal seam welts": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 Hoodie | Cloud cotton shell and cuffs": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 101 R — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 101 L — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 100 R — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 100 L — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 09 R — tipped lace": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 09 L — tipped lace": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 08 R — plaited cord": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 08 L — plaited cord": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 07 R — recessed bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 07 L — recessed bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 06 R — antique nickel eyelet": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 06 L — antique nickel eyelet": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 051 — centre back topstitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 050 — centre back topstitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 04 — casing stitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 03 — enclosed rim": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | waist facing turn": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge -1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise front": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise back": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | 40mm waistband flatlock": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "1": {
+      "WC3 Hoodie | tonal seam welts": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 Hoodie | Cloud cotton shell and cuffs": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 101 R — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 101 L — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 100 R — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 100 L — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 09 R — tipped lace": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 09 L — tipped lace": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 08 R — plaited cord": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 08 L — plaited cord": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 07 R — recessed bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 07 L — recessed bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 06 R — antique nickel eyelet": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 06 L — antique nickel eyelet": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 051 — centre back topstitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 050 — centre back topstitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 04 — casing stitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 03 — enclosed rim": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | waist facing turn": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge -1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise front": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise back": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | 40mm waistband flatlock": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "11": {
+      "WC3 Hoodie | tonal seam welts": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 Hoodie | Cloud cotton shell and cuffs": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 101 R — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 101 L — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 100 R — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 100 L — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 09 R — tipped lace": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 09 L — tipped lace": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 08 R — plaited cord": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 08 L — plaited cord": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 07 R — recessed bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 07 L — recessed bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 06 R — antique nickel eyelet": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 06 L — antique nickel eyelet": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 051 — centre back topstitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 050 — centre back topstitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 04 — casing stitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 03 — enclosed rim": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | waist facing turn": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge -1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise front": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise back": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | 40mm waistband flatlock": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "25": {
+      "WC3 Hoodie | tonal seam welts": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 Hoodie | Cloud cotton shell and cuffs": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 101 R — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 101 L — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 100 R — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 100 L — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 09 R — tipped lace": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 09 L — tipped lace": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 08 R — plaited cord": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 08 L — plaited cord": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 07 R — recessed bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 07 L — recessed bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 06 R — antique nickel eyelet": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 06 L — antique nickel eyelet": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 051 — centre back topstitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 050 — centre back topstitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 04 — casing stitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 03 — enclosed rim": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | waist facing turn": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge -1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise front": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise back": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | 40mm waistband flatlock": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "37": {
+      "WC3 Hoodie | tonal seam welts": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 Hoodie | Cloud cotton shell and cuffs": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 101 R — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 101 L — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 100 R — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 100 L — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 09 R — tipped lace": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 09 L — tipped lace": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 08 R — plaited cord": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 08 L — plaited cord": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 07 R — recessed bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 07 L — recessed bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 06 R — antique nickel eyelet": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 06 L — antique nickel eyelet": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 051 — centre back topstitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 050 — centre back topstitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 04 — casing stitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 03 — enclosed rim": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | waist facing turn": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge -1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise front": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise back": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | 40mm waistband flatlock": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "49": {
+      "WC3 Hoodie | tonal seam welts": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 Hoodie | Cloud cotton shell and cuffs": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 101 R — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 101 L — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 100 R — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 100 L — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 09 R — tipped lace": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 09 L — tipped lace": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 08 R — plaited cord": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 08 L — plaited cord": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 07 R — recessed bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 07 L — recessed bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 06 R — antique nickel eyelet": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 06 L — antique nickel eyelet": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 051 — centre back topstitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 050 — centre back topstitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 04 — casing stitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 03 — enclosed rim": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | waist facing turn": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge -1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise front": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise back": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | 40mm waistband flatlock": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "61": {
+      "WC3 Hoodie | tonal seam welts": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 Hoodie | Cloud cotton shell and cuffs": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 101 R — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 101 L — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 100 R — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 100 L — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 09 R — tipped lace": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 09 L — tipped lace": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 08 R — plaited cord": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 08 L — plaited cord": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 07 R — recessed bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 07 L — recessed bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 06 R — antique nickel eyelet": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 06 L — antique nickel eyelet": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 051 — centre back topstitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 050 — centre back topstitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 04 — casing stitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 03 — enclosed rim": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | waist facing turn": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge -1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise front": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise back": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | 40mm waistband flatlock": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    },
+    "75": {
+      "WC3 Hoodie | tonal seam welts": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 Hoodie | Cloud cotton shell and cuffs": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 101 R — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 101 L — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 100 R — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 100 L — crimp": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 09 R — tipped lace": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 09 L — tipped lace": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 08 R — plaited cord": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 08 L — plaited cord": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 07 R — recessed bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 07 L — recessed bore": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 06 R — antique nickel eyelet": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 06 L — antique nickel eyelet": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 051 — centre back topstitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 050 — centre back topstitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 04 — casing stitch": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 03 — enclosed rim": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 02 — brushed inner facing": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3 | Hood 01 — shell • paired crown panels": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | waist facing turn": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg 1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 2": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | leg -1 twin stitch 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | four-panel performance knit": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge 1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | folded leg edge -1": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise front": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | flatlock rise back": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      },
+      "WC3_Shorts | 40mm waistband flatlock": {
+        "hit_tri": 0,
+        "hit_patch_area_pct": 0.0,
+        "deepest_boundary_mm": 0,
+        "deepest_boundary_xyz": null
+      }
+    }
+  }
+}

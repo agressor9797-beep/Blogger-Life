@@ -1,0 +1,78 @@
+{
+  "body": {
+    "source": [
+      26686,
+      41562,
+      "63509066c9593f5c1860"
+    ],
+    "candidate": [
+      [
+        "One95 Reference | body",
+        false,
+        [
+          26686,
+          41562,
+          "63509066c9593f5c1860"
+        ],
+        true
+      ]
+    ]
+  },
+  "nails": {
+    "source": [
+      250,
+      320,
+      "ccd4c69bd642afa448b9"
+    ],
+    "candidate": [
+      [
+        "One95 Reference | Fingernails",
+        true,
+        [
+          250,
+          320,
+          "ccd4c69bd642afa448b9"
+        ],
+        true
+      ]
+    ]
+  },
+  "hair": {
+    "source": [
+      11752,
+      12942,
+      "49e2a5f50f5687def7f5"
+    ],
+    "candidate": [
+      [
+        "One95 Reference | hair",
+        false,
+        [
+          11752,
+          12942,
+          "49e2a5f50f5687def7f5"
+        ],
+        true
+      ]
+    ]
+  },
+  "mouth": {
+    "source": [
+      205,
+      348,
+      "a6fac03bc65110239c7b"
+    ],
+    "candidate": [
+      [
+        "One95 Reference | mouth",
+        false,
+        [
+          205,
+          348,
+          "a6fac03bc65110239c7b"
+        ],
+        true
+      ]
+    ]
+  }
+}
