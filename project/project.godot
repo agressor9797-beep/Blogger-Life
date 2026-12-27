@@ -5,7 +5,10 @@ config/name="Atelier Motion 84 Opt"
 config/icon="res://icon.svg"
 config/quit_on_go_back=false
 run/main_scene="res://boot.tscn"
+[autoload]
+Desktop92="*res://desktop92.gd"
 [display]
+window/size/mode.windows=2
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"

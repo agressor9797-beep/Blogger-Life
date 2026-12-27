@@ -11,6 +11,7 @@ signal open_diagnostics
 signal open_phone
 signal open_game_menu
 signal controls_closed
+var desktop:=preload("res://desktop92.gd").enabled()
 var career_mode=false
 var has_game_menu=false
 var game_menu_button:Button
@@ -197,6 +198,7 @@ func _draw():
   return
  var g=gutter()
  draw_style_box(title_box,Rect2(16+g.x,12+g.y,310,70))
+ if desktop and move_id<0:return
  var c=anchor if move_id>=0 else stick_center()
  draw_circle(c,touch_radius,Color("10242699"),true,-1.,true)
  draw_arc(c,touch_radius,0.,TAU,64,Color("a8dccebc"),2.,true)
@@ -369,14 +371,14 @@ func _input(e):
    vp.set_input_as_handled();return
   if e is InputEventMouseButton:
    if e.button_index==MOUSE_BUTTON_LEFT:
-    if e.pressed and available_button(e.position)=="" and not _can_move(e.position):
+    if e.pressed and available_button(e.position)=="" and (desktop or not _can_move(e.position)):
      attention_tap.begin(attention_tap.MOUSE,e.position)
     elif not e.pressed and attention_tap.finish(attention_tap.MOUSE,e.position) and available_button(e.position)=="":
      attention.emit(e.position)
    if e.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
     if not e.pressed and mouse_view and e.button_index==mouse_view_button:
      mouse_view=false;mouse_view_button=0;vp.set_input_as_handled()
-    elif e.pressed and not mouse_view and e.position.x>=size.x*.48 and available_button(e.position)=="":
+    elif e.pressed and not mouse_view and (desktop or e.position.x>=size.x*.48) and available_button(e.position)=="":
      mouse_view=true;mouse_view_button=e.button_index;vp.set_input_as_handled()
    elif e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
     zoom.emit(-.23 if e.button_index==MOUSE_BUTTON_WHEEL_UP else .23);vp.set_input_as_handled()
@@ -384,10 +386,12 @@ func _input(e):
    attention_tap.moved(attention_tap.MOUSE,e.position)
    if mouse_view:orbit.emit(e.relative*profile.look_sensitivity);vp.set_input_as_handled()
  elif e is InputEventKey and e.pressed and not e.echo:
+  var key=e.physical_keycode if desktop and e.physical_keycode!=0 else e.keycode
+  if desktop and (e.ctrl_pressed or e.alt_pressed or e.meta_pressed):return
   if e.keycode==KEY_ESCAPE:
    vp.set_input_as_handled()
    if has_game_menu:open_game_menu.emit()
    else:leave.emit()
-  elif e.keycode==KEY_E:vp.set_input_as_handled();interact.emit()
-  elif e.keycode==KEY_P and career_mode:vp.set_input_as_handled();open_phone.emit()
-  elif e.keycode==KEY_T and not career_mode:vp.set_input_as_handled();toggle_daylight.emit()
+  elif key==KEY_E:vp.set_input_as_handled();interact.emit()
+  elif key==KEY_P and career_mode:vp.set_input_as_handled();open_phone.emit()
+  elif key==KEY_T and not career_mode:vp.set_input_as_handled();toggle_daylight.emit()

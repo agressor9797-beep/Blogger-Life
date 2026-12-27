@@ -76,8 +76,8 @@ func attach(h) -> void:
   button.mouse_exited.connect(h.queue_redraw)
   button.button_down.connect(h.queue_redraw)
   button.button_up.connect(h.queue_redraw)
- h.game_menu_button.tooltip_text = "Меню игры"
- h.phone_button.tooltip_text = "Смартфон"
+ h.game_menu_button.tooltip_text = "Меню игры  ·  Esc" if h.desktop else "Меню игры"
+ h.phone_button.tooltip_text = "Смартфон  ·  P" if h.desktop else "Смартфон"
  h.career_toast.self_modulate = Color(1,1,1,0)
 
 func layout(h, gutter: Vector2) -> void:
@@ -93,7 +93,7 @@ func layout(h, gutter: Vector2) -> void:
 func layout_context(h) -> void:
  # Keep the existing baseline and gap from the phone; give longer Russian
  # labels room for their actual glyph widths plus the icon and edge padding.
- var caption: String = h.action_button.text
+ var caption: String = ("E   " if h.desktop else "") + h.action_button.text
  var text_width := bold.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x
  var length := maxf(171.,ceilf(text_width)+73.)
  var phone_pos: Vector2 = h.phone_button.position
@@ -205,11 +205,19 @@ func paint(h) -> void:
  var balance_right := _counter(h,gear.position.x-9,gear.position.y+2,"audience",_number(subscribers),90.)
  _counter(h,balance_right,gear.position.y+2,"wallet",_number(cash)+" ₽",124.)
 
- var c: Vector2 = h.anchor if h.move_id >= 0 else h.stick_center()
- var radius: float = h.touch_radius
- h.draw_texture_rect(STICK,Rect2(c-Vector2.ONE*radius,Vector2.ONE*radius*2.),false)
- var t: Vector2 = c + h.knob * (radius-17.)
- h.draw_texture_rect(THUMB,Rect2(t-Vector2.ONE*29,Vector2.ONE*58),false)
+ if h.desktop and h.move_id<0:
+  var tip:=Rect2(g.x+23.,h.size.y-g.y-60.,276.,39.)
+  _plate(h,tip)
+  _text(h,"WASD",tip.position.x+14.,tip.position.y+26.,60.,17,bold,ACCENT)
+  _text(h,"Ходьба",tip.position.x+80.,tip.position.y+26.,80.,16,regular,INK)
+  _text(h,"P",tip.position.x+155.,tip.position.y+26.,16.,17,bold,ACCENT)
+  _text(h,"Телефон",tip.position.x+177.,tip.position.y+26.,90.,16,regular,INK)
+ else:
+  var c: Vector2 = h.anchor if h.move_id >= 0 else h.stick_center()
+  var radius: float = h.touch_radius
+  h.draw_texture_rect(STICK,Rect2(c-Vector2.ONE*radius,Vector2.ONE*radius*2.),false)
+  var t: Vector2 = c + h.knob * (radius-17.)
+  h.draw_texture_rect(THUMB,Rect2(t-Vector2.ONE*29,Vector2.ONE*58),false)
 
  var phone: Rect2 = h.phone_button.get_rect()
  _plate(h,phone,_button_tint(h,h.phone_button,"phone"))
@@ -224,8 +232,8 @@ func paint(h) -> void:
  if h.action_button.visible:
   var r: Rect2 = h.action_button.get_rect()
   _plate(h,r,_button_tint(h,h.action_button,"desk"))
-  var caption: String = h.action_button.text
-  _icon(h,str(CONTACT.get(caption,"computer")),Rect2(r.position+Vector2(6,4),Vector2(46,46)))
+  var caption: String = ("E   " if h.desktop else "") + h.action_button.text
+  _icon(h,str(CONTACT.get(h.action_button.text,"computer")),Rect2(r.position+Vector2(6,4),Vector2(46,46)))
   _text(h,caption,r.position.x+55,r.position.y+34,r.size.x-64,17,bold,INK)
 
 func _notice(h, message: String, g: Vector2) -> void:

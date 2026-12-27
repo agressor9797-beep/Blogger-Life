@@ -199,6 +199,12 @@ func camera_action(i):
 func zoom(f):
  stage.target=clamp(stage.target*f,.39,2.14)
  stage.aim=clamp(stage.aim,min(.86,stage.target*.45),max(.86,1.725-stage.target*.45))
+func _notification(what):
+ if what==NOTIFICATION_APPLICATION_FOCUS_OUT:
+  drag=false
+  touches.clear()
+  attention_tap.cancel()
+
 func _unhandled_input(e):
  if not root.visible or stage.graphics.is_menu_open():return
  # GUI controls get first refusal, including the wardrobe and face sliders.
