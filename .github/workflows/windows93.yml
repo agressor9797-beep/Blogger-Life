@@ -1,0 +1,44 @@
+name: Verify Windows 93 and attach archives to the draft
+on:
+  push:
+    branches: [distribution/windows93]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 38637bf460e06011d132bc2e50ba6227ac211424
+          path: src
+          persist-credentials: false
+      - name: Check the game, scripts, shaders and editor sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download atelier-v0.9.53-windows92 -p Blogger-Life-Atelier-92-Windows-x64.zip -O previous.zip
+          echo '81f4caa80ba75de06ac8b684d7ef77c6c4a152802720ba0f1019185b01099be7  previous.zip' | sha256sum -c -
+          cat part-00 part-01 > game.zst
+          zstd -d --long=28 --patch-from=previous.zip game.zst -o Blogger-Life-Atelier-93-Windows-x64.zip
+          sha256sum -c src/SHA256-Windows93.txt
+          unzip -tq Blogger-Life-Atelier-93-Windows-x64.zip
+          unzip -q Blogger-Life-Atelier-93-Windows-x64.zip
+          python3 src/qa/windows93/verify.py BloggerLife/BloggerLife.pck
+          gh release download atelier-v0.9.53-windows92 -p Blogger-Life-Atelier-92-Windows-Source.zip -O base.zip
+          echo '82a06f4a97e00c4dc125b88e630227d5a890f33ee18803ebe830f402b7603999  base.zip' | sha256sum -c -
+          python3 pack.py
+          sha256sum Blogger-Life-Atelier-93-Windows-*.zip
+      - name: Attach verified files to the Windows draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GITHUB_REPOSITORY/releases/499283106 --jq .draft)" = true
+          test "$(gh api repos/$GITHUB_REPOSITORY/releases/499283106 --jq .target_commitish)" = "$(git -C src rev-parse HEAD)"
+          gh release upload atelier-v0.9.54-windows93 Blogger-Life-Atelier-93-Windows-x64.zip Blogger-Life-Atelier-93-Windows-Source.zip
