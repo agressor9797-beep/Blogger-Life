@@ -1,0 +1,4 @@
+d1bf3bca7f075a8e1978a00b197be674b981678fa49fa2ecd31f50402633e4fe  delivery/Atelier-One94-Compare.html
+af4b0c237fab848026d7f4c342ee57c53519e44dc19da59a42773e0d0b40d9ec  delivery/Atelier-One94-Source-Patch.zip
+63f8f01c6ea7982c568fd193f298f34895f489337396960496059440f4d075b8  delivery/Atelier-One94-Windows-Update.zip
+dea9cd665b62ca5f0ac7a8baf1775cb28c302f57db64e784d1271b7f440e30a8  delivery/Atelier-One94.png

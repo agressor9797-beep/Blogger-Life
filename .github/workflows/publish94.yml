@@ -1,0 +1,34 @@
+name: Atelier One 94
+on:
+  push:
+    branches: [distribution/one94]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 38637bf460e06011d132bc2e50ba6227ac211424
+          path: src
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          sha256sum -c SHA256.txt
+          unzip -q delivery/*Source-Patch.zip -d delta
+          cd src
+          git apply ../delta/Atelier94-from-Windows93.patch
+          sha256sum -c ../delta/SHA256-Update.txt
+          cp -r ../delta/qa/one94 qa/
+          cp -r ../delta/tools/one94 tools/
+          cp ../delta/REPORT-RU.md REPORT-One94-RU.md
+          cp ../release94.md README.md
+          git add -f project qa/one94 tools/one94 REPORT-One94-RU.md README.md
+          git -c user.name=Atelier -c user.email=agressor9797-beep@users.noreply.github.com commit -m 'One 94: Forward+ skin, eyes, hair and fabric materials for Windows'
+          git push origin HEAD:refs/heads/source/0.9.55-one94
+          sha=$(git rev-parse HEAD)
+          cd ..
+          gh release create atelier-v0.9.55-one94 --draft --prerelease --target "$sha" --title 'Blogger Life Atelier №94 · One для Windows x64' --notes-file release94.md delivery/* SHA256.txt
