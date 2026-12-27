@@ -21,6 +21,7 @@ var lookbook_button:Button
 var notice=0.
 var drag=false
 var touches={}
+var attention_tap=preload("res://attention_tap.gd").new()
 var bold=FontVariation.new()
 var morph_tab={1:0,3:0}
 var previous=[]
@@ -200,8 +201,17 @@ func zoom(f):
  stage.aim=clamp(stage.aim,min(.86,stage.target*.45),max(.86,1.725-stage.target*.45))
 func _unhandled_input(e):
  if not root.visible or stage.graphics.is_menu_open():return
+ # GUI controls get first refusal, including the wardrobe and face sliders.
+ if e is InputEventScreenTouch:
+  if e.canceled or touches.size()>1:attention_tap.cancel()
+  elif e.pressed and touches.has(e.index):attention_tap.begin(e.index,e.position)
+  elif not e.pressed and attention_tap.finish(e.index,e.position):stage.attend_at(e.position)
  if e is InputEventMouseButton:
-  if e.button_index==MOUSE_BUTTON_LEFT:drag=e.pressed
+  if e.button_index==MOUSE_BUTTON_LEFT:
+   drag=e.pressed
+   if e.device!=InputEvent.DEVICE_ID_EMULATION:
+    if e.pressed:attention_tap.begin(attention_tap.MOUSE,e.position)
+    elif attention_tap.finish(attention_tap.MOUSE,e.position):stage.attend_at(e.position)
   elif e.pressed and e.button_index in [4,5]:zoom(.88 if e.button_index==4 else 1.14)
  if e is InputEventMouseMotion and drag:
   stage.angle+=e.relative.x*.009
@@ -209,15 +219,18 @@ func _unhandled_input(e):
  if e is InputEventMagnifyGesture:zoom(1./e.factor)
 func _input(e):
  if not root.visible or stage.graphics.is_menu_open():return
+ if e is InputEventMouseMotion:attention_tap.moved(attention_tap.MOUSE,e.position)
  if e is InputEventMouseButton and !e.pressed:drag=false
  if e is InputEventScreenTouch:
   var preview=e.position.x<pane.get_global_rect().position.x
   if lookbook.visible and not lookbook.shelf:
    var y=e.position.y-root.position.y
    preview=y>78 and y<lookbook.drawer_y()
-  if e.pressed and preview:touches[e.index]=e.position
+  if e.pressed or e.canceled:attention_tap.cancel()
+  if e.pressed and preview and not e.canceled:touches[e.index]=e.position
   else:touches.erase(e.index)
  if e is InputEventScreenDrag and e.index in touches:
+  attention_tap.moved(e.index,e.position)
   if touches.size()==2:
    var pts=touches.values()
    var before=pts[0].distance_to(pts[1])
@@ -547,7 +560,7 @@ func enter_home():
  if not root.visible or is_instance_valid(stage.roam):return
  if is_instance_valid(stage.career_game) and not stage.career_game.is_created():return
  preview(false)
- drag=false;touches.clear()
+ drag=false;touches.clear();attention_tap.cancel();stage.expression.touch_left=0.
  stage.roam=preload("res://thirdperson.gd").new()
  stage.roam.stage=stage
  stage.add_child(stage.roam)

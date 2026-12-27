@@ -1,6 +1,8 @@
 extends Control
 signal orbit(delta:Vector2)
 signal zoom(delta:float)
+signal attention(point:Vector2)
+var attention_tap=preload("res://attention_tap.gd").new()
 signal leave
 signal interact
 signal toggle_daylight
@@ -217,6 +219,7 @@ func set_period54(period: int):
  light_button.text=["Включить закат","Включить вечер","Включить день"][_period54]
  if not action_near and not career_mode:hint.text=["День","Закат","Вечер"][_period54]+"  ·  Свободное движение"
 func clear_input():
+ attention_tap.cancel()
  move_id=-1;view_id=-1;mouse_view=false;mouse_view_button=0
  buttons_held.clear();stick=Vector2.ZERO;knob=Vector2.ZERO;last_view=Vector2.ZERO
  if controls_open():controls_panel.owned.clear()
@@ -324,6 +327,9 @@ func _input(e):
   var id:int=e.index
   var p:Vector2=e.position
   if e.pressed and not e.canceled:
+   attention_tap.cancel()
+   if move_id<0 and view_id<0 and buttons_held.is_empty() and available_button(p)=="" and not _can_move(p):
+    attention_tap.begin(id,p)
    # Only a fresh DOWN assigns a role. Presses from additional fingers never
    # capture an occupied role or inherit it when another finger lifts.
    if id!=move_id and id!=view_id and not buttons_held.has(id):
@@ -336,6 +342,7 @@ func _input(e):
     elif view_id<0 and p.x>=size.x*.48:
      view_id=id;last_view=p
   else:
+   if attention_tap.finish(id,p) and not e.canceled and available_button(p)=="":attention.emit(p)
    if id==move_id:_release_move()
    elif id==view_id:view_id=-1;last_view=Vector2.ZERO
    elif buttons_held.has(id):
@@ -344,6 +351,7 @@ func _input(e):
     if not e.canceled and which==available_button(p):_button_action(which)
   vp.set_input_as_handled()
  elif e is InputEventScreenDrag:
+  attention_tap.moved(e.index,e.position)
   if e.index==move_id:
    _set_stick(e.position)
   elif e.index==view_id:
@@ -360,6 +368,11 @@ func _input(e):
   if e.device==InputEvent.DEVICE_ID_EMULATION:
    vp.set_input_as_handled();return
   if e is InputEventMouseButton:
+   if e.button_index==MOUSE_BUTTON_LEFT:
+    if e.pressed and available_button(e.position)=="" and not _can_move(e.position):
+     attention_tap.begin(attention_tap.MOUSE,e.position)
+    elif not e.pressed and attention_tap.finish(attention_tap.MOUSE,e.position) and available_button(e.position)=="":
+     attention.emit(e.position)
    if e.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
     if not e.pressed and mouse_view and e.button_index==mouse_view_button:
      mouse_view=false;mouse_view_button=0;vp.set_input_as_handled()
@@ -367,7 +380,9 @@ func _input(e):
      mouse_view=true;mouse_view_button=e.button_index;vp.set_input_as_handled()
    elif e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
     zoom.emit(-.23 if e.button_index==MOUSE_BUTTON_WHEEL_UP else .23);vp.set_input_as_handled()
-  elif e is InputEventMouseMotion and mouse_view:orbit.emit(e.relative*profile.look_sensitivity);vp.set_input_as_handled()
+  elif e is InputEventMouseMotion:
+   attention_tap.moved(attention_tap.MOUSE,e.position)
+   if mouse_view:orbit.emit(e.relative*profile.look_sensitivity);vp.set_input_as_handled()
  elif e is InputEventKey and e.pressed and not e.echo:
   if e.keycode==KEY_ESCAPE:
    vp.set_input_as_handled()

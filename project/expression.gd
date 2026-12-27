@@ -44,15 +44,81 @@ func make_lookup(points,uv,indices):
     image.set_pixel(x,y,Color(source.x,source.y,0))
  return ImageTexture.create_from_image(image)
 
+# A short fixation leads the head and chest filters in stage.gd. Facial response
+# lags behind the eyes; a second tap redirects the gaze without snapping the pose.
+var touch_target:=Vector2.ZERO
+var touch_left:=0.
+var microsaccade:=Vector2.ZERO
+var micro_wait:=.48
+var blink_duration:=.215
+var second_blink:=false
+var mood_strength:=.5
+var acknowledgment:=0.
+
+func attend(direction:Vector2):
+ touch_target=direction.clamp(Vector2(-1.,-1.),Vector2.ONE)*Vector2(5.3,2.4)
+ touch_left=1.92
+ destination=Vector2.ZERO
+ look_wait=touch_left+.65
+ microsaccade=Vector2.ZERO
+ micro_wait=.38
+
+func update_eyes(dt:float,attention:float,tidy:float,travel:float,lead:float):
+ look_wait-=dt
+ micro_wait-=dt
+ if look_wait<=0.:
+  # Return to eye contact between lateral fixations.
+  if destination.length_squared()>.8:
+   destination=Vector2.ZERO
+   look_wait=rng.randf_range(1.6,3.8)
+  else:
+   destination=Vector2(rng.randf_range(-4.3,4.3),rng.randf_range(-1.85,1.7))
+   look_wait=rng.randf_range(.55,1.45)
+   if destination.length()>3. and blink_wait>0. and blink_wait<.55:blink_wait=.02
+ if micro_wait<=0.:
+  microsaccade=Vector2(rng.randf_range(-.34,.34),rng.randf_range(-.19,.19))
+  micro_wait=rng.randf_range(.28,.92)
+ var fixation:=smoothstep(.20,.64,touch_left)
+ var focus:Vector2=destination.lerp(touch_target,fixation)+microsaccade
+ focus=focus.lerp(Vector2(lead*3.1,-.6)+destination*.22,travel)
+ focus=focus.lerp(Vector2(-1.,-2.),attention).lerp(Vector2(2.,-2.),tidy)
+ gaze=gaze.lerp(focus,1.-exp(-dt*26.))
+ blink_wait-=dt
+ if blink_wait<=-blink_duration:
+  second_blink=not second_blink and rng.randf()<.11
+  blink_wait=.13 if second_blink else rng.randf_range(2.1,5.6)
+  blink_duration=.182 if second_blink else rng.randf_range(.195,.265)
+ var phase:float=-blink_wait/blink_duration
+ closure=smoothstep(0.,.31,phase)*(1.-smoothstep(.48,1.,phase))
+ material.set_shader_parameter("look",Vector4(gaze.x,gaze.y,closure,weights.z))
+
 func update(dt,attention=0.,smile=0.,tidy=0.,travel=0.,lead=0.,write_shapes:=true):
+ touch_left=maxf(0.,touch_left-dt)
+ if travel>.25 or maxf(attention,tidy)>.3:touch_left=0.
+ var elapsed:=1.92-touch_left
+ var response:=smoothstep(.13,.56,elapsed)*smoothstep(0.,.79,touch_left)
+ acknowledgment=lerpf(acknowledgment,response,1.-exp(-dt*9.))
  next_mood-=dt
- if automatic and next_mood<=0:
-  mood=rng.randi_range(1,4) if mood==0 else 0
-  next_mood=rng.randf_range(5.5,10.) if mood==0 else rng.randf_range(1.7,3.3)
+ if automatic and next_mood<=0 and touch_left==0.:
+  if mood==0:
+   var roll=rng.randf()
+   mood=1 if roll<.57 else (3 if roll<.83 else (2 if roll<.94 else 4))
+   mood_strength=rng.randf_range(.32,.68) if mood==1 else rng.randf_range(.12,.29)
+   next_mood=rng.randf_range(1.25,2.75)
+  else:
+   mood=0
+   next_mood=rng.randf_range(4.5,9.5)
  var target=Vector4.ZERO
- if mood>0:target[mood-1]=1.
- if automatic:target=target.lerp(Vector4(.68*smile,0,0,0),maxf(attention,tidy))
- weights=weights.lerp(target,1.-exp(-dt*2.7))
+ if mood>0:target[mood-1]=mood_strength if automatic else 1.
+ if automatic:
+  if touch_left>0.:
+   var interest:=smoothstep(.02,.16,elapsed)*(1.-smoothstep(.16,.53,elapsed))
+   target=Vector4(.62*response,0.,.14*interest,0.)
+  target=target.lerp(Vector4(.68*smile,0,0,0),maxf(attention,tidy))
+ weights=weights.lerp(target,1.-exp(-dt*(6.8 if touch_left>0. else 3.5)))
+ # Settle tiny tails exactly, so relaxed faces stop uploading morph weights.
+ for i in 4:
+  if absf(weights[i]-target[i])<.0005:weights[i]=target[i]
  mouth_open=weights.z
  if write_shapes:
   # The head and mouth share these five expression targets. Facial sliders
@@ -68,17 +134,7 @@ func update(dt,attention=0.,smile=0.,tidy=0.,travel=0.,lead=0.,write_shapes:=tru
  else:
   # The diagnostic mask can externally zero/restore both meshes.
   _wrote_shapes86=false
- look_wait-=dt
- if look_wait<=0:
-  destination=Vector2(rng.randf_range(-5.,5.),rng.randf_range(-2.,2.)) if rng.randf()>.35 else Vector2.ZERO
-  look_wait=rng.randf_range(.65,3.1)
- # Keep small glances during travel, prioritising the next turn.
- var focus=destination.lerp(Vector2(lead*3.1,-.6)+destination*.22,travel)
- gaze=gaze.lerp(focus.lerp(Vector2(-1.,-2.),attention).lerp(Vector2(2.,-2.),tidy),1.-exp(-dt*19.))
- blink_wait-=dt
- if blink_wait<-.24:blink_wait=.29 if rng.randf()<.09 else rng.randf_range(1.9,5.7)
- closure=smoothstep(0.,.077,-blink_wait)*(1.-smoothstep(.125,.24,-blink_wait))
- material.set_shader_parameter("look",Vector4(gaze.x,gaze.y,closure,weights.z))
+ update_eyes(dt,attention,tidy,travel,lead)
 
 # Same bind-space sculpt as tools/one_mouth.py. UV2 carries the upper-lip
 # corrective so the coincident lower edge can keep independent skin weights.

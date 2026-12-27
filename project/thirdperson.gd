@@ -137,6 +137,7 @@ func _ready():
  if career_actions==null:
   hud.leave.connect(exit_test);hud.interact.connect(use_desk)
  else:hud.interact.connect(career_game.use_nearby)
+ hud.attention.connect(stage.attend_at)
  hud.orbit.connect(orbit_by);hud.zoom.connect(func(d):orbit_distance=clampf(orbit_distance+d,1.35,3.3))
  if career_actions==null:hud.toggle_daylight.connect(toggle_daylight)
  graphics_menu=stage.get("graphics")

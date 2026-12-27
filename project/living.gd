@@ -17,16 +17,33 @@ var device=preload("res://phone.gd").new()
 func window(t,start,end,fade):
  return smoothstep(start,start+fade,t)*(1.-smoothstep(end-fade,end,t))
 
+var shoulder_breath:=0.
+var counterbalance:=0.
+var gesture_time:=0.
+
+func breathe(t:float,dt:float)->float:
+ # A shorter inhale, a quiet rest and a slower, delayed clavicle response.
+ var phase:=fposmod(t*1.49+.26*sin(.62*t)+.34*sin(.33*t),TAU)/TAU
+ var depth:=.89+.11*sin(.49*t+.3)
+ var breath:=depth*(2.*smoothstep(0.,.39,phase)*(1.-smoothstep(.39,.94,phase))-1.)
+ shoulder_breath=lerpf(shoulder_breath,breath,1.-exp(-dt*7.5))
+ return breath
+
 func update(t,dt,enabled):
  pose_dt=dt
  activity=move_toward(activity,float(enabled),dt*1.4)
- var phase=fposmod(t,36.)
- shift=.82-1.74*window(phase,5.,16.,1.9)-1.54*window(phase,23.,33.,2.2)
- # A shallow release before changing the loaded hip. Keep both ankles pinned.
- shift-=.36*window(phase,1.8,5.6,1.35)
- shift+=.31*window(phase,10.,14.8,1.7)
- shift+=.055*sin(.91*t)
- shift=lerpf(shift,walk.sway,walk.weight)
+ # Independent clocks keep weight changes out of lockstep with the phone.
+ # Both clocks advance monotonically; their argument is the stage timeline.
+ gesture_time=t+1.6*sin(.119*t)
+ var phase=fposmod(gesture_time,36.)
+ var support_phase=fposmod(t+1.35*sin(.253*t)+.84*sin(.41*t),15.8)
+ var transfer=window(support_phase,3.8,13.2,2.1)
+ var strength=.77+.13*sin(.57*t+.6)
+ var release=.19*window(support_phase,7.,10.5,1.45)
+ var standing=strength*(1.-2.*transfer)+release+.038*sin(.91*t)
+ shift=lerpf(standing,walk.sway,walk.weight)
+ # Follow the pelvis with a slight delay, but hand gait straight to mocap.
+ counterbalance=lerpf(counterbalance,shift,1.-exp(-dt*6.))
  var blend=smoothstep(0.,1.,activity)
  tidy=blend*window(phase,6.,9.4,.95)
  phone=blend*window(phase,16.8,23.,1.22)
@@ -134,7 +151,7 @@ func arm(stage,s,t,clearance,breath,move):
  var arm_base:=0 if s==1 else 4
  var reach=phone if s==-1 else 0.
  var brush=tidy if s==1 else 0.
- var stroke=sin((t-6.)*2.65)
+ var stroke=sin((gesture_time-6.)*2.65)
  var spread=.172+clearance+.021*(1.-maxf(brush,reach))+.013*breath+.026*s*shift
  spread=lerpf(spread,.065+clearance+.024*stroke,brush)
  var free=(1.-maxf(brush,reach))*(1.-walk.weight)

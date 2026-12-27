@@ -226,11 +226,11 @@ func stance(t,breath,move):
   clearance+=.018
  clearance+=.025*smoothstep(50.,100.,state.arms)
  living.support(self)
- pose("Spine",Vector3.BACK,-.076*living.shift+.005*sin(1.13*t))
- pose("Neck",Vector3.BACK,.016*living.shift)
+ pose("Spine",Vector3.BACK,-.076*lerpf(living.counterbalance,living.shift,living.walk.weight)+.005*sin(1.13*t))
+ pose("Neck",Vector3.BACK,.016*living.shift+.029*expression.acknowledgment)
  for s in [-1,1]:
   var side=".L" if s==1 else ".R"
-  pose("Shoulder"+side,Vector3.BACK,s*(.012*breath-.038)-.014*living.shift+.011*living.walk.shoulder)
+  pose("Shoulder"+side,Vector3.BACK,s*(.017*living.shoulder_breath-.038)-.014*living.shift+.011*living.walk.shoulder)
   living.arm(self,s,t,clearance,breath,move)
 
 # Rest matrices are independent of the continuously animated pose, body
@@ -263,6 +263,27 @@ var eye_lead=0.
 var head_focus=Vector2.ZERO
 var chest_focus=0.
 
+# Project a point between the eyes from the animated head, not the middle
+# of the viewport. The studio and apartment use different camera projections.
+func attend_at(point:Vector2):
+ if living.walk.active or living.walk.weight>.08 or not pivot.is_visible_in_tree():return
+ if maxf(living.attention,living.tidy)>.15:return
+ var cam:=get_viewport().get_camera_3d()
+ if cam==null:return
+ var head_frame:=rig.get_bone_global_pose(head85)*rig.get_bone_global_rest(head85).affine_inverse()
+ var eyes:=rig.to_global(head_frame*Vector3(0.,1.553,.095))
+ if cam.is_position_behind(eyes):return
+ var axes:Basis=pivot.global_basis.orthonormalized()
+ var view:=cam.global_basis.z
+ if cam.projection==Camera3D.PROJECTION_PERSPECTIVE:
+  view=(cam.global_position-eyes).normalized()
+ # Avoid trying to face a camera behind One.
+ if axes.z.dot(view)<.18:return
+ var height:=get_viewport().get_visible_rect().size.y
+ var delta:Vector2=(point-cam.unproject_position(eyes))/height
+ var direction:=Vector2(delta.x*3.6+axes.x.dot(view)*.85,-delta.y*3.1)
+ expression.attend(direction)
+
 func update_focus(dt):
  var w=living.walk
  var travel=smoothstep(0.,1.,w.weight)
@@ -290,7 +311,7 @@ func orient(id:int,angles:Vector3):
 func follow_focus(head,chest,breath):
  var free=1.-maxf(living.tidy,living.phone)
  var travel=smoothstep(0.,1.,living.walk.weight)
- var lift=-.009*breath*free*(1.-.65*travel)
+ var lift=-.012*breath*free*(1.-.65*travel)
  orient(chest,Vector3(lift,.21*chest_focus*free,0.))
  var turn=(head_focus.x-.21*chest_focus)*free
  var tilt=(head_focus.y-lift)*free
@@ -301,9 +322,7 @@ func animate(dt,defer_hair_projection:=false):
  if diagnostic_no_character50:return
  time+=dt
  var t=time
- # Shorter inhale and a slower release, with a quiet pause at the bottom.
- var phase=fposmod(t*1.49+.19*sin(.62*t),TAU)/TAU
- var breath=-1.+2.*smoothstep(0.,.39,phase)*(1.-smoothstep(.39,.94,phase))
+ var breath=living.breathe(t,dt)
  var move=sin(t*1.32)
  var footwear=visible_footwear()
  living.walk.rocker_shoe=footwear
@@ -317,7 +336,7 @@ func animate(dt,defer_hair_projection:=false):
  update_focus(dt)
  pose("Jaw",Vector3.RIGHT,.017*expression.weights.x+.122*expression.mouth_open)
  var head=head85
- var nod=-.018*living.walk.stride*living.walk.weight+.31*living.attention+.14*living.tidy+.021*sin(t*1.26)+.046*expression.weights.y-.03*expression.weights.z
+ var nod=-.018*living.walk.stride*living.walk.weight+.31*living.attention+.14*living.tidy+.021*sin(t*1.26)-.026*expression.acknowledgment+.046*expression.weights.y-.03*expression.weights.z
  var yaw=.56*living.walk.pelvis+living.walk.look*living.walk.weight-.19*living.attention+.24*living.tidy+.012*sin(t*.83)
  apply_joint_rotation(head,Basis.from_euler(Vector3(nod,yaw,.022*sin(t*.71)+.04*expression.weights.w)))
  pose("Chest",Vector3.RIGHT,-.005*breath+living.walk.lean*living.walk.weight)
