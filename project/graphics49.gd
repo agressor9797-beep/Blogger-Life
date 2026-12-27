@@ -176,6 +176,15 @@ func apply() -> void:
 	# precomputed on imported meshes, not on bones or collision geometry.
 	_viewport.mesh_lod_threshold=[3.,1.,.75,.43][int(values.detail)]
 	Engine.max_fps=int(values.fps)
+	if forward:
+		# Skin diffusion is a full-screen pass. Keep it off at detail 0/1.
+		# one.gdshader computes projected radius for both camera projections.
+		var diffusion := [RenderingServer.SUB_SURFACE_SCATTERING_QUALITY_DISABLED,
+			RenderingServer.SUB_SURFACE_SCATTERING_QUALITY_DISABLED,
+			RenderingServer.SUB_SURFACE_SCATTERING_QUALITY_LOW,
+			RenderingServer.SUB_SURFACE_SCATTERING_QUALITY_MEDIUM]
+		RenderingServer.sub_surface_scattering_set_scale(.05,0.)
+		RenderingServer.sub_surface_scattering_set_quality(diffusion[int(values.detail)])
 	RenderingServer.global_shader_parameter_set("atelier_texture_bias",[1.37,0.,-.12][int(values.textures)])
 	var shadows: int = values.shadows
 	var normal_atlas := int(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size"))

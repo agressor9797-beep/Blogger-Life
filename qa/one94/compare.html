@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One · Сравнение №93 и №94</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2efe9;color:#183037;font:16px/1.45 system-ui,sans-serif}
+main{width:min(1160px,96%);margin:0 auto;padding:24px 0}
+header,.row,.modes{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.row{justify-content:space-between}
+header{border-bottom:1px solid #c1c6c2;padding-bottom:12px}
+h1{font:normal clamp(24px,3vw,36px)/1.1 Georgia,serif;letter-spacing:-.03em;margin:0}header span,footer{font-size:13px;color:#51636a}
+button{color:inherit;background:transparent;font:inherit;font-weight:510;padding:6px 12px;border:1px solid #bdc5c1;border-radius:20px;cursor:pointer}
+button:hover{border-color:#183037}button[aria-pressed=true]{color:white;background:#143f41;border-color:#143f41}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0;font-size:14px}
+section{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;overflow:hidden;border-radius:12px;background:#05202a}
+figure{margin:0;position:relative}img{display:block;width:100%;height:auto;aspect-ratio:8/5}
+figcaption{position:absolute;top:12px;left:12px;font-size:13px;font-weight:630;letter-spacing:.03em;background:#092532de;color:#fff;padding:6px 12px;border-radius:7px}
+figure+figure figcaption{left:auto;right:12px;background:#b8f1db;color:#092532}
+.row{margin:14px 0 8px}h2{font-size:18px;margin:0}p{margin:6px 0 18px;font-size:15px}footer{border-top:1px solid #c1c6c2;padding:14px 0}
+input,#divider{display:none}.slider{display:block;max-width:1024px;margin:auto}.slider figure+figure{position:absolute;inset:0;clip-path:inset(0 0 0 var(--at))}
+.slider input{margin:0;display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.slider:focus-within{outline:2px solid teal;outline-offset:3px}
+.slider #divider{display:block;position:absolute;left:var(--at);width:2px;background:#fff;top:0;bottom:0;pointer-events:none}
+#divider:after{content:"↔";position:absolute;top:50%;transform:translate(-50%,-50%);background:#fff;text-align:center;width:34px;line-height:34px;border-radius:50%;box-shadow:0 2px 8px #0005}
+.modes{gap:4px;font-size:14px}.modes a{color:#145552;margin-left:12px;text-underline-offset:3px}
+@media(max-width:720px){main{padding-top:14px}nav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;white-space:nowrap}section{grid-template-columns:1fr}figcaption{font-size:12px;top:6px;left:6px;padding:3px 6px}figure+figure figcaption{right:6px}.modes a{margin-left:4px}button{padding:5px 10px}.modes{font-size:13px}}
+</style>
+<main>
+<header><h1>Blogger Life Atelier · One</h1><span>Godot 4.5.1　/　Forward+　/　Ультра</span></header>
+<nav aria-label="Выбор ракурса"></nav>
+<section style="--at:50%">
+ <figure><img id="old" alt="Исходный кадр №93"><figcaption>№93 · До</figcaption></figure>
+ <figure><img id="now" alt="Кадр из №94"><figcaption>№94 · После</figcaption></figure>
+ <div id="divider"></div>
+ <input aria-label="Положение границы между кадрами" type="range" min="0" max="100" value="50">
+</section>
+<div class="row"><h2 aria-live="polite"></h2><div class="modes">
+<button id="pair" aria-pressed="true">Рядом</button><button id="slider" aria-pressed="false">Шторка</button>
+<a id="a">PNG №93</a><a id="b">PNG №94</a></div></div>
+<p></p>
+<footer>Кадры из движка, 1024 × 640. Камера, освещение и настройки внешности совпадают внутри каждой пары. Тест проводился на Linux с программным Vulkan. Это сравнение материалов, по нему нельзя оценить FPS на Windows. Для просмотра в исходном размере выберите «Шторка» или сохраните PNG.</footer>
+</main>
+<script>
+const frames=/*FRAMES*/[];
+const el=s=>document.querySelector(s),nav=el('nav'),stage=el('section'),range=el('input');
+function show(n){
+ let [name,info,slug,src1,src2]=frames[n];
+ nav.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+ el('h2').textContent=String(n+1).padStart(2,'0')+' / '+frames.length+'　'+name;
+ el('p').textContent=info;
+ el('#a').href=el('#old').src=src1;el('#b').href=el('#now').src=src2;
+ el('#a').download='One-93-'+slug+'.png';el('#b').download='One-94-'+slug+'.png';
+}
+frames.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>show(i);nav.appendChild(b)});
+function mode(v){stage.classList.toggle('slider',v);el('#slider').setAttribute('aria-pressed',v);el('#pair').setAttribute('aria-pressed',!v);range.value=50;stage.style.setProperty('--at','50%');}
+el('#slider').onclick=()=>mode(true);el('#pair').onclick=()=>mode(false);
+range.oninput=()=>stage.style.setProperty('--at',range.value+'%');
+show(0);
+</script>
+</html>

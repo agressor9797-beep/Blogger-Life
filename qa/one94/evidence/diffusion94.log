@@ -1,0 +1,8 @@
+Ultra vs nodiffusion all MAE 0.08277231852213542 max 46.0 RGB channel changes 89397
+Ultra vs nodiffusion cheek MAE 0.11050228310502283 max 1.0 RGB channel changes 1089
+Ultra vs nodiffusion iris MAE 0.011904761904761904 max 1.0 RGB channel changes 10
+Ultra vs nodiffusion sky MAE 0.0007734375 max 1.0 RGB channel changes 297
+Ultra vs high all MAE 0.007803853352864583 max 5.0 RGB channel changes 14537
+Ultra vs high cheek MAE 0.009233891425672247 max 1.0 RGB channel changes 91
+Ultra vs high iris MAE 0.007142857142857143 max 1.0 RGB channel changes 6
+Ultra vs high sky MAE 0.0 max 0.0 RGB channel changes 0

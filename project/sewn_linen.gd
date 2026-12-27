@@ -76,6 +76,8 @@ static func layers(stage):
    garment.mesh=fitted
    for i in garment.get_blend_shape_count():garment.set_blend_shape_value(i,stage.parts.body.get_blend_shape_value(i))
  stage.parts.Iris.visible=not lower
+ # Riviera crosses the tucked brief at the front seam during weight transfer.
+ stage.parts.Iris.material_override.set_shader_parameter("tuck94",.0024 if s.denims==1 and not is_dress else 0.)
  stage.parts.Luna.visible=not s.satin_top and not sport and not is_dress and s.vest==0
  var item=stage.parts.Satin
  item.visible=upper or lower

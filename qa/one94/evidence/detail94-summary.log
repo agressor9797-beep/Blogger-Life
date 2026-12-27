@@ -1,0 +1,24 @@
+WorkerThreadPool: 8 threads, 2 max low-priority.
+Vulkan 1.4.305 - Forward+ - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+Atelier 94: verified Windows 93 base
+RENDER forward_plus true
+one (1024, 640) 0 draws 12
+face (1024, 640) 0 draws 12
+eye (1024, 640) 0 draws 5
+nodiffusion (1024, 640) 0 draws 12
+high (1024, 640) 0 draws 12
+profile0 (1024, 640) 0 draws 12
+profile1 (1024, 640) 0 draws 12
+profile3 (1024, 640) 0 draws 12
+look0 (1024, 640) 0 draws 10
+look50 (1024, 640) 0 draws 10
+look77 (1024, 640) 0 draws 10
+blink (1024, 640) 0 draws 10
+weave (1024, 640) 0 draws 13
+waves (1024, 640) 0 draws 15
+leather (1024, 640) 0 draws 21
+ponytail (1024, 640) 0 draws 12
+knot (1024, 640) 0 draws 12
+day (1024, 640) 0 draws 46
+night (1024, 640) 0 draws 46
+SCENES DONE forward_plus

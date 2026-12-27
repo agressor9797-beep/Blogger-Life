@@ -160,6 +160,9 @@ vec3 garment_contact(vec3 p,bool front){
 varying float gradient;
 varying vec3 direction;
 varying float shaft_mask;
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+varying float focus94;
+#endif
 varying vec3 outer_lock_n55;
 varying float shift_mask;
 void vertex(){
@@ -311,6 +314,21 @@ void fragment(){
  float shadow=1.-(.205+locks.z)*(1.-smoothstep(.0,.36,UV.y));
  ALBEDO=color*shadow*pigment*(1.+.075*ribbon);
  ALBEDO*=mix(vec3(.955,.94,.93),vec3(1.055,1.035,1.015),fiber.b);
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+ // The two atlases have a different mean pigment. Mip filtering the second
+ // octave at grazing angles keeps the detail attached to the moving guide.
+ vec2 fine_uv=vec2(1.09*UV.x+seed*.83,.87*UV.y+.11*seed);
+ vec3 fine=texture(fibers,fine_uv).rgb;
+ float thread=fine.r-(style==0?.665:.481);
+ float footprint=max(fwidth(fine_uv.x),fwidth(fine_uv.y)*.20);
+ focus94=1.-smoothstep(.004,.036,footprint);
+ float root=1.-smoothstep(.015,.235,UV.y);
+ ALBEDO*=max(.42,1.+(.74*thread+.16*(fiber.b-.5))*focus94)*(1.-.19*root);
+ shaft_mask=clamp(shaft_mask+.34*thread*focus94,0.,1.);
+ shift_mask+=.31*(fine.g-.5)*focus94;
+ // Perturb the fibre tangent a little independently of the card normal.
+ direction=normalize(direction+.029*(fiber.g-.5)*TANGENT);
+#endif
  if(UV2.x>5.)ALBEDO=vec3(.065,.033,.039);
  NORMAL=normalize(NORMAL+.34*(fiber.g-.5)*TANGENT);
  if(room_rim54>.001 && UV2.x<5.){
@@ -347,6 +365,25 @@ void light(){
  DIFFUSE_LIGHT+=wrap_dye*LIGHT_COLOR*ATTENUATION*(nl*.87+.13)/PI;
  if(nl>0.){
  vec3 h=normalize(LIGHT+VIEW);
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+ // Cross-section visibility and cuticle tilt. A narrow, near-neutral
+ // surface reflection rides above a wider lobe coloured by the pigment.
+ float cos_v=clamp(dot(NORMAL,VIEW),0.,1.);
+ float nh=max(dot(NORMAL,h),.0);
+ float tangent_h=dot(direction,h);
+ float tilt=.125+.145*shift_mask;
+ float a=tangent_h+tilt*nh;
+ float b=tangent_h+(-.245+.085*shift_mask)*nh;
+ float primary=pow(max(0.,1.-a*a),mix(34.,68.,focus94));
+ float secondary=pow(max(0.,1.-b*b),16.);
+ float fresnel=1.-max(.0,dot(VIEW,h));
+ float f=.039+.14*fresnel*fresnel;
+ vec3 dye=sqrt(max(ALBEDO,vec3(.001)));
+ vec3 reflection=f*primary*mix(vec3(1.),dye,.16);
+ reflection+=(.007+dye*.082)*secondary;
+ float occlusion=(.36+.64*nh)*(.55+.45*cos_v);
+ SPECULAR_LIGHT+=LIGHT_COLOR*ATTENUATION*nl*occlusion*reflection*(.39+1.24*shaft_mask);
+#else
  // Two broad, slightly offset longitudinal reflection lobes break up a
  // varnished band while letting the locks read against the crown.
  float a=dot(normalize(direction+(.16+.16*shift_mask)*NORMAL),h);
@@ -359,6 +396,7 @@ void light(){
   sheen_color=vec3(.092*primary)+(.034+ALBEDO*.11)*secondary;
  }
  SPECULAR_LIGHT+=LIGHT_COLOR*ATTENUATION*nl*sheen_color*(.49+.94*shaft_mask);
+#endif
  }
  }
 }

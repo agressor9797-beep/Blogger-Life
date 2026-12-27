@@ -1,0 +1,72 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+PASS legacy Ultra fixture written
+PASS unregistered Rust class before boot
+PASS inactive extension descriptor
+PASS 93 version metadata
+PASS preserved Godot save namespace
+PASS Forward+ default renderer
+PASS actual boot.tscn entry point
+PASS boot transitioned to studio.tscn
+PASS Ultra fixed 100% after migration/reload
+PASS actual viewport scale 100% in editor
+PASS all Ultra art settings preserved
+PASS native migration saved
+PASS career initialized
+PASS title displayed
+PASS title suppresses hidden 3D
+PASS Rust class absent after studio load
+PASS all three simulations using GDScript fallback
+PASS expected save state
+PASS title play opens editor
+PASS editor restores 3D rendering
+PASS One skeleton loaded
+PASS approved outfits present in catalog
+PASS editor touch through viewport
+PASS drag returning to start ignored
+PASS two fingers ignored
+PASS cancel ignored
+PASS editor pane ignored
+PASS creator confirmation opened
+PASS sandbox selector present
+PASS apartment entered
+PASS world context with 3D
+PASS phone and desktop loaded
+PASS wardrobe and mirror salon loaded
+PASS all motion backends remain script in world
+PASS Ultra reselect in apartment
+PASS governor cannot lower Ultra during gameplay
+PASS native restored after diagnostic override
+PASS native-only diagnostics
+PASS native test profile clean and fixed
+PASS desktop 60 fps preset
+PASS Ultra lighting
+PASS low cost lighting
+PASS high contact shadows
+PASS 120 fps limit
+PASS independent glow
+PASS renderer-specific light path active
+PASS native reference lighting accessible
+PASS renderer-specific lighting restored
+PASS light values and masks restored after A/B
+PASS light switching does not downscale
+PASS room touch with camera facing One
+PASS orbit preserved, no tap
+PASS back to camera ignored
+PASS PC mode and window controller
+PASS orbit left of center, release
+PASS zoom via wheel
+PASS physical W, Russian layout
+PASS physical P opens phone
+PASS Esc closes phone
+PASS Esc opens menu
+PASS desktop control guide
+PASS back to game
+PASS joystick walking moves One
+PASS finite world position
+PASS save-write succeeded
+PC93_RESULT checks=65 failures=0 resumed=false renderer=forward_plus
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2514)
+ERROR: 8 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:795)

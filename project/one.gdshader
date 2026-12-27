@@ -1,7 +1,11 @@
 shader_type spatial;
 #include "res://sunset_rim54.gdshaderinc"
 global uniform float atelier_texture_bias;
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+render_mode cull_disabled, sss_mode_skin;
+#else
 render_mode cull_disabled;
+#endif
 #include "res://hosiery.gdshaderinc"
 uniform sampler2D tex: source_color,filter_linear_mipmap;
 uniform sampler2D norm: hint_normal,filter_linear_mipmap;
@@ -144,6 +148,20 @@ float lash91(vec2 p,vec2 root,vec2 axis,float width,float aa){
 float lashes91(vec2 p,float blink,float pixel){
  float aa=clamp(.65*pixel,.25,.95);
  float value=0.;
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+ // Anchor each fan to the outside of the painted liner. Vary length and
+ // angle per root so they disappear naturally below pixel resolution.
+ for(int i=0;i<10;i++){
+  float f=float(i)/9.;
+  float x=51.3+25.*f+.37*sin(2.4*float(i));
+  float d=(x-55.6)/30.8;
+  float arch=sqrt(max(.0,1.-d*d));
+  float y=mix(42.85+17.1*arch+2.*d-2.*f*f,43.4-9.4*arch+1.6*d,blink);
+  float sweep=sin(2.6*float(i));
+  vec2 axis=vec2(2.1+5.8*f+.5*sweep,mix(9.05-f*2.3+1.11*sweep,-3.3+2.1*f,smoothstep(.28,.87,blink)));
+  value=max(value,lash91(p,vec2(x,y),axis,.49+.28*f,aa));
+ }
+#else
  // Six tapered fans along the existing upper lash line. The outer
  // corners stay anchored as the arc sweeps down during a blink.
  for(int i=0;i<6;i++){
@@ -157,6 +175,7 @@ float lashes91(vec2 p,float blink,float pixel){
   vec2 axis=vec2(2.7+f*7.2,mix(10.2-2.7*f,-3.6+f*2.,smoothstep(.30,.86,blink)));
   value=max(value,lash91(p,vec2(x,y),axis,.63+.35*f,aa));
  }
+#endif
  return value;
 }
 vec3 brows91(vec3 base,vec2 p,float pixel){
@@ -166,7 +185,11 @@ vec3 brows91(vec3 base,vec2 p,float pixel){
  float hair=smoothstep(.0,.15,s)*(1.-smoothstep(.72,1.04,s));
  float stroke=p.x*3.5-y*mix(1.05,5.4,s)+1.2*sin(1.62*p.x+.32*y);
  float comb=sin(stroke)+.44*sin(stroke*1.41+1.3);
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+ float pigment=1.-smoothstep(.07,.22,base.g);
+#else
  float pigment=1.-smoothstep(.24,.50,base.g);
+#endif
  float edge=1.-smoothstep(2.2,4.6,abs(y));
  float clarity=1.-smoothstep(.47,1.08,pixel);
  vec3 dye=base*vec3(.69,.81,.97)+vec3(.027,.020,.017);
@@ -174,6 +197,60 @@ vec3 brows91(vec3 base,vec2 p,float pixel){
  dye*=1.+clarity*(.093*comb+.076*sin(y*3.-p.x*.37));
  return mix(base,dye,pigment*edge);
 }
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+// Millimetres in the neutral portrait. The same lid boundaries are used
+// for the corneal reflection, diffuse shadow and the travelling eyelash.
+float aperture94(vec2 f,float blink,float pixel){
+ float t=(f.x-55.6)/30.8;
+ float arch=sqrt(max(0.,1.-t*t));
+ float closed=43.4-9.4*arch+1.6*t;
+ // Limit reflections to the inside of the liner, not its outer arc.
+ float u=(f.x-53.6)/22.0;
+ float globe=sqrt(max(0.,1.-u*u));
+ float hi=min(42.4+12.1*globe,mix(44.5+17.2*arch+2.*t,closed,blink)-1.);
+ float lo=max(42.4-15.6*globe,mix(44.5-18.1*arch+2.*t,closed,blink)+.5);
+ float aa=max(.6,pixel);
+ // At either corner the two arcs coincide. Clip in both axes or the
+ // filter produces a half-covered horizontal line beyond the corner.
+ float edge=min(min(hi-f.y,f.y-lo),22.-abs(f.x-53.6));
+ return smoothstep(-aa,aa,edge)*(1.-smoothstep(.77,.96,blink));
+}
+
+// Keep the amber palette and the editor dyes, but separate pigment behind
+// the cornea from reflections. The atlas already includes a baked white
+// catchlight, so suppress the old centre before adding a real specular lobe.
+vec3 iris94(vec3 source,vec2 g,vec2 facing,float pixel){
+ float radius=length(g);
+ vec2 inner=g+clamp(facing,vec2(-.8),vec2(.8))*1.45;
+ float r=length(inner);
+ float aa=max(.48,pixel*.63);
+ float phi=r>.001?atan(inner.y,inner.x):0.;
+ float lower=smoothstep(-6.,11.,-inner.y);
+ float sun=clamp(.19+.76*lower+.12*sin(phi*3.+.54),.0,1.);
+ float radial=1.-smoothstep(.48,1.52,pixel);
+ float fine=1.-smoothstep(.18,.63,pixel);
+ float fibres=radial*(.13*sin(21.*phi+.27*r)+.08*cos(31.*phi-.41*r));
+ fibres+=fine*(.14*sin(57.*phi+.48*r+sin(11.*phi))+.08*cos(83.*phi-.64*r));
+ float collarette=bell((r-7.5-.61*sin(8.*phi)-.31*cos(17.*phi))/1.2);
+ float pupil=1.-smoothstep(7.31-aa,8.17+aa,r+.098*radial*sin(phi*11.));
+ float limbus=smoothstep(10.8-aa,14.9+aa,radius);
+ vec3 dye=vec3(.382,.172,.051);
+ if(min(iris.r,min(iris.g,iris.b))<.99)dye=.318*iris/max(.01,max(iris.r,max(iris.g,iris.b)))+.023;
+ vec3 pigment=dye*(.18+.88*sun)*(1.+fibres+.36*collarette);
+ pigment+=vec3(.086,.042,.015)*collarette+.010*vec3(.9,1.,1.4);
+ // Occlusion from the top lid and a broken arc of reflected light below it.
+ float crescent=bell((r-11.45-.33*radial*sin(phi*9.))/1.12);
+ pigment+=crescent*(.085+dye*.35)*lower*lower*(1.+fibres);
+ pigment*=1.-.64*smoothstep(-3.,12.,g.y);
+ pigment=mix(pigment,vec3(.018,.012,.014)+dye*.064,limbus);
+ pigment=mix(pigment,vec3(.007,.005,.009),pupil);
+ pigment+=vec3(.021,.029,.048)*smoothstep(-3.,8.,g.y);
+ // Translucent outer ring takes a small contribution from the sclera.
+ pigment+=min(source,vec3(.39))*.073*(1.-pupil)*(1.-limbus);
+ return mix(source,pigment,1.-smoothstep(14.78-aa,15.88+aa,radius));
+}
+#endif
+
 vec3 expression_color(vec3 base,vec2 p,vec2 original,vec2 ddx,vec2 ddy,vec2 facing){
  float x=abs(p.x);
  float y=p.y;
@@ -188,18 +265,37 @@ vec3 expression_color(vec3 base,vec2 p,vec2 original,vec2 ddx,vec2 ddy,vec2 faci
   float coverage=smoothstep(15.,24.,x)*(1.-smoothstep(80.,88.,x));
   float zone=coverage*smoothstep(18.,26.,y)*(1.-smoothstep(63.,67.,y));
   float sy=y;
-  vec2 q=p;
   vec3 color=base;
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+  // Only the iris moves. Warping the surrounding atlas stretched the liner
+  // into the whites during saccades. The lid still covers the pupil below.
+  vec2 moved=p-look.xy;
+#else
   float inside=1.-smoothstep(.81,1.,length(vec2((x-51.)/30.,(sy-43.)/17.)));
-  vec2 moved=q-look.xy*inside;
+  vec2 moved=p-look.xy*inside;
   vec3 shifted=sample_face(moved,original,ddx,ddy);
   color=mix(color,shifted,inside*smoothstep(.01,.2,length(look.xy)));
 
+#endif
   // Catchlights follow the pupil and close with the lid.
   vec2 pupil=vec2(abs(moved.x)-48.,moved.y-42.);
+  vec2 glint=vec2(pupil.x*sign(p.x),pupil.y);
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+  float aperture=aperture94(vec2(x,y),blink,pixel91);
+  zone=coverage*smoothstep(18.,26.,y)*(1.-smoothstep(68.,72.,y));
+  float shade=smoothstep(37.,56.,y);
+  vec3 sclera=mix(vec3(.393,.369,.35),vec3(.139,.129,.143),shade);
+  sclera*=1.-vec3(.30,.39,.39)*smoothstep(8.,23.,abs(x-53.));
+  // Clean the edge of the baked iris before moving the new one. This is
+  // bounded by the static opening; the travelling lid is painted last.
+  float rest=aperture94(vec2(x,y),0.,pixel91);
+  color=mix(color,sclera,rest);
+  float old_edge=bell((length(vec2(x-47.6,y-42.))-15.5)/1.8);
+  color=mix(color,sclera,.76*old_edge*(1.-rest)*smoothstep(25.5,29.,y)*(1.-smoothstep(49.,54.,y)));
+  color=mix(color,iris94(sclera,glint,facing,pixel91),rest);
+#else
   float opening=inside*(1.-smoothstep(.15,.83,blink));
   float iris_mask=opening*(1.-smoothstep(12.,16.,length(pupil)));
-  vec2 glint=vec2(pupil.x*sign(p.x),pupil.y);
   // The atlas already has a large studio catchlight. Keep it and
   // separate the pupil, shaded upper iris and translucent lower arc.
   float radius=length(pupil);
@@ -232,6 +328,7 @@ vec3 expression_color(vec3 base,vec2 p,vec2 original,vec2 ddx,vec2 ddy,vec2 faci
   float rim91=bell((length(dome)-11.1)/.92)*smoothstep(3.,9.,-dome.y);
   color+=iris_mask*rim91*vec3(.11,.14,.16);
   color*=1.-.23*opening*smoothstep(42.,54.,sy);
+#endif
   // Occlusion at the upper lid, soft wet edge at the lower waterline.
   float water91=bell((y-(27.+.015*(x-53.)*(x-53.)))/.62);
   color+=vec3(.11,.091,.080)*water91*bell((x-54.)/17.)*(1.-blink);
@@ -245,6 +342,20 @@ vec3 expression_color(vec3 base,vec2 p,vec2 original,vec2 ddx,vec2 ddy,vec2 faci
   float floor_y=44.5-18.1*arch+2.*ed;
   float closed=43.4-9.4*arch+1.6*ed;
   float aa=clamp(fwidth(p.y)*.65,.45,1.3);
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+  // The atlas also contains two isolated dashes high above the lid.
+  // Feather the crease with local skin sampled just above the painted arc.
+  if(y>54. && y<70. && x>25. && x<80.){
+   float edge94=62.1-.013*(x-54.)*(x-54.);
+   float soft94=smoothstep(edge94-.25,edge94+1.7,y)*(1.-smoothstep(67.,70.,y));
+   vec3 tint94=sample_face(vec2(p.x,69.),original,ddx,ddy);
+   color=mix(color,tint94,soft94*.91*arch);
+   color*=1.-.18*bell((y-edge94-2.7)/.79)*arch;
+  }
+  // Temper the orange ink of the atlas above the lid; leave the sclera alone.
+  float ink94=(1.-aperture)*smoothstep(.022,.18,color.r-color.g)*(1.-smoothstep(.06,.22,color.g));
+  color=mix(color,color*vec3(.32,.68,.82)+vec3(.009,.004,.004),ink94);
+#endif
   float fold=1.-smoothstep(.0,2.4,abs(y-roof-3.4));
   color*=1.-.03*fold*arch;
   if(blink>.001 && abs(ed)<1.07){
@@ -265,7 +376,11 @@ vec3 expression_color(vec3 base,vec2 p,vec2 original,vec2 ddx,vec2 ddy,vec2 faci
   }
   if(x>50. && y>19. && pixel91<1.55){
    float lash=lashes91(vec2(x,y),blink,pixel91);
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+   color=mix(color,min(color,vec3(.021,.009,.012)),lash*.94*(1.-smoothstep(.52,1.55,pixel91)));
+#else
    color=mix(color,vec3(.053,.020,.027),lash*.86*(1.-smoothstep(.58,1.55,pixel91)));
+#endif
   }
   return mix(base,color,zone);
  }
@@ -395,6 +510,9 @@ void fragment(){
   SPECULAR=kind==2?.18:.24;
   RIM=(kind==2?.085:.056)*(.6+.4*edge66);RIM_TINT=.72;
  }
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+ SSS_STRENGTH=0.;
+#endif
  if(kind==0){
   // Preserve eye highlights/expressions and local sebaceous variation, without a
   // single shiny varnish over cheeks, jaw, shoulders and legs.
@@ -404,6 +522,11 @@ void fragment(){
    tzone=.65*bell(f.x/18.)*bell((f.y-18.)/30.)+.40*bell(f.x/42.)*bell((f.y-76.)/19.);
    eye=(1.-smoothstep(.78,1.,length((f-vec2(49.,41.))/vec2(34.,13.))))*(1.-look.z);
   }
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+  float eye_pixel=max(.15,fwidth(UV2.y));
+  vec2 cornea=UV2-look.xy-vec2(sign(UV2.x)*48.,42.);
+  if(portrait && pos.z>.04)eye=aperture94(f,look.z,eye_pixel);
+#else
   if(!OUTPUT_IS_SRGB){
    // A narrow reflection from the studio softbox follows the painted pupil.
    // Mask by lid closure so the reflection never spills onto a blink.
@@ -412,6 +535,7 @@ void fragment(){
    float glint=bell(length(catchlight)/1.94);
    EMISSION+=eye*(1.-smoothstep(.0,.54,look.z))*(vec3(.90,.95,1.)*glint*.56+ALBEDO*.10);
   }
+#endif
   float local=rough91;
   // Fine pore slopes carry no screen-space noise. The rest-space atlas is
   // mipmapped, vanishes naturally at a distance and excludes eyes and hosiery.
@@ -419,9 +543,11 @@ void fragment(){
   float bare=(1.-eye)*(1.-lip)*(1.-nail)*(1.-hose.r);
   NORMAL_MAP.rg+=(detail.rg-.5)*(portrait?.16:.23)*bare;
   ALBEDO*=1.+.032*(detail.b-.5)*bare;
+#if CURRENT_RENDERER != RENDERER_FORWARD_PLUS
   ROUGHNESS=clamp(.58+.23*local-.105*tzone-.22*eye-.16*lip+.052*(detail.b-.5)*bare,.39,.83);
   SPECULAR=.19+.088*tzone+.19*eye+.065*lip;
   ROUGHNESS-=.048*tzone+.054*eye;
+#endif
   // AO is ray-traced in the undeformed model, with neutral lighting and
   // WITHOUT wardrobe/hair. The maps contain short/medium visibility and
   // thin tissue. Attenuate indirect light, not the painted skin colour.
@@ -429,6 +555,79 @@ void fragment(){
   float cavity=1.-(.35*visibility.r+.65*visibility.g);
   AO=1.-.69*cavity*bare;
   AO_LIGHT_AFFECT=.16;
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+  // The studio is orthographic. In the apartment the footprint decreases
+  // with distance. Fade before the blur radius becomes subpixel.
+  float span=2.*(PROJECTION_MATRIX[3][3]>.5?1.:abs(VERTEX.z))/max(.001,abs(PROJECTION_MATRIX[1][1]));
+  float texels=VIEWPORT_SIZE.y/max(span,.01)*.001;
+  float fade=portrait?1.:smoothstep(.11,.29,UV2.y);
+  float brow=0.;
+  float nose=0.;
+  float rouge=0.;
+  float soft=bare*fade;
+  if(portrait && pos.z>.04){
+   brow=bell((f.y-79.)/7.)*bell((f.x-52.)/35.);
+   nose=bell(f.x/9.)*bell((f.y-11.)/10.);
+   rouge=bell((f.x-58.)/26.)*bell((f.y-9.)/20.);
+   float orbit=bell((f.x-51.)/30.)*bell((f.y-55.)/20.);
+   float temple=smoothstep(63.,107.,f.x)*smoothstep(12.,68.,f.y);
+   float lip_fold=bell(f.x/12.)*bell((f.y+31.)/3.3);
+   ALBEDO*=1.-bare*(.18*orbit+.15*temple+.114*lip_fold);
+   // Upper lip seam, philtrum and a rounded edge to the lower lip.
+   float bow=bell((f.x-5.)/3.6);
+   float seam=f.y+23.-1.25*smoothstep(6.,19.,f.x);
+   float relief=bell(f.x/15.)*(bell((seam+4.4)/1.9)-.65*bell((seam+1.)/1.1));
+   float fold=cos(f.x*3.1+.36*seam)*lip*(1.-smoothstep(.45,1.13,eye_pixel));
+   NORMAL=normalize(NORMAL+(mat3(VIEW_MATRIX)*mat3(MODEL_MATRIX))*vec3(.052*fold*sign(UV2.x),-.235*relief,0.));
+   ALBEDO*=1.-.43*bell(seam/.69)*bell(f.x/15.)-.11*bow*bell((seam-4.)/2.6);
+   ALBEDO=mix(ALBEDO,ALBEDO*vec3(.83,.88,.99),lip);
+   float lip_arc=bell((seam+3.45)/.72)*bell(f.x/9.);
+   ALBEDO+=vec3(.108,.039,.037)*lip_arc*tint;
+  }
+  // Soften the visible scalp between adjacent cards, including back views.
+  float scalp=portrait?smoothstep(136.,161.,f.y):0.;
+  ALBEDO*=1.-.84*scalp;
+  float clear_skin=soft*(1.-brow)*(1.-scalp);
+  // Projected support of the skin kernel, keeping eyes, nails, cloth,
+  // eyebrows, lip edges and the join to the separate foot mesh sharp.
+  float thin=clamp(visibility.b,0.,1.);
+  SSS_STRENGTH=clamp((.078+.048*thin)/max(span,.10),0.,.55)*clear_skin*smoothstep(.15,.55,texels);
+  float pores=clear_skin*smoothstep(.43,1.65,texels);
+  NORMAL_MAP.rg+=(detail.rg-.5)*pores*(.74+.45*tzone);
+  NORMAL_MAP_DEPTH*=1.-.20*bare;
+  ALBEDO*=1.+.093*(detail.b-.5)*pores;
+  ALBEDO*=mix(vec3(1.),vec3(.976,.955,.948),soft);
+  ALBEDO*=1.+vec3(.048,-.061,-.044)*clear_skin*(rouge+.83*nose);
+  // Keep the selected undertone from double-saturating over the warm
+  // diffuse texture, especially on the three deepest tints.
+  float rich=1.-smoothstep(.14,.79,tint.r);
+  ALBEDO=mix(ALBEDO,vec3(dot(ALBEDO,vec3(.32,.57,.11))),rich*.18*soft);
+  float oil=clamp(tzone-.22*nose+.09*rouge,0.,1.);
+  ROUGHNESS=clamp(.557+.12*local-.138*oil+.11*(detail.b-.5)*pores,.44,.76);
+  SPECULAR=(.282+.05*oil-.032*nose)*(1.-.4*cavity*bare)*(1.-.15*rich)*(1.-.78*scalp);
+  BACKLIGHT=ALBEDO*vec3(.23,.079,.049)*thin*clear_skin;
+  if(portrait){
+   // The dome follows the model and the skinned facial normals. Only the open eye reflects the
+   // real light sources. Avoid subpixel sparkles in the game camera.
+   mat3 head_frame=mat3(VIEW_MATRIX)*mat3(MODEL_MATRIX);
+   vec3 pole=mix(normalize(head_frame[2]),NORMAL,.29);
+   vec3 globe=normalize(pole+head_frame*vec3(cornea*.054,0.));
+   float coat=eye*(1.-smoothstep(13.,20.,length(cornea)));
+   NORMAL=normalize(mix(NORMAL,globe,coat));
+   NORMAL_MAP_DEPTH*=1.-max(eye,brow*.84);
+   float sharp=smoothstep(.30,1.48,texels);
+   ROUGHNESS=mix(ROUGHNESS,mix(.37,.218,sharp),coat);
+   SPECULAR=mix(SPECULAR,.43,coat);
+   // Feather the studio key at the edge of its reflection, in view space.
+   // The reflected area therefore slides across the curved surface on turns.
+   vec3 ray=reflect(-VIEW,globe);
+   vec2 offset=ray.xy-vec2(-.45,.358);
+   float width=mix(.27,.159,sharp);
+   float box=bell(length(offset*vec2(.86,1.))/width)*smoothstep(.15,.55,ray.z);
+   EMISSION+=coat*box*vec3(.83,.89,.96)*(.58+.42*sharp);
+   ALBEDO*=1.-.15*eye*smoothstep(43.,56.,f.y);
+  }
+#else
   BACKLIGHT=ALBEDO*vec3(.155,.061,.038)*visibility.b*bare;
   // Low-energy bounce attenuated in creases, and at the ankle seam.
   float fade65=portrait?1.:smoothstep(.11,.29,UV2.y);
@@ -441,6 +640,7 @@ void fragment(){
   NORMAL_MAP_DEPTH*=1.-bare*(portrait?.37:.25);
   SPECULAR*=1.-.26*cavity*bare;
   NORMAL_MAP_DEPTH*=1.-.27*eye;
+#endif
   // Subtle warmth in lit skin, with low energy transport only at soft edges.
   // Keep ligature, iris and stocking regions out of that response.
   float tissue=(1.-eye)*(1.-lip)*(1.-nail)*(1.-hose.r);
@@ -450,7 +650,11 @@ void fragment(){
    float lid91=smoothstep(.05,.8,look.z)*(1.-smoothstep(.9,1.19,length((f-vec2(55.,44.))/vec2(33.,21.))));
    NORMAL_MAP_DEPTH*=1.-lid91;
    float softlid=lid91*smoothstep(33.,49.,f.y);
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+   EMISSION+=ALBEDO*softlid*.047;
+#else
    EMISSION+=ALBEDO*softlid*.15;
+#endif
    AO=mix(AO,1.,softlid);
    NORMAL=normalize(mix(NORMAL,VIEW,.57*softlid));
   }

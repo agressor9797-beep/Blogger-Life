@@ -1,6 +1,6 @@
 config_version=5
 [application]
-config/version="0.9.54-forward93"
+config/version="0.9.55-one94"
 config/name="Atelier Motion 84 Opt"
 config/icon="res://icon.svg"
 config/quit_on_go_back=false
@@ -48,3 +48,7 @@ atelier_texture_bias={
 [atelier]
 android/package_id="com.bloggerlife.atelier.one91.test"
 diagnostics50/export_variant="windows-x64"
+
+[threading]
+worker_pool/max_threads.windows=8
+worker_pool/max_threads.linux=8

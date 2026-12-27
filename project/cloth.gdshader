@@ -237,6 +237,48 @@ void fragment(){
    METALLIC=0.;ROUGHNESS=.33;SPECULAR=.39;AO=1.;RIM=.015;
   }
  }
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+ if(!footwear && metal<.5){
+  // Distinct response of rib, cotton, denim and nappa to the same lights.
+  // Warp spacing comes from the actual panel dimensions in uv_metres.json.
+  vec2 panel=UV*material_scale;
+  float nv=clamp(dot(NORMAL,VIEW),0.,1.);
+  float skim=(1.-nv)*(1.-nv);
+  if(cloth_profile==9 || cloth_profile==1 || cloth_profile==8){
+   bool rib=cloth_profile==9;
+   bool twill=cloth_profile==8;
+   float course=twill?dot(panel,vec2(12.,-8.)):panel.x*(rib?9.:14.);
+   float cycles=fwidth(course);
+   float vis=1.-smoothstep(.17,.48,cycles);
+   float turn=course*6.283185;
+   vec2 ridge=vec2(cos(turn),sin(turn))*vis;
+   float coverage=clamp(.5+.5*ridge.x,0.,1.);
+   // Tangent tilt is the derivative of the yarn crest, a quarter cycle
+   // away from its value. Rougher recessed yarn catches less direct light.
+   vec2 warp=twill?vec2(.832,-.555):vec2(1.,0.);
+   NORMAL_MAP.rg+=warp*ridge.y*(rib?.26:(twill?.15:.085));
+   ALBEDO*=1.+ridge.x*(rib?.145:(twill?.086:.046));
+   ROUGHNESS=clamp(ROUGHNESS-.092*coverage-.023*skim,.56,.94);
+   SPECULAR+=rib?.12:(twill?.06:.036);
+   RIM=(rib?.18:(twill?.084:.153))*(.84+.16*coverage);
+   RIM_TINT=rib?.43:.77;
+   // Lightly tinted warp fibres of indigo denim. Keep the seams intact.
+   if(twill && surface_kind==1){
+    ALBEDO*=vec3(.78,.845,.92)*(1.+.21*(weave.a-.5));
+    ALBEDO=mix(ALBEDO,vec3(.72,.76,.81),.073*coverage*max(0.,weave.b-.27));
+   }
+  }else if(cloth_profile==4){
+   // Oiled hide, with a second broad reflection over a fine pore layer.
+   float pore=weave.a-.5;
+   NORMAL_MAP.rg+=.17*(weave.rg-.5);
+   NORMAL_MAP_DEPTH=.39;
+   SPECULAR=.343;
+   ROUGHNESS=clamp(ROUGHNESS+.074+.08*pore,.43,.69);
+   CLEARCOAT=.149+.06*pore;
+   CLEARCOAT_ROUGHNESS=.467+.13*pore;
+  }
+ }
+#endif
  if(atelier_sun68>.001){
   vec3 t68=light_terms55(normalize(NORMAL),VIEW,window55.xyz);
   EMISSION+=atelier_sun68*window55.w*(ALBEDO*vec3(.36,.173,.079)*t68.x+vec3(.28,.132,.061)*t68.y);

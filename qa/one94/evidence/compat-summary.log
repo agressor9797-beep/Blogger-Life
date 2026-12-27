@@ -1,0 +1,16 @@
+WorkerThreadPool: 8 threads, 2 max low-priority.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+Atelier 94: verified Windows 93 base
+RENDER gl_compatibility false
+one (1024, 640) 0 draws 23
+face (1024, 640) 0 draws 23
+eye (1024, 640) 0 draws 9
+blink (1024, 640) 0 draws 19
+weave (1024, 640) 0 draws 30
+waves (1024, 640) 0 draws 29
+leather (1024, 640) 0 draws 41
+ponytail (1024, 640) 0 draws 23
+knot (1024, 640) 0 draws 23
+day (1024, 640) 0 draws 81
+night (1024, 640) 0 draws 74
+SCENES DONE gl_compatibility

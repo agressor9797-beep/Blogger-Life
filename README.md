@@ -1,13 +1,13 @@
-# Blogger Life Atelier №93 · Forward+ для Windows
+## One · Windows x64 · 0.9.55-one94
 
-[Скачать для Windows x64](https://github.com/agressor9797-beep/Blogger-Life/releases/download/atelier-v0.9.54-windows93/Blogger-Life-Atelier-93-Windows-x64.zip) · [Полные исходники с файлами Blender](https://github.com/agressor9797-beep/Blogger-Life/releases/download/atelier-v0.9.54-windows93/Blogger-Life-Atelier-93-Windows-Source.zip) · [Ветка ПК-версии](https://github.com/agressor9797-beep/Blogger-Life/tree/source/0.9.54-windows93)
+Обновлены материалы кожи, отражения глаз, ресницы, блики на волосах, трикотаж, деним и кожа куртки. Уменьшено пересечение Iris и Riviera. В отдельных позах по шву остаются мелкие просветы.
 
-В этой версии используется Forward+ с Vulkan. Обновлены освещение студии и квартиры, тени и блики на волосах и глазах One. В режиме «Ультра» в квартире добавлен отражённый свет в экранном пространстве. В настройках можно выбрать лимит от 30 до 144 кадров в секунду.
+**Требуется [игра №93 для Windows](https://github.com/agressor9797-beep/Blogger-Life/releases/download/atelier-v0.9.54-windows93/Blogger-Life-Atelier-93-Windows-x64.zip).**
 
-**Запуск на Windows 10 и 11 x64** — распакуйте ZIP целиком в новую папку и откройте `BloggerLife.exe`. Если Vulkan недоступен или возникли проблемы с графикой, закройте игру и запустите `BloggerLife-OpenGL.cmd`. Сохранения общие с ПК-версией №92.
+1. Распакуйте Atelier-One94-Windows-Update.zip рядом с BloggerLife.exe и BloggerLife.pck. Внутренний One94.zip оставьте запакованным.
+2. Запустите One94.cmd. Выберите Forward+ и «Высокие» или «Ультра».
+3. Для возврата к №93 запустите обычный BloggerLife.exe. Сохранения общие.
 
-[Управление и настройки](https://github.com/agressor9797-beep/Blogger-Life/blob/source/0.9.54-windows93/README-Forward93-RU.md) · [Сборка и тестирование](https://github.com/agressor9797-beep/Blogger-Life/blob/source/0.9.54-windows93/BUILD-Forward93.md) · [Предыдущая версия №92](https://github.com/agressor9797-beep/Blogger-Life/releases/tag/atelier-v0.9.53-windows92)
+Откройте скачанный Atelier-One94-Compare.html в браузере для сравнения 11 пар кадров. В Source-Patch.zip находятся изменения и технический отчёт. [Полный проект Godot](https://github.com/agressor9797-beep/Blogger-Life/tree/source/0.9.55-one94).
 
-Игровой пакет прошёл 118 автоматических проверок. Редактор и квартира проверены в Godot 4.5.1 на Linux с программным рендерингом Vulkan и OpenGL. При выходе Godot сообщал об оставшихся ресурсах. Сам EXE под Windows и производительность на видеокартах пока не проверены. Цифровая подпись издателя отсутствует.
-
-SHA-256 архива игры `4547bc3fab2050a524af4afcf5ffb841eb2411742eead4830b45faf8cc87b864`
+118 проверок пройдены в Godot 4.5.1 на Linux. Рендер проверен на программном Vulkan и OpenGL. Запуск EXE и CMD на Windows и FPS на видеокарте пока не проверены. При выходе Godot иногда сообщает об оставшихся ресурсах.

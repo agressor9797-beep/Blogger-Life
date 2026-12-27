@@ -10,13 +10,14 @@ uniform bool select_panels=false;
 uniform bool bra=false;
 uniform bool high_cut=false;
 uniform bool layer_upper=false;
+uniform float tuck94=0.;
 uniform bool layer_lower=false;
 varying vec3 rest;
 void vertex(){
  rest=VERTEX;
  // Reduction of loft applies only under outer garments, not a cutout of skin.
  if ((COLOR.r>.5 && layer_upper) || (COLOR.r<=.5 && layer_lower)){
-  VERTEX-=NORMAL*.00115;
+  VERTEX-=NORMAL*(.00115+(COLOR.r<=.5?tuck94:0.));
  }
 }
 void fragment(){
