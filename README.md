@@ -1,15 +1,13 @@
-# Blogger Life Atelier №92 · Living One
+# Blogger Life Atelier №92 · Living One для Windows
 
-[Скачать APK для Android](https://github.com/agressor9797-beep/Blogger-Life/releases/download/atelier-v0.9.53-living92/Atelier-Living-92.apk) · [Полный архив исходников с Blender](https://github.com/agressor9797-beep/Blogger-Life/releases/download/atelier-v0.9.53-living92/Atelier-Living-92-Source.zip) · [Ветка проекта](https://github.com/agressor9797-beep/Blogger-Life/tree/source/0.9.53-living92)
+[Скачать игру для Windows x64](https://github.com/agressor9797-beep/Blogger-Life/releases/download/atelier-v0.9.53-windows92/Blogger-Life-Atelier-92-Windows-x64.zip) · [Полные исходники с Blender](https://github.com/agressor9797-beep/Blogger-Life/releases/download/atelier-v0.9.53-windows92/Blogger-Life-Atelier-92-Windows-Source.zip) · [Ветка ПК-версии](https://github.com/agressor9797-beep/Blogger-Life/tree/source/0.9.53-windows92)
 
-В редакторе или в квартире поверните камеру к лицу One и коснитесь экрана рядом с ней. One переведёт взгляд, слегка повернёт голову и улыбнётся. Дыхание, движение плеч и перенос веса идут в разном ритме. Изменились моргание и мимика в покое. Ходьба, жест у волос и телефон сохраняют приоритет.
+Для Windows 10 или 11 x64 с драйвером OpenGL 3.3 или новее. Распакуйте ZIP целиком и запустите `BloggerLife.exe` в папке `BloggerLife`. Оставьте `BloggerLife.pck` рядом с EXE.
 
-**Установка поверх №91.** Сохранены идентификатор приложения и тестовый сертификат №91. Удалять предыдущую версию не нужно. Перед обновлением сохраните код переноса прогресса в настройках.
+**Управление** — WASD или стрелки для передвижения, перетаскивание мышью для обзора, колесо для масштаба. E выполняет действие, P открывает смартфон, Esc возвращает назад или открывает меню, F11 переключает полноэкранный режим.
 
-Godot 4.5.1 · Android ARM64 и ARMv7 · версия 0.9.53-living92 · versionCode 96 · пакет com.bloggerlife.atelier.one91.test.
+Перенести прогресс с телефона можно через «Настройки» → «Перенос сохранения». [Инструкция для игрока](https://github.com/agressor9797-beep/Blogger-Life/blob/source/0.9.53-windows92/README-Windows92.md) · [Инструкция по сборке](https://github.com/agressor9797-beep/Blogger-Life/blob/source/0.9.53-windows92/BUILD-Windows92.md) · [Android №92](https://github.com/agressor9797-beep/Blogger-Life/releases/tag/atelier-v0.9.53-living92)
 
-Проверены подпись v2/v3, выравнивание APK и целостность 881 записи ресурсов. В Godot на Linux прошли 50 проверок первого запуска, 38 повторного входа и 18 проверок движения. При завершении тестов Godot сообщает о ресурсах в использовании. Запуск и частота кадров на физическом Android-устройстве пока не проверялись.
+Игровой пакет проверен в Godot 4.5.1 на Linux, включая запуск, повторный вход, рендеринг и управление. При завершении тестов Godot сообщал об оставшихся ресурсах. Сам EXE под Windows пока не запускался. Цифровая подпись издателя отсутствует.
 
-[Инструкция по сборке и тестам](https://github.com/agressor9797-beep/Blogger-Life/blob/source/0.9.53-living92/README-LIVING92-RU.md)
-
-SHA-256 APK `46fcd749cc75a2ea9e3063430370699e148de68ef33d071a4a0c09eaa24bfd71`
+SHA-256 архива игры `81f4caa80ba75de06ac8b684d7ef77c6c4a152802720ba0f1019185b01099be7`
