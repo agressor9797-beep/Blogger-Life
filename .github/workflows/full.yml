@@ -1,0 +1,47 @@
+name: Standalone94
+on:
+  push:
+    branches: ['distribution/full94*']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: atelier-v0.9.55-one94
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          trap 'tail -20 *.log || true' ERR
+          curl -fsSL --retry 3 https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip -o godot.zip
+          unzip -q godot.zip
+          G=$PWD/Godot_v4.5.1-stable_linux.x86_64
+          chmod +x "$G"
+          gh release download atelier-v0.9.54-windows93 -p 'Blogger-Life-Atelier-93-Windows-x64.zip' -O base.zip
+          echo "4547bc3fab2050a524af4afcf5ffb841eb2411742eead4830b45faf8cc87b864  base.zip"|sha256sum -c -
+          unzip -q base.zip -x '*.pck'
+          ls -l BloggerLife
+          echo 'Распакуйте всю папку №94 и запустите BloggerLife.exe. Обновление отдельно устанавливать не нужно.' > BloggerLife/README-RU.txt
+          T=~/.local/share/godot/export_templates/4.5.1.stable
+          mkdir -p "$T"
+          cp BloggerLife/BloggerLife.exe "$T/windows_release_x86_64.exe"
+          "$G" --headless --path project --import >import.log 2>&1
+          P="$PWD/BloggerLife/BloggerLife.pck"
+          "$G" --headless --path project --export-pack AtelierWindows94 "$P" >export.log 2>&1
+          python3 qa/windows93/verify.py "$P"
+          export ATELIER_TEST=1 XDG_DATA_HOME="$(mktemp -d)"
+          for mode in fresh resume; do
+            arg=""
+            if [ "$mode" = resume ]; then arg=--resume-fixture; fi
+            timeout 130 "$G" --headless --main-pack "$P" -s "$PWD/qa/one94/pc94.gd" -- $arg > "$mode.log" 2>&1
+            grep 'PC94_RESULT.*failures=0' "$mode.log"
+          done
+          Z=Blogger-Life-Atelier-94-Windows-x64.zip
+          zip -q -r "$Z" BloggerLife
+          unzip -tq "$Z"
+          sha256sum "$Z"
+          gh release upload atelier-v0.9.55-one94 "$Z"
